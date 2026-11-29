@@ -44,6 +44,7 @@ export function MealLibraryView({
   householdId,
   editing = null,
   copy = null,
+  addOpen = false,
   menu = null,
 }: {
   meals: MealRow[];
@@ -57,6 +58,8 @@ export function MealLibraryView({
   editing?: string | null;
   /** Duplicate: Add a meal opened, filled in from this meal (?copy=). */
   copy?: string | null;
+  /** [NFR-17] Add a meal opened from Home's New meal (?add=1, WP-129). */
+  addOpen?: boolean;
   /** The dev page's picture of a meal's ⋯ open: its id. */
   menu?: string | null;
 }) {
@@ -85,7 +88,7 @@ export function MealLibraryView({
         title="Add a meal"
         headingId="add-meal-heading"
         button={{ label: 'Add a meal', icon: 'plus' }}
-        open={meals.length === 0 || Boolean(original)}
+        open={meals.length === 0 || Boolean(original) || addOpen}
       >
         {original ? (
           <Banner kind="info">

@@ -84,7 +84,7 @@ export function GroceriesQuick({
   const lastBrand = brandOf(s?.brandId, data.brands);
 
   return (
-    <li className="fw-quick__card fw-quick__card--wide" aria-labelledby="groceries-quick-heading">
+    <li className="fw-quick__card" aria-labelledby="groceries-quick-heading">
       <span className="fw-quick__icon">
         <Icon name="shopping-cart" size={24} />
       </span>

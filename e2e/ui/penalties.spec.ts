@@ -144,7 +144,14 @@ test.describe('the admin app', () => {
     await open(page, '/dev/home');
     await expect(page.getByRole('form', { name: 'Give a penalty' })).toHaveCount(0);
     await open(page, '/dev/home?penalties=1');
-    const form = page.getByRole('form', { name: 'Give a penalty' });
+    // [NFR-17] In Give a penalty's sheet (WP-129).
+    await page
+      .getByRole('list', { name: 'Quick actions' })
+      .getByRole('button', { name: 'Give a penalty' })
+      .click();
+    const form = page.getByRole('dialog', { name: 'Give a penalty' }).getByRole('form', {
+      name: 'Give a penalty',
+    });
     const give = form.getByRole('button', { name: 'Give the penalty' });
     // Nobody is chosen for them: the parent picks who.
     await expect(give).toBeDisabled();

@@ -5,7 +5,7 @@ import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
 // [MEAL-12][US-709][D-98] The lunch picks one tap from Home, on the preview (WP-73). The done-when:
-// Alex taps **Pick lunches** on Home and lands on the lunch week, this week Monday to Friday and the
+// Alex taps **School lunches** on Home (a tile since WP-129) and lands on the lunch week, this week Monday to Friday and the
 // coming week on Saturday and Sunday (by the household's today, read once from the database), on the
 // child they chose last. The server's clock can't be set from a test, so the week for each day of the
 // week is proved by the unit tests on lunchWeekToOpen() (D-113); this spec checks the day it runs on,
@@ -21,7 +21,7 @@ function report(line: string) {
   if (process.env.E2E_REPORT) appendFileSync(process.env.E2E_REPORT, `${line}\n`);
 }
 
-test('[MEAL-12][US-709][NFR-14-f] done-when: Pick lunches on Home opens the lunch week to pick, on the child chosen last', async ({
+test('[MEAL-12][US-709][NFR-14-f] done-when: School lunches on Home opens the lunch week to pick, on the child chosen last', async ({
   browser,
 }) => {
   // Signing in on a cold preview can take most of 30 s, as in lunch-week.spec.ts.
@@ -35,12 +35,13 @@ test('[MEAL-12][US-709][NFR-14-f] done-when: Pick lunches on Home opens the lunc
     await signIn(page, 'Alex');
     const pick = async () => {
       await page.goto('/admin');
-      const card = page
-        .getByRole('list', { name: 'More quick actions' })
-        .getByRole('listitem')
-        .filter({ hasText: 'School lunches' });
-      await expect(card).toContainText(weekend ? 'Next week:' : 'This week:');
-      await card.getByRole('link', { name: 'Pick lunches' }).click();
+      // [NFR-17] The School lunches tile (WP-129): "Next week · " first at the weekend.
+      const tile = page
+        .getByRole('list', { name: 'Quick actions' })
+        .getByRole('link', { name: /^School lunches/ });
+      if (weekend) await expect(tile).toContainText('Next week ·');
+      else await expect(tile).not.toContainText('Next week');
+      await tile.click();
       await expect(page).toHaveURL(new RegExp(`/admin/meals\\?week=${monday}#lunch$`));
     };
     const whose = page.getByRole('group', { name: 'Whose lunches' });
@@ -70,7 +71,7 @@ test('[MEAL-12][US-709][NFR-14-f] done-when: Pick lunches on Home opens the lunc
       await pick();
       await expect(page.getByRole('list', { name: 'Maya’s lunch week' })).toBeVisible();
     });
-    report(`MEAL-12 Pick lunches on ${weekend ? 'a weekend' : 'a weekday'}: week of ${monday}`);
+    report(`MEAL-12 School lunches on ${weekend ? 'a weekend' : 'a weekday'}: week of ${monday}`);
   } finally {
     await page.close();
   }

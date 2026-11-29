@@ -17,6 +17,7 @@ export default async function MealLibraryPage({
     edit?: string;
     copy?: string;
     notCopied?: string;
+    add?: string;
   }>;
 }) {
   const db = await serverClient();
@@ -44,6 +45,8 @@ export default async function MealLibraryPage({
       householdId={household.id}
       editing={p.edit ?? null}
       copy={p.copy ?? null}
+      // [NFR-17] Home's New meal opens Add a meal (WP-129).
+      addOpen={p.add === '1'}
     />
   );
 }

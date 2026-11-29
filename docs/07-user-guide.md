@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.58: Home's quick actions as tiles (WP-129, D-162): **Groceries** above **Quick actions**; **Give a penalty**, **Add a meal** and **School today** open a sheet; **School lunches** and **School menu** are tiles; **Set up school** with no school year; **Refresh school menu** is gone from Home (A2).
 > v0.57: Not this week and For later (WP-127, D-160): an item's **⋯** and **Select** have **Not this week**; **For later** on **Groceries** with **Add back** and **Clear** (A17).
 > v0.56: Penalties paid back through a goal (WP-122, D-158): a rule's **Paid back by**, paused while nothing is owed, a win undone taken back, and where it shows: Settings, a child's **Penalties**, the board's goal card and **Owes** card, the register's **Penalty payback**.
 > v0.55: Penalty rules (WP-121, D-157): Settings' **Penalty rules**, the rule form, what never adds, Mark done on time taking a miss back, **Record paid** on a rule, and a rule's misses on the board's **Owes** card and in the register (A6).
@@ -213,22 +214,29 @@ The board shows the family's day at once. From then on it keeps itself signed in
 
 **Home** is the first page you see. It shows what needs you, then the things you do most, a tap away.
 
-![Home on a laptop: Needs you lists 2 check-offs wait for you (Review), 1 reward request waits for you (Decide), and School can't sync (Calendars); Heads-up says Den hasn't been seen for 3 days (Boards) and No school menu for next week yet (School menus). Below, Quick actions: Add a chore, Add a task, Add a reward and Add a goal, then Groceries two columns wide (8 on the list, the add field, Open the list, This week's meals), Add a meal (Plan a meal, New in the library), School lunches (This week: Maya has 1 day to pick; Leo is all set. Pick lunches), School today (No school today, Add a day off) and School menu (Refresh school menu).](guide/img/admin-home-laptop.jpg "Home, on a laptop")
+![Home on a laptop: Needs you lists 2 check-offs wait for you (Review), 1 reward request waits for you (Decide), and School can't sync (Calendars); Heads-up says Den hasn't been seen for 3 days (Boards) and No school menu for next week yet (School menus). Then Groceries across the page (8 on the list, 3 running low, the add field, Open the list, This week's meals). Below, Quick actions as tiles, four to a row: Add a chore, Add a task, Add a meal, School today (A school day), School lunches (Maya: 1 day to pick), School menu, Add a reward and Add a goal.](guide/img/admin-home-laptop.jpg "Home, on a laptop")
 
 - **Needs you** lists what needs you now, each with a button to where you deal with it: check-offs and reward requests waiting for you, a calendar that can't sync, a school menu that can't be read, and a background job that needs a look.
 - **Heads-up** lists what to know soon: no school menu for next week yet, no school year set up (or this one ending within two weeks), weather that hasn't updated, an invite about to run out, and a board that hasn't been seen for a day (switched off, or off the Wi-Fi; a board asleep overnight doesn't count).
 - An alert stays while its cause lasts and goes once you've dealt with it. There's nothing to dismiss. With nothing to look at, Home says "Nothing needs you right now."
 
-**Quick actions:**
+**Groceries**, under what needs you, says how many things are on the list, and adds one without leaving Home: see [Add from Home](#add-from-home).
+
+**Quick actions** are tiles, two to a row on a phone and four on a laptop. Tap one, or move to it with Tab and press Enter:
 
 - **Add a chore**, **Add a task**, **Add a reward** and **Add a goal** open the page that adds one.
-- **Groceries** says how many things are on the list, and adds one without leaving Home: see [Add from Home](#add-from-home).
-- **Add a meal**: **Plan a meal** puts a meal on a day of the week; **New in the library** adds a meal you make again.
-- **School lunches** says whose days still need a lunch choice ("This week: Maya has 1 day to pick; Leo is all set."). **Pick lunches** opens **School lunch** on **Meals** in one tap: this week from Monday to Friday, next week on Saturday and Sunday, on the child you chose last on this phone or computer. Tap another child's face there to switch. It shows when a child has school lunch.
-- **School today**: **No school today** makes today a snow day in one tap. Today's school-day items (like homework) go at once; anything already checked off stays; the board shows a day off school. **Undo** makes it a school day again. **Add a day off** (a fold) adds a day off or a break on another date, without leaving Home.
-- **Refresh school menu** reads your school menu feeds now, rather than waiting for the morning.
+- **Give a penalty** (while penalties are on) opens the penalty form over Home: see [Give a penalty](#penalties).
+- **Add a meal** asks which: **Plan this week** opens **Add to the plan** on **Meals** to put a meal on a day; **New meal** opens **Add a meal** in the **Meal library** for a meal you make again.
+- **School today** says what today is ("A school day", "No school: Snow day", "No school: the weekend"). Tap it for **No school today**, which makes today a snow day: today's school-day items (like homework) go at once, anything already checked off stays, and the board shows a day off school. On today's snow day it offers **Undo**, which makes it a school day again. **Add a day off** (a fold) adds a day off or a break on another date, without leaving Home.
+- **School lunches** says whose days still need a lunch choice ("Maya: 1 day to pick", or "All set"; "Next week · …" at the weekend). It opens **School lunch** on **Meals**: this week from Monday to Friday, next week on Saturday and Sunday, on the child you chose last on this phone or computer. Tap another child's face there to switch. It shows when a child has school lunch.
+- **School menu** opens **School menus**, where each feed has **Fetch now**.
+- With no school year set up, **Set up school** stands in for the three school tiles and opens **School**.
 
-![Home on a phone in Evening, on a quiet day: Nothing needs you right now; the four add tiles two by two; Groceries with 8 on the list; Add a meal; School lunches with Pick lunches; School today says No school today: Snow day with Undo.](guide/img/admin-home-phone.jpg "Home on a phone, on a snow day")
+A tile that opens something over Home (**Give a penalty**, **Add a meal**, **School today**) comes up from the bottom on a phone and in the middle on a laptop. Close it with **×**, by tapping outside it, or with Escape. While it is open, Tab stays inside it.
+
+![Add a meal on a phone: Plan this week (Put a meal on a day of the week) and New meal (Add one to the meal library), each with its icon.](guide/img/admin-home-meal-phone.jpg "Add a meal, on Home")
+
+![Home on a phone in Evening, on a quiet day: Nothing needs you right now; Groceries with 8 on the list; then the tiles two by two, School today saying No school: Snow day.](guide/img/admin-home-phone.jpg "Home on a phone, on a snow day")
 
 #### Check the day on Today
 
@@ -685,7 +693,7 @@ Turn them on: in **Settings**, choose **Penalties**, then the switch beside **Pe
 
 **Penalty reasons.** What you pick from: each has a name, an amount, and **Points** or **Money**. Under **Add a reason**, type the name, the amount (points, or dollars such as 1.50) and choose **Add**. **Remove** takes a reason off the list; penalties already given with it keep it.
 
-**Give a penalty.** On **Home**, **Give a penalty** sits under the four tiles while penalties are on (a child's page has it under **Penalties** too):
+**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's page has it under **Penalties** too). After **Give the penalty**, Home says "Penalty given. It shows on the board with its reason."
 
 1. Choose **Who** (only those who earn rewards).
 2. Choose the **Reason**. Its amount fills in; change it for this one if you need to.
@@ -1288,7 +1296,7 @@ The list, Home and the board show the brand after the name: "Milk · Kirkland ×
 #### Add from Home
 <!-- covers: US-721 -->
 
-The **Groceries** card, first among Home's quick actions, says how many things are on the list ("8 on the list", or "Nothing on the list") and has the same field as **Groceries**.
+The **Groceries** card, on Home above the quick actions, says how many things are on the list ("8 on the list", or "Nothing on the list") and has the same field as **Groceries**.
 
 1. Type what to get: "2 lb ground beef".
 2. One line under the field says where it goes: its category, then its store and why ("Meat & Seafood · Kroger, where it went last time", "Pantry · Costco, your preferred store"). Something already on the list says so and what adding makes: "Onions ×3 are on the list already. Adding makes ×4."
@@ -1442,9 +1450,10 @@ The admin app is for parents, on a phone or a laptop. On a laptop its menu is do
 | The household | Its name and today's date. |
 | **Needs you** | Check-offs and reward requests waiting for you, calendars that can't sync, school menus that can't be read and background jobs that need a look, each with a button to where you deal with it (**Review**, **Decide**, **Calendars**, **School menus**, **Health**). "Nothing needs you right now." when there's none. |
 | **Heads-up** | No school menu for next week, no school year (or one ending within two weeks), weather that hasn't updated, an invite about to run out. Shown only when there is one. |
-| **Quick actions** | **Add a chore**, **Add a task**, **Add a reward**, **Add a goal**. **Groceries**, first among the cards (two columns wide on a laptop): "8 on the list" or "Nothing on the list"; the add field and **Add**; one line saying where it goes, or that it is on the list already and what adding makes; after **Add**, "Added … to …" with **Change**; **Open the list**, **This week's meals**. **Add a meal**: **Plan a meal**, **New in the library**. **School lunches**: whose days still need a choice this week (next week at the weekend), and **Pick lunches**, which opens the lunch week on the child chosen last. **School today**: **No school today** (then "No school today: Snow day" and **Undo**), or "No school today: the weekend" or the day off's name; **Add a day off**, a fold, opens **Name**, **Kind**, **From**, **To (optional)** and **Add day off**. **School menu**: **Refresh school menu**, or **Set up school menus** when there's no feed. |
+| **Groceries** | Across the page, above **Quick actions**: "8 on the list" or "Nothing on the list"; "3 running low · Review"; the add field and **Add**; one line saying where it goes, or that it is on the list already and what adding makes; after **Add**, "Added … to …" with **Change**; **Open the list**, **This week's meals**. |
+| **Quick actions** | Tiles: **Add a chore**, **Add a task**, **Give a penalty** (while penalties are on; opens the form), **Add a meal** (opens **Plan this week** and **New meal**), **School today** ("A school day", "No school: Snow day", "No school: the weekend" or "No school year today"; opens **No school today**, or **Undo** on today's snow day, and **Add a day off**, a fold with **Name**, **Kind**, **From**, **To (optional)** and **Add day off**), **School lunches** (who still has days to pick, or "All set"; opens the lunch week on the child chosen last), **School menu** (opens **School menus**), **Add a reward**, **Add a goal**. With no school year, **Set up school** instead of the three school tiles. A tile's form or choice closes with **×**, a tap outside it or Escape. |
 
-Messages: "Added Ground beef 2 lb to Meat & Seafood.", "No school today. Today's chores follow a day off school.", "Today is a school day again.", "Day off saved.", "School menus fetched.", "A school menu couldn't be fetched. School menus says why."
+Messages: "Added Ground beef 2 lb to Meat & Seafood.", "No school today. Today's chores follow a day off school.", "Today is a school day again.", "Day off saved.", "Penalty given. It shows on the board with its reason."
 
 #### B1.2 Today
 <!-- covers: US-306 US-307 US-309 -->

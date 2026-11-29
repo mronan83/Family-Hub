@@ -62,6 +62,8 @@ export interface MealsViewProps {
   }[];
   /** A day and slot to add to, from an "Add" link. */
   addAt: { day: string; slot: Slot } | null;
+  /** [NFR-17] Open Add to the plan with no day chosen: Home's Plan this week (WP-129). */
+  addOpen?: boolean;
   /** [MEAL-15] The entry opened for editing, from Change's "Edit" (WP-76). */
   editId?: string | null;
   /** [MEAL-14] A day to show opened, the one just added to or changed (WP-75). */
@@ -100,6 +102,7 @@ export function MealsView({
   meals,
   members,
   addAt,
+  addOpen = false,
   editId = null,
   openDay = null,
   newId,
@@ -330,7 +333,7 @@ export function MealsView({
         id="add"
         title="Add to the plan"
         headingId="add-heading"
-        open={addAt !== null}
+        open={addAt !== null || addOpen}
         button={{ label: 'Add a meal', icon: 'plus' }}
       >
         <EntryForm

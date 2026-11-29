@@ -63,6 +63,8 @@ export default defineConfig({
         'grocery-staples.spec.ts',
         'grocery-for-later.spec.ts',
         'on-time.spec.ts',
+        // [NFR-17] Home's sheets in WebKit (WP-129).
+        'home.spec.ts',
       ],
     },
     // [NFR-16][D-132] Safari on a Mac (WP-96): the screens WP-96 changes again in desktop WebKit at
@@ -94,6 +96,8 @@ export default defineConfig({
         'grocery-for-later.spec.ts',
         'prefetch.spec.ts',
         'on-time.spec.ts',
+        // [NFR-17] Home's sheets in WebKit (WP-129).
+        'home.spec.ts',
       ],
     },
   ],
