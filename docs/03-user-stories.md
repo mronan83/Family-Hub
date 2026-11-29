@@ -1,6 +1,8 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.79: US-724 as built (WP-127, MEAL-31, D-160): Not this week in an item's ⋯ and in Select, For later with Add back and Clear, never on the board.
+> v0.8.78: US-724 added at the owner's request (WP-127, MEAL-31, D-160): an item not needed this week goes to For later, to add back another week.
 > v0.8.77: US-1113 as built (WP-122, PTS-11, D-158): a rule's **Paid back by** a goal, its words on the board's goal card and **Owes** card, Settings and a child's page, and a family goal's win paying back each of the rule's people.
 > v0.8.76: US-1114 as built (WP-123, PTS-12, D-155): the board's points list shows the reason for points a parent took away, entries posted before included; the Take away points form says so.
 > v0.8.75: US-1114 added at the owner's request (WP-123, PTS-12, D-155): the board shows the reason for points a parent took away.
@@ -912,6 +914,14 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given Sam picked their face a minute ago, when they tap the next thing, then their face is still picked, so it is two taps a thing.
 - Given Sam taps **Take it off the list**, when the Undo bar shows, then Undo within 10 seconds puts it back as it was.
 - Given Leo picks his face on Milk, which Alex added, when he looks at the sheet, then **Take it off the list** is greyed with "Only a grown-up can take this off." and **Got it** still works; on Apples, which only Leo asked for, both work.
+
+### US-724 — Not this week, but later
+**As a** parent **I want** to take something off this week's grocery list without ticking it off or deleting it **so that** I can put it back on with one tap another week, and what we really buy isn't muddled with it (added at the owner's request).
+**Priority:** Should · **Phase:** P3 · **Reqs:** MEAL-31
+- Given Coconut water · Vita Coco ×2 at Costco is on the list by mistake, when I choose its **⋯** → **Not this week**, then it leaves the list and shows under **For later**, with its amount, store, brand and why it was on the list.
+- Given Coconut water is under **For later**, when I choose **Add back** the next week, then it is on the list again as it was.
+- Given something is under **For later**, when weeks go by, then it stays there and never comes back onto the list by itself, until I add it back or clear it.
+- Given I park Butter, when FamilyWise works out what's running low, then it learns nothing from it: it was not bought.
 
 ---
 

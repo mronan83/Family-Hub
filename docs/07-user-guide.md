@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.57: Not this week and For later (WP-127, D-160): an item's **⋯** and **Select** have **Not this week**; **For later** on **Groceries** with **Add back** and **Clear** (A17).
 > v0.56: Penalties paid back through a goal (WP-122, D-158): a rule's **Paid back by**, paused while nothing is owed, a win undone taken back, and where it shows: Settings, a child's **Penalties**, the board's goal card and **Owes** card, the register's **Penalty payback**.
 > v0.55: Penalty rules (WP-121, D-157): Settings' **Penalty rules**, the rule form, what never adds, Mark done on time taking a miss back, **Record paid** on a rule, and a rule's misses on the board's **Owes** card and in the register (A6).
 > v0.54: Penalties (WP-120, D-154, D-156): Settings' **Penalties**, the reasons, **Give a penalty** on Home and a child's page, a child's **Penalties** (Record paid, Take back), the board's **Owes** card, and **Penalty** in the register (A6).
@@ -1330,7 +1331,7 @@ FamilyWise learns how often you buy each thing from what's ticked as got, on **G
 
 #### Staples
 
-**Staples**, folded under **Got recently**, shows what FamilyWise has learned: each thing, how often you buy it, and where it stands ("On the list", "Running low", "Due Oct 29"). **Still learning** names what doesn't have 4 buys yet, or has no steady gap. **Don't suggest** stops one being suggested; it moves to **Not suggested**, where **Suggest again** brings it back.
+**Staples**, folded under **Got recently**, shows what FamilyWise has learned: each thing, how often you buy it, and where it stands ("On the list", "For later", "Running low", "Due Oct 29"). **Still learning** names what doesn't have 4 buys yet, or has no steady gap. **Don't suggest** stops one being suggested; it moves to **Not suggested**, where **Suggest again** brings it back.
 
 ![Staples open on a laptop: 8 learned A to Z, each with how often and where it stands, and Don't suggest; Still learning, and Birthday candles under Not suggested with Suggest again.](guide/img/admin-groceries-staples-laptop.jpg "Staples")
 
@@ -1339,14 +1340,33 @@ FamilyWise learns how often you buy each thing from what's ticked as got, on **G
 - **By category**, in your order, then A to Z. Each thing has its amount, its store, and why it's on the list: a meal ("Tacos, Tue"), a child's ask, or who added it.
 - **The store chips** over it show one store's things (still by category), or **Any store** for things with no store.
 - **The box** gets it: it leaves the list at once and goes under **Got recently** for a week, where **Untick** puts it back.
-- **⋯** says why it's on the list (each meal and amount), and holds **Edit** (its name and amount), **Move to…** (another category, or a new one), **Store…**, **Select several** and **Remove** (off the list, not counted as bought).
-- **Select** turns the boxes into selection: tick several, then **Move to…**, **Store…** or **Remove** acts on them all at once. **Done** goes back.
+- **⋯** says why it's on the list (each meal and amount), and holds **Edit** (its name and amount), **Move to…** (another category, or a new one), **Store…**, **Select several**, **Not this week** (to [For later](#not-this-week-and-for-later)) and **Remove** (off the list for good, not counted as bought).
+- **Select** turns the boxes into selection: tick several, then **Move to…**, **Store…**, **Not this week** or **Remove** acts on them all at once. **Done** goes back.
 
 Each move teaches FamilyWise your words, so the next time it suggests the right category.
 
 ![Groceries on a phone: On the list with Select and the store chips All 19, Costco 3, Kroger 3, Aldi 3, Walmart 1 and Any store 9, then Produce with Apples ×6 (Leo asked), Avocados ×2 at Aldi, Lettuce for Tacos, Tue, Onions ×3 for Tacos and Chili.](guide/img/admin-groceries-phone.jpg "The grocery list, on a phone")
 
 ![Select on a phone: Apples, Avocados and Bananas ticked, 3 selected, and Move 3 items to open with each category and New category….](guide/img/admin-groceries-select-phone.jpg "Moving several at once")
+
+#### Not this week and For later
+<!-- covers: US-724 -->
+
+Something on the list you don't need this week, but will another week? Don't tick it (that would count as a buy) and don't remove it: put it under **For later**.
+
+1. Choose its **⋯**, then **Not this week**. Or **Select** several, then **Not this week**.
+2. It leaves the list and goes under **For later**, between the list and **Got recently**, with its amount, store, brand and why it was on the list, and when and by whom ("Since Oct 11 · Alex"). The line at the top says so, with **Undo**.
+3. Another week, choose **Add back**: it's on the list again as it was. **Clear**, in its **⋯**, takes it out for good (with **Undo** for 10 minutes).
+
+- It stays under **For later** until you add it back or clear it. It never comes back onto the list by itself.
+- None of it counts as bought, so [Running low?](#running-low) and **Staples** learn nothing from it. A staple under **For later** isn't suggested; **Staples** says "For later".
+- Adding the same thing again, from **Groceries**, Home, the week's meals, **Running low?** or a child's ask, brings the parked one back (it says "Under For later" as you type), so it's never in both places.
+- Something a meal put on the list keeps its meal; if the meal comes off the plan meanwhile, it stays under **For later** ("Tacos, Oct 6 · off the plan") and comes back as yours. A child's ask keeps "Leo asked", and their card on the board still says "On the list" that day.
+- The board doesn't show **For later**, and has no **Not this week**: **Take it off the list** there is still a plain removal.
+
+![Peanut butter's ⋯ on a phone: Why it's on the list, Added by Sam; then Edit, Move to…, Store…, Brand…, Select several, Not this week (For later) and Remove Peanut butter.](guide/img/admin-groceries-park-phone.jpg "Not this week, in an item's ⋯")
+
+![For later open on a phone: Coconut water ×2 at Costco, since Oct 11 by Alex; Taco shells ×2 at Kroger, Tacos, Oct 6 off the plan, since Oct 4 by Sam; Fruit snacks, Leo asked; each with Add back and ⋯.](guide/img/admin-groceries-later-phone.jpg "For later")
 
 #### Your categories and stores
 
@@ -1659,14 +1679,15 @@ In **Settings**, the first tile. It says the day the week starts on and how chec
 | **Invite an admin** | Folded to its **Invite** button, with how many invites wait and when the first runs out. **Their email**, **Create invite link**, then **Copy link** or **Share**. **Waiting to join** lists open invites with when they expire, and **Cancel invite**. |
 
 #### B1.17 Groceries
-<!-- covers: US-714 US-718 US-719 US-721 US-717 -->
+<!-- covers: US-714 US-718 US-719 US-721 US-717 US-724 -->
 
 | Part | What it shows or does |
 |---|---|
 | **Groceries** | How many to get; "FamilyWise's own list. Apple Reminders sync is off."; the add field and **Add**, open at the top. Typing shows **Goes in** and **Store** chips (**Other…**, **More…**; the preferred store picked for something new, "Costco is your preferred store.") and, for something that may be on the list already, **Also on the list** with **Make it one**. |
-| **On the list** | Its count; **Select** (or **Done**); the store chips (**All**, each store with things, **Any store**); then each category with its count and **+**, its things A to Z: the box (**Got** it), the name and amount, the store and why; **⋯** (**Why it's on the list**, **Edit**, **Move to…**, **Store…**, **Select several**, **Remove**). **Nothing on the list right now.** when empty. |
-| Select | **N selected**; **Move to…** (each category and **New category…**), **Store…** (**Any store** and each store), **Remove** (asks first: **Remove** N **items** or **Keep them**). |
+| **On the list** | Its count; **Select** (or **Done**); the store chips (**All**, each store with things, **Any store**); then each category with its count and **+**, its things A to Z: the box (**Got** it), the name and amount, the store and why; **⋯** (**Why it's on the list**, **Edit**, **Move to…**, **Store…**, **Select several**, **Not this week**, **Remove**). **Nothing on the list right now.** when empty. |
+| Select | **N selected**; **Move to…** (each category and **New category…**), **Store…** (**Any store** and each store), **Not this week** (all of them under **For later**), **Remove** (asks first: **Remove** N **items** or **Keep them**). |
 | **Asked for** | The children's asks waiting, with **N waiting**; each with who asked, at which board and when, **Add it** and **Not this time**; **Add all** when two or more wait; then **Wait for a grown-up's OK**, a switch for each child. Folded to **None waiting** when nothing waits. |
+| **For later** | Between the list and **Got recently**. Folded to the newest things parked and how many more; opened, each with its amount, store, why, and since when and by whom, **Add back**, and **⋯** (why it was on the list, **Clear**). After **Not this week** or **Clear**, the line at the top has **Undo**. |
 | **Got recently** | Folded to the last thing got and how many more this week; opened, each with when and by whom (at which board, when it was ticked there), and **Untick**. |
 | **Categories and stores** | Folded to how many; opened, **Categories** in order with how many on the list, the arrows and **⋯** (**Rename**, **Remove**; with things in it, it asks first), **Other** always last; a new one's name and **Add**; **New items go to** (**Any store** or a store) with "A new item gets this store. One you've had before keeps the store it had last time."; **Stores** with how many on the list, **Preferred** on the chosen one, and **⋯** (**Rename**, **Move up**, **Move down**, **Remove**); a new one's name and **Add**. |
 

@@ -6486,6 +6486,16 @@ textarea.fw-groc__addinput {
 .fw-groc__place {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+/* [MEAL-31] For later (WP-127): the thing, Add back and its ⋯ (Clear). */
+.fw-groc__row--later {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.fw-groc__laterhelp {
+  margin: 0 0 var(--s-2);
+}
+.fw-groc__inline {
+  display: contents;
+}
 .fw-groc__place {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }

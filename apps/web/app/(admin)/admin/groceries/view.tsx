@@ -6,7 +6,10 @@ import { brandOf, brandUse, mergeTarget, withBrand } from '@/lib/grocery-brands'
 import {
   categoryOrder,
   type GroceryItem,
+  forLater,
+  forLaterSummary,
   gotRecently,
+  parkedLine,
   itemAmount,
   type Person,
   sections,
@@ -28,6 +31,10 @@ import {
   removePlace,
   setGroceriesStore,
   tickGrocery,
+  clearGroceries,
+  parkGroceries,
+  unclearGroceries,
+  unparkGroceries,
 } from './actions';
 import { AddForm } from './add-form';
 import { BrandForm, EditForm, PlaceForm, PreferredStoreForm } from './forms';
@@ -123,7 +130,8 @@ function whyDetail(item: GroceryItem, people: readonly Person[]): string[] {
     people.find((p) => p.userId !== null && p.userId === r.byUser)?.name ?? 'an admin';
   const lines = item.reasons.map((r) => {
     const amount = r.amount ? `: ${r.amount}` : '';
-    if (r.kind === 'meal') return `${r.label ?? 'A meal'}${amount}`;
+    if (r.kind === 'meal')
+      return `${r.label ?? 'A meal'}${item.status === 'later' && r.mealPlanEntryId === null ? ' (off the plan)' : ''}${amount}`;
     if (r.kind === 'ask')
       return `${people.find((p) => p.id === r.memberId)?.name ?? 'A child'} asked${amount}`;
     if (r.kind === 'staple') return `A staple${amount}`;
@@ -136,6 +144,63 @@ function whyDetail(item: GroceryItem, people: readonly Person[]): string[] {
   }
   if (item.amount) lines.push(`Changed to ${item.amount}`);
   return lines;
+}
+
+/**
+ * [MEAL-31] What Not this week, Add back and Clear just did (WP-127, D-160), with an Undo for
+ * Not this week (Add back) and for Clear (back under For later, within 10 minutes).
+ */
+function ForLaterNotice({
+  did,
+  n,
+  ids,
+  items,
+  brands,
+  store,
+  name,
+}: {
+  did: 'parked' | 'cleared' | 'back' | 'uncleared';
+  n: number;
+  ids: readonly string[];
+  items: readonly GroceryItem[];
+  brands: GroceriesData['brands'];
+  store: StoreFilter;
+  name?: string;
+}) {
+  const one = n === 1 ? items.find((i) => i.id === ids[0]) : undefined;
+  // A thing cleared is gone from the page: its name came back in the address.
+  const what = one
+    ? withBrand(one.name, brandOf(one.brandId, brands))
+    : n === 1
+      ? (name ?? '1 item')
+      : `${n} items`;
+  const is = n === 1 ? 'is' : 'are';
+  const text =
+    did === 'parked'
+      ? `${what} ${is} under For later. ${n === 1 ? 'It' : 'They'} won’t count as bought.`
+      : did === 'cleared'
+        ? `Cleared ${what} from For later. Not counted as bought.`
+        : did === 'back'
+          ? `${what} ${is} back on the list.`
+          : `${what} ${is} under For later again.`;
+  const undo = did === 'parked' ? unparkGroceries : did === 'cleared' ? unclearGroceries : null;
+  if (!undo || ids.length === 0) return <Banner kind="info">{text}</Banner>;
+  return (
+    <Banner kind="info">
+      <span className="fw-groc__undo">
+        {text}
+        <form action={undo}>
+          {ids.map((id) => (
+            <input key={id} type="hidden" name="ids" value={id} />
+          ))}
+          <input type="hidden" name="store" value={store} />
+          <Button type="submit" variant="ghost" icon="undo" aria-label={`Undo: ${text}`}>
+            Undo
+          </Button>
+        </form>
+      </span>
+    </Banner>
+  );
 }
 
 /**
@@ -167,6 +232,11 @@ export function GroceriesView({
   const chips = storeChips(items, stores);
   const list = sections(items, categories, store);
   const got = gotRecently(items, now);
+  // [MEAL-31] For later (WP-127): off this week's list, not bought.
+  const later = forLater(items);
+  const laterSum = forLaterSummary(later);
+  const justIds = (query.id ?? '').split(',').filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  const forLaterDid = /^(parked|cleared|back|uncleared)-(\d+)$/.exec(query.did ?? '');
   const ordered = categoryOrder(categories);
   const selecting = query.select === '1';
   const notice = noticeOf(query.did, query.name ?? 'It');
@@ -202,6 +272,7 @@ export function GroceriesView({
     today,
     new Set(open.map((i) => itemKey(i.name))),
     new Set((data.asks ?? []).map((a) => itemKey(a.name))),
+    new Set(later.map((i) => itemKey(i.name))),
   );
   const suggestCtx = {
     categories,
@@ -245,6 +316,16 @@ export function GroceriesView({
             </form>
           </span>
         </Banner>
+      ) : forLaterDid ? (
+        <ForLaterNotice
+          did={forLaterDid[1] as 'parked' | 'cleared' | 'back' | 'uncleared'}
+          n={Number(forLaterDid[2])}
+          ids={justIds}
+          items={items}
+          brands={brands}
+          store={store}
+          name={query.name}
+        />
       ) : notNow ? (
         <Banner kind="info">{notNow}</Banner>
       ) : notice ? (
@@ -278,6 +359,7 @@ export function GroceriesView({
           storeFilter={store}
           initial={dev?.typed}
           initialBrand={dev?.brand}
+          later={later}
         />
       </section>
 
@@ -423,6 +505,14 @@ export function GroceriesView({
                         <Icon name="select-multiple" size={20} />
                         Select several
                       </Link>
+                      <form action={parkGroceries}>
+                        {hidden(item.id)}
+                        <button type="submit" className="fw-groc__mi">
+                          <Icon name="clock" size={20} />
+                          <span className="fw-groc__grow">Not this week</span>
+                          <span className="fw-muted">For later</span>
+                        </button>
+                      </form>
                       <form action={removeGroceries}>
                         {hidden(item.id)}
                         <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
@@ -513,6 +603,86 @@ export function GroceriesView({
           ))
         )}
       </section>
+
+      <Fold
+        id="later"
+        title={
+          <>
+            For later
+            {later.length > 0 ? (
+              <>
+                {' '}
+                <span className="fw-groc__count">{later.length}</span>
+              </>
+            ) : null}
+          </>
+        }
+        headingId="later-heading"
+        open={query.open === 'later'}
+        summary={
+          laterSum
+            ? [
+                <span key="s">
+                  <b>{laterSum.first}</b>
+                  {laterSum.rest} · not on this week’s list
+                </span>,
+              ]
+            : [<span key="s">Nothing for later</span>]
+        }
+      >
+        {later.length === 0 ? (
+          <p className="fw-muted">
+            Nothing for later. An item’s ⋯ has <b>Not this week</b>: it comes here instead of being
+            removed, ready to add back.
+          </p>
+        ) : (
+          <>
+            <p className="fw-muted fw-groc__laterhelp">
+              Off this week’s list, not bought. <b>Add back</b> puts it on the list as it was.
+            </p>
+            <ul className="fw-groc__rows" aria-label="For later">
+              {later.map((item) => (
+                <li
+                  key={item.id}
+                  id={`item-${item.id}`}
+                  className="fw-groc__row fw-groc__row--later"
+                >
+                  <ItemWords item={item} stores={stores} brands={brands} people={people}>
+                    <span className="fw-groc__l2">{parkedLine(item, people, timezone, now)}</span>
+                  </ItemWords>
+                  <form action={unparkGroceries}>
+                    {hidden(item.id)}
+                    <Button
+                      type="submit"
+                      variant="secondary"
+                      icon="plus"
+                      aria-label={`Add back ${item.name}`}
+                    >
+                      Add back
+                    </Button>
+                  </form>
+                  <MoreMenu label={`More for ${item.name}`}>
+                    <div className="fw-groc__mh">
+                      <b>Why it was on the list</b>
+                      {whyDetail(item, people).map((l, i) => (
+                        <span key={i}>{l}</span>
+                      ))}
+                    </div>
+                    <form action={clearGroceries}>
+                      {hidden(item.id)}
+                      <input type="hidden" name="name" value={item.name} />
+                      <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
+                        <Icon name="close" size={20} />
+                        Clear {item.name}
+                      </button>
+                    </form>
+                  </MoreMenu>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Fold>
 
       <Fold
         id="got"

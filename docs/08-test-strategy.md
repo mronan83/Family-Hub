@@ -284,16 +284,16 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3499** tests: Unit 1066 · DB 1895 · UI 390 · E2E 148. 2975 name at least one ID; 524 name none.
+**3539** tests: Unit 1074 · DB 1920 · UI 396 · E2E 149. 3015 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
-| Requirements built (a Done item builds them) | 142 of 156 |
+| Requirements built (a Done item builds them) | 143 of 157 |
 | Built requirements with no test | 0 |
-| Stories built | 125 of 138 |
+| Stories built | 126 of 139 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 387 (with a test: 387) |
+| Test cases | 396 (with a test: 396) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -312,14 +312,14 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 43 | 1 | 4 | 58 |
-| Meals and lunch | 141 | 182 | 90 | 20 | 433 |
+| Meals and lunch | 149 | 207 | 96 | 21 | 473 |
 | School menu | 30 | 14 | 8 | 3 | 55 |
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 68 | 110 | 14 | 13 | 205 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
 | Platform | 207 | 167 | 62 | 18 | 454 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1066** | **1895** | **390** | **148** | **3499** |
+| **Total** | **1074** | **1920** | **396** | **149** | **3539** |
 
 ### 9.3 By requirement
 
@@ -435,6 +435,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-28 | S | Covered | US-721 | WP-112 | MEAL-28-a, MEAL-28-b, MEAL-28-c, MEAL-28-d, MEAL-28-e, MEAL-28-f, MEAL-28-g | U 2 · DB 13 · UI 4 · E2E 1 |
 | MEAL-29 | S | Covered | US-722 | WP-116, WP-119 | MEAL-29-a, MEAL-29-b, MEAL-29-c, MEAL-29-d, MEAL-29-e, MEAL-29-f, MEAL-29-g, MEAL-29-h, MEAL-29-i, MEAL-29-j, MEAL-29-k, MEAL-29-l, MEAL-29-m | U 12 · DB 37 · UI 15 · E2E 1 |
 | MEAL-30 | S | Covered | US-723 | WP-107 | MEAL-30-a, MEAL-30-b, MEAL-30-c, MEAL-30-d, MEAL-30-e | U 4 · DB 14 · UI 4 · E2E 1 |
+| MEAL-31 | S | Covered | US-724 | WP-127 | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | U 8 · DB 25 · UI 6 · E2E 1 |
 | MENU-01 | M | Covered | US-801 | WP-27 | — | U 3 · DB 1 · UI 2 · E2E 1 |
 | MENU-02 | M | Covered | US-801 | WP-27 | — | U 4 · DB 2 · UI 2 · E2E 1 |
 | MENU-03 | M | Covered | US-802 | WP-27 | — | U 6 · DB 3 · UI 2 · E2E 1 |
@@ -613,6 +614,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-124 | Done | DEV-05-a, DEV-05-c, DEV-05-d, DEV-05-e, NFR-12-h | 5 of 5 | — |
 | WP-125 | Done | NFR-15-a, MEAL-27-f, NFR-12-i | 3 of 3 | U 1 |
 | WP-126 | Done | DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i | 4 of 4 | — |
+| WP-127 | Done | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | 9 of 9 | — |
 
 Test cases and the tests that prove them:
 
@@ -1005,6 +1007,15 @@ Test cases and the tests that prove them:
 | DEV-05-g | WP-126 | Realtime authorization: an active board may receive on its own topic; another household's board, a parent, another board of the household and a disconnected board may not; no client may send on a board's topic, not even the board | DB | DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] an active board may receive on its own topic`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g][NFR-04] another household's board may not join it`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] nor may a parent, even of the same household`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g][DEV-02] a disconnected board may not join even its own topic`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] a board may not join another board's topic in its household`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] no client may send on a board's topic, not even the board` |
 | DEV-05-h | WP-126 | The board joins its own private topic with its token, listens for the database's `change` event only, and reads again on each, and on joining | Unit | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-h] the board joins its own private topic with its token and reads again on each change` |
 | DEV-05-i | WP-126 | A board's read is never joined by another while the database may still be running it: one read at a time; a read still out after the board's 8 s statement timeout and 2 s is aborted before the next starts; a slow read back within that is used; at most three, never two at once | Unit | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i][CAL-05] a read still out gets no other beside it; lost at its deadline, it is aborted and made again`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i][CAL-05] a slow read is not given up while the database may still answer it`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i] the deadline is the database's 8 s statement timeout for a board, and 2 s more`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i][CAL-05] reads that never come back give up after three, one at a time` |
+| MEAL-31-a | WP-127 | Not this week (`park_groceries()`) moves open items under For later, a parent of the household only (another household's parent and a board refused), keeping the store, brand, amount and reasons, with who and when, each in the item's history; something already parked isn't parked again | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] another household's parent cannot park the family's things`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a board cannot park things`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] Not this week moves each open thing to For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a parked thing keeps its store and brand, with who parked it and when`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a parked thing keeps why it was on the list, and the amount each reason brought`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] each park is in the thing's history`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a thing already parked is not parked again` |
+| MEAL-31-b | WP-127 | Add back (`unpark_groceries()`) puts each back on the list; a meal's reason off the plan or already past comes back as the parent's own, with its amount; a meal still ahead keeps its reason; an open twin added meanwhile takes the parked one in, so the thing is on the list once | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] another household's parent cannot add the family's things back`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] Add back puts each back on the list`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] a meal's reason past or off the plan comes back as the parent's own, with its amount`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] a meal still ahead keeps its reason`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] Add back with the thing on the list already`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] the thing is on the list once: the open one took the parked one in` |
+| MEAL-31-c | WP-127 | Clear (`clear_groceries()`) takes out only what is under For later; its Undo (`unclear_groceries()`) puts it back under For later within 10 minutes, and not after | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] Clear takes only what is under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] Undo puts it back under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] it is under For later again, as it was`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] after 10 minutes Clear is for good` |
+| MEAL-31-d | WP-127 | A meal taken off the plan leaves its parked thing under For later; adding a parked thing (the one way in) brings that one back and adds to it, never a second item | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-d] a meal taken off the plan leaves its parked thing under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-d] adding a parked thing brings that one back and adds to it`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-d] the thing is on the list once, and not under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-d] it keeps its reasons and gains what was typed` |
+| MEAL-31-e | WP-127 | The board never shows what is under For later; a child's ask that was parked reads On the list on the board until the household's day ends; parking and adding back are never a buy | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-e] the board never shows what is under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-e] a child's ask that was parked still reads On the list on the board today`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-e] once the day it was parked ends, the ask is off the board`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-e] parking and adding back are never a buy` |
+| MEAL-31-f | WP-127 | Running low? doesn't suggest a staple under For later, Staples says For later, and Home's count holds it back too | Unit | Unit `apps/web/lib/grocery-later.test.ts`: `For later and staples › [MEAL-31-f] a staple under For later is not suggested, and Staples says For later`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later and staples › [MEAL-31-f] Home’s count holds a parked staple back too` |
+| MEAL-31-g | WP-127 | Groceries on the demo family, phone and laptop, Day and Evening: the ⋯'s Not this week above Remove; For later folded between the list and Got recently, and open with each thing's amount, store, why, when and who, Add back and Clear in its ⋯; after Not this week the notice with Undo; Select's Not this week; typing a parked thing; fits and contrast | UI | UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] an item's ⋯ has Not this week above Remove, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] For later folded between the list and Got recently, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] For later open: Add back, and Clear in its ⋯, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] after Not this week: the notice with Undo, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] Select has Not this week, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] typing a parked thing says adding brings it back, in ${theme}` |
+| MEAL-31-h | WP-127 | For later's words: newest first and off the list, the store chips and Got recently; the fold's summary; "For later today · Alex" or "Since Oct 11 · Alex" in the household's days (midnight UTC and DST); a meal off the plan; the add field's line for a parked thing | Unit | Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] lists what is parked, newest first, and nothing else`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] a parked thing is off the list, its store chips and Got recently`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] the fold while closed: the newest, the next, and how many more`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] when and by whom, in the household’s days`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] a meal taken off the plan while parked says so`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] typing a parked thing says adding brings that one back` |
+| MEAL-31-i | WP-127 | On a preview, as a parent: Not this week, Add back, then Not this week and Clear with its Undo, each in the database | E2E | E2E `e2e/tests/grocery-later.spec.ts`: `[MEAL-31-i][US-724] Not this week, Add back, and Clear with its Undo` |
 
 ### 9.5 By user story
 
@@ -1109,6 +1120,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-721 | MEAL-27, MEAL-28 | Covered | UI 1 |
 | US-722 | MEAL-29 | Covered | UI 1 |
 | US-723 | MEAL-30 | Covered | E2E 1 |
+| US-724 | MEAL-31 | Covered | UI 6 · E2E 1 |
 | US-801 | MENU-01, MENU-02 | Covered | U 3 · UI 2 |
 | US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 2 · E2E 1 |
 | US-803 | MENU-04, MENU-05 | Covered | U 3 · DB 1 · UI 1 · E2E 1 |
@@ -1827,6 +1839,21 @@ Unit · 11 tests
 | `an item with its brand › [MEAL-29-h] Home’s lines name the brand` | MEAL-29-h |
 | `an item with its brand › [MEAL-29-h] Merge into… picks the closest name first, else the first A to Z` | MEAL-29-h |
 | `an item with its brand › [MEAL-29-m] the e2e spec’s names: a brand led by the tag finds its near-duplicate, a tag last does not; an item keeps the tag inside i…` | MEAL-29-m |
+
+#### `apps/web/lib/grocery-later.test.ts`
+
+Unit · 8 tests
+
+| Test | Names |
+|---|---|
+| `For later › [MEAL-31-h] lists what is parked, newest first, and nothing else` | MEAL-31-h |
+| `For later › [MEAL-31-h] a parked thing is off the list, its store chips and Got recently` | MEAL-31-h |
+| `For later › [MEAL-31-h] the fold while closed: the newest, the next, and how many more` | MEAL-31-h |
+| `For later › [MEAL-31-h] when and by whom, in the household’s days` | MEAL-31-h |
+| `For later › [MEAL-31-h] a meal taken off the plan while parked says so` | MEAL-31-h |
+| `For later › [MEAL-31-h] typing a parked thing says adding brings that one back` | MEAL-31-h |
+| `For later and staples › [MEAL-31-f] a staple under For later is not suggested, and Staples says For later` | MEAL-31-f |
+| `For later and staples › [MEAL-31-f] Home’s count holds a parked staple back too` | MEAL-31-f |
 
 #### `apps/web/lib/grocery-merge.test.ts`
 
@@ -2813,6 +2840,14 @@ E2E · 1 tests
 |---|---|
 | `[MEAL-29-l] done-when: a new brand is saved with its item, filled in next time, and a merge moves it` | MEAL-29-l |
 
+#### `e2e/tests/grocery-later.spec.ts`
+
+E2E · 1 tests
+
+| Test | Names |
+|---|---|
+| `[MEAL-31-i][US-724] Not this week, Add back, and Clear with its Undo` | MEAL-31-i, US-724 |
+
 #### `e2e/tests/health.spec.ts`
 
 E2E · 3 tests
@@ -3522,6 +3557,19 @@ UI · 14 tests
 | `[MEAL-29-k] Home’s card: the Brand field as an item is typed, last time’s brand, in ${theme}` | MEAL-29-k |
 | `[MEAL-29-k] Home’s line names the brand of something on the list already` | MEAL-29-k |
 | `[MEAL-29-k] Home’s Added line names the brand` | MEAL-29-k |
+
+#### `e2e/ui/grocery-for-later.spec.ts`
+
+UI · 6 tests
+
+| Test | Names |
+|---|---|
+| `for later on ${device} › [MEAL-31-g][US-724] an item's ⋯ has Not this week above Remove, in ${theme}` | MEAL-31-g, US-724 |
+| `for later on ${device} › [MEAL-31-g][US-724] For later folded between the list and Got recently, in ${theme}` | MEAL-31-g, US-724 |
+| `for later on ${device} › [MEAL-31-g][US-724] For later open: Add back, and Clear in its ⋯, in ${theme}` | MEAL-31-g, US-724 |
+| `for later on ${device} › [MEAL-31-g][US-724] after Not this week: the notice with Undo, in ${theme}` | MEAL-31-g, US-724 |
+| `for later on ${device} › [MEAL-31-g][US-724] Select has Not this week, in ${theme}` | MEAL-31-g, US-724 |
+| `for later on ${device} › [MEAL-31-g][US-724] typing a parked thing says adding brings it back, in ${theme}` | MEAL-31-g, US-724 |
 
 #### `e2e/ui/grocery-staples.spec.ts`
 
@@ -6762,5 +6810,37 @@ DB · 17 tests
 | `[DEV-05-g][DEV-02] a disconnected board may not join even its own topic` | DEV-05-g, DEV-02 |
 | `[DEV-05-g] a board may not join another board's topic in its household` | DEV-05-g |
 | `[DEV-05-g] no client may send on a board's topic, not even the board` | DEV-05-g |
+
+#### `supabase/tests/690_grocery_for_later.test.sql`
+
+DB · 25 tests
+
+| Test | Names |
+|---|---|
+| `[MEAL-31-a] another household's parent cannot park the family's things` | MEAL-31-a |
+| `[MEAL-31-a] a board cannot park things` | MEAL-31-a |
+| `[MEAL-31-a] Not this week moves each open thing to For later` | MEAL-31-a |
+| `[MEAL-31-a] a parked thing keeps its store and brand, with who parked it and when` | MEAL-31-a |
+| `[MEAL-31-a] a parked thing keeps why it was on the list, and the amount each reason brought` | MEAL-31-a |
+| `[MEAL-31-a] each park is in the thing's history` | MEAL-31-a |
+| `[MEAL-31-a] a thing already parked is not parked again` | MEAL-31-a |
+| `[MEAL-31-e] the board never shows what is under For later` | MEAL-31-e |
+| `[MEAL-31-e] a child's ask that was parked still reads On the list on the board today` | MEAL-31-e |
+| `[MEAL-31-e] once the day it was parked ends, the ask is off the board` | MEAL-31-e |
+| `[MEAL-31-d] a meal taken off the plan leaves its parked thing under For later` | MEAL-31-d |
+| `[MEAL-31-d] adding a parked thing brings that one back and adds to it` | MEAL-31-d |
+| `[MEAL-31-d] the thing is on the list once, and not under For later` | MEAL-31-d |
+| `[MEAL-31-d] it keeps its reasons and gains what was typed` | MEAL-31-d |
+| `[MEAL-31-b] another household's parent cannot add the family's things back` | MEAL-31-b |
+| `[MEAL-31-b] Add back puts each back on the list` | MEAL-31-b |
+| `[MEAL-31-b] a meal's reason past or off the plan comes back as the parent's own, with its amount` | MEAL-31-b |
+| `[MEAL-31-b] a meal still ahead keeps its reason` | MEAL-31-b |
+| `[MEAL-31-b] Add back with the thing on the list already` | MEAL-31-b |
+| `[MEAL-31-b] the thing is on the list once: the open one took the parked one in` | MEAL-31-b |
+| `[MEAL-31-e] parking and adding back are never a buy` | MEAL-31-e |
+| `[MEAL-31-c] Clear takes only what is under For later` | MEAL-31-c |
+| `[MEAL-31-c] Undo puts it back under For later` | MEAL-31-c |
+| `[MEAL-31-c] it is under For later again, as it was` | MEAL-31-c |
+| `[MEAL-31-c] after 10 minutes Clear is for good` | MEAL-31-c |
 
 <!-- /catalogue -->

@@ -209,7 +209,42 @@ export const ITEMS: GroceryItem[] = [
     tickedAt: at(2 * 24 * 60 + 72),
     tickedBy: ALEX_USER,
   }),
+  // [MEAL-31] For later (WP-127): off this week's list, not bought. Taco shells' meal is off the plan.
+  item('Coconut water', 'pantry', [added('Alex', '×2')], {
+    storeId: STORE.Costco!,
+    status: 'later',
+    parkedAt: at(7 * 24 * 60),
+    parkedBy: ALEX_USER,
+  }),
+  item('Taco shells', 'pantry', [r('meal', { label: 'Tacos, Oct 6', amount: '×2' })], {
+    storeId: STORE.Kroger!,
+    status: 'later',
+    parkedAt: at(14 * 24 * 60),
+    parkedBy: SAM_USER,
+  }),
+  item('Fruit snacks', 'snacks', [ask(LEO!)], {
+    status: 'later',
+    parkedAt: at(14 * 24 * 60 + 5),
+    parkedBy: ALEX_USER,
+  }),
 ];
+
+/** [MEAL-31] The page's list after Not this week on one thing, just now, by Alex (WP-127). */
+export function withParked(data: GroceriesData, name: string): GroceriesData {
+  return {
+    ...data,
+    items: data.items.map((i) =>
+      i.name === name && i.status === 'open'
+        ? {
+            ...i,
+            status: 'later',
+            parkedAt: new Date(NOW - 60_000).toISOString(),
+            parkedBy: ALEX_USER,
+          }
+        : i,
+    ),
+  };
+}
 
 /** Buy days from the last one and the gaps before it, oldest first. */
 function bought(name: string, last: string, gaps: number[], buys?: number): Bought {

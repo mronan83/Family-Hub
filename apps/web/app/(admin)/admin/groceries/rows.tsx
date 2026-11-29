@@ -73,11 +73,14 @@ export function ItemWords({
   stores,
   brands,
   people,
+  children,
 }: {
   item: GroceryItem;
   stores: readonly GroceryStore[];
   brands: readonly GroceryBrand[];
   people: readonly Person[];
+  /** [MEAL-31] A further line, such as For later's "Since Oct 11 · Alex" (WP-127). */
+  children?: ReactNode;
 }) {
   const amount = itemAmount(item);
   const brand = brandOf(item.brandId, brands);
@@ -98,6 +101,7 @@ export function ItemWords({
           <Why item={item} people={people} />
         </span>
       ) : null}
+      {children}
     </span>
   );
 }
