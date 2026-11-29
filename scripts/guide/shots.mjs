@@ -676,6 +676,19 @@ const SHOTS = [
     url: '/dev/groceries?open=staples',
     element: '#staples',
   },
+  // [MEAL-31] Groceries' For later (WP-127), open, and an item's ⋯ with Not this week.
+  {
+    name: 'admin-groceries-later-phone',
+    device: 'phone',
+    url: '/dev/groceries?open=later',
+    element: '#later',
+  },
+  {
+    name: 'admin-groceries-park-phone',
+    device: 'phone',
+    url: '/dev/groceries?menu=Peanut%20butter',
+    element: 'details.fw-groc__more[open] .fw-groc__menu',
+  },
   {
     name: 'admin-groceries-adding-phone',
     device: 'phone',

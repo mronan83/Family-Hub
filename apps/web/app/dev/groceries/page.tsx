@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { GroceriesView } from '../../(admin)/admin/groceries/view';
-import { groceriesData, NOW, TZ, withStapleAdded } from './fixture';
+import { groceriesData, NOW, TZ, withParked, withStapleAdded } from './fixture';
 
 // The admin Groceries page (WP-104) with the made-up demo family and no database, for the UI suite,
 // the screen shots and the guide: Day or Evening (?theme=evening); ?state=empty; the add field typed
@@ -11,7 +11,8 @@ import { groceriesData, NOW, TZ, withStapleAdded } from './fixture';
 // [MEAL-29] WP-116's brands: the Brand field typed into with its offers open (?typed=milk&brand=kirk),
 // a row's Brand… (?brandOf=Milk), a brand's Merge into… (?merge=Kirkland%20Signature&open=places),
 // Rename (?renameBrand=Fairlife); [MEAL-21] WP-106's staples: Staples open (?open=staples), after
-// Running low?'s Add (?staple=added), after Not now (?did=staple-not-now&name=Butter&until=2026-10-27).
+// Running low?'s Add (?staple=added), after Not now (?did=staple-not-now&name=Butter&until=2026-10-27);
+// [MEAL-31] WP-127's For later: open (?open=later), after an item's Not this week (?park=Peanut%20butter).
 export const metadata: Metadata = { title: 'Groceries', robots: { index: false } };
 
 type Params = Record<string, string | undefined>;
@@ -26,7 +27,12 @@ export default async function DevGroceriesPage({
   const base = groceriesData(p.state === 'empty' ? 'empty' : 'busy', p.preferred ?? null);
   // [MEAL-21] Running low?'s Add on Butter, with its Undo (?staple=added, WP-106).
   const added = p.staple === 'added' ? withStapleAdded(base) : null;
-  const data = added?.data ?? base;
+  const shown = added?.data ?? base;
+  // [MEAL-31] Not this week on one thing, just now: its notice with Undo, For later open (WP-127).
+  const data = p.park ? withParked(shown, p.park) : shown;
+  const parked = p.park
+    ? data.items.find((i) => i.name === p.park && i.status === 'later')
+    : undefined;
   const idOf = (name: string | undefined) =>
     name ? data.items.find((i) => i.name === name)?.id : undefined;
   const store = p.store
@@ -41,6 +47,7 @@ export default async function DevGroceriesPage({
         query={{
           ...p,
           ...(added ? { did: 'staple-added', id: added.id } : {}),
+          ...(parked ? { did: 'parked-1', id: parked.id, open: 'later' } : {}),
           store,
           edit: idOf(p.edit),
           move: idOf(p.move),

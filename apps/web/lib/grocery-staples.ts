@@ -90,6 +90,8 @@ export interface StapleChoice {
 
 export type StapleStatus =
   | { kind: 'on-list' }
+  /** [MEAL-31] Under For later: Add back is there, so it isn't suggested too (D-160 (5)). */
+  | { kind: 'for-later' }
   | { kind: 'asked' }
   | { kind: 'running-low'; due: string }
   | { kind: 'due'; due: string }
@@ -117,7 +119,8 @@ export interface StaplesView {
 
 /**
  * [MEAL-21] Every thing's state on a day. `open` and `asked` are the merge keys open on the list and
- * of the asks waiting for a grown-up (a waiting ask holds its thing back, D-150 Q4). A thing is
+ * of the asks waiting for a grown-up (a waiting ask holds its thing back, D-150 Q4); `later`, those
+ * under For later (held back too, D-160 (5)). A thing is
  * running low once its due day has come, until 3 gaps pass with no buy (stopped; its next buy starts
  * it again). Not now hides it until its day; Don't suggest until Suggest again.
  */
@@ -127,6 +130,7 @@ export function staples(
   today: string,
   open: ReadonlySet<string>,
   asked: ReadonlySet<string> = new Set(),
+  later: ReadonlySet<string> = new Set(),
 ): StaplesView {
   const choiceOf = new Map(choices.map((c) => [c.key, c]));
   const out: StaplesView = { runningLow: [], learned: [], learning: [], off: [] };
@@ -149,15 +153,17 @@ export function staples(
     const due = dueDay(l.last, l.gap);
     const status: StapleStatus = open.has(b.key)
       ? { kind: 'on-list' }
-      : asked.has(b.key)
-        ? { kind: 'asked' }
-        : daysBetween(l.last, today) >= STOP_AFTER_GAPS * l.gap
-          ? { kind: 'stopped' }
-          : today < due
-            ? { kind: 'due', due }
-            : choice?.notNowUntil && today < choice.notNowUntil
-              ? { kind: 'not-now', until: choice.notNowUntil }
-              : { kind: 'running-low', due };
+      : later.has(b.key)
+        ? { kind: 'for-later' }
+        : asked.has(b.key)
+          ? { kind: 'asked' }
+          : daysBetween(l.last, today) >= STOP_AFTER_GAPS * l.gap
+            ? { kind: 'stopped' }
+            : today < due
+              ? { kind: 'due', due }
+              : choice?.notNowUntil && today < choice.notNowUntil
+                ? { kind: 'not-now', until: choice.notNowUntil }
+                : { kind: 'running-low', due };
     const s: Staple = { key: b.key, name: b.name, gap: l.gap, last: l.last, status };
     out.learned.push(s);
     if (status.kind === 'running-low') out.runningLow.push(s);
@@ -213,6 +219,8 @@ export function statusWords(s: Pick<Staple, 'status' | 'last'>): string {
   switch (st.kind) {
     case 'on-list':
       return 'On the list';
+    case 'for-later':
+      return 'For later';
     case 'asked':
       return 'Asked for';
     case 'running-low':
@@ -245,5 +253,6 @@ export function runningLowCount(
     today,
     new Set(data.items.filter((i) => i.status === 'open').map((i) => itemKey(i.name))),
     new Set((data.asks ?? []).map((a) => itemKey(a.name))),
+    new Set(data.items.filter((i) => i.status === 'later').map((i) => itemKey(i.name))),
   ).runningLow.length;
 }

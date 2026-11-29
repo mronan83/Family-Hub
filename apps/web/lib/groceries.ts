@@ -44,13 +44,17 @@ export interface GroceryItem {
   storeId: string | null;
   /** [MEAL-29] Its brand, if it has one (WP-116). */
   brandId: string | null;
-  status: 'open' | 'ticked';
+  /** [MEAL-31] `later`: under For later, off this week's list, not bought (WP-127). */
+  status: 'open' | 'ticked' | 'later';
   tickedAt: string | null;
   tickedBy: string | null;
   /** [MEAL-30] Who ticked it at a board, and which board (WP-107); none in the admin app. */
   tickedMemberId?: string | null;
   tickedBoard?: string | null;
   createdAt: string;
+  /** [MEAL-31] When it went under For later, and who put it there (WP-127). */
+  parkedAt?: string | null;
+  parkedBy?: string | null;
   reasons: GroceryReason[];
 }
 
@@ -178,6 +182,68 @@ export type WhyLine =
  * Why an item is on the list, a line per way it came, in the order they came: each meal once, each
  * child who asked, a staple, and who added it (once each).
  */
+/**
+ * [MEAL-31] For later: what's off this week's list, not bought, newest parked first (WP-127, D-160).
+ * It stays until it is added back or cleared.
+ */
+export function forLater(items: readonly GroceryItem[]): GroceryItem[] {
+  return items
+    .filter((i) => i.status === 'later')
+    .sort((a, b) => (b.parkedAt ?? '').localeCompare(a.parkedAt ?? '') || byName(a, b));
+}
+
+/**
+ * [MEAL-31] For later's fold while closed: the newest thing parked, the next one, and how many more
+ * ("Peanut butter, Coconut water, and 2 more"); null when there's nothing.
+ */
+export function forLaterSummary(
+  later: readonly Pick<GroceryItem, 'name'>[],
+): { first: string; rest: string } | null {
+  const [a, b] = later;
+  if (!a) return null;
+  const more = later.length - 2;
+  const rest = b ? `, ${b.name}${more > 0 ? `, and ${more} more` : ''}` : '';
+  return { first: a.name, rest };
+}
+
+/**
+ * [MEAL-31] A parked thing's last line: when it went under For later and who put it there, "For
+ * later today · Alex", else "Since Oct 11 · Alex". Days are the household's.
+ */
+export function parkedLine(
+  item: Pick<GroceryItem, 'parkedAt' | 'parkedBy'>,
+  people: readonly Person[],
+  timezone: string,
+  now: number,
+): string {
+  const day = (ms: number) => new Date(ms).toLocaleDateString('en-CA', { timeZone: timezone });
+  const who = people.find((p) => p.userId !== null && p.userId === item.parkedBy)?.name;
+  const at = item.parkedAt ? Date.parse(item.parkedAt) : now;
+  const when =
+    day(at) === day(now)
+      ? 'For later today'
+      : `Since ${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: timezone })}`;
+  return who ? `${when} · ${who}` : when;
+}
+
+/**
+ * [MEAL-31] While typing, a thing that is under For later (D-160 (4)): adding it brings that one back,
+ * as it was. Null when nothing of that name is parked.
+ */
+export function laterLine(
+  typed: string,
+  items: readonly GroceryItem[],
+  brands: readonly GroceryBrand[] = [],
+): { item: GroceryItem; has: string } | null {
+  const key = itemKey(typed);
+  if (!key) return null;
+  const item = items.find((o) => o.status === 'later' && itemKey(o.name) === key);
+  if (!item) return null;
+  const named = withBrand(item.name, brandOf(item.brandId, brands));
+  const amount = itemAmount(item);
+  return { item, has: amount ? `${named} ${amount}` : named };
+}
+
 /** [MEAL-18] How many are on the list, in words: "19 to get", or "Nothing to get". */
 export function toGet(n: number): string {
   return n === 0 ? 'Nothing to get' : `${n} to get`;
@@ -192,7 +258,12 @@ export function whyLines(item: GroceryItem, people: readonly Person[]): WhyLine[
     lines.push(line);
   };
   for (const r of [...item.reasons].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-    if (r.kind === 'meal') once(`meal:${r.label}`, { kind: 'meal', label: r.label ?? 'A meal' });
+    // [MEAL-31] A meal taken off the plan while its thing was under For later (D-160 (2)).
+    if (r.kind === 'meal')
+      once(`meal:${r.label}`, {
+        kind: 'meal',
+        label: `${r.label ?? 'A meal'}${item.status === 'later' && r.mealPlanEntryId === null ? ' · off the plan' : ''}`,
+      });
     else if (r.kind === 'ask') {
       const m = people.find((p) => p.id === r.memberId) ?? null;
       once(`ask:${r.memberId}`, { kind: 'ask', member: m });

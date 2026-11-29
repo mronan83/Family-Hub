@@ -4,13 +4,19 @@ import { Button, Icon, type IconName } from '@familywise/ui';
 import { useState } from 'react';
 import type { GroceryBrand } from '@/lib/grocery-brands';
 import type { GroceryCategory, GroceryStore, Person, Section } from '@/lib/groceries';
-import { moveGroceries, removeGroceries, setGroceriesBrand, setGroceriesStore } from './actions';
+import {
+  moveGroceries,
+  parkGroceries,
+  removeGroceries,
+  setGroceriesBrand,
+  setGroceriesStore,
+} from './actions';
 import { BrandField } from './brand-field';
 import { ItemWords, SectionHead } from './rows';
 
 /**
  * [MEAL-23] Select (D-138 (3)): the boxes select instead of tick; Move to… (or a new category),
- * Store…, [MEAL-29] Brand… (WP-116) and Remove act on every item selected at once; Remove asks first. Done goes back to ticking.
+ * Store…, [MEAL-29] Brand… (WP-116), [MEAL-31] Not this week (WP-127) and Remove act on every item selected at once; Remove asks first. Done goes back to ticking.
  */
 export function SelectList({
   sections,
@@ -85,6 +91,13 @@ export function SelectList({
         >
           Brand…
         </Button>
+        {/* [MEAL-31] Not this week: every one selected goes under For later (WP-127). */}
+        <form action={parkGroceries} className="fw-groc__inline">
+          {hidden}
+          <Button type="submit" variant="secondary" icon="clock" disabled={n === 0}>
+            Not this week
+          </Button>
+        </form>
         <Button
           variant="ghost"
           icon="trash"

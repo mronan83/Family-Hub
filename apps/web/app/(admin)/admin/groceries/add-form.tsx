@@ -16,6 +16,7 @@ import {
   type SuggestContext,
   whyLines,
   type Person,
+  laterLine,
 } from '@/lib/groceries';
 import { addGrocery } from './actions';
 import { BrandField } from './brand-field';
@@ -46,6 +47,7 @@ export function AddForm({
   storeFilter,
   initial = '',
   initialBrand,
+  later = [],
 }: {
   categories: readonly GroceryCategory[];
   stores: readonly GroceryStore[];
@@ -59,6 +61,8 @@ export function AddForm({
   initial?: string;
   /** For the dev page only: the brand typed, with its offers open. */
   initialBrand?: string;
+  /** [MEAL-31] What is under For later: adding one of them brings it back (WP-127, D-160 (4)). */
+  later?: readonly GroceryItem[];
 }) {
   const [state, onSubmit, pending] = useFormAction(addGrocery, {} as FormState);
   const [typed, setTyped] = useState(initial);
@@ -67,6 +71,7 @@ export function AddForm({
   // [MEAL-29] The brand typed; until it is touched, the brand the item had last time.
   const [brand, setBrand] = useState<string | null>(initialBrand ?? null);
   const ordered = categoryOrder(categories);
+  const parked = useMemo(() => laterLine(typed, later, brands), [typed, later, brands]);
   const s = useMemo(
     () => (typed.trim() ? suggest(typed, { ...ctx, starter: starterList }) : null),
     [typed, ctx],
@@ -271,6 +276,21 @@ export function AddForm({
           </div>
         );
       })}
+      {parked ? (
+        <div className="fw-groc__also" role="status">
+          <Icon name="info" size={18} />
+          <span>
+            Under For later: <b>{parked.has}</b>
+            {parked.item.storeId
+              ? `, at ${stores.find((x) => x.id === parked.item.storeId)?.name ?? 'its store'}`
+              : ''}
+            . Adding it brings that one back, as it was.
+          </span>
+          <Button type="submit" variant="ghost" disabled={pending}>
+            Add it back
+          </Button>
+        </div>
+      ) : null}
       {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
     </form>
   );

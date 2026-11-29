@@ -117,6 +117,42 @@ export async function removeGroceries(form: FormData): Promise<void> {
   back(form, error ? 'failed' : `removed-${chosen.length}`);
 }
 
+/**
+ * [MEAL-31] For later (WP-127, D-160): Not this week parks open items; Add back (and its Undo) puts
+ * them on the list again; Clear takes them out for good, with an Undo. The ids go back in the address
+ * for the notice's Undo. None of it is a buy.
+ */
+async function forLater(
+  form: FormData,
+  fn: 'park_groceries' | 'unpark_groceries' | 'clear_groceries' | 'unclear_groceries',
+  did: string,
+): Promise<never> {
+  const { db } = await context();
+  const chosen = ids(form);
+  if (chosen.length === 0) back(form, 'failed');
+  const { data, error } = await db.rpc(fn, { p_ids: chosen });
+  if (error) log('warn', 'for later not changed', { fn, code: error.code, hint: error.hint });
+  const n = typeof data === 'number' ? data : 0;
+  if (error || n === 0) back(form, 'failed');
+  // The one thing's name, for the notice once it is gone from the page (Clear).
+  const name = String(form.get('name') ?? '').slice(0, 80);
+  const named = n === 1 && name ? `&name=${encodeURIComponent(name)}` : '';
+  back(form, `${did}-${n}`, `&id=${chosen.join(',')}&open=later${named}`);
+}
+
+export async function parkGroceries(form: FormData): Promise<void> {
+  await forLater(form, 'park_groceries', 'parked');
+}
+export async function unparkGroceries(form: FormData): Promise<void> {
+  await forLater(form, 'unpark_groceries', 'back');
+}
+export async function clearGroceries(form: FormData): Promise<void> {
+  await forLater(form, 'clear_groceries', 'cleared');
+}
+export async function unclearGroceries(form: FormData): Promise<void> {
+  await forLater(form, 'unclear_groceries', 'uncleared');
+}
+
 /** [MEAL-18] Edit: an open item's name and amount. */
 export async function editGrocery(_prev: FormState, form: FormData): Promise<FormState> {
   const { db } = await context();

@@ -1,6 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.79: US-724 as built (WP-127, MEAL-31, D-160): Not this week in an item's ⋯ and in Select, For later with Add back and Clear, never on the board.
 > v0.8.78: US-724 added at the owner's request (WP-127, MEAL-31, D-160): an item not needed this week goes to For later, to add back another week.
 > v0.8.77: US-1113 as built (WP-122, PTS-11, D-158): a rule's **Paid back by** a goal, its words on the board's goal card and **Owes** card, Settings and a child's page, and a family goal's win paying back each of the rule's people.
 > v0.8.76: US-1114 as built (WP-123, PTS-12, D-155): the board's points list shows the reason for points a parent took away, entries posted before included; the Take away points form says so.

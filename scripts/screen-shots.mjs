@@ -79,6 +79,12 @@ export const ADMIN = [
   ['groceries-select', '/dev/groceries?select=1&sel=Apples,Avocados,Bananas&panel=move'],
   ['groceries-places', '/dev/groceries?store=Costco&open=places'],
   ['groceries-got', '/dev/groceries?open=got'],
+  // [MEAL-31] WP-127's Not this week and For later.
+  ['groceries-park-menu', '/dev/groceries?menu=Peanut%20butter'],
+  ['groceries-later', '/dev/groceries?open=later'],
+  ['groceries-parked', '/dev/groceries?park=Peanut%20butter'],
+  ['groceries-select-later', '/dev/groceries?select=1&sel=Peanut%20butter,Rice,Dish%20soap'],
+  ['groceries-later-typed', '/dev/groceries?typed=coconut%20water'],
   ['groceries-empty', '/dev/groceries?state=empty'],
   // [MEAL-19] WP-105's week into groceries.
   ['meals-groceries', '/dev/meals?groceries=1'],

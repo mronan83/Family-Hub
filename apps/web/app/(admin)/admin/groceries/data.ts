@@ -55,11 +55,12 @@ export async function loadGroceries(
         .from('grocery_item')
         .select(
           'id, name, amount, category_id, store_id, brand_id, status, ticked_at, ticked_by, created_at, ' +
+            'parked_at, parked_by, ' +
             'ticked_member_id, ticked_device:device!grocery_item_ticked_device_id_fkey(name), ' +
             'grocery_item_reason(kind, by_user, member_id, meal_plan_entry_id, label, amount, created_at)',
         )
         .eq('household_id', householdId)
-        .or(`status.eq.open,and(status.eq.ticked,ticked_at.gte.${since})`),
+        .or(`status.in.(open,later),and(status.eq.ticked,ticked_at.gte.${since})`),
       db
         .from('member')
         .select('id, display_name, user_id, avatar_key, color, role, grocery_ask_ok')
@@ -105,7 +106,9 @@ export async function loadGroceries(
     category_id: string;
     store_id: string | null;
     brand_id: string | null;
-    status: 'open' | 'ticked';
+    status: 'open' | 'ticked' | 'later';
+    parked_at?: string | null;
+    parked_by?: string | null;
     ticked_at: string | null;
     ticked_by: string | null;
     created_at: string;
@@ -153,6 +156,8 @@ export async function loadGroceries(
       tickedMemberId: i.ticked_member_id ?? null,
       tickedBoard: i.ticked_device?.name ?? null,
       createdAt: i.created_at,
+      parkedAt: i.parked_at ?? null,
+      parkedBy: i.parked_by ?? null,
       reasons: (i.grocery_item_reason ?? []).map((r) => ({
         kind: r.kind,
         byUser: r.by_user,
