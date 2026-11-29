@@ -288,9 +288,9 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 | Measure | Count |
 |---|---|
-| Requirements built (a Done item builds them) | 142 of 156 |
+| Requirements built (a Done item builds them) | 142 of 157 |
 | Built requirements with no test | 0 |
-| Stories built | 125 of 138 |
+| Stories built | 125 of 139 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
 | Test cases | 387 (with a test: 387) |
@@ -435,6 +435,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-28 | S | Covered | US-721 | WP-112 | MEAL-28-a, MEAL-28-b, MEAL-28-c, MEAL-28-d, MEAL-28-e, MEAL-28-f, MEAL-28-g | U 2 · DB 13 · UI 4 · E2E 1 |
 | MEAL-29 | S | Covered | US-722 | WP-116, WP-119 | MEAL-29-a, MEAL-29-b, MEAL-29-c, MEAL-29-d, MEAL-29-e, MEAL-29-f, MEAL-29-g, MEAL-29-h, MEAL-29-i, MEAL-29-j, MEAL-29-k, MEAL-29-l, MEAL-29-m | U 12 · DB 37 · UI 15 · E2E 1 |
 | MEAL-30 | S | Covered | US-723 | WP-107 | MEAL-30-a, MEAL-30-b, MEAL-30-c, MEAL-30-d, MEAL-30-e | U 4 · DB 14 · UI 4 · E2E 1 |
+| MEAL-31 | S | Not built | US-724 | WP-127 | — | — |
 | MENU-01 | M | Covered | US-801 | WP-27 | — | U 3 · DB 1 · UI 2 · E2E 1 |
 | MENU-02 | M | Covered | US-801 | WP-27 | — | U 4 · DB 2 · UI 2 · E2E 1 |
 | MENU-03 | M | Covered | US-802 | WP-27 | — | U 6 · DB 3 · UI 2 · E2E 1 |
@@ -613,6 +614,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-124 | Done | DEV-05-a, DEV-05-c, DEV-05-d, DEV-05-e, NFR-12-h | 5 of 5 | — |
 | WP-125 | Done | NFR-15-a, MEAL-27-f, NFR-12-i | 3 of 3 | U 1 |
 | WP-126 | Done | DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i | 4 of 4 | — |
+| WP-127 | In | — | — | — |
 
 Test cases and the tests that prove them:
 
@@ -1109,6 +1111,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-721 | MEAL-27, MEAL-28 | Covered | UI 1 |
 | US-722 | MEAL-29 | Covered | UI 1 |
 | US-723 | MEAL-30 | Covered | E2E 1 |
+| US-724 | MEAL-31 | Not built | — |
 | US-801 | MENU-01, MENU-02 | Covered | U 3 · UI 2 |
 | US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 2 · E2E 1 |
 | US-803 | MENU-04, MENU-05 | Covered | U 3 · DB 1 · UI 1 · E2E 1 |

@@ -1,6 +1,7 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.182: WP-127 (Not this week, and a For later list on Groceries) added at the owner's request (MEAL-31, D-160): an item's ⋯ and Select gain **Not this week**, which moves it to **For later** instead of deleting it, kept with its name, amount, category, store, brand and reasons; **Add back** puts it on the list as it was. Mockup first. Nothing is built in this change.
 > v0.8.181: WP-126 (the board's live updates by Realtime Broadcast, and no pile-up of its extra reads) added at the owner's request and done in the same change (DEV-05, NFR-12, D-159): the board hears a change from a message the database sends when the change commits, on a private topic of its own that only it may join while active, instead of Realtime polling the WAL for every board; and a board makes one read at a time, never a second beside one the database may still be running. Migration `20261123133301_board_broadcast.sql`. Test cases DEV-05-f to DEV-05-i.
 > v0.8.180: WP-125 (the e2e reds of 13 to 22 November) added at the owner's request and done in the same change (NFR-12, NFR-15, MEAL-27, D-110): a cause for each of #189, #190, #191, #203, #206 and #208 from the runs' logs, Vercel's error log and the test project's statistics. Two were the specs' own: admin-menu missed WP-120's Penalties page (#206), home-groceries' random tag "333kg" read as an amount (#190). Four were the test database starved of CPU (#189, #191, #203, #208), left to WP-126. The run now judges a red over the time it ran (a `beforeAll` failure, a request in the preview's log). Test cases NFR-15-a, MEAL-27-f and NFR-12-i.
 > v0.8.179: WP-122 (penalties paid back through a goal or reward) done (PTS-11, US-1113, D-154, D-158): a rule's **Paid back by** a goal; a won week (or a goal reached) pays back what is owed, never more, paused while nothing is owed and while penalties are off, and taken back once when the win is undone; on the rule form, Settings, a child's page, the board's goal card and **Owes** card, and the register's **Penalty payback** type. Migration `20261122043530_penalty_paybacks.sql`. Test cases PTS-11-a to PTS-11-m.
@@ -350,13 +351,14 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-124 | The board's snapshot and other reads time out on the free test database | P3 | M | WP-111, WP-113 | Done |
 | WP-125 | The e2e reds of 13 to 22 November: board-calendar, home-groceries, board, lunches, admin-menu, board-grocery-asks | P3 | S | WP-119, WP-124 | Done |
 | WP-126 | The board's live updates by Realtime Broadcast, and no pile-up of its extra reads | P3 | M | WP-124, WP-70 | Done |
+| WP-127 | Not this week, and a For later list on Groceries | P3 | M | WP-104, WP-106, WP-107, WP-116 | In progress: mockup |
 | WP-85 | The test strategy and the Test catalogue | P3 | M | — | Done |
 | WP-86 | Close the known test gaps | P3 | L | WP-85 | Ready |
 | WP-36 | Closure import | P3 | M | WP-22 | Queued |
 | WP-38 | Sign in with Apple and passkeys | P3 | M | WP-03 | Blocked: production domain (OQ-06b) and Apple Developer account |
 
 
-**Next, in order** (the owner's, 14 October): WP-70 (started by the owner on 14 October) and WP-65 before anything else; then (13 October) WP-62, WP-63, WP-58, WP-64 and WP-49 (mockups first for WP-64 and WP-49, together). WP-29 stays on hold. The grocery list (18 October, D-138, replacing 17 October's): WP-104 first; then SPIKE-08 and WP-103; then WP-105, WP-106 and WP-107. WP-112 (Groceries on Home and a preferred store), started by the owner on 18 October. WP-115 (the points register), started by the owner on 27 October. WP-116 (grocery brands), started by the owner on 28 October. WP-118 (the WebKit CI fix), started by the owner on 1 November. WP-119 (the e2e fix for #163 to #166, #174 and #183), started by the owner on 4 November. WP-117 (a missed chore marked done on time), added on 30 October, started by the owner on 15 November; done. Penalties (15 November): WP-120, then WP-121, then WP-122, after WP-117, one mockup for the three first; WP-120 started by the owner on 19 November, the mockup approved on 21 November; done. WP-121 started by the owner on 21 November; done. WP-122 started by the owner on 22 November; done. WP-123 (the board shows the reason for points taken away, 15 November), started by the owner on 19 November; done. WP-125 (the e2e fix for #189, #190, #191, #203, #206 and #208), started by the owner on 23 November; done. WP-126 (Realtime Broadcast and the board's extra reads), added and started by the owner on 23 November; done.
+**Next, in order** (the owner's, 14 October): WP-70 (started by the owner on 14 October) and WP-65 before anything else; then (13 October) WP-62, WP-63, WP-58, WP-64 and WP-49 (mockups first for WP-64 and WP-49, together). WP-29 stays on hold. The grocery list (18 October, D-138, replacing 17 October's): WP-104 first; then SPIKE-08 and WP-103; then WP-105, WP-106 and WP-107. WP-112 (Groceries on Home and a preferred store), started by the owner on 18 October. WP-115 (the points register), started by the owner on 27 October. WP-116 (grocery brands), started by the owner on 28 October. WP-118 (the WebKit CI fix), started by the owner on 1 November. WP-119 (the e2e fix for #163 to #166, #174 and #183), started by the owner on 4 November. WP-117 (a missed chore marked done on time), added on 30 October, started by the owner on 15 November; done. Penalties (15 November): WP-120, then WP-121, then WP-122, after WP-117, one mockup for the three first; WP-120 started by the owner on 19 November, the mockup approved on 21 November; done. WP-121 started by the owner on 21 November; done. WP-122 started by the owner on 22 November; done. WP-123 (the board shows the reason for points taken away, 15 November), started by the owner on 19 November; done. WP-125 (the e2e fix for #189, #190, #191, #203, #206 and #208), started by the owner on 23 November; done. WP-126 (Realtime Broadcast and the board's extra reads), added and started by the owner on 23 November; done. WP-127 (Not this week and For later on Groceries), added and started by the owner on 29 November.
 
 ---
 
@@ -575,6 +577,10 @@ flowchart LR
     WP124 --> WP125
     WP124 --> WP126[WP-126 Live updates by Broadcast, no read pile-up]
     WP70 --> WP126
+    WP104 --> WP127[WP-127 Not this week and For later]
+    WP106 --> WP127
+    WP107 --> WP127
+    WP116 --> WP127
     WP90 --> SP07[SPIKE-07 e2e specs audited by layer]
     WP90 --> WP98[WP-98 e2e findings log]
     SP07 --> WP99[WP-99 Lean e2e]
@@ -2742,3 +2748,13 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
   - **Follow-up, the publication's contract:** take the board-readable tables out of the `supabase_realtime` publication, in a migration of its own, once `scripts/db-health.sh` on production has shown `realtime subscriptions` at 0 on two reads at least 7 days apart after this deploy (no board left on the old app). Until then they stay (expand), and nothing polls them while no board subscribes.
   - A read lost on the network is made again after 10 s, not 4 s (D-159).
   - The test project's whole-database stalls are the Free plan's.
+
+### WP-127 — Not this week, and a For later list on Groceries
+**Phase:** P3 · **Size:** M · **Depends on:** WP-104, WP-106, WP-107, WP-116 · **Reqs:** MEAL-31
+- Added at the owner's request on 29 November, in the planner session: "Add "Not this week" and a For later list to Groceries to the backlog, and start it". Started the same day.
+- **The owner's need, in their words:** "How can I remove things from the grocery list without checking it off but not have it deleted so I can quickly add it back to the list the following week? Ticking an item drives (staples). There may have been something inadvertently added to this weeks list that we don't need this week but may need in the future."
+- **Today (07 A17):** an item's ⋯ → **Remove** takes it off, not counted as bought, and the board's **Take it off the list** does the same; adding it again means typing it again (its category, store and brand come back from last time). **Got recently** holds only ticked items.
+- **What it is (D-160):** an item's ⋯ → **Not this week** (and **Select** → **Not this week** for several) moves it to a **For later** list instead of deleting it, kept with its name, amount, category, store, brand and why it was on the list. **For later** shows folded under the list, like Got recently, each item with **Add back** (onto the list as it was) and a way to clear it. It stays until added back or cleared, and never comes back onto the list by itself. It is never a buy: staples, Running low? and Got recently learn nothing from it (D-150).
+- **Settled on the mockup, with the owner:** whether the board gets **Not this week** too (today it has **Got it** and **Take it off the list**); how an item a meal put on the list, and a child's ask, behave when parked.
+- Mockup first, on the demo family (admin iPhone at 390 px and the laptop, Day and Evening; the board at 1920 × 1080 if it changes), approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
