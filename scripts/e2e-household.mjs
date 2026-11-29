@@ -113,6 +113,13 @@ export function demoPassword(secret, email) {
   return createHmac('sha256', secret).update(`familywise demo sign-in ${email}`).digest('hex');
 }
 
+/**
+ * bcrypt's cost for a spec's made-up sign-ins: its least (4). They exist only on the test database,
+ * their passwords come from the bypass secret, and Auth checks any cost; at 10, as preview-db.sh
+ * gives the demo family, the four took about 300 ms of the test database's CPU each spec (WP-128).
+ */
+export const E2E_BCRYPT_COST = 4;
+
 /** The SQL that gives the spec's sign-ins their passwords; fails if any is left without one. */
 export function passwordSql(key, secret) {
   const rows = PERSONAS.map((p) => {
@@ -120,7 +127,7 @@ export function passwordSql(key, secret) {
     return `('${email}', '${demoPassword(secret, email)}')`;
   }).join(', ');
   return `update auth.users u
-   set encrypted_password = extensions.crypt(p.password, extensions.gen_salt('bf', 10))
+   set encrypted_password = extensions.crypt(p.password, extensions.gen_salt('bf', ${E2E_BCRYPT_COST}))
   from (values ${rows}) p (email, password)
  where u.email = p.email;
 do $$

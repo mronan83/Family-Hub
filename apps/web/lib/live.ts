@@ -23,25 +23,82 @@ export interface Live<C extends LiveChannel> {
   realtime: { setAuth(token?: string | null): Promise<void> | void };
 }
 export interface LiveChannel {
-  on(type: 'broadcast', filter: { event: string }, callback: () => void): LiveChannel;
+  on(
+    type: 'broadcast',
+    filter: { event: string },
+    callback: (message: { payload?: unknown }) => void,
+  ): LiveChannel;
   subscribe(callback: (status: string) => void): unknown;
+}
+
+/** [DEV-05][WP-128] The board's two reads: its snapshot, and the grocery list beside it. */
+export type BoardRead = 'snapshot' | 'groceries';
+
+/**
+ * [DEV-05][WP-128] The tables board_groceries() reads besides `household` (WP-104); board_snapshot()
+ * reads none of them (680_board_broadcast.test.sql's DEV-05-j checks both functions).
+ */
+export const GROCERY_TABLES: readonly string[] = [
+  'grocery_item',
+  'grocery_item_reason',
+  'grocery_category',
+  'grocery_store',
+  'grocery_brand',
+  'grocery_ask',
+];
+
+/**
+ * [DEV-05][WP-128] What a change to `table` needs read again: a grocery table only the grocery list,
+ * `household` both (both read it), any other table the snapshot. A message without a table (an older
+ * database), or no message (joining, the network back, the four-minute read), reads both.
+ */
+export function readsFor(table?: string | null): BoardRead[] {
+  if (!table || table === 'household') return ['snapshot', 'groceries'];
+  return GROCERY_TABLES.includes(table) ? ['groceries'] : ['snapshot'];
+}
+
+/** The table a change's message names (`{ table }`, private.board_notify()), or null. */
+export function tableOf(message: { payload?: unknown } | null | undefined): string | null {
+  const payload = message?.payload;
+  if (typeof payload !== 'object' || payload === null) return null;
+  const table = (payload as Record<string, unknown>).table;
+  return typeof table === 'string' ? table : null;
 }
 
 /**
  * [DEV-05][WP-126] Joins the board's private topic with its token (Realtime checks the board's
- * right to it on joining), calls `heard` for each change sent to it, and `status` with each of the
- * channel's states (SUBSCRIBED when joined; the board reads again then, to catch up).
+ * right to it on joining), calls `heard` for each change sent to it, with the table it names (WP-128;
+ * null if none), and `status` with each of the channel's states (SUBSCRIBED when joined; the board
+ * reads again then, to catch up).
  */
 export async function listen<C extends LiveChannel>(
   db: Live<C>,
   channel: C,
   token: string | null,
-  heard: () => void,
+  heard: (table: string | null) => void,
   status: (state: string) => void,
 ): Promise<void> {
   if (token) await db.realtime.setAuth(token);
-  channel.on('broadcast', { event: BOARD_EVENT }, () => heard());
+  channel.on('broadcast', { event: BOARD_EVENT }, (message) => heard(tableOf(message)));
   channel.subscribe(status);
+}
+
+/**
+ * [DEV-05][WP-128] The reads asked for since the board last began one: changes heard while a read is
+ * out add theirs, and the next read takes them all at once (with coalesce(), one read after a burst).
+ */
+export function pendingReads() {
+  const want = new Set<BoardRead>();
+  return {
+    add(reads: readonly BoardRead[]): void {
+      for (const r of reads) want.add(r);
+    },
+    take(): BoardRead[] {
+      const out = (['snapshot', 'groceries'] as const).filter((r) => want.has(r));
+      want.clear();
+      return out;
+    },
+  };
 }
 
 /**

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '../support/test';
-import { sql as query } from '../support/db';
+import { sql as query, writersOn } from '../support/db';
 import { addDays, householdToday, householdWeekStart, weekStartOf } from '../support/day';
 import { retireItems } from '../support/history';
 import { signIn } from '../support/session';
@@ -92,6 +92,13 @@ test.afterAll(async () => {
   test.setTimeout(90_000);
   try {
     if (goal) {
+      // A save the test gave up on may still be running in the database: wait until it is done, so
+      // the put-back never writes beside it (#215, a deadlock on reward_goal).
+      await expect
+        .poll(() => writersOn(db!, ['reward_goal', 'chore_occurrence', 'chore_completion_event']), {
+          timeout: 30_000,
+        })
+        .toBe(0);
       // Wednesday unchecked: the week, worked out once more, takes back its 10; then cancelled.
       sql(`insert into public.chore_completion_event (id, occurrence_id, event_type, occurred_at)
            values (gen_random_uuid(), '${occurrence(addDays(lastWeek, 2))}', 'admin_uncomplete', now())`);

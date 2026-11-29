@@ -275,21 +275,47 @@ export function failureOf(result, test, until = null) {
   const start = Date.parse(result.startTime);
   const errors = [...(result.errors ?? []), ...(result.error ? [result.error] : [])].map(errorText);
   const end = start + (result.duration ?? 0);
+  const open = stillOpen(result, test);
   return {
     errors,
     annotations: [...(test.annotations ?? []), ...(result.annotations ?? [])],
     start,
-    end: until !== null && !result.duration && until > end ? until : end,
+    end: until !== null && open && until > end ? until : end,
   };
 }
 
 /**
- * [NFR-12-i] Where a failed result with no duration (a beforeAll hook's failure) ended: the start of
- * the next result its worker ran in the same pass, else the pass's end (`passEnd`, ms). `results`:
+ * [NFR-12-l] Whether a failed result's time ran on past its duration: a beforeAll's failure (no
+ * duration), an afterAll's, or a test whose browser was still waiting for the preview when it ended
+ * (a save the server goes on running, NFR-12-d). Its evidence window then runs to hookEnd()'s end.
+ */
+export function stillOpen(result, test) {
+  if (!result) return false;
+  return (
+    !result.duration ||
+    afterAllFailed(result) ||
+    [...(test?.annotations ?? []), ...(result.annotations ?? [])].some((a) => a.type === 'waiting')
+  );
+}
+
+/**
+ * [NFR-12-l] Whether a result failed in an afterAll hook: Playwright charges it to the worker's last
+ * test, whose duration ends with the test, before the hook (WP-128: repeating-goals' put-back, 90 s).
+ */
+export function afterAllFailed(result) {
+  return [...(result?.errors ?? []), ...(result?.error ? [result.error] : [])].some((e) =>
+    /"afterAll" hook/.test(errorText(e)),
+  );
+}
+
+/**
+ * [NFR-12-i] Where a failed result with no duration (a beforeAll hook's failure), or one failed in an
+ * afterAll hook (NFR-12-l), ended: the start of the next result its worker ran in the same pass, else
+ * the pass's end (`passEnd`, ms). `results`:
  * the pass's results as resultsOf() gives them. Null for a result with a duration.
  */
 export function hookEnd(r, results, passEnd = null) {
-  if (!r.result || r.result.duration) return null;
+  if (!stillOpen(r.result, r.test)) return null;
   const start = Date.parse(r.result.startTime);
   const next = results
     .filter(
