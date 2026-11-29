@@ -285,7 +285,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3558** tests: Unit 1079 · DB 1934 · UI 396 · E2E 149. 3034 name at least one ID; 524 name none.
+**3559** tests: Unit 1079 · DB 1935 · UI 396 · E2E 149. 3035 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -316,11 +316,11 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Meals and lunch | 149 | 207 | 96 | 21 | 473 |
 | School menu | 30 | 14 | 8 | 3 | 55 |
 | Board | 29 | 68 | 34 | 11 | 142 |
-| Boards and devices | 70 | 112 | 14 | 13 | 209 |
+| Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
 | Platform | 210 | 172 | 62 | 18 | 462 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1079** | **1934** | **396** | **149** | **3558** |
+| **Total** | **1079** | **1935** | **396** | **149** | **3559** |
 
 ### 9.3 By requirement
 
@@ -340,7 +340,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | DEV-02 | M | Covered | US-201, US-202 | WP-05, WP-59 | — | U 4 · DB 29 · E2E 3 |
 | DEV-03 | M | Covered | US-202 | WP-05 | — | U 2 · DB 7 · UI 1 · E2E 1 |
 | DEV-04 | M | Not built | US-203 | WP-14 | — | U 1 |
-| DEV-05 | M | Covered | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | DEV-05-a, DEV-05-b, DEV-05-c, DEV-05-d, DEV-05-e, DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i, DEV-05-j | U 18 · DB 54 · UI 3 · E2E 6 |
+| DEV-05 | M | Covered | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | DEV-05-a, DEV-05-b, DEV-05-c, DEV-05-d, DEV-05-e, DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i, DEV-05-j | U 18 · DB 55 · UI 3 · E2E 6 |
 | DEV-06 | M | Covered | US-205 | WP-13 | — | U 5 · UI 1 · E2E 1 |
 | DEV-07 | S | Covered | US-207 | WP-34 | DEV-07-a, DEV-07-b, DEV-07-c, DEV-07-d, DEV-07-e, DEV-07-f, DEV-07-g, DEV-07-h | U 41 · DB 17 · UI 4 · E2E 1 |
 | DEV-08 | S | Covered | US-206 | WP-13 | — | U 3 · UI 3 · E2E 1 |
@@ -1013,7 +1013,7 @@ Test cases and the tests that prove them:
 | NFR-12-k | WP-128 | A spec household's sign-ins are hashed at bcrypt's least cost and each still checks against its derived password, a wrong one does not; the demo family keeps cost 10 | DB | Unit `scripts/db-tests/e2e-household.test.mjs`: `[NFR-12-k] a spec’s sign-ins are hashed at bcrypt’s least cost, and each still checks against its derived password` |
 | NFR-12-l | WP-128 | A failed `afterAll` (charged to the last test, its duration ending before the hook) and a failed test still waiting for a save are judged to the next result their worker ran; a plain failure keeps its own end | Unit | Unit `scripts/e2e-infra.test.mjs`: `[NFR-12-l] an afterAll hook’s failure, and a test left waiting for a save, are judged to the worker’s next result` |
 | NFR-12-m | WP-128 | An infrastructure failure in a file whose other tests a hook's failure left not run re-runs the file whole (a serial file as before); its not-run tests are settled by that re-run: passed is green, failed is red with its cause, not run again stays "did not run" | Unit | Unit `scripts/e2e-infra.test.mjs`: `[NFR-12-m] a file a hook’s failure left tests of not run is re-run whole, and those tests are settled by it` |
-| DEV-05-j | WP-128 | A change heard names its table, and the board reads only what that table feeds: a grocery table the grocery list, `household` both, any other the snapshot; with no table (joining, the network back, the four-minute read, an older database) both; reads asked for while one is out are taken together by the next; `board_snapshot()` and what it calls read no grocery table, and `board_groceries()` only the grocery tables and `household` | Unit, DB | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-j] a change reads only what its table feeds: a grocery table the list, household both, any other the snapshot`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-j] reads asked for while one is out are taken together by the next, once`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] board_snapshot() and what it calls read no grocery table`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] board_groceries() reads only the grocery tables (live.ts GROCERY_TABLES) and household` |
+| DEV-05-j | WP-128 | A change heard names its table, and the board reads only what that table feeds: a grocery table the grocery list, `household` both, any other the snapshot; with no table (joining, the network back, the four-minute read, an older database) both; reads asked for while one is out are taken together by the next; `board_snapshot()` and what it calls read no grocery table, and `board_groceries()` only the grocery tables and `household`; every table that tells the board of a change (all 35) is read by the read its change makes, so a table added later can't stop updating the board unnoticed | Unit, DB | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-j] a change reads only what its table feeds: a grocery table the list, household both, any other the snapshot`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-j] reads asked for while one is out are taken together by the next, once`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] board_snapshot() and what it calls read no grocery table`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] board_groceries() reads only the grocery tables (live.ts GROCERY_TABLES) and household`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] every table that tells the board of a change is read by the read that change makes` |
 | MEAL-31-a | WP-127 | Not this week (`park_groceries()`) moves open items under For later, a parent of the household only (another household's parent and a board refused), keeping the store, brand, amount and reasons, with who and when, each in the item's history; something already parked isn't parked again | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] another household's parent cannot park the family's things`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a board cannot park things`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] Not this week moves each open thing to For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a parked thing keeps its store and brand, with who parked it and when`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a parked thing keeps why it was on the list, and the amount each reason brought`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] each park is in the thing's history`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a thing already parked is not parked again` |
 | MEAL-31-b | WP-127 | Add back (`unpark_groceries()`) puts each back on the list; a meal's reason off the plan or already past comes back as the parent's own, with its amount; a meal still ahead keeps its reason; an open twin added meanwhile takes the parked one in, so the thing is on the list once | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] another household's parent cannot add the family's things back`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] Add back puts each back on the list`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] a meal's reason past or off the plan comes back as the parent's own, with its amount`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] a meal still ahead keeps its reason`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] Add back with the thing on the list already`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] the thing is on the list once: the open one took the parked one in` |
 | MEAL-31-c | WP-127 | Clear (`clear_groceries()`) takes out only what is under For later; its Undo (`unclear_groceries()`) puts it back under For later within 10 minutes, and not after | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] Clear takes only what is under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] Undo puts it back under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] it is under For later again, as it was`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] after 10 minutes Clear is for good` |
@@ -6876,11 +6876,12 @@ DB · 12 tests
 
 #### `supabase/tests/710_board_reads.test.sql`
 
-DB · 2 tests
+DB · 3 tests
 
 | Test | Names |
 |---|---|
 | `[DEV-05-j] board_snapshot() and what it calls read no grocery table` | DEV-05-j |
 | `[DEV-05-j] board_groceries() reads only the grocery tables (live.ts GROCERY_TABLES) and household` | DEV-05-j |
+| `[DEV-05-j] every table that tells the board of a change is read by the read that change makes` | DEV-05-j |
 
 <!-- /catalogue -->

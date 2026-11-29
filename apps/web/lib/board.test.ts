@@ -671,6 +671,15 @@ describe('notify, then refetch', () => {
   });
 
   it('[DEV-05-j] a change reads only what its table feeds: a grocery table the list, household both, any other the snapshot', () => {
+    // The same six 710_board_reads.test.sql checks board_groceries() reads (DEV-05-j).
+    expect([...GROCERY_TABLES].sort()).toEqual([
+      'grocery_ask',
+      'grocery_brand',
+      'grocery_category',
+      'grocery_item',
+      'grocery_item_reason',
+      'grocery_store',
+    ]);
     for (const t of GROCERY_TABLES) expect(readsFor(t)).toEqual(['groceries']);
     expect(readsFor('household')).toEqual(['snapshot', 'groceries']);
     for (const t of ['chore_occurrence', 'device', 'device_calendar', 'member', 'weather_reading'])
