@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.22: WP-129's test cases, NFR-17-a to NFR-17-g (D-162): Vitest, the UI suite and nightly e2e specs (§9, regenerated).
 > v0.8.21: WP-125's test cases, NFR-15-a, MEAL-27-f and NFR-12-i: an e2e spec, Vitest and node:test (§9, regenerated).
 > v0.8.20: WP-122's test cases, PTS-11-a to PTS-11-m (D-158): pgTAP, Vitest, the UI suite and a nightly e2e spec (§9, regenerated).
 > v0.8.19: WP-123's test cases, PTS-12-a to PTS-12-d (D-155): Vitest, pgTAP and the UI suite (§9, regenerated).
@@ -284,7 +285,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3539** tests: Unit 1074 · DB 1920 · UI 396 · E2E 149. 3015 name at least one ID; 524 name none.
+**3542** tests: Unit 1075 · DB 1920 · UI 398 · E2E 149. 3018 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -293,7 +294,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 126 of 139 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 396 (with a test: 396) |
+| Test cases | 403 (with a test: 403) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -308,7 +309,7 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Area | Unit | DB | UI | E2E | Total |
 |---|---|---|---|---|---|
 | Chores | 144 | 234 | 49 | 35 | 462 |
-| Points | 87 | 257 | 45 | 15 | 404 |
+| Points | 87 | 257 | 45 | 14 | 403 |
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 43 | 1 | 4 | 58 |
@@ -317,9 +318,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 68 | 110 | 14 | 13 | 205 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
-| Platform | 207 | 167 | 62 | 18 | 454 |
+| Platform | 208 | 167 | 64 | 19 | 458 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1074** | **1920** | **396** | **149** | **3539** |
+| **Total** | **1075** | **1920** | **398** | **149** | **3542** |
 
 ### 9.3 By requirement
 
@@ -405,8 +406,8 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | SCH-04 | C | Not built | US-603 | WP-36 | — | — |
 | SCH-05 | S | Not built | US-604 | WP-54 | — | — |
 | SCH-06 | C | Not built | US-605 | WP-56 | — | — |
-| MEAL-01 | M | Covered | US-701 | WP-25 | — | U 4 · DB 1 · UI 3 · E2E 1 |
-| MEAL-02 | M | Covered | US-701 | WP-25 | — | U 3 · DB 2 · UI 3 · E2E 1 |
+| MEAL-01 | M | Covered | US-701 | WP-25 | — | U 4 · DB 1 · UI 4 · E2E 1 |
+| MEAL-02 | M | Covered | US-701 | WP-25 | — | U 3 · DB 2 · UI 4 · E2E 1 |
 | MEAL-03 | S | Covered | US-702 | WP-25 | — | U 1 · DB 3 · UI 1 · E2E 1 |
 | MEAL-04 | M | Covered | US-703 | WP-26 | — | U 5 · DB 4 · UI 1 · E2E 1 |
 | MEAL-05 | M | Covered | US-704 | WP-27 | — | U 3 · DB 2 · E2E 1 |
@@ -416,7 +417,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-08 | S | Covered | US-701 | WP-25 | — | U 2 · DB 1 · UI 2 · E2E 1 |
 | MEAL-10 | M | Covered | US-708 | WP-62 | — | U 3 · DB 5 · UI 2 · E2E 1 |
 | MEAL-11 | S | Covered | US-707 | WP-49, WP-77, WP-78 | — | U 7 · DB 6 · UI 1 · E2E 1 |
-| MEAL-12 | S | Covered | US-709 | WP-73 | — | U 4 · UI 1 · E2E 1 |
+| MEAL-12 | S | Covered | US-709 | WP-73 | — | U 4 · E2E 1 |
 | MEAL-13 | M | Covered | US-710 | WP-74 | — | U 9 · UI 4 · E2E 1 |
 | MEAL-14 | S | Covered | US-711 | WP-75 | — | U 4 · UI 4 · E2E 1 |
 | MEAL-15 | S | Covered | US-701 | WP-76 | — | DB 4 · UI 3 · E2E 1 |
@@ -479,8 +480,8 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i | U 17 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46 | — | U 21 · UI 7 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
-| NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w | U 23 · DB 10 · UI 24 |
-| NFR-17 | S | Covered | US-109 | WP-57 | — | U 11 · DB 2 · UI 4 · E2E 2 |
+| NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w | U 23 · DB 10 · UI 26 |
+| NFR-17 | S | Covered | US-109 | WP-57, WP-129 | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | U 13 · DB 2 · UI 8 · E2E 3 |
 | NFR-18 | S | Covered | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | NFR-18-a, NFR-18-b, NFR-18-c, NFR-18-d, NFR-18-e, NFR-18-f, NFR-18-g, NFR-18-h, NFR-18-i, NFR-18-j, NFR-18-k, NFR-18-l, NFR-18-m, NFR-18-n, NFR-18-o, NFR-18-p, NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-18-v, NFR-18-w, NFR-18-x, NFR-18-y, NFR-18-z | U 34 · UI 15 · E2E 7 |
 | NFR-14 | M | Covered | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111 | NFR-14-a, NFR-14-b, NFR-14-c, NFR-14-d, NFR-14-e, NFR-14-f, NFR-14-g, NFR-14-h, NFR-14-o, NFR-14-p, NFR-14-q, NFR-14-r, NFR-14-s, NFR-14-t, NFR-14-u, NFR-14-v, NFR-14-w, NFR-14-x, NFR-14-y, NFR-14-z, NFR-14-i, NFR-14-j, NFR-14-k, NFR-14-l, NFR-14-m, NFR-14-n | U 46 · DB 14 · UI 1 · E2E 19 |
 | NFR-19 | M | Covered | US-913 | WP-85, WP-86 | NFR-19-a, NFR-19-b, NFR-19-c, NFR-19-d, NFR-19-e, NFR-19-f | U 6 |
@@ -615,6 +616,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-125 | Done | NFR-15-a, MEAL-27-f, NFR-12-i | 3 of 3 | U 1 |
 | WP-126 | Done | DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i | 4 of 4 | — |
 | WP-127 | Done | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | 9 of 9 | — |
+| WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
 
 Test cases and the tests that prove them:
 
@@ -781,7 +783,7 @@ Test cases and the tests that prove them:
 | NFR-14-c | WP-102 | One screen is judged against the board's own box, which drifts up to 2 px against burn-in, so the result is the same at any time of day | E2E | E2E `e2e/tests/board-home.spec.ts`: `[BRD-09][US-1008][NFR-14-c] done-when: one screen on the 4K panel and a laptop; Month chosen on the board saves nothing` |
 | NFR-14-d | WP-102 | A test starts from the data it needs, not what an earlier test left: a board's own layout starts from the household's default | E2E | E2E `e2e/tests/board-layout.spec.ts`: `[BRD-05][D-67][NFR-14-d] a board with its own layout: the month and no Goals here; every other board keeps the household’s` |
 | NFR-14-e | WP-102 | A spec's clean-up never deletes an item with check-offs: its days with none are removed and it is archived | E2E | E2E `e2e/tests/goal-steps.spec.ts`: `[RWD-18-m][RWD-17-e][NFR-14-e][US-412][US-413] done-when: Maya’s homework by 6 pm in steps, a 6:05 pm tick that doesn’t count, a week of 4 on time paying 10`<br>E2E `e2e/tests/perfect-periods.spec.ts`: `[RWD-20-k][RWD-19-j][NFR-14-e][NFR-14-o][NFR-14-t][US-414][US-415] done-when: every child meets the family’s homework goal; Maya’s perfect weeks in a row; thei…`<br>E2E `e2e/tests/repeating-goals.spec.ts`: `[RWD-15-m][US-410][US-411][NFR-14-e] done-when: Maya’s weekly homework goal, a 4-day week won and paid once, a missed Tuesday, the weeks on Goals and the board` |
-| NFR-14-f | WP-102 | Specs use the controls as WP-75 and WP-100 drew them: the icon picker opened by its header, the lunch week read from its own list, a meal's **Change** opened only if closed | E2E | E2E `e2e/tests/chores.spec.ts`: `[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s list on a phone in under five minutes; each new item has its next two weeks planned`<br>E2E `e2e/tests/chores.spec.ts`: `[CHR-13][NFR-14-f] a private task stays with its creator, and reaches the other parent only if it’s theirs`<br>E2E `e2e/tests/lunch-quick.spec.ts`: `[MEAL-12][US-709][NFR-14-f] done-when: Pick lunches on Home opens the lunch week to pick, on the child chosen last`<br>E2E `e2e/tests/meal-edit.spec.ts`: `[MEAL-15][US-701][NFR-14-f] done-when: Alex edits a planned dinner in place, and Edit again shows what was saved` |
+| NFR-14-f | WP-102 | Specs use the controls as WP-75 and WP-100 drew them: the icon picker opened by its header, the lunch week read from its own list, a meal's **Change** opened only if closed | E2E | E2E `e2e/tests/chores.spec.ts`: `[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s list on a phone in under five minutes; each new item has its next two weeks planned`<br>E2E `e2e/tests/chores.spec.ts`: `[CHR-13][NFR-14-f] a private task stays with its creator, and reaches the other parent only if it’s theirs`<br>E2E `e2e/tests/lunch-quick.spec.ts`: `[MEAL-12][US-709][NFR-14-f] done-when: School lunches on Home opens the lunch week to pick, on the child chosen last`<br>E2E `e2e/tests/meal-edit.spec.ts`: `[MEAL-15][US-701][NFR-14-f] done-when: Alex edits a planned dinner in place, and Edit again shows what was saved` |
 | NFR-14-g | WP-102 | The board's Meals screen shows a feed's school menu on any day of the week, a Saturday and a Sunday included | E2E | E2E `e2e/tests/board-meals.spec.ts`: `[MENU-06][US-804][NFR-14-g] done-when: a feed’s day shows its entree options at home and three sections on Meals` |
 | NFR-14-h | WP-102 | A spec expects what the app is meant to do: history at the rules engine's current version, a calendar's people in the family's order | E2E | E2E `e2e/tests/board-calendar.spec.ts`: `[CAL-09-f][US-508][NFR-14-h] a calendar given two people on Calendars shows both faces on the board`<br>E2E `e2e/tests/insights.spec.ts`: `[RWD-11][RWD-12][US-408][NFR-14-h][RWD-12-c] a child’s last week, as hand-computed` |
 | NFR-14-o | WP-108 | The perfect-weeks goal's Target is found by its role, so the icon picker's "target" icon, in the form while folded, never matches it | E2E | E2E `e2e/tests/perfect-periods.spec.ts`: `[RWD-20-k][RWD-19-j][NFR-14-e][NFR-14-o][NFR-14-t][US-414][US-415] done-when: every child meets the family’s homework goal; Maya’s perfect weeks in a row; thei…` |
@@ -902,7 +904,7 @@ Test cases and the tests that prove them:
 | MEAL-30-e | WP-107 | On the real preview, at a paired board, an adult ticks a thing and takes another off and puts it back with Undo; the admin app's Got recently says who got it at that board | E2E | E2E `e2e/tests/board-grocery-asks.spec.ts`: `[MEAL-30-e][US-723] Sam ticks a thing off, takes another off and puts it back; Got recently says so` |
 | MEAL-27-a | WP-112 | Home's card says "8 on the list", "1 on the list" or "Nothing on the list"; as an item is typed its line says its category and its store with why ("Meat & Seafood · Kroger, where it went last time", "Pantry · Costco, your preferred store", "Other · Any store"); something already on the list says "Onions ×3 are on the list already. Adding makes ×4." | Unit | Unit `apps/web/lib/groceries.test.ts`: `the store suggested, and Home’s card (WP-112) › [MEAL-27-a] the card’s count and its line as an item is typed` |
 | MEAL-27-b | WP-112 | After Add the card says "Added Ground beef 2 lb to Meat & Seafood." with the item's name and amount as the list now has them, merged or new | Unit | Unit `apps/web/lib/groceries.test.ts`: `the store suggested, and Home’s card (WP-112) › [MEAL-27-b] after Add, the item as the list now has it` |
-| MEAL-27-c | WP-112 | Home on the demo family, on a phone and a laptop, Day and Evening: the Groceries card first among the cards, above Add a meal; its field two lines on a phone and one on a laptop; the line under it as typed; the merge line; the Added line with Change opening the item on Groceries; Open the list and This week's meals; two columns wide on a laptop; the card with an empty list; nothing overflows, 44 px targets, AA contrast; in Chrome, as an iPhone in WebKit and as Safari on a Mac | UI | UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c][US-721] first among the cards, with the count, the field and both links, in ${theme}`<br>UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c] as an item is typed, the line says where it goes, or that it is on the list already`<br>UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c] after Add: what was added and where, with Change, and the count up, in ${theme}`<br>UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c] with nothing on the list the card still shows, in ${theme}` |
+| MEAL-27-c | WP-112 | Home on the demo family, on a phone and a laptop, Day and Evening: the Groceries card first among the cards, above Add a meal; its field two lines on a phone and one on a laptop; the line under it as typed; the merge line; the Added line with Change opening the item on Groceries; Open the list and This week's meals; two columns wide on a laptop; the card with an empty list; nothing overflows, 44 px targets, AA contrast; in Chrome, as an iPhone in WebKit and as Safari on a Mac | UI | UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c][NFR-17-a][US-721] above the quick actions, with the count, the field and both links, in ${theme}`<br>UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c] as an item is typed, the line says where it goes, or that it is on the list already`<br>UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c] after Add: what was added and where, with Change, and the count up, in ${theme}`<br>UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c] with nothing on the list the card still shows, in ${theme}` |
 | MEAL-27-d | WP-112 | Enter in Home's field adds and never makes a new line; Change opens the item's ⋯ on Groceries | UI | UI `e2e/ui/home-groceries.spec.ts`: `with no service worker › [MEAL-27-d] Enter adds from Home’s field and never makes a new line`<br>UI `e2e/ui/home-groceries.spec.ts`: `[MEAL-27-d] a line break pasted into Home’s field is a space`<br>UI `e2e/ui/home-groceries.spec.ts`: `[MEAL-27-d] Change opens the item’s ⋯ on Groceries` |
 | MEAL-27-e | WP-112 | On the real preview, an admin adds an item from Home: the count goes up by one, the Added line names its category, and it is on Groceries there; adding the same thing again merges it | E2E | E2E `e2e/tests/home-groceries.spec.ts`: `[MEAL-27-e] done-when: an admin adds from Home, finds it on the list, and the same again merges` |
 | MEAL-28-a | WP-112 | The preferred store is the household's own: set only through `set_grocery_preferred_store()` by its admins, to one of its own stores or none; another household's admin, a board, or a store of another household is refused; nobody writes the column directly | DB | DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] the parent sets the preferred store`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] it reads back as Costco`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] another household's store is refused`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] and leaves it as it was`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] none is Any store`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] it reads back as Any store`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] another household's admin can't set it`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] a board can't set it`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] the household's board reads its list and its preferred store`<br>DB `supabase/tests/570_grocery_preferred_store.test.sql`: `[MEAL-28-a] nobody writes the column directly` |
@@ -962,7 +964,7 @@ Test cases and the tests that prove them:
 | PTS-09-j | WP-120 | Money and points in words ($1, $2.50, $1,000; 1 point, 20 points); a typed amount of money in cents; Give a penalty, Record paid and a new reason checked the way the database will check them; what the database refused, in plain words; what is owed and the history newest first; a penalty named in the ledger, the register and on the board | Unit | Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] says money in dollars and points as points`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] reads a typed amount of money in cents`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] checks Give a penalty the way give_penalty() will`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] checks Record paid: up to what is owed`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] checks a new reason`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] says what the database refused, plainly`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] works out what is owed, and the history newest first`<br>Unit `apps/web/lib/penalties.test.ts`: `[PTS-09] penalties in words and money › [PTS-09-j] names a penalty in the ledger, the register and on the board` |
 | PTS-09-k | WP-120 | The board: a child's points list tags a penalty "Penalty" beside its reason; the **Owes** card lists each money penalty still owed with its reason and amount, in board-size text; the rail says "Owes $3"; with nothing owed, or penalties off, no card and no chip | UI | UI `e2e/ui/penalties.spec.ts`: `the board › [PTS-09-k][US-1111] a penalty shows with its reason, and what Maya owes on her screen and in the rail`<br>UI `e2e/ui/penalties.spec.ts`: `the board › [PTS-09-k] points below zero after a penalty: "to earn back" on Maya's screen, "−8" in the rail, nothing past its edge`<br>UI `e2e/ui/penalties.spec.ts`: `the board › [PTS-09-k] with nothing owed, or penalties off, there is no Owes card and no chip`<br>Unit `packages/ui/src/components.test.tsx`: `PointsChip › [PTS-09-k] in a narrow place, a negative balance is "−8" in the same calm tint` |
 | PTS-09-l | WP-120 | The admin app: Settings' Penalties tile and page (the on/off as a switch, the reasons, Add a reason in points or money); Home's **Give a penalty** only while on, nobody chosen for the parent, the amount filled in from the reason and what the board will show; a child's **Penalties** with what they owe, Record paid on each, and the history with Take back on each penalty not taken back; the register's Penalty type | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l] Settings: Penalties on, its reasons, and Add a reason`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][US-1111] Home: Give a penalty fills the amount from the reason and says what the board will show`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][US-1111] Maya’s Penalties: what she owes, Record paid on each, the history with Take back`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l] the points register lists penalties as their own type` |
-| PTS-09-m | WP-120 | On a preview, a parent turns penalties on, adds a reason, gives a money penalty and a points penalty from Home, records part paid and takes one back on the child's page, and the database agrees at each step | E2E | E2E `e2e/tests/penalties.spec.ts`: `[PTS-09-m][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` |
+| PTS-09-m | WP-120 | On a preview, a parent turns penalties on, adds a reason, gives a money penalty and a points penalty from Home, records part paid and takes one back on the child's page, and the database agrees at each step | E2E | E2E `e2e/tests/penalties.spec.ts`: `[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` |
 | PTS-10-a | WP-121 | A parent of the household adds a penalty rule: a name, a reason from the list (its unit), one or more people who earn rewards, what counts (chosen items, a tag, or all their items), start and end dates, an amount per miss and a max, in the reason's unit; a missing or bad field, an end before the start, a start before today, a max below the amount, another household's people, items or tag, or another household's parent is refused; a parent edits it (the change counts from the next day close) | DB | DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] a parent adds a rule in its reason's unit, worked out from its start`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] and changes it`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] the change is kept, with its chores`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] an end before the start is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] a new rule starting before today is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] a max below the amount is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] a rule without a name is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] another household's chore is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] a task is refused (a task is never missed)`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] another household's tag is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] another household's child is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] someone who doesn't earn rewards is refused`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-a] another household's parent cannot add a rule` |
 | PTS-10-b | WP-121 | At day close, each linked chore a rule's person missed on a day between its dates adds the rule's amount: one `penalty` row for the rule, the person and that chore's day; in points also a `penalty` ledger entry "Name, missed Tuesday", by the system; closing again adds nothing more | DB | DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-b] day close adds a penalty for each miss it counts`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-b] Maya's missed folder days and the Dishes nobody did, $1 each, the last only to the max`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-b] each with the rule's name, in money, given by nobody (the system)`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-b][PTS-10-d] a points miss is a penalty entry "Bed by 8, missed Tuesday", by the system, up to the max of 12`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-b] closing again adds nothing`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-b] and nothing is added twice` |
 | PTS-10-c | WP-121 | Nothing is added for a day that was done, skipped or covered, a day the item isn't due for them (a day off, a no-school day), a day before the start or after the end, a task, a chore the rule doesn't link, someone the rule isn't for, or while penalties are off | DB | DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] day close adds nothing while penalties are off`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] and those days are worked out, not added later`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] a day done or skipped adds nothing`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] a day covered (someone else did it) adds nothing`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] a day the item isn't due for them (a day off) adds nothing`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] a day before the start or after the end adds nothing`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] someone the rule isn't for (Leo's fish, Leo's Dishes) adds nothing`<br>DB `supabase/tests/660_penalty_rules.test.sql`: `[PTS-10-c] a task adds nothing` |
@@ -1016,6 +1018,13 @@ Test cases and the tests that prove them:
 | MEAL-31-g | WP-127 | Groceries on the demo family, phone and laptop, Day and Evening: the ⋯'s Not this week above Remove; For later folded between the list and Got recently, and open with each thing's amount, store, why, when and who, Add back and Clear in its ⋯; after Not this week the notice with Undo; Select's Not this week; typing a parked thing; fits and contrast | UI | UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] an item's ⋯ has Not this week above Remove, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] For later folded between the list and Got recently, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] For later open: Add back, and Clear in its ⋯, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] after Not this week: the notice with Undo, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] Select has Not this week, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] typing a parked thing says adding brings it back, in ${theme}` |
 | MEAL-31-h | WP-127 | For later's words: newest first and off the list, the store chips and Got recently; the fold's summary; "For later today · Alex" or "Since Oct 11 · Alex" in the household's days (midnight UTC and DST); a meal off the plan; the add field's line for a parked thing | Unit | Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] lists what is parked, newest first, and nothing else`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] a parked thing is off the list, its store chips and Got recently`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] the fold while closed: the newest, the next, and how many more`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] when and by whom, in the household’s days`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] a meal taken off the plan while parked says so`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] typing a parked thing says adding brings that one back` |
 | MEAL-31-i | WP-127 | On a preview, as a parent: Not this week, Add back, then Not this week and Clear with its Undo, each in the database | E2E | E2E `e2e/tests/grocery-later.spec.ts`: `[MEAL-31-i][US-724] Not this week, Add back, and Clear with its Undo` |
+| NFR-17-a | WP-129 | Home on the demo family, phone and laptop, Day and Evening: Groceries above Quick actions; under the heading tiles only, in their order (Add a chore, Add a task, Give a penalty, Add a meal, School today, School lunches, School menu, Add a reward, Add a goal), two columns on the phone and four on the laptop; nothing overlapping or scrolling sideways, every control 44 px tall at least, AA contrast | UI | UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c][NFR-17-a][US-721] above the quick actions, with the count, the field and both links, in ${theme}`<br>UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-a][NFR-16] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast` |
+| NFR-17-b | WP-129 | Each tile opens its place: the add pages, School lunches the lunch week, School menu School menus; Give a penalty only while penalties are on; School lunches only while a child has school lunch; with no school year, Set up school (School) instead of the three school tiles | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-b][US-109] each tile opens its place; the school tiles need a school year` |
+| NFR-17-c | WP-129 | Each sheet, phone and laptop, Day and Evening: Give a penalty holds its form; Add a meal offers Plan this week (the week's Add to the plan, opened with no day chosen) and New meal (the library's Add a meal, opened); School today holds No school today, or Undo on a snow day, and Add a day off; it fits, 44 px controls, AA contrast | UI | UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-c][NFR-16] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][SCH-01] the sheets: the penalty form, Plan this week or New meal, School today`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][MEAL-01][MEAL-02] Plan this week and New meal open their Add, nothing chosen yet` |
+| NFR-17-d | WP-129 | School today's line: "A school day", "No school: Snow day", "No school: the weekend", "No school year today" | Unit | Unit `apps/web/lib/home-quick.test.ts`: `[NFR-17] Home quick-action tile lines (WP-129) › [NFR-17-d] School today says the day: a school day, a day off by name, the weekend, no year` |
+| NFR-17-e | WP-129 | School lunches' line: who has days to pick ("Maya: 1 day, Leo: 3 days to pick"), else "All set", and "Next week · " at the weekend | Unit | Unit `apps/web/lib/lunch-list.test.ts`: `[MEAL-12] what Home’s lunch card says › [NFR-17-e] the tile names who has days to pick, else All set, and the coming week` |
+| NFR-17-f | WP-129 | By keyboard: a sheet opens from its tile with Enter, keeps the focus inside (Tab and Shift+Tab go round its controls, the page behind can't be reached), closes on Escape, on its close button and on the scrim, and gives the focus back to its tile | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back` |
+| NFR-17-g | WP-129 | On a preview, as a parent: Give a penalty from Home's sheet is given, and Home comes back with the notice and the sheet closed; No school today from School today's sheet, then Undo | E2E | E2E `e2e/tests/home.spec.ts`: `[NFR-17-g][SCH-01] the done-when: No school today from School today's sheet, then Undo`<br>E2E `e2e/tests/penalties.spec.ts`: `[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` |
 
 ### 9.5 By user story
 
@@ -1105,7 +1114,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-706 | MEAL-07 | Covered | UI 1 |
 | US-708 | MEAL-10 | Covered | U 2 · DB 2 · UI 2 · E2E 1 |
 | US-707 | MEAL-09, MEAL-11 | Covered | U 2 · DB 3 · UI 4 · E2E 1 |
-| US-709 | MEAL-12 | Covered | UI 1 · E2E 1 |
+| US-709 | MEAL-12 | Covered | E2E 1 |
 | US-710 | MEAL-13 | Covered | UI 1 · E2E 1 |
 | US-711 | MEAL-14 | Covered | UI 1 · E2E 1 |
 | US-712 | MEAL-16 | Not built | — |
@@ -1964,6 +1973,14 @@ Unit · 11 tests
 | `[NFR-17][US-109] Home alerts › puts what needs you before heads-ups` | NFR-17, US-109 |
 | `[NFR-17][US-109] Home alerts › says how long in words` | NFR-17, US-109 |
 
+#### `apps/web/lib/home-quick.test.ts`
+
+Unit · 1 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-17] Home quick-action tile lines (WP-129) › [NFR-17-d] School today says the day: a school day, a day off by name, the weekend, no year` | NFR-17-d, WP-129 |
+
 #### `apps/web/lib/insight-facts.test.ts`
 
 Unit · 6 tests
@@ -2112,7 +2129,7 @@ Unit · 13 tests
 | `[MEAL-12] lunchWeekToOpen › opens this week from Monday to Friday, and the coming week on Saturday and Sunday` | MEAL-12 |
 | `[MEAL-12] lunchWeekToOpen › crosses a month, a year and the DST changes on calendar dates` | MEAL-12 |
 | `[MEAL-12] what Home’s lunch card says › counts the days still without a choice, today and after it` | MEAL-12 |
-| `[MEAL-12] what Home’s lunch card says › names each child, this week or the coming one` | MEAL-12 |
+| `[MEAL-12] what Home’s lunch card says › [NFR-17-e] the tile names who has days to pick, else All set, and the coming week` | NFR-17-e, MEAL-12 |
 
 #### `apps/web/lib/lunch-picks.test.ts`
 
@@ -2874,7 +2891,7 @@ E2E · 3 tests
 | Test | Names |
 |---|---|
 | `[NFR-17][US-109] Home: what needs Alex matches the database, and the quick actions are there` | NFR-17, US-109 |
-| `[NFR-17][SCH-01] the done-when: no school today in one tap, then Undo` | NFR-17, SCH-01 |
+| `[NFR-17-g][SCH-01] the done-when: No school today from School today's sheet, then Undo` | NFR-17-g, SCH-01 |
 | `[NFR-14-s][ACC-08][US-110] the done-when: a new start day waits for the next week, and Keep cancels it` | NFR-14-s, ACC-08, US-110 |
 
 #### `e2e/tests/icons.spec.ts`
@@ -2922,7 +2939,7 @@ E2E · 1 tests
 
 | Test | Names |
 |---|---|
-| `[MEAL-12][US-709][NFR-14-f] done-when: Pick lunches on Home opens the lunch week to pick, on the child chosen last` | NFR-14-f, MEAL-12, US-709 |
+| `[MEAL-12][US-709][NFR-14-f] done-when: School lunches on Home opens the lunch week to pick, on the child chosen last` | NFR-14-f, MEAL-12, US-709 |
 
 #### `e2e/tests/lunch-week.spec.ts`
 
@@ -3018,7 +3035,7 @@ E2E · 1 tests
 
 | Test | Names |
 |---|---|
-| `[PTS-09-m][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` | PTS-09-m, US-1111 |
+| `[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` | NFR-17-g, PTS-09-m, US-1111 |
 
 #### `e2e/tests/penalty-paybacks.spec.ts`
 
@@ -3600,7 +3617,7 @@ UI · 7 tests
 
 | Test | Names |
 |---|---|
-| `Home’s Groceries card on ${device} › [MEAL-27-c][US-721] first among the cards, with the count, the field and both links, in ${theme}` | MEAL-27-c, US-721 |
+| `Home’s Groceries card on ${device} › [MEAL-27-c][NFR-17-a][US-721] above the quick actions, with the count, the field and both links, in ${theme}` | MEAL-27-c, NFR-17-a, US-721 |
 | `Home’s Groceries card on ${device} › [MEAL-27-c] as an item is typed, the line says where it goes, or that it is on the list already` | MEAL-27-c |
 | `Home’s Groceries card on ${device} › [MEAL-27-c] after Add: what was added and where, with Change, and the count up, in ${theme}` | MEAL-27-c |
 | `Home’s Groceries card on ${device} › [MEAL-27-c] with nothing on the list the card still shows, in ${theme}` | MEAL-27-c |
@@ -3610,16 +3627,18 @@ UI · 7 tests
 
 #### `e2e/ui/home.spec.ts`
 
-UI · 9 tests
+UI · 11 tests
 
 | Test | Names |
 |---|---|
-| `on ${device} › [NFR-17][NFR-16] Home in ${theme}: tidy, nothing overlapping, 44 px controls, AA contrast` | NFR-16, NFR-17 |
+| `on ${device} › [NFR-17-a][NFR-16] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast` | NFR-17-a, NFR-16 |
+| `on ${device} › [NFR-17-c][NFR-16] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast` | NFR-17-c, NFR-16 |
 | `on ${device} › [ACC-08][NFR-16] Family options in ${theme}: tidy, nothing overlapping, AA contrast` | ACC-08, NFR-16 |
 | `what Home says › [NFR-17][US-109] what needs you, then heads-ups, each with where to deal with it` | NFR-17, US-109 |
-| `what Home says › [NFR-17][US-109] the quick actions open the page that adds each thing` | NFR-17, US-109 |
-| `what Home says › [NFR-17][SCH-01] school today: a snow day with Undo, the weekend, no school year, no menu feed` | NFR-17, SCH-01 |
-| `the school lunches card › [MEAL-12][US-709] beside Add a meal, whose days still need a choice; none without a child` | MEAL-12, US-709 |
+| `what Home says › [NFR-17-b][US-109] each tile opens its place; the school tiles need a school year` | NFR-17-b, US-109 |
+| `what Home says › [NFR-17-c][SCH-01] the sheets: the penalty form, Plan this week or New meal, School today` | NFR-17-c, SCH-01 |
+| `what Home says › [NFR-17-c][MEAL-01][MEAL-02] Plan this week and New meal open their Add, nothing chosen yet` | NFR-17-c, MEAL-01, MEAL-02 |
+| `what Home says › [NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back` | NFR-17-f, NFR-16 |
 | `Family options › [ACC-08][US-110] the week starts on a day; a change waits for next week, and can be kept as is` | ACC-08, US-110 |
 | `Family options › [CHR-05][NFR-16] check-offs: each choice on a line of its own` | CHR-05, NFR-16 |
 | `Family options › [ACC-08] Family options holds check-offs, the weather, the admins and invites` | ACC-08 |

@@ -64,7 +64,7 @@ test.afterAll(async () => {
 
 const card = () =>
   admin
-    .getByRole('list', { name: 'More quick actions' })
+    .getByRole('list', { name: 'Groceries' })
     .getByRole('listitem')
     .filter({ hasText: 'Groceries' });
 

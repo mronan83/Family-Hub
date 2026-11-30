@@ -168,7 +168,7 @@ describe('[MEAL-12] what Home’s lunch card says', () => {
     expect(daysToPick(c, '2026-10-17')).toBe(0);
   });
 
-  it('names each child, this week or the coming one', () => {
+  it('[NFR-17-e] the tile names who has days to pick, else All set, and the coming week', () => {
     expect(
       lunchQuickWords(
         [
@@ -177,9 +177,19 @@ describe('[MEAL-12] what Home’s lunch card says', () => {
         ],
         false,
       ),
-    ).toBe('This week: Maya has 1 day to pick; Leo is all set.');
+    ).toBe('Maya: 1 day to pick');
+    expect(
+      lunchQuickWords(
+        [
+          { name: 'Maya', toPick: 1 },
+          { name: 'Leo', toPick: 3 },
+        ],
+        false,
+      ),
+    ).toBe('Maya: 1 day, Leo: 3 days to pick');
+    expect(lunchQuickWords([{ name: 'Leo', toPick: 0 }], false)).toBe('All set');
     expect(lunchQuickWords([{ name: 'Leo', toPick: 3 }], true)).toBe(
-      'Next week: Leo has 3 days to pick.',
+      'Next week · Leo: 3 days to pick',
     );
   });
 });

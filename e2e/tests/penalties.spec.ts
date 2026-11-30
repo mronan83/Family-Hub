@@ -6,7 +6,7 @@ import { ownHousehold } from '../support/household';
 // [PTS-09][US-1111][D-156] Penalties on the preview (WP-120), as Alex of the spec's own household (a
 // copy of the demo family: penalties on, its four reasons). One story: Alex turns penalties off and on
 // in Settings and adds a reason in money; gives Leo a money penalty with it and a points penalty
-// ("Rude to a sibling") from Home; on Leo's page records part of the money paid and takes the points
+// ("Rude to a sibling") from Home's Give a penalty sheet (WP-129); on Leo's page records part of the money paid and takes the points
 // penalty back. The database agrees at each step. Afterwards the money penalty is taken back and the
 // reason removed, so Leo owes nothing and his points are as they were.
 const family = ownHousehold('penalties');
@@ -31,7 +31,7 @@ const owed = (id: string) =>
   sql(`select p.amount - coalesce((select sum(x.amount) from public.penalty_payment x where x.penalty_id = p.id), 0)
          from public.penalty p where p.member_id = '${id}' and p.reason = '${REASON}' and p.taken_back_at is null`);
 
-test('[PTS-09-m][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back', async ({
+test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back', async ({
   page,
 }) => {
   const leoId = leo();
@@ -69,7 +69,13 @@ test('[PTS-09-m][US-1111] a parent turns penalties on, adds a reason, gives, rec
         ['Rude to a sibling', '10'],
       ] as const) {
         await page.goto('/admin');
-        const form = page.getByRole('form', { name: 'Give a penalty' });
+        // [NFR-17-g] In Give a penalty's sheet on Home (WP-129); after it, Home with the sheet closed.
+        await page
+          .getByRole('list', { name: 'Quick actions' })
+          .getByRole('button', { name: 'Give a penalty' })
+          .click();
+        const sheet = page.getByRole('dialog', { name: 'Give a penalty' });
+        const form = sheet.getByRole('form', { name: 'Give a penalty' });
         await form.getByRole('radio', { name: 'Leo' }).check();
         await form.getByRole('radio', { name: new RegExp(`^${reason}`) }).check();
         await expect(form.getByLabel(/^Penalty, in/)).toHaveValue(amount);
@@ -77,6 +83,7 @@ test('[PTS-09-m][US-1111] a parent turns penalties on, adds a reason, gives, rec
         await expect(
           page.getByText('Penalty given. It shows on the board with its reason.'),
         ).toBeVisible();
+        await expect(sheet).toBeHidden();
       }
       await expect.poll(() => owed(leoId)).toBe('150');
       await expect.poll(() => balance(leoId)).toBe(before - 10);

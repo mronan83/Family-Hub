@@ -103,6 +103,8 @@ export default async function MealsPage({
           color: m.color,
         }))}
       addAt={addAt}
+      // [NFR-17] Home's Plan this week opens the add form with nothing chosen yet (WP-129).
+      addOpen={p.add === '1'}
       editId={p.edit ?? null}
       openDay={p.open ?? null}
       newId={crypto.randomUUID()}

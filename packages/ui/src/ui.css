@@ -692,17 +692,14 @@ body {
   padding: 0;
   list-style: none;
 }
-/* Then the meal, school and menu cards, each with its own buttons. */
-.fw-quick--cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-}
 @media (max-width: 599px) {
   .fw-quick {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .fw-quick--cards {
-    grid-template-columns: 1fr;
-  }
+}
+/* [MEAL-27] Groceries, its own card above the quick actions, across the page (WP-129, D-162). */
+.fw-quick.fw-quick--groceries {
+  grid-template-columns: minmax(0, 1fr);
 }
 .fw-quick__tile {
   display: grid;
@@ -725,6 +722,24 @@ body {
 }
 .fw-quick__tile:hover {
   border-color: var(--primary);
+}
+/* [NFR-17] A tile that opens a sheet is a button that looks like the others (WP-129). */
+button.fw-quick__tile {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fw-quick__tile:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+/* The tile's short line: "A school day", "Maya: 1 day to pick". */
+.fw-quick__line2 {
+  margin-top: calc(-1 * var(--s-1));
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--text-soft);
 }
 .fw-quick__card {
   display: grid;
@@ -774,16 +789,7 @@ body {
   grid-column: 1 / -1;
   margin: 0;
 }
-/* [MEAL-27] Groceries, first among the cards (WP-112): its add field and the line under it across
-   the card, and two columns of the cards on a laptop, so the field's hint shows on one line. */
-.fw-quick__card--wide {
-  grid-column: span 2;
-}
-@media (max-width: 599px) {
-  .fw-quick__card--wide {
-    grid-column: auto;
-  }
-}
+/* [MEAL-27] Groceries (WP-112): its add field and the lines under it across the card. */
 .fw-quick__add {
   grid-column: 1 / -1;
   display: grid;
@@ -795,7 +801,11 @@ body {
   font-size: var(--t-small);
   color: var(--text-soft);
 }
-/* [MEAL-21] Home's "3 running low · Review" (WP-106). */
+/* [MEAL-21] Home's "3 running low · Review" (WP-106), across the card, so it never widens the
+   icon's column (WP-129). */
+.fw-quick__low {
+  grid-column: 1 / -1;
+}
 .fw-quick__low a {
   color: var(--primary-text);
   font-weight: 600;
@@ -810,11 +820,6 @@ body {
   margin-right: var(--s-1);
   vertical-align: -3px;
   color: var(--primary-text);
-}
-/* School today's Add a day off: an inner fold across the card (WP-94). */
-.fw-quick__card > .fw-fold--inner,
-.fw-quick__link {
-  grid-column: 1 / -1;
 }
 
 /* Admin forms and cards (WP-03) ------------------------------------------------------------- */
@@ -7562,6 +7567,113 @@ button.fw-bgroc__it:focus-visible {
     border-radius: var(--r-lg);
   }
 }
+/* [NFR-17] Home's quick-action sheets (WP-129, D-162): the same sheet, in a modal <dialog> that
+   fills the screen with its own scrim, so the page behind is inert while it is open. */
+dialog.fw-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+}
+dialog.fw-sheet:not([open]) {
+  display: none;
+}
+dialog.fw-sheet::backdrop {
+  background: transparent;
+}
+@media (min-width: 720px) {
+  dialog.fw-sheet {
+    padding-top: var(--s-12);
+  }
+}
+.fw-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.fw-sheet__head h2 {
+  flex: 1;
+  min-width: 0;
+}
+.fw-sheet__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: var(--border-w) solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.fw-sheet__close:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.fw-sheet__body {
+  display: grid;
+  gap: var(--s-3);
+}
+.fw-sheet__body p {
+  margin: 0;
+}
+.fw-sheet__body form {
+  display: contents;
+}
+.fw-sheet__body .fw-btn {
+  justify-self: start;
+}
+/* Add a meal's choice: Plan this week or New meal, each a row with its icon. */
+.fw-choice {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin .fw-choice a,
+.fw-choice a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: var(--s-3) var(--s-4);
+  border: var(--border-w) solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.fw-choice a:hover {
+  border-color: var(--primary);
+}
+.fw-choice a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.fw-choice b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--t-heading);
+  font-weight: 800;
+  color: var(--primary-text);
+}
+.fw-choice__hint {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--text-soft);
+}
 .fw-wg {
   display: grid;
   gap: var(--s-2);
@@ -8194,13 +8306,6 @@ details:not([open]) > .fw-fold__head .fw-fold__count {
 }
 
 /* [PTS-09] Penalties in the admin app (WP-120, the approved mockup). ------------------------- */
-/* Home's Give a penalty: across the cards, its form under the title. */
-.fw-quick__card--full {
-  grid-column: 1 / -1;
-}
-.fw-quick__card > .fw-form {
-  grid-column: 1 / -1;
-}
 .fw-quick__icon--penalty {
   background: var(--missed-tint);
   color: var(--missed-text);

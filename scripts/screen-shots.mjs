@@ -170,9 +170,15 @@ export const ADMIN = [
   ['staples-list', '/dev/groceries?open=staples'],
   ['staples-none', '/dev/groceries?state=empty'],
   ['staples-home', '/dev/home'],
+  // [NFR-17] WP-129's Home quick actions, as its mockup draws them: Home with every tile, Give a
+  // penalty's sheet, Add a meal's choice and School today's sheet.
+  ['quick-home', '/dev/home?penalties=1'],
+  ['quick-penalty', '/dev/home?penalties=1&open=penalty'],
+  ['quick-meal', '/dev/home?penalties=1&open=meal'],
+  ['quick-school', '/dev/home?penalties=1&open=school'],
   // [PTS-09] WP-120's penalties, as its mockup draws them: Home's Give a penalty, Maya's Penalties
   // (and with Give a penalty open), Settings' Penalties, and the register's Penalty type.
-  ['penalty-home', '/dev/home?penalties=1'],
+  ['penalty-home', '/dev/home?penalties=1&open=penalty'],
   ['penalty-member', '/dev/members?page=member&penalties=1'],
   ['penalty-member-give', '/dev/members?page=member&penalties=give'],
   ['penalty-settings', '/dev/settings/penalties'],

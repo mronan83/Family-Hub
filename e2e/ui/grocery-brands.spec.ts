@@ -202,7 +202,7 @@ test('[MEAL-29-j] Rename opens in place with the brand’s name', async ({ page 
 
 const homeCard = (page: Page) =>
   page
-    .getByRole('list', { name: 'More quick actions' })
+    .getByRole('list', { name: 'Groceries' })
     .getByRole('listitem')
     .filter({ hasText: 'Groceries' });
 
