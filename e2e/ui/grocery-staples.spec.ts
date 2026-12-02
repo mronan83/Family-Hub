@@ -142,14 +142,16 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/home?theme=${theme}`);
-        const card = page.locator('.fw-quick__card--wide');
+        const card = page.getByRole('list', { name: 'Groceries' });
         await expect(card).toContainText('3 running low · Review');
         await expect(card.getByRole('link', { name: 'Review' })).toHaveAttribute(
           'href',
           '/admin/groceries?open=low#low',
         );
         await open(page, `/dev/home?theme=${theme}&groceries=empty`);
-        await expect(page.locator('.fw-quick__card--wide')).not.toContainText('running low');
+        await expect(page.getByRole('list', { name: 'Groceries' })).not.toContainText(
+          'running low',
+        );
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       });
     }

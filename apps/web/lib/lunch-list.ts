@@ -78,17 +78,17 @@ export function daysToPick(child: LunchChild, today: string): number {
 }
 
 /**
- * [MEAL-12] What Home's lunch card says (WP-73): "This week: Maya has 1 day to pick; Leo is all
- * set." The coming week's on Saturday and Sunday.
+ * [MEAL-12] The line under Home's School lunches tile (WP-73; shorter on the tile, WP-129, D-162):
+ * who still has days to pick ("Maya: 1 day, Leo: 3 days to pick"), or "All set"; "Next week · " first
+ * when the tile opens the coming week, on Saturday and Sunday.
  */
 export function lunchQuickWords(
   children: { name: string; toPick: number }[],
   coming: boolean,
 ): string {
-  const each = children.map((c) =>
-    c.toPick === 0
-      ? `${c.name} is all set`
-      : `${c.name} has ${c.toPick} ${c.toPick === 1 ? 'day' : 'days'} to pick`,
-  );
-  return `${coming ? 'Next week' : 'This week'}: ${each.join('; ')}.`;
+  const due = children.filter((c) => c.toPick > 0);
+  const words = due.length
+    ? `${due.map((c) => `${c.name}: ${c.toPick} ${c.toPick === 1 ? 'day' : 'days'}`).join(', ')} to pick`
+    : 'All set';
+  return coming ? `Next week · ${words}` : words;
 }

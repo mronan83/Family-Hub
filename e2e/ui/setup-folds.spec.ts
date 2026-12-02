@@ -317,7 +317,8 @@ test.describe('open again', () => {
     await expect(foldOf(page, 'Add a tag')).toHaveAttribute('open', '');
     await open(page, '/dev/school?state=empty');
     await expect(foldOf(page, 'Add a school year')).toHaveAttribute('open', '');
-    await open(page, '/dev/home');
+    // In School today's sheet on Home (WP-129).
+    await open(page, '/dev/home?open=school');
     const dayOff = foldOf(page, 'Add a day off');
     await expect(dayOff).toHaveClass(/fw-fold--inner/);
     await expect(dayOff).not.toHaveAttribute('open');

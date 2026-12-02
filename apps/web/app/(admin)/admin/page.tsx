@@ -245,11 +245,12 @@ export default async function AdminHome({
 
   return (
     <HomeView
+      // [NFR-17] New on each render, so a sheet shows closed after its form saves (WP-129).
+      renderKey={randomUUID()}
       name={h.name}
       dateLine={LONG.format(new Date(`${today}T12:00:00Z`))}
       alerts={alerts}
       school={school}
-      menuFeeds={feeds.length}
       lunch={lunch}
       groceries={{
         open: groceries.items.filter((i) => i.status === 'open'),

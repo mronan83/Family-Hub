@@ -8,7 +8,8 @@ import { type MealRow, type PlanEntry, type Slot, weekDays } from '@/lib/meals';
 
 // The admin Meals pages (WP-25) with a made-up family and no database, for the UI suite and the
 // guide's pictures: the week in Day or Evening (?theme=evening), opened to add a Wednesday snack
-// (?add=1), an entry opened for editing (?edit=<its id>, WP-76), a day opened (?open=<day>, WP-75),
+// (?add=1; ?add=open, opened with no day chosen, as Home's Plan this week and, with ?page=library,
+// New meal, WP-129), an entry opened for editing (?edit=<its id>, WP-76), a day opened (?open=<day>, WP-75),
 // the week's Add to groceries (?groceries=1, WP-105), and the meal library (?page=library; &open=archived shows Archived open, as after an archive; &state=empty, none yet; &edit=Tacos, its form open; &menu=Tacos, its ⋯ open; &copy=Tacos, Duplicate's Add a meal, WP-96). School lunch (WP-26): Thursday is a day off, Leo's Tuesday is changed to buy.
 // School menus (WP-27): both have Maple Elementary's; a buy day shows it. The lunch week is a list of
 // days (WP-74): Leo's Wednesday (today) has nothing picked yet, so his face has a dot.
@@ -249,6 +250,7 @@ export default async function DevMealsPage({
           notice={null}
           error={null}
           openArchived={p.open === 'archived'}
+          addOpen={p.add === 'open'}
         />
       ) : (
         <MealsView
@@ -262,7 +264,8 @@ export default async function DevMealsPage({
             { id: LEO, displayName: 'Leo', avatarKey: null, color: 'member-4' },
             { id: 'f2000000-0000-4000-8000-0000000000a1', displayName: 'Alex' },
           ]}
-          addAt={p.add ? { day: TODAY, slot: 'snack' } : null}
+          addAt={p.add && p.add !== 'open' ? { day: TODAY, slot: 'snack' } : null}
+          addOpen={p.add === 'open'}
           editId={p.edit ?? null}
           openDay={p.open ?? null}
           newId="f2e10000-0000-4000-8000-0000000000ff"

@@ -10,13 +10,14 @@ import { PENALTY_PEOPLE, PENALTY_REASONS } from '../penalties-fixture';
 // [NFR-17][US-109] Home at a glance (WP-57) with the made-up family and no database, for the UI suite
 // and the guide: Alex signed in; two check-offs and a reward request waiting, the Den board quiet,
 // the School calendar failing, and no menu for next week. ?state=quiet for nothing to look at;
-// ?school=off (today's snow day, with Undo), weekend, none (no school year); ?menus=none for no feed;
-// ?lunch=none for no child with school lunch (WP-73); ?theme=evening; ?notice= one of Home's notices.
+// ?school=off (today's snow day, with Undo), weekend, none (no school year); ?lunch=none for no
+// child with school lunch (WP-73); ?theme=evening; ?notice= one of Home's notices.
 // [MEAL-27] The Groceries card (WP-112): ?groceries=empty, or added (the line after adding Ground beef
 // 2 lb); ?typed= what is typed in its field ("2 lb ground beef", "olive oil", "1 onion"). [MEAL-29]
 // WP-116's brands: ?brand= what is typed in the Brand field, its offers open; ?groceries=added-brand
 // (the line after adding Milk with Kirkland). [MEAL-22] ?asks=1: two grocery asks wait (WP-107).
-// [PTS-09] ?penalties=1: penalties on, Give a penalty under the tiles (WP-120).
+// [PTS-09] ?penalties=1: penalties on, Give a penalty among the tiles (WP-120). [NFR-17] WP-129's
+// sheets open: ?open=penalty (with ?penalties=1), meal or school.
 export const metadata: Metadata = { title: 'Home', robots: { index: false } };
 
 const TZ = 'America/New_York';
@@ -30,7 +31,6 @@ export default async function DevHomePage({
     theme?: string;
     state?: string;
     school?: string;
-    menus?: string;
     lunch?: string;
     notice?: string;
     groceries?: string;
@@ -38,6 +38,7 @@ export default async function DevHomePage({
     brand?: string;
     asks?: string;
     penalties?: string;
+    open?: string;
   }>;
 }) {
   const p = await searchParams;
@@ -92,7 +93,6 @@ export default async function DevHomePage({
         dateLine="Tuesday, October 13"
         alerts={homeAlerts(facts)}
         school={school}
-        menuFeeds={p.menus === 'none' ? 0 : 1}
         lunch={
           p.lunch === 'none'
             ? null
@@ -151,6 +151,7 @@ export default async function DevHomePage({
         }
         waiting={quiet ? 0 : 2}
         who={{ name: 'Alex', avatarKey: 'owl', color: 'member-1' }}
+        open={p.open === 'penalty' || p.open === 'meal' || p.open === 'school' ? p.open : null}
       />
     </div>
   );

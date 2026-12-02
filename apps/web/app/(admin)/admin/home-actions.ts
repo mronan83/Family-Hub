@@ -4,12 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { log } from '@/lib/log';
-import { fetchSource } from '@/lib/menu/import';
-import type { NutrisliceConfig } from '@/lib/menu/nutrislice';
 import { serverClient } from '@/lib/supabase/server';
 
-// [NFR-17][US-109] Home's quick actions that act there and then (WP-57, D-84): no school today, and
-// fetching the school menus now. The rest of Home's quick actions open the page that adds the thing.
+// [NFR-17][US-109] Home's quick actions that act there and then (WP-57, D-84): no school today and its
+// Undo, from School today's sheet (WP-129). The rest of Home's quick actions open the page that adds
+// the thing; School menus fetches a feed now (D-162: Refresh school menu left Home).
 
 async function context() {
   const db = await serverClient();
@@ -52,30 +51,4 @@ export async function undoNoSchool(form: FormData): Promise<void> {
   }
   revalidatePath('/admin/school');
   back('school-back');
-}
-
-/** [MENU-04][NFR-17] Fetches every school menu feed now, as the morning's job would. */
-export async function refreshMenus(): Promise<void> {
-  const { db, household } = await context();
-  const { data: feeds, error } = await db
-    .from('menu_source')
-    .select('id, config')
-    .eq('household_id', household.id)
-    .eq('adapter', 'nutrislice');
-  if (error || !feeds?.length) back('no-feed');
-  let failed = 0;
-  for (const f of feeds!) {
-    const outcome = await fetchSource(db, {
-      id: f.id,
-      config: f.config as NutrisliceConfig,
-      contentHash: null,
-      timeZone: household.timezone,
-    }).catch((e: unknown) => {
-      log('error', 'menu fetch not recorded', { error: String(e) });
-      return null;
-    });
-    if (!outcome || outcome.status === 'error') failed += 1;
-  }
-  revalidatePath('/admin/meals/menus');
-  back(failed ? 'menus-failed' : 'menus-fetched');
 }

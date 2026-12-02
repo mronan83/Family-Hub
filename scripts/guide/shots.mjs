@@ -306,6 +306,13 @@ const SHOTS = [
   // with today's snow day on a phone; Family options folded, the week's start day with a change
   // waiting (WP-94).
   { name: 'admin-home-laptop', device: 'laptop', url: '/dev/home', full: true },
+  // [NFR-17] Add a meal's choice on Home (WP-129).
+  {
+    name: 'admin-home-meal-phone',
+    device: 'phone',
+    url: '/dev/home?open=meal',
+    element: 'dialog[open] .fw-sheet__box',
+  },
   {
     name: 'admin-home-phone',
     device: 'phone',
@@ -348,8 +355,9 @@ const SHOTS = [
   {
     name: 'admin-penalty-give-phone',
     device: 'phone',
-    url: '/dev/home?penalties=1',
-    element: '#penalties',
+    // [NFR-17] Its sheet on Home (WP-129).
+    url: '/dev/home?penalties=1&open=penalty',
+    element: 'dialog[open] .fw-sheet__box',
   },
   {
     name: 'admin-member-penalties-laptop',

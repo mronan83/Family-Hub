@@ -167,7 +167,7 @@
 | NFR-13 | The product shall be branded FamilyWise and implement the brand and style guide: design tokens (light and Evening themes), self-hosted fonts, logo and app icons, the icon set (our own and Lucide's, D-70), member avatars, and a status-to-visual mapping with icon, label and color for every occurrence status. | M | P0 | User |
 | NFR-15 | The admin app's pages shall be grouped in one menu (the day, the family's set-up, and settings), tidy on a phone and a laptop, with every settings page (school, calendars, boards, tags, reminders, health) reachable from it. | S | P3 | User |
 | NFR-16 | Every screen of the admin app and the board shall lay out cleanly on a phone, a tablet and a laptop in both themes: no control overlaps another, is clipped, or sits out of line with its neighbours; an automated layout sweep in CI keeps it so. Added at the owner's request (WP-100, D-127): the admin app's form controls are drawn by the app, the same on iPhone Safari as on Chrome, to the approved mockups' tokens, and the sweep runs as an iPhone in WebKit too. | S | P3 | User |
-| NFR-17 | The admin app's Home shall be a glance: what needs a parent now and heads-ups for soon, each with where to deal with it and shown only while its cause lasts; and quick actions to add a chore, task, reward, goal or meal, to call off school today or add a day off, and to fetch the school menus. | S | P3 | User |
+| NFR-17 | The admin app's Home shall be a glance: what needs a parent now and heads-ups for soon, each with where to deal with it and shown only while its cause lasts; then Groceries; then quick actions as tiles to add a chore, task, reward, goal or meal, give a penalty, call off school today or add a day off, and open the lunch picks and the school menus, a tile's form or choice opening over Home in a sheet that keeps the keyboard's focus and closes on Escape. | S | P3 | User |
 | NFR-18 | Every admin page shall fold its set-up and reference sections in the meal planner's fold: forms that add something to their button, archived lists, history and logs, settings set once to what they are set to, each calendar, school menu and board to its facts, and Archive, Remove, Cancel and Disconnect set apart; each folded header shall show any warning or count waiting for a parent; what waits for a parent, a page's main list and an edit page's form stay open; a fold opens again after a save, an add or an error inside it (D-120). | S | P3 | User |
 | NFR-14 | Every change shall reach production only through a pull request that passes CI gates (lint, typecheck, unit, pgTAP, traceability, docs, build and brand checks) on its head and on the merge commit, and that the owner has approved after viewing its preview; merging applies migrations before deploying the app. e2e runs nightly on a preview of `main`, as the demo family on the test database rebuilt from `main`'s migrations for each run (D-85), and never blocks a pull request or a deploy (D-108). No Docker and no staging environment. | M | P0 | User |
 | NFR-19 | Every requirement, user story and backlog item's Done when shall trace to the tests that prove it, in a Test catalogue generated from the tests' names (`08` §9); CI shall fail a change that adds a built requirement or story with no test, a Done item with no test cases, a test case with no test, or a test naming an unknown ID. | M | P3 | User |
@@ -258,8 +258,8 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | SCH-04 | US-603 | WP-36 | ADM, CALSYNC | school_closure, calendar_event_instance | INT | — |
 | SCH-05 | US-604 | WP-54 | ADM, BRD, DB | school_year, school_day_change | U, DB, E2E | — |
 | SCH-06 | US-605 | WP-56 | ADM, API | school_year, school_closure, school_day_change | U, INT, E2E | — |
-| MEAL-01 | US-701 | WP-25 | ADM, BRD | meal_plan_entry | U, DB, E2E | U 4 · DB 1 · UI 3 · E2E 1 |
-| MEAL-02 | US-701 | WP-25 | ADM | meal, meal_plan_entry | U, DB, E2E | U 3 · DB 2 · UI 3 · E2E 1 |
+| MEAL-01 | US-701 | WP-25 | ADM, BRD | meal_plan_entry | U, DB, E2E | U 4 · DB 1 · UI 4 · E2E 1 |
+| MEAL-02 | US-701 | WP-25 | ADM | meal, meal_plan_entry | U, DB, E2E | U 3 · DB 2 · UI 4 · E2E 1 |
 | MEAL-03 | US-702 | WP-25 | ADM, API | meal_plan_entry | DB, E2E, INT | U 1 · DB 3 · UI 1 · E2E 1 |
 | MEAL-04 | US-703 | WP-26 | ADM, DB | lunch_override, member_lunch | U, DB, E2E | U 5 · DB 4 · UI 1 · E2E 1 |
 | MEAL-05 | US-704 | WP-27 | MENUIMP, BRD, ADM | school_menu_day, member_lunch | U, DB, E2E | U 3 · DB 2 · E2E 1 |
@@ -269,7 +269,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | MEAL-09 | US-707 | WP-49, WP-77 | BRD, API, DB, ADM | lunch_override, member_lunch, school_menu_day, chore, lunch_request, household_settings | U, DB, E2E | U 9 · DB 13 · UI 6 · E2E 1 |
 | MEAL-10 | US-708 | WP-62 | ADM, BRD, DB | meal_plan_entry, meal_plan_entry_member | U, DB, E2E | U 3 · DB 5 · UI 2 · E2E 1 |
 | MEAL-11 | US-707 | WP-49, WP-77, WP-78 | BRD, ADM, DB | school_menu_day, lunch_choice, lunch_request | U, DB, E2E | U 7 · DB 6 · UI 1 · E2E 1 |
-| MEAL-12 | US-709 | WP-73 | ADM | lunch_override, member_lunch, lunch_choice | U, E2E | U 4 · UI 1 · E2E 1 |
+| MEAL-12 | US-709 | WP-73 | ADM | lunch_override, member_lunch, lunch_choice | U, E2E | U 4 · E2E 1 |
 | MEAL-13 | US-710 | WP-74 | ADM | lunch_override, member_lunch, lunch_choice, school_menu_day | U, UI, E2E | U 9 · UI 4 · E2E 1 |
 | MEAL-14 | US-711 | WP-75 | ADM | meal_plan_entry | U, E2E | U 4 · UI 4 · E2E 1 |
 | MEAL-15 | US-701 | WP-76 | ADM, DB | meal_plan_entry, meal_plan_entry_member | U, DB, E2E | DB 4 · UI 3 · E2E 1 |
@@ -333,8 +333,8 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | NFR-13 | US-910 | WP-37, WP-46 | BRD, ADM, UI | — | E2E, REV | U 21 · UI 7 |
 | NFR-14 | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | CICD | — | CI, REV | U 46 · DB 14 · UI 1 · E2E 19 |
 | NFR-15 | US-107 | WP-51, WP-125 | ADM, UI | chore_occurrence, tag, calendar_source, device, reminder_preference | U, E2E | U 2 · UI 6 · E2E 1 |
-| NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118 | ADM, BRD, UI | — | E2E, CI | U 23 · DB 10 · UI 24 |
-| NFR-17 | US-109 | WP-57 | ADM, DB, UI | chore_occurrence, redemption, device, calendar_source, menu_source, school_closure | U, DB, E2E | U 11 · DB 2 · UI 4 · E2E 2 |
+| NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118 | ADM, BRD, UI | — | E2E, CI | U 23 · DB 10 · UI 26 |
+| NFR-17 | US-109 | WP-57, WP-129 | ADM, DB, UI | chore_occurrence, redemption, device, calendar_source, menu_source, school_closure | U, DB, E2E | U 13 · DB 2 · UI 8 · E2E 3 |
 | NFR-18 | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | ADM, UI | — | U, E2E | U 34 · UI 15 · E2E 7 |
 | NFR-19 | US-913 | WP-85, WP-86 | CICD | — | CI, U | U 6 |
 
@@ -351,8 +351,8 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | **Total** | **82** | **71** | **4** | **157** |
 
 - Requirements: **157** · with at least one story: **157** · stories: **139** (P0: 12 · P1: 52 · P2: 30 · P3: 45).
-- With at least one work package: **157** · work packages: **125**.
-- Tests: **3559** (2989 name a requirement) · built requirements with a test: **143 of 143** · known test gaps: **104** (`08` §9.6).
+- With at least one work package: **157** · work packages: **126**.
+- Tests: **3562** (2992 name a requirement) · built requirements with a test: **143 of 143** · known test gaps: **104** (`08` §9.6).
 - Generated by `check_traceability.py --fix`; do not edit by hand.
 
 ---
@@ -517,7 +517,8 @@ Work packages (`05-backlog.md`) are assigned to these milestones. A milestone is
 
 | Version | Changes |
 |---|---|
-| 0.8.188 | WP-128 The test database's clean-up load, and every open e2e red (NFR-12, NFR-14, DEV-05, D-161), added at the owner's request: migration `20261129231027_replan_school_per_statement.sql` (`private.replan_school_rows()`, statement triggers for the school year, closures and profiles); `E2E_BCRYPT_COST`; the board's `readsFor()`; the run's `stillOpen()`, `rerunPlan()`, `settleNotRun()`; a cause for each of the 20 open e2e issues; pgTAP 700 and 710, node:test, Vitest (NFR-12-j to NFR-12-m, DEV-05-j) |
+| 0.8.189 | WP-128 The test database's clean-up load, and every open e2e red (NFR-12, NFR-14, DEV-05, D-161), added at the owner's request: migration `20261129231027_replan_school_per_statement.sql` (`private.replan_school_rows()`, statement triggers for the school year, closures and profiles); `E2E_BCRYPT_COST`; the board's `readsFor()`; the run's `stillOpen()`, `rerunPlan()`, `settleNotRun()`; a cause for each of the 20 open e2e issues; pgTAP 700 and 710, node:test, Vitest (NFR-12-j to NFR-12-m, DEV-05-j) |
+| 0.8.188 | WP-129 Home's quick actions as tiles: Groceries above them, a drawer for Give a penalty (NFR-17, US-109, D-162), added at the owner's request: no migration. Home: Groceries its own card above Quick actions; tiles only (`QuickSheet`, a modal `<dialog>` with its focus kept inside, for Give a penalty, Add a meal and School today); `lunchQuickWords()` shorter for the tile; `schoolTodayLine()`; Meals' and the library's `?add=1`; Refresh school menu (`refreshMenus()`) gone from Home. Tests: Vitest `home-quick.test.ts`, `lunch-list.test.ts` (NFR-17-d, NFR-17-e), the UI suite's `home.spec.ts` (NFR-17-a to NFR-17-c, NFR-17-f; Chrome, iPhone WebKit and Safari), e2e `home.spec.ts` and `penalties.spec.ts` (NFR-17-g, nightly). |
 | 0.8.187 | WP-127 Not this week, and a For later list on Groceries (MEAL-31, US-724, D-160), added at the owner's request: migration `20261129181647_grocery_for_later.sql` (`grocery_item.status` `later`, `park_groceries()`, `unpark_groceries()`, `clear_groceries()`, `unclear_groceries()`, the one way in bringing a parked thing back, `board_groceries()`); Groceries' Not this week, For later, Add back and Clear; tests `690_grocery_for_later.test.sql`, `lib/grocery-later.test.ts`, `e2e/ui/grocery-for-later.spec.ts`, `e2e/tests/grocery-later.spec.ts` |
 | 0.8.186 | WP-126 The board's live updates by Realtime Broadcast, and no pile-up of its extra reads (DEV-05, NFR-12, D-159): migration `20261123133301_board_broadcast.sql` (`private.board_notify()` and statement triggers on the 35 board-readable tables, a private topic per board, `private.device_id()`, the policy `board_hears_its_own_topic` on `realtime.messages`); `lib/live.ts` `listen()` and `readSoon()` one read at a time (10 s, the board's statement timeout and 2 s); the board; `db-health.sql` counts the boards' messages; tests: pgTAP `680_board_broadcast.test.sql`, Vitest `lib/board.test.ts` |
 | 0.8.185 | WP-125 The e2e reds of 13 to 22 November (NFR-12, NFR-15, MEAL-27), added at the owner's request: no migration; a cause for each of #189, #190, #191, #203, #206 and #208; `admin-menu.spec.ts` expects WP-120's Penalties page; `home-groceries.spec.ts` and `groceries.spec.ts` tag their names with letters only (`nameTag()`, `scripts/e2e-names.mjs`); the run judges a red over the time it ran (`hookEnd()`, a server log reading's request span, `scripts/e2e-infra.mjs`); tests node:test `e2e-infra.test.mjs` (NFR-12-i), `e2e-names.test.mjs` and Vitest `grocery-merge.test.ts` (MEAL-27-f), e2e NFR-15-a; the test database's CPU (#189, #191, #203, #208) left to WP-126 |

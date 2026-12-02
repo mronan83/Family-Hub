@@ -1,6 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.80: US-109 as built (WP-129, NFR-17, D-162): Groceries above Home's quick actions; the quick actions as tiles, Give a penalty, Add a meal and School today opening a sheet; Refresh school menu gone from Home.
 > v0.8.79: US-724 as built (WP-127, MEAL-31, D-160): Not this week in an item's ⋯ and in Select, For later with Add back and Clear, never on the board.
 > v0.8.78: US-724 added at the owner's request (WP-127, MEAL-31, D-160): an item not needed this week goes to For later, to add back another week.
 > v0.8.77: US-1113 as built (WP-122, PTS-11, D-158): a rule's **Paid back by** a goal, its words on the board's goal card and **Owes** card, Settings and a child's page, and a family goal's win paying back each of the rule's people.
@@ -172,9 +173,11 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given check-offs or reward requests wait, a calendar or school menu fails, or a background job needs a look, when I open Home, then **Needs you** lists each with a button to where I deal with it.
 - Given there is no school menu for next week, no school year (or it ends within two weeks), the weather isn't updating, or an invite is about to run out, when I open Home, then **Heads-up** says so.
 - Given I deal with it, when I come back, then its alert is gone; none can be dismissed while its cause lasts.
-- Given Home, when I tap **Add a chore**, **Add a task**, **Add a reward**, **Add a goal**, or **Plan a meal** or **New in the library**, then the page that adds it opens.
-- Given a school day, when I tap **No school today**, then today is a snow day, today's school-only items go at once and items already done stay; **Undo** makes it a school day again.
-- Given menu feeds, when I tap **Refresh school menu**, then they are fetched now.
+- Given Home, then **Groceries** comes before **Quick actions**, and the quick actions are tiles (WP-129, D-162).
+- Given Home, when I tap **Add a chore**, **Add a task**, **Add a reward** or **Add a goal**, or **Add a meal** and then **Plan this week** or **New meal**, then the page that adds it opens; **School lunches** opens the lunch week and **School menu** opens School menus.
+- Given penalties are on, when I tap **Give a penalty**, then its form opens over Home, and giving it brings me back to Home with the form closed.
+- Given a school day, when I tap **School today** and then **No school today**, then today is a snow day, today's school-only items go at once and items already done stay; **Undo** makes it a school day again.
+- Given a tile's form or choice is open, when I press Escape, tap outside it or tap **×**, then it closes and the focus is back on its tile; while it is open, Tab stays inside it.
 
 ### US-110 — Set the family's options in one place
 **As an** admin **I want** the household's options together in Settings **so that** Home stays about today, and I know where to change how the family runs.
