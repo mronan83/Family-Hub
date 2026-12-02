@@ -3,9 +3,13 @@ import {
   BOARD_EVENT,
   boardTopic,
   coalesce,
+  GROCERY_TABLES,
   listen,
+  pendingReads,
   READ_DEADLINE_MS,
+  readsFor,
   readSoon,
+  tableOf,
   untilNextMinute,
 } from './live';
 import { readSnapshot } from './snapshot';
@@ -606,10 +610,14 @@ describe('the shop, requests and goals (WP-20)', () => {
 describe('notify, then refetch', () => {
   it('[DEV-05-h] the board joins its own private topic with its token and reads again on each change', async () => {
     const calls: string[] = [];
-    let onChange: (() => void) | undefined;
+    let onChange: ((message: { payload?: unknown }) => void) | undefined;
     let onStatus: ((state: string) => void) | undefined;
     const channel = {
-      on(type: 'broadcast', filter: { event: string }, callback: () => void) {
+      on(
+        type: 'broadcast',
+        filter: { event: string },
+        callback: (message: { payload?: unknown }) => void,
+      ) {
         calls.push(`on ${type} ${filter.event}`);
         onChange = callback;
         return channel;
@@ -636,7 +644,7 @@ describe('notify, then refetch', () => {
       db,
       ch,
       'the-board-token',
-      () => heard.push('change'),
+      (table) => heard.push(`change ${table}`),
       (state) => heard.push(state),
     );
     // Its own topic, private, the token set before it joins, and only the database's change event.
@@ -648,9 +656,54 @@ describe('notify, then refetch', () => {
     ]);
     expect(BOARD_EVENT).toBe('change');
     onStatus!('SUBSCRIBED');
-    onChange!();
-    onChange!();
-    expect(heard).toEqual(['SUBSCRIBED', 'change', 'change']);
+    // [DEV-05-j] Each change with the table its message names (null when it names none).
+    onChange!({ payload: { table: 'chore_occurrence' } });
+    onChange!({ payload: { table: 'grocery_item' } });
+    onChange!({ payload: {} });
+    onChange!({});
+    expect(heard).toEqual([
+      'SUBSCRIBED',
+      'change chore_occurrence',
+      'change grocery_item',
+      'change null',
+      'change null',
+    ]);
+  });
+
+  it('[DEV-05-j] a change reads only what its table feeds: a grocery table the list, household both, any other the snapshot', () => {
+    // The same six 710_board_reads.test.sql checks board_groceries() reads (DEV-05-j).
+    expect([...GROCERY_TABLES].sort()).toEqual([
+      'grocery_ask',
+      'grocery_brand',
+      'grocery_category',
+      'grocery_item',
+      'grocery_item_reason',
+      'grocery_store',
+    ]);
+    for (const t of GROCERY_TABLES) expect(readsFor(t)).toEqual(['groceries']);
+    expect(readsFor('household')).toEqual(['snapshot', 'groceries']);
+    for (const t of ['chore_occurrence', 'device', 'device_calendar', 'member', 'weather_reading'])
+      expect(readsFor(t)).toEqual(['snapshot']);
+    // No table (joining, the network back, the four-minute read, an older database): both.
+    expect(readsFor()).toEqual(['snapshot', 'groceries']);
+    expect(readsFor(null)).toEqual(['snapshot', 'groceries']);
+    expect(tableOf({ payload: { table: 'meal' } })).toBe('meal');
+    expect(tableOf({ payload: { table: 3 } })).toBeNull();
+    expect(tableOf({ payload: 'meal' })).toBeNull();
+    expect(tableOf(undefined)).toBeNull();
+  });
+
+  it('[DEV-05-j] reads asked for while one is out are taken together by the next, once', () => {
+    const wanted = pendingReads();
+    expect(wanted.take()).toEqual([]);
+    wanted.add(readsFor('grocery_ask'));
+    expect(wanted.take()).toEqual(['groceries']);
+    expect(wanted.take()).toEqual([]);
+    wanted.add(readsFor('grocery_item'));
+    wanted.add(readsFor('chore_occurrence'));
+    wanted.add(readsFor('grocery_store'));
+    expect(wanted.take()).toEqual(['snapshot', 'groceries']);
+    expect(wanted.take()).toEqual([]);
   });
 
   function deferred() {

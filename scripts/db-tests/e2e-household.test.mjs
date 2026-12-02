@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createSql,
+  E2E_BCRYPT_COST,
   householdId,
   oneTrip,
   ownId,
@@ -191,4 +192,35 @@ test('[NFR-14-v] taking a spec household away takes what it set up, and nothing 
     q(`select count(*) from auth.users where email like '%@demo.familywise.invalid'`),
     '8',
   );
+});
+
+test('[NFR-12-k] a spec’s sign-ins are hashed at bcrypt’s least cost, and each still checks against its derived password', () => {
+  make('gamma');
+  assert.equal(E2E_BCRYPT_COST, 4);
+  assert.equal(
+    q(`select string_agg(distinct left(encrypted_password, 7), ',') from auth.users
+        where email like '%+gamma@demo.familywise.invalid'`),
+    '$2a$04$',
+  );
+  assert.equal(
+    q(`select count(*) from auth.users
+        where email like '%+gamma@demo.familywise.invalid'
+          and encrypted_password = extensions.crypt(encode(extensions.hmac('familywise demo sign-in ' || email, '${SECRET}', 'sha256'), 'hex'), encrypted_password)`),
+    '4',
+  );
+  // A wrong password does not.
+  assert.equal(
+    q(`select count(*) from auth.users
+        where email like '%+gamma@demo.familywise.invalid'
+          and encrypted_password = extensions.crypt('not the password', encrypted_password)`),
+    '0',
+  );
+  // The demo family keeps the preview's cost (scripts/preview-db.sh).
+  assert.equal(
+    q(`select string_agg(distinct left(encrypted_password, 7), ',') from auth.users
+        where email like '%@demo.familywise.invalid' and email not like '%+%'
+          and encrypted_password is not null`),
+    '$2a$10$',
+  );
+  script(removeSql('gamma'));
 });

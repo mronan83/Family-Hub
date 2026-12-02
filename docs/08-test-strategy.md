@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.23: WP-128's test cases, NFR-12-j to NFR-12-m and DEV-05-j (D-161): pgTAP, node:test and Vitest (§9, regenerated).
 > v0.8.22: WP-129's test cases, NFR-17-a to NFR-17-g (D-162): Vitest, the UI suite and nightly e2e specs (§9, regenerated).
 > v0.8.21: WP-125's test cases, NFR-15-a, MEAL-27-f and NFR-12-i: an e2e spec, Vitest and node:test (§9, regenerated).
 > v0.8.20: WP-122's test cases, PTS-11-a to PTS-11-m (D-158): pgTAP, Vitest, the UI suite and a nightly e2e spec (§9, regenerated).
@@ -285,7 +286,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3542** tests: Unit 1075 · DB 1920 · UI 398 · E2E 149. 3018 name at least one ID; 524 name none.
+**3562** tests: Unit 1080 · DB 1935 · UI 398 · E2E 149. 3038 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -294,7 +295,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 126 of 139 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 403 (with a test: 403) |
+| Test cases | 408 (with a test: 408) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -312,15 +313,15 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Points | 87 | 257 | 45 | 14 | 403 |
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
-| School year | 10 | 43 | 1 | 4 | 58 |
+| School year | 10 | 50 | 1 | 4 | 65 |
 | Meals and lunch | 149 | 207 | 96 | 21 | 473 |
 | School menu | 30 | 14 | 8 | 3 | 55 |
 | Board | 29 | 68 | 34 | 11 | 142 |
-| Boards and devices | 68 | 110 | 14 | 13 | 205 |
+| Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
-| Platform | 208 | 167 | 64 | 19 | 458 |
+| Platform | 211 | 172 | 64 | 19 | 466 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1075** | **1920** | **398** | **149** | **3542** |
+| **Total** | **1080** | **1935** | **398** | **149** | **3562** |
 
 ### 9.3 By requirement
 
@@ -340,7 +341,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | DEV-02 | M | Covered | US-201, US-202 | WP-05, WP-59 | — | U 4 · DB 29 · E2E 3 |
 | DEV-03 | M | Covered | US-202 | WP-05 | — | U 2 · DB 7 · UI 1 · E2E 1 |
 | DEV-04 | M | Not built | US-203 | WP-14 | — | U 1 |
-| DEV-05 | M | Covered | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126 | DEV-05-a, DEV-05-b, DEV-05-c, DEV-05-d, DEV-05-e, DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i | U 16 · DB 52 · UI 3 · E2E 6 |
+| DEV-05 | M | Covered | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | DEV-05-a, DEV-05-b, DEV-05-c, DEV-05-d, DEV-05-e, DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i, DEV-05-j | U 18 · DB 55 · UI 3 · E2E 6 |
 | DEV-06 | M | Covered | US-205 | WP-13 | — | U 5 · UI 1 · E2E 1 |
 | DEV-07 | S | Covered | US-207 | WP-34 | DEV-07-a, DEV-07-b, DEV-07-c, DEV-07-d, DEV-07-e, DEV-07-f, DEV-07-g, DEV-07-h | U 41 · DB 17 · UI 4 · E2E 1 |
 | DEV-08 | S | Covered | US-206 | WP-13 | — | U 3 · UI 3 · E2E 1 |
@@ -401,7 +402,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | CAL-10 | S | Covered | US-509 | WP-52 | — | U 4 · DB 8 · UI 1 · E2E 1 |
 | CAL-08 | C | Not built | US-506 | WP-29 | — | — |
 | SCH-01 | M | Covered | US-601 | WP-21 | — | U 10 · DB 13 · UI 4 · E2E 5 |
-| SCH-02 | M | Covered | US-602 | WP-21 | — | DB 14 · UI 1 · E2E 3 |
+| SCH-02 | M | Covered | US-602 | WP-21 | — | DB 21 · UI 1 · E2E 3 |
 | SCH-03 | M | Covered | US-302, US-602 | WP-09, WP-21 | — | DB 17 · E2E 1 |
 | SCH-04 | C | Not built | US-603 | WP-36 | — | — |
 | SCH-05 | S | Not built | US-604 | WP-54 | — | — |
@@ -477,13 +478,13 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-10 | S | Covered | US-1112 | WP-121 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p | U 11 · DB 59 · UI 7 · E2E 1 |
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d | U 1 · DB 1 · UI 2 |
-| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i | U 17 |
+| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46 | — | U 21 · UI 7 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w | U 23 · DB 10 · UI 26 |
 | NFR-17 | S | Covered | US-109 | WP-57, WP-129 | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | U 13 · DB 2 · UI 8 · E2E 3 |
 | NFR-18 | S | Covered | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | NFR-18-a, NFR-18-b, NFR-18-c, NFR-18-d, NFR-18-e, NFR-18-f, NFR-18-g, NFR-18-h, NFR-18-i, NFR-18-j, NFR-18-k, NFR-18-l, NFR-18-m, NFR-18-n, NFR-18-o, NFR-18-p, NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-18-v, NFR-18-w, NFR-18-x, NFR-18-y, NFR-18-z | U 34 · UI 15 · E2E 7 |
-| NFR-14 | M | Covered | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111 | NFR-14-a, NFR-14-b, NFR-14-c, NFR-14-d, NFR-14-e, NFR-14-f, NFR-14-g, NFR-14-h, NFR-14-o, NFR-14-p, NFR-14-q, NFR-14-r, NFR-14-s, NFR-14-t, NFR-14-u, NFR-14-v, NFR-14-w, NFR-14-x, NFR-14-y, NFR-14-z, NFR-14-i, NFR-14-j, NFR-14-k, NFR-14-l, NFR-14-m, NFR-14-n | U 46 · DB 14 · UI 1 · E2E 19 |
+| NFR-14 | M | Covered | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | NFR-14-a, NFR-14-b, NFR-14-c, NFR-14-d, NFR-14-e, NFR-14-f, NFR-14-g, NFR-14-h, NFR-14-o, NFR-14-p, NFR-14-q, NFR-14-r, NFR-14-s, NFR-14-t, NFR-14-u, NFR-14-v, NFR-14-w, NFR-14-x, NFR-14-y, NFR-14-z, NFR-14-i, NFR-14-j, NFR-14-k, NFR-14-l, NFR-14-m, NFR-14-n | U 46 · DB 14 · UI 1 · E2E 19 |
 | NFR-19 | M | Covered | US-913 | WP-85, WP-86 | NFR-19-a, NFR-19-b, NFR-19-c, NFR-19-d, NFR-19-e, NFR-19-f | U 6 |
 
 ### 9.4 By backlog item
@@ -616,6 +617,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-125 | Done | NFR-15-a, MEAL-27-f, NFR-12-i | 3 of 3 | U 1 |
 | WP-126 | Done | DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i | 4 of 4 | — |
 | WP-127 | Done | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | 9 of 9 | — |
+| WP-128 | Done | NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, DEV-05-j | 5 of 5 | — |
 | WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
 
 Test cases and the tests that prove them:
@@ -1009,6 +1011,11 @@ Test cases and the tests that prove them:
 | DEV-05-g | WP-126 | Realtime authorization: an active board may receive on its own topic; another household's board, a parent, another board of the household and a disconnected board may not; no client may send on a board's topic, not even the board | DB | DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] an active board may receive on its own topic`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g][NFR-04] another household's board may not join it`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] nor may a parent, even of the same household`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g][DEV-02] a disconnected board may not join even its own topic`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] a board may not join another board's topic in its household`<br>DB `supabase/tests/680_board_broadcast.test.sql`: `[DEV-05-g] no client may send on a board's topic, not even the board` |
 | DEV-05-h | WP-126 | The board joins its own private topic with its token, listens for the database's `change` event only, and reads again on each, and on joining | Unit | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-h] the board joins its own private topic with its token and reads again on each change` |
 | DEV-05-i | WP-126 | A board's read is never joined by another while the database may still be running it: one read at a time; a read still out after the board's 8 s statement timeout and 2 s is aborted before the next starts; a slow read back within that is used; at most three, never two at once | Unit | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i][CAL-05] a read still out gets no other beside it; lost at its deadline, it is aborted and made again`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i][CAL-05] a slow read is not given up while the database may still answer it`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i] the deadline is the database's 8 s statement timeout for a board, and 2 s more`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-i][CAL-05] reads that never come back give up after three, one at a time` |
+| NFR-12-j | WP-128 | A statement that adds, moves or removes school closures (or a year, or who follows which) replans each household it touched once, not once a row: no school replan trigger is left by row; closures for two households in one statement take a school-days chore off both households' closed days, moved they follow, removed the days come back | DB | DB `supabase/tests/700_replan_school_per_statement.test.sql`: `[NFR-12-j] the school year, closures and profiles replan by statement: insert, update and delete`<br>DB `supabase/tests/700_replan_school_per_statement.test.sql`: `[NFR-12-j] no school replan is left by row`<br>DB `supabase/tests/700_replan_school_per_statement.test.sql`: `[NFR-12-j] closures added for two households in one statement replan each household once`<br>DB `supabase/tests/700_replan_school_per_statement.test.sql`: `[NFR-12-j] seven closures moved in one statement replan their household once`<br>DB `supabase/tests/700_replan_school_per_statement.test.sql`: `[NFR-12-j] closures removed for two households in one statement replan each once` |
+| NFR-12-k | WP-128 | A spec household's sign-ins are hashed at bcrypt's least cost and each still checks against its derived password, a wrong one does not; the demo family keeps cost 10 | DB | Unit `scripts/db-tests/e2e-household.test.mjs`: `[NFR-12-k] a spec’s sign-ins are hashed at bcrypt’s least cost, and each still checks against its derived password` |
+| NFR-12-l | WP-128 | A failed `afterAll` (charged to the last test, its duration ending before the hook) and a failed test still waiting for a save are judged to the next result their worker ran; a plain failure keeps its own end | Unit | Unit `scripts/e2e-infra.test.mjs`: `[NFR-12-l] an afterAll hook’s failure, and a test left waiting for a save, are judged to the worker’s next result` |
+| NFR-12-m | WP-128 | An infrastructure failure in a file whose other tests a hook's failure left not run re-runs the file whole (a serial file as before); its not-run tests are settled by that re-run: passed is green, failed is red with its cause, not run again stays "did not run" | Unit | Unit `scripts/e2e-infra.test.mjs`: `[NFR-12-m] a file a hook’s failure left tests of not run is re-run whole, and those tests are settled by it` |
+| DEV-05-j | WP-128 | A change heard names its table, and the board reads only what that table feeds: a grocery table the grocery list, `household` both, any other the snapshot; with no table (joining, the network back, the four-minute read, an older database) both; reads asked for while one is out are taken together by the next; `board_snapshot()` and what it calls read no grocery table, and `board_groceries()` only the grocery tables and `household`; every table that tells the board of a change (all 35) is read by the read its change makes, so a table added later can't stop updating the board unnoticed | Unit, DB | Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-j] a change reads only what its table feeds: a grocery table the list, household both, any other the snapshot`<br>Unit `apps/web/lib/board.test.ts`: `notify, then refetch › [DEV-05-j] reads asked for while one is out are taken together by the next, once`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] board_snapshot() and what it calls read no grocery table`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] board_groceries() reads only the grocery tables (live.ts GROCERY_TABLES) and household`<br>DB `supabase/tests/710_board_reads.test.sql`: `[DEV-05-j] every table that tells the board of a change is read by the read that change makes` |
 | MEAL-31-a | WP-127 | Not this week (`park_groceries()`) moves open items under For later, a parent of the household only (another household's parent and a board refused), keeping the store, brand, amount and reasons, with who and when, each in the item's history; something already parked isn't parked again | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] another household's parent cannot park the family's things`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a board cannot park things`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] Not this week moves each open thing to For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a parked thing keeps its store and brand, with who parked it and when`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a parked thing keeps why it was on the list, and the amount each reason brought`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] each park is in the thing's history`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-a] a thing already parked is not parked again` |
 | MEAL-31-b | WP-127 | Add back (`unpark_groceries()`) puts each back on the list; a meal's reason off the plan or already past comes back as the parent's own, with its amount; a meal still ahead keeps its reason; an open twin added meanwhile takes the parked one in, so the thing is on the list once | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] another household's parent cannot add the family's things back`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] Add back puts each back on the list`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] a meal's reason past or off the plan comes back as the parent's own, with its amount`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] a meal still ahead keeps its reason`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] Add back with the thing on the list already`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-b] the thing is on the list once: the open one took the parked one in` |
 | MEAL-31-c | WP-127 | Clear (`clear_groceries()`) takes out only what is under For later; its Undo (`unclear_groceries()`) puts it back under For later within 10 minutes, and not after | DB | DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] Clear takes only what is under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] Undo puts it back under For later`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] it is under For later again, as it was`<br>DB `supabase/tests/690_grocery_for_later.test.sql`: `[MEAL-31-c] after 10 minutes Clear is for good` |
@@ -1424,7 +1431,7 @@ Unit · 3 tests
 
 #### `apps/web/lib/board.test.ts`
 
-Unit · 27 tests
+Unit · 29 tests
 
 | Test | Names |
 |---|---|
@@ -1442,6 +1449,8 @@ Unit · 27 tests
 | `the shop, requests and goals (WP-20) › [RWD-15-k] reads a repeating goal’s week going now and its last weeks` | RWD-15-k, WP-20 |
 | `the shop, requests and goals (WP-20) › [RWD-07] reads the goals in play with each rule; leaves out what it cannot draw` | RWD-07, WP-20 |
 | `notify, then refetch › [DEV-05-h] the board joins its own private topic with its token and reads again on each change` | DEV-05-h |
+| `notify, then refetch › [DEV-05-j] a change reads only what its table feeds: a grocery table the list, household both, any other the snapshot` | DEV-05-j |
+| `notify, then refetch › [DEV-05-j] reads asked for while one is out are taken together by the next, once` | DEV-05-j |
 | `notify, then refetch › [DEV-05] a burst of changes costs at most two reads, the last after the last change` | DEV-05 |
 | `notify, then refetch › [DEV-05] a read that fails does not stop the next one` | DEV-05 |
 | `notify, then refetch › [CAL-05][WP-70] a read that fails after a change is made again at once, not dropped` | CAL-05, WP-70 |
@@ -4219,13 +4228,14 @@ Unit · 1 tests
 
 #### `scripts/db-tests/e2e-household.test.mjs`
 
-Unit · 3 tests
+Unit · 4 tests
 
 | Test | Names |
 |---|---|
 | `[NFR-14-v] two spec households, next to the demo family, each hold what it holds and only their own rows` | NFR-14-v |
 | `[NFR-14-v] making a spec household again starts it afresh, and leaves the others as they are` | NFR-14-v |
 | `[NFR-14-v] taking a spec household away takes what it set up, and nothing of the demo family or another spec` | NFR-14-v |
+| `[NFR-12-k] a spec’s sign-ins are hashed at bcrypt’s least cost, and each still checks against its derived password` | NFR-12-k |
 
 #### `scripts/deploy-gate.test.mjs`
 
@@ -4291,7 +4301,7 @@ Unit · 4 tests
 
 #### `scripts/e2e-infra.test.mjs`
 
-Unit · 20 tests
+Unit · 22 tests
 
 | Test | Names |
 |---|---|
@@ -4315,6 +4325,8 @@ Unit · 20 tests
 | `[NFR-12-g] without a preview or a token there is no read, and the run says so` | NFR-12-g |
 | `[NFR-12-i] a test failed in its beforeAll hook is judged over the hook’s whole time, to the next result its worker ran or the pass’s end` | NFR-12-i |
 | `[NFR-12-i] a server error in the preview’s log covers its request, from the log’s time (its start) to the app’s (when it failed)` | NFR-12-i |
+| `[NFR-12-l] an afterAll hook’s failure, and a test left waiting for a save, are judged to the worker’s next result` | NFR-12-l |
+| `[NFR-12-m] a file a hook’s failure left tests of not run is re-run whole, and those tests are settled by it` | NFR-12-m |
 
 #### `scripts/e2e-names.test.mjs`
 
@@ -6861,5 +6873,34 @@ DB · 25 tests
 | `[MEAL-31-c] Undo puts it back under For later` | MEAL-31-c |
 | `[MEAL-31-c] it is under For later again, as it was` | MEAL-31-c |
 | `[MEAL-31-c] after 10 minutes Clear is for good` | MEAL-31-c |
+
+#### `supabase/tests/700_replan_school_per_statement.test.sql`
+
+DB · 12 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-12-j] the school year, closures and profiles replan by statement: insert, update and delete` | NFR-12-j |
+| `[NFR-12-j] no school replan is left by row` | NFR-12-j |
+| `[SCH-02] before the closures, Homework is due each weekday of the week ahead` | SCH-02 |
+| `[NFR-12-j] closures added for two households in one statement replan each household once` | NFR-12-j |
+| `[SCH-02] the first household's closed days have no Homework` | SCH-02 |
+| `[SCH-02] the second household's closed days have no Homework` | SCH-02 |
+| `[SCH-02] the second household's other days keep theirs` | SCH-02 |
+| `[NFR-12-j] seven closures moved in one statement replan their household once` | NFR-12-j |
+| `[SCH-02] moved, the days they left have Homework again` | SCH-02 |
+| `[SCH-02] and the days they moved to have none, as far as the plan goes` | SCH-02 |
+| `[NFR-12-j] closures removed for two households in one statement replan each once` | NFR-12-j |
+| `[SCH-02] removed, the second household's closed days have Homework again` | SCH-02 |
+
+#### `supabase/tests/710_board_reads.test.sql`
+
+DB · 3 tests
+
+| Test | Names |
+|---|---|
+| `[DEV-05-j] board_snapshot() and what it calls read no grocery table` | DEV-05-j |
+| `[DEV-05-j] board_groceries() reads only the grocery tables (live.ts GROCERY_TABLES) and household` | DEV-05-j |
+| `[DEV-05-j] every table that tells the board of a change is read by the read that change makes` | DEV-05-j |
 
 <!-- /catalogue -->
