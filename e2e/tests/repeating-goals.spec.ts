@@ -92,8 +92,13 @@ test.afterAll(async () => {
     if (goalId()) {
       // The won week undone: worked out once more, it takes back its 10 points; then cancelled.
       miss(twoAgo);
-      await admin.goto('/admin/goals');
-      await expect.poll(paid, { timeout: 30_000 }).toBe('bonus 10, reversal -10');
+      // Goals works the goal out as it loads; a load that failed on a slow database (it logs and
+      // shows the page) wrote nothing, so the page is loaded again until the reversal is written
+      // (#201: one load, then a poll of the database that could never see it).
+      await expect(async () => {
+        await admin.goto('/admin/goals');
+        expect(paid()).toBe('bonus 10, reversal -10');
+      }).toPass({ timeout: 60_000, intervals: [1_000, 2_000, 5_000] });
       await admin.getByRole('link', { name: `Change ${TITLE}` }).click();
       await unfold(foldOf(admin, 'Stop or cancel'));
       await admin.getByRole('button', { name: `Cancel ${TITLE}`, exact: true }).click();

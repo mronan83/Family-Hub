@@ -103,3 +103,38 @@ export async function pairBoard(
   await expect(board.getByRole('status')).toHaveText('Live', { timeout: 30_000 });
   return { admin, board };
 }
+
+/**
+ * [DEV-05][WP-128] What the board's status says about its last changes and reads (the marks the
+ * board writes for e2e, board.tsx): how many changes it heard and when the last came, whether a read
+ * is out and since when, and the last read's span and what it read (1 the snapshot, 2 the grocery
+ * list, 3 both). A failure on the board then says whether Realtime, the read or the screen was slow.
+ */
+export async function boardStages(board: Page): Promise<string> {
+  const status = board.locator('[data-events]').first();
+  if (!(await status.count())) return 'the board shows no status marks';
+  const n = async (name: string) => Number((await status.getAttribute(name)) ?? 0);
+  const ago = async (name: string) => {
+    const t = await n(name);
+    return t ? `${Date.now() - t} ms ago` : 'never';
+  };
+  const reading = await n('data-reading-since');
+  return (
+    `board: ${await n('data-events')} change(s) heard, the last ${await ago('data-heard-at')}; ` +
+    `${reading ? `a read out for ${Date.now() - reading} ms` : 'no read out'}; ` +
+    `the last read ${(await n('data-read-to')) - (await n('data-read-from'))} ms, ended ${await ago('data-read-to')}, ` +
+    `of ${['nothing', 'the snapshot', 'the grocery list', 'both'][await n('data-read-what')] ?? '?'}; ` +
+    `${await n('data-read-failed')} failed read(s)`
+  );
+}
+
+/** [WP-128] Runs a check on the board; if it fails, its error says where the board was (boardStages). */
+export async function onBoard(board: Page, check: () => Promise<void>): Promise<void> {
+  try {
+    await check();
+  } catch (e) {
+    const stages = await boardStages(board).catch(() => 'the board’s marks could not be read');
+    if (e instanceof Error) e.message = `${e.message}\n${stages}`;
+    throw e;
+  }
+}

@@ -92,6 +92,15 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
   const ORDERS = ['Goals|Coming up|Waiting for a parent', 'Goals|Waiting for a parent|Coming up'];
   const samples: number[] = [];
   const saves: number[] = [];
+  // [WP-128] Each sample's board read (its last read's span), so a slow p90 says whether the
+  // database's read or the rest was slow (#168).
+  const reads: number[] = [];
+  const lastRead = () =>
+    board.evaluate(() => {
+      const s = document.querySelector('[data-events]');
+      const n = (a: string) => Number(s?.getAttribute(a) ?? 0);
+      return n('data-read-to') - n('data-read-from');
+    });
   for (let i = 0; i < 11; i++) {
     // Each sample starts from a known order: the one the last move left (or the household's default).
     await expect(cards(), `the order before move ${i + 1}`).toHaveText(
@@ -126,6 +135,7 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
     const at = await shown;
     saves.push(save.saved - save.pressed);
     samples.push(at === null ? 15_000 : Math.max(0, at - save.saved));
+    reads.push(await lastRead());
     // Saved, said beside the form it came from, before the next move.
     await expect(admin.locator('#layout-household').getByRole('status')).toHaveText(
       'Saved the home screen for every board. It shows the change in a moment.',
@@ -134,11 +144,11 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
   const sorted = [...samples].sort((a, b) => a - b);
   const p90 = sorted[Math.ceil(0.9 * sorted.length) - 1]!;
   report(
-    `BRD-05 layout change reached the board: p50 ${sorted[5]} ms, p90 ${p90} ms, max ${sorted[10]} ms after the save's answer (budget 3000 ms); samples ${samples.join(', ')}; the saves took ${saves.join(', ')} ms`,
+    `BRD-05 layout change reached the board: p50 ${sorted[5]} ms, p90 ${p90} ms, max ${sorted[10]} ms after the save's answer (budget 3000 ms); samples ${samples.join(', ')}; the saves took ${saves.join(', ')} ms; the board's reads took ${reads.join(', ')} ms`,
   );
   expect(
     p90,
-    `BRD-05 p90 over 3 s: samples ${samples.join(', ')} ms; the saves took ${saves.join(', ')} ms`,
+    `BRD-05 p90 over 3 s: samples ${samples.join(', ')} ms; the saves took ${saves.join(', ')} ms; the board's reads took ${reads.join(', ')} ms`,
   ).toBeLessThanOrEqual(3_000);
   // An odd number of moves leaves Coming up a place higher than the seed had it.
   await expect(cards()).toHaveText(['Goals', 'Coming up', 'Waiting for a parent']);

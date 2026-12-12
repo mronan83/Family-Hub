@@ -1,6 +1,7 @@
 # 01 — Technical Architecture
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.97: the board reads only what a change feeds (WP-128, D-161): a change's message names its table, and a grocery table's change reads the grocery list, any other the snapshot, `household` both (`readsFor()`); the e2e run judges a failed `afterAll` and an abandoned save to the worker's next result, and re-runs a file a hook's failure left tests of.
 > v0.8.96: the board's live updates by Realtime Broadcast, and one read at a time (WP-126, D-159): the database sends a message on each active board's own private topic when a board-readable change commits, instead of Realtime polling the WAL for each board's Postgres Changes; a board's read is never joined by another while the database may still be running it (§6.1, §7).
 > v0.8.95: the e2e run judges a red over the time it really ran (WP-125): a test failed in its `beforeAll` hook, which Playwright reports with no duration, up to the next result its worker ran or the pass's end; a server error in the preview's log over its request, from the log's time (the request's start) to the app's (when it failed) (§9.5).
 > v0.8.94: penalties paid back through a goal (WP-122, D-154, D-158): a goal's win pays back its linked penalty rules in the transaction that saves the evaluation, and a win undone takes it back (§5.8); `penalty_payback` in Realtime, and the snapshot's `paybacks` (§5.7; `02` §4.2e).

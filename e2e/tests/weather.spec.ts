@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '../support/test';
 import { foldOf, unfold } from '../support/fold';
 import { type Fetcher, storeWeather, type WeatherPlace } from '../../apps/web/lib/weather';
-import { addBoardForm, pairingCode, retireBoard } from '../support/board';
+import { onBoard, pairBoard, retireBoard } from '../support/board';
 import { serviceRpc, sql as query } from '../support/db';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -94,7 +94,7 @@ async function showWeather(temperature: number, high: number, code: number, name
   asAlex(`public.set_weather_place('${HOUSEHOLD}', '${PLACE_NAME}', 39.80172, -89.64371)`);
   asAlex(`public.set_temperature_unit('${HOUSEHOLD}', 'fahrenheit')`);
   expect(await read(answer(temperature, high, code))).toBe('ok');
-  await expect(weather()).toHaveAccessibleName(name);
+  await onBoard(board, () => expect(weather()).toHaveAccessibleName(name));
 }
 
 function cleanUp() {
@@ -105,23 +105,12 @@ function cleanUp() {
        delete from public.weather_reading where household_id = '${HOUSEHOLD}';`);
 }
 
-test.beforeAll(async ({ browser }) => {
+test.beforeAll(async ({ browser }, testInfo) => {
+  // pairBoard() measured at 10 to 40 s on the preview (support/board.ts); 120 s, as the other board
+  // specs give it (#213: this spec's own copy of the pairing ran on the 90 s default).
+  testInfo.setTimeout(120_000);
   cleanUp();
-  sql(`delete from public.device_pairing where household_id = '${HOUSEHOLD}' and device_name = '${BOARD}';
-       delete from public.device where household_id = '${HOUSEHOLD}' and name = '${BOARD}';`);
-  admin = await browser.newPage();
-  await signIn(admin);
-  await admin.goto('/admin/devices');
-  const form = await addBoardForm(admin);
-  await form.getByLabel('Board name', { exact: true }).fill(BOARD);
-  await form.getByRole('button', { name: 'Get a pairing code', exact: true }).click();
-  const code = await pairingCode(admin);
-  board = await (await browser.newContext()).newPage();
-  await board.goto('/board');
-  await board.getByLabel('Pairing code from the admin app', { exact: true }).fill(code);
-  await board.getByRole('button', { name: 'Pair this board', exact: true }).click();
-  await expect(board).toHaveURL(/\/board$/);
-  await expect(board.getByRole('status')).toHaveText('Live', { timeout: 30_000 });
+  ({ admin, board } = await pairBoard(browser, BOARD));
 });
 
 test.afterAll(async () => {
@@ -135,7 +124,9 @@ test('[BRD-04][US-1003] the done-when: with a place set, the board shows the tem
   asAlex(`public.set_weather_place('${HOUSEHOLD}', '${PLACE_NAME}', 39.80172, -89.64371)`);
   expect(place()).toEqual({ latitude: 39.8, longitude: -89.64, unit: 'fahrenheit' });
   expect(await read(answer(63.4, 68.2, 61))).toBe('ok');
-  await expect(weather()).toHaveAccessibleName('Weather: 63 degrees Fahrenheit, rain, high 68');
+  await onBoard(board, () =>
+    expect(weather()).toHaveAccessibleName('Weather: 63 degrees Fahrenheit, rain, high 68'),
+  );
   await expect(weather()).toContainText('63°');
   await expect(weather()).toContainText('High 68°');
   // [D-74] The credit is in Help and in Family options, not on the board.

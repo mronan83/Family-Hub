@@ -4,10 +4,35 @@ import { execFileSync } from 'node:child_process';
 // supabase-js's that calls a public function as the service role would (WP-40's job runs this way on
 // the runner, against a mocked push service, since previews hold no job secret).
 
+/**
+ * [NFR-12][WP-128] How long one of a spec's SQL calls may take: the slowest measured on the test database,
+ * a spec household's set-up in one query (16 s in run 293), with 3× headroom and more. Without it a
+ * stalled database froze the worker, whose timers (a poll's, a hook's) could not fire (WP-128, #201).
+ */
+export const SQL_TIMEOUT_MS = 60_000;
+
 export function sql(db: string, query: string): string {
   return execFileSync('psql', [db, '-X', '-A', '-t', '-q', '-v', 'ON_ERROR_STOP=1', '-c', query], {
     encoding: 'utf8',
+    timeout: SQL_TIMEOUT_MS,
   }).trim();
+}
+
+/**
+ * [NFR-12][WP-128] How many other transactions are writing to these tables now (a RowExclusiveLock held):
+ * a put-back waits for 0, so it never writes beside a save the preview is still running after the
+ * test gave up on it (WP-128, #215: a deadlock on reward_goal, 17 s after the click). Tables are
+ * `public.<name>`.
+ */
+export function writersOn(db: string, tables: readonly string[]): number {
+  const list = tables.map((t) => `'public.${t.replace(/[^a-z_]/g, '')}'::regclass`).join(', ');
+  return Number(
+    sql(
+      db,
+      `select count(distinct l.pid) from pg_locks l
+        where l.relation in (${list}) and l.mode = 'RowExclusiveLock' and l.pid <> pg_backend_pid()`,
+    ),
+  );
 }
 
 const literal = (v: unknown): string =>

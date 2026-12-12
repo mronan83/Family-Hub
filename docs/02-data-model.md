@@ -1,6 +1,7 @@
 # 02 — Data Model
 
 > Version 0.8 · Status: build baseline · Database: Supabase Postgres 15+ · Maintained by Claude Code
+> v0.8.70: the school year's replan once a statement (WP-128, D-161): `private.replan_school_rows()` and its nine statement triggers on `school_year`, `school_closure` and `member_school_profile` replace the row triggers and `private.replan_school()`; the same days, one replan for each household a statement touched.
 > v0.8.69: Not this week and For later (WP-127, D-160; §3.8): `grocery_item.status` `later`, `parked_at`, `parked_by`; the `parked` and `unparked` events; `park_groceries()`, `unpark_groceries()`, `clear_groceries()`, `unclear_groceries()`; `add_groceries()` brings a parked thing back; `board_groceries()` never shows one.
 > v0.8.68: the board's live updates by Realtime Broadcast (WP-126, D-159; §4.6): `private.board_notify()` and its statement triggers on every board-readable table, `private.device_id()`, and the policy `board_hears_its_own_topic` on `realtime.messages`.
 > v0.8.67: penalties paid back through a goal (WP-122, D-154, D-158; §4.2e): `penalty_rule.payback_goal_id`, `payback_amount`; `penalty_payback`; `penalty_payment.payback_id` (a payback's money, posted again negative when undone); the ledger's `penalty_payback` type; a goal's `achieved` and `unachieved` events pay back and take back (`trg_goal_event_penalty_paybacks`); `private.penalty_rule_held()` counts points paid back; `save_penalty_rule()`'s payback; `board_snapshot()`'s `paybacks`; `points_register()`'s `penalty_payback`.

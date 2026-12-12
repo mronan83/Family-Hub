@@ -13,11 +13,12 @@ import {
   probeReading,
   redact,
   serverLogReadings,
+  stillOpen,
   signInWords,
   slowReads,
   waitingWords,
 } from './e2e-infra.mjs';
-import { causeOf, startProbe } from './e2e-run.mjs';
+import { causeOf, rerunPlan, settleNotRun, startProbe } from './e2e-run.mjs';
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -522,4 +523,87 @@ test('[NFR-12-i] a server error in the preview’s log covers its request, from 
   );
   assert.equal(only.at, Date.parse('2026-11-04T16:08:12.764Z'));
   assert.equal(only.from, undefined);
+});
+
+// [NFR-12-l] WP-128 (#201, #214, #186, #200): a failure whose time ran on past its duration is judged
+// to the next result its worker ran: an afterAll hook's failure (charged to the last test, whose
+// duration ends before the hook), and a test whose browser was still waiting for a save.
+test('[NFR-12-l] an afterAll hook’s failure, and a test left waiting for a save, are judged to the worker’s next result', () => {
+  const at = Date.parse('2026-11-18T17:03:00Z');
+  const r = (startTime, duration, message, annotations = []) => ({
+    result: {
+      startTime: new Date(startTime).toISOString(),
+      duration,
+      parallelIndex: 0,
+      errors: [{ message }],
+      annotations,
+    },
+    test: { annotations: [] },
+  });
+  const hook = r(at, 70_000, '"afterAll" hook timeout of 90000ms exceeded.');
+  const waiting = r(at, 20_000, 'expect(locator).toBeVisible() failed', [
+    { type: 'waiting', description: JSON.stringify({ what: 'POST /admin/goals', ms: 18_200 }) },
+  ]);
+  const plain = r(at, 20_000, 'expect(locator).toBeVisible() failed');
+  const next = r(at + 165_000, 5_000, 'x');
+  assert.equal(stillOpen(hook.result, hook.test), true);
+  assert.equal(stillOpen(waiting.result, waiting.test), true);
+  assert.equal(stillOpen(plain.result, plain.test), false);
+  assert.equal(hookEnd(hook, [hook, next], null), at + 165_000);
+  assert.equal(hookEnd(waiting, [waiting, next], null), at + 165_000);
+  assert.equal(hookEnd(plain, [plain, next], null), null);
+  // A reading 94 s after the start, inside the hook (run 285's 17:04:34): infra over the hook's time,
+  // an assertion failure over the test's own 70 s.
+  const degraded = [
+    { at: at + 94_000, what: 'the preview took 9018 ms to reach the test database' },
+  ];
+  assert.equal(classify(failureOf(hook.result, hook.test), degraded).kind, 'assertion');
+  assert.equal(classify(failureOf(hook.result, hook.test, at + 165_000), degraded).kind, 'infra');
+  // A plain failure keeps its own end.
+  assert.equal(failureOf(plain.result, plain.test, at + 165_000).end, at + 20_000);
+});
+
+// [NFR-12-m] WP-128 (#168, #170, #213): a hook's infrastructure failure leaves the file's other tests
+// not run; the file is re-run whole, and they are settled by that re-run.
+test('[NFR-12-m] a file a hook’s failure left tests of not run is re-run whole, and those tests are settled by it', () => {
+  const at = '2026-11-26T17:52:40.000Z';
+  const res = (line, status, pass = 'run', duration = 1_000) => ({
+    file: 'board-layout.spec.ts',
+    line,
+    title: `test ${line}`,
+    pass,
+    test: { annotations: [], expectedStatus: 'passed' },
+    result:
+      status === 'none'
+        ? null
+        : { status, duration, startTime: at, parallelIndex: 0, errors: [], annotations: [] },
+  });
+  const other = { ...res(30, 'failed'), file: 'chores.spec.ts' };
+  const results = [res(75, 'failed', 'run', 0), res(84, 'skipped'), res(152, 'none'), other];
+  const infra = [results[0], other].map((f) => ({ ...f, verdict: { kind: 'infra' } }));
+  const { whole, units } = rerunPlan(infra, results, () => false);
+  assert.deepEqual([...whole], ['board-layout.spec.ts']);
+  assert.deepEqual(units, ['board-layout.spec.ts', 'chores.spec.ts:30']);
+  // A serial file is re-run whole, as before.
+  assert.deepEqual(rerunPlan([infra[1]], results, (f) => f === 'chores.spec.ts').units, [
+    'chores.spec.ts',
+  ]);
+  // The re-run: :84 passed, :152 failed. Neither is "did not run" now; :152 is red.
+  const again = [
+    res(75, 'passed', 'rerun'),
+    res(84, 'passed', 'rerun'),
+    res(152, 'failed', 'rerun'),
+  ];
+  again[2].result.errors = [{ message: 'expect(locator).toHaveText(expected) failed' }];
+  const rerun = new Map(again.map((x) => [`${x.file}:${x.line}`, x]));
+  const { skipped, notRunReds } = settleNotRun(results, rerun, whole, []);
+  assert.deepEqual(skipped, []);
+  assert.deepEqual(
+    notRunReds.map((x) => [x.line, x.verdict.kind, x.after]),
+    [[152, 'assertion', "did not run first; failed on its file's re-run (assertion)"]],
+  );
+  // Not re-run whole (no infra failure in it): a test that did not run stays "did not run".
+  assert.equal(settleNotRun(results, new Map(), new Set(), []).skipped.length, 2);
+  // Re-run whole but not run again either: still "did not run".
+  assert.equal(settleNotRun(results, new Map([...rerun].slice(0, 1)), whole, []).skipped.length, 2);
 });

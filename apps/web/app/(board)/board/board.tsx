@@ -5,9 +5,9 @@ import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } fro
 import { boardHealth, type JobHealth, laterSnapshot } from '@/lib/board-health';
 import { type BoardStore, openBoardStore } from '@/lib/board-store';
 import { day, isoDay, time } from '@/lib/format';
-import { boardTopic, coalesce, listen, readSoon } from '@/lib/live';
+import { boardTopic, coalesce, listen, pendingReads, readsFor, readSoon } from '@/lib/live';
 import { postCompletions } from '@/lib/outbox';
-import { withGroceries } from '@/lib/board-groceries';
+import { readGroceries, withGroceries } from '@/lib/board-groceries';
 import { type BoardRecipe, readRecipes } from '@/lib/board-recipes';
 import { readCalendar, readSnapshot, type BoardCalendar, type BoardSnapshot } from '@/lib/snapshot';
 import { browserClient } from '@/lib/supabase/browser';
@@ -94,7 +94,14 @@ function useLiveSnapshot(initial: BoardSnapshot, appVersion: string, store: Boar
     // [CAL-05][WP-70] A read that fails or hangs is made again at once (readSoon), so a change heard
     // reaches the screen. Offline, the tries fail and what is on screen stays; the network's return
     // or Realtime's reconnect reads again.
+    // [DEV-05][WP-128] Only what a change needs: a grocery table's change reads the grocery list, any
+    // other the snapshot (readsFor); joining, the network back and the four-minute read, both.
+    const wanted = pendingReads();
     const reload = coalesce(async () => {
+      const want = wanted.take();
+      if (!want.length) return;
+      const withSnapshot = want.includes('snapshot');
+      const withList = want.includes('groceries');
       // While a read is out, since when (0 once it is back), so e2e can time a read that never
       // returned within its wait too (D-129).
       mark(status, 'data-reading-since', Date.now());
@@ -103,28 +110,44 @@ function useLiveSnapshot(initial: BoardSnapshot, appVersion: string, store: Boar
         // read that drew the change took (e2e's evidence of a slow database, D-129).
         const from = Date.now();
         // [MEAL-18] The grocery list beside it (WP-104); a failed read of it keeps the last list.
-        const [{ data, error }, groceries] = await Promise.all([
-          db.rpc('board_snapshot').abortSignal(signal),
-          db.rpc('board_groceries').abortSignal(signal),
+        const [snap, groceries] = await Promise.all([
+          withSnapshot ? db.rpc('board_snapshot').abortSignal(signal) : null,
+          withList ? db.rpc('board_groceries').abortSignal(signal) : null,
         ]);
         // Unmounted: stop. Given up at the deadline: readSoon has already moved on to the next read.
         if (cancelled) return true;
         if (signal.aborted) return false;
-        if (error) {
-          mark(status, 'data-read-failed', ++failed.current);
-          return false;
+        const list = groceries && !groceries.error ? groceries.data : null;
+        if (snap) {
+          if (snap.error) {
+            mark(status, 'data-read-failed', ++failed.current);
+            return false;
+          }
+          const next = readSnapshot(withGroceries(snap.data, list));
+          if (next) setSnapshot((was) => (list ? next : { ...next, groceries: was.groceries }));
+          else leave();
+        } else if (groceries) {
+          // The grocery list alone: a failed read is made again, as the snapshot's is.
+          if (groceries.error) {
+            mark(status, 'data-read-failed', ++failed.current);
+            return false;
+          }
+          const read = readGroceries(list);
+          if (read) setSnapshot((was) => ({ ...was, groceries: read }));
         }
-        const next = readSnapshot(withGroceries(data, groceries.error ? null : groceries.data));
-        if (next)
-          setSnapshot((was) => (groceries.error ? { ...next, groceries: was.groceries } : next));
-        else leave();
+        // 1 the snapshot, 2 the grocery list, 3 both: what the last read was (e2e's evidence).
+        mark(status, 'data-read-what', (withSnapshot ? 1 : 0) + (withList ? 2 : 0));
         mark(status, 'data-read-from', from);
         mark(status, 'data-read-to', Date.now());
         return true;
       });
       mark(status, 'data-reading-since', 0);
     });
-    refresh.current = () => void reload();
+    const reloadAll = () => {
+      wanted.add(readsFor());
+      return reload();
+    };
+    refresh.current = () => void reloadAll();
     // [DEV-08] The jobs that keep today's list right, as this board may see them (job_run's RLS).
     const readJobs = async () => {
       const { data, error } = await db.rpc('job_health', { p_household_id: householdId });
@@ -142,9 +165,10 @@ function useLiveSnapshot(initial: BoardSnapshot, appVersion: string, store: Boar
         db,
         channel,
         data.session?.access_token ?? null,
-        () => {
+        (table) => {
           setEvents((n) => n + 1);
           mark(status, 'data-heard-at', Date.now());
+          wanted.add(readsFor(table));
           void reload();
         },
         (state) => {
@@ -153,7 +177,7 @@ function useLiveSnapshot(initial: BoardSnapshot, appVersion: string, store: Boar
             setLink('live');
             // Changes arrive from here on; catch up on anything changed while connecting or
             // disconnected.
-            void reload();
+            void reloadAll();
           } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT' || state === 'CLOSED') {
             setLink('offline');
           }
@@ -168,7 +192,7 @@ function useLiveSnapshot(initial: BoardSnapshot, appVersion: string, store: Boar
     const online = () => {
       // The socket may have survived the drop; if it did not, Realtime reconnects on its own.
       if (channel.state === 'joined') setLink('live');
-      void reload();
+      void reloadAll();
     };
     const offline = () => setLink('offline');
     window.addEventListener('online', online);
@@ -177,7 +201,7 @@ function useLiveSnapshot(initial: BoardSnapshot, appVersion: string, store: Boar
       void db.rpc('device_heartbeat', { p_app_version: appVersion });
     }, HEARTBEAT_MS);
     const again = setInterval(() => {
-      void reload();
+      void reloadAll();
       void readJobs();
     }, REFRESH_MS);
 

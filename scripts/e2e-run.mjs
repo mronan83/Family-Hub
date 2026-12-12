@@ -358,6 +358,57 @@ export function settle(failures, rerun, degraded) {
 }
 
 /**
+ * [NFR-12-m] What the infrastructure failures re-run: each test on its own, or its whole file when the
+ * file is serial or a hook's failure left tests of it not run in that pass (WP-128: a beforeAll's
+ * pairing failed, and the file's other tests were counted red without a re-run). `whole`: those files.
+ */
+export function rerunPlan(infra, results, isSerial = serial) {
+  const whole = new Set(
+    infra
+      .filter(
+        (f) =>
+          isSerial(f.file) ||
+          results.some((r) => r.file === f.file && r.pass === f.pass && notRun(r)),
+      )
+      .map((f) => f.file),
+  );
+  const units = [
+    ...new Set(infra.map((f) => (whole.has(f.file) ? f.file : `${f.file}:${f.line}`))),
+  ];
+  return { whole, units };
+}
+
+/**
+ * [NFR-12-m] The tests that did not run, settled against their file's re-run: one in a file re-run
+ * whole is not run only if it did not run again either; one that failed then is red, with its cause.
+ * `notRunReds`: those, as failures settle() would leave them.
+ */
+export function settleNotRun(results, rerun, whole, degraded) {
+  const skipped = [];
+  const notRunReds = [];
+  for (const r of results.filter(notRun)) {
+    const second = whole.has(r.file) ? rerun.get(`${r.file}:${r.line}`) : null;
+    if (!second || notRun(second)) skipped.push(r);
+    else if (failed(second)) {
+      const verdict = classify(
+        failureOf(
+          second.result,
+          second.test,
+          hookEnd(second, [...rerun.values()], second.passEnd ?? null),
+        ),
+        degraded,
+      );
+      notRunReds.push({
+        ...second,
+        verdict,
+        after: `did not run first; failed on its file's re-run (${verdict.kind})`,
+      });
+    }
+  }
+  return { skipped, notRunReds };
+}
+
+/**
  * A failure's cause in words: the infrastructure it names, or the assertion's first line, with what
  * the test's browser was still waiting for from the preview when it ended (NFR-12-d), if anything.
  */
@@ -409,11 +460,12 @@ async function main() {
   );
   const missingReport = passes.filter((p) => !p.report);
 
-  // 2. Infrastructure failures re-run once: that test, or its whole file when the file is serial.
+  // 2. Infrastructure failures re-run once: that test, or its whole file when the file is serial or
+  // a hook's failure left tests of it not run (rerunPlan).
   const infra = failures.filter((f) => f.verdict.kind === 'infra');
   const rerun = new Map();
+  const { whole, units } = rerunPlan(infra, results);
   if (infra.length) {
-    const units = [...new Set(infra.map((f) => (serial(f.file) ? f.file : `${f.file}:${f.line}`)))];
     const again = await playwright(units, 'rerun', dir);
     for (const r of resultsOf(again.report).map((x) => ({ ...x, passEnd: again.end }))) {
       const key = `${r.file}:${r.line}`;
@@ -426,9 +478,8 @@ async function main() {
   probe.stop();
 
   // 3. The verdict.
-  const reds = settle(failures, rerun, probe.degraded);
-  const rerunFiles = new Set(infra.filter((f) => serial(f.file)).map((f) => f.file));
-  const skipped = results.filter(notRun).filter((r) => !rerunFiles.has(r.file) || !rerun.size);
+  const { skipped, notRunReds } = settleNotRun(results, rerun, whole, probe.degraded);
+  const reds = [...settle(failures, rerun, probe.degraded), ...notRunReds];
   const passed = results.filter((r) => r.result?.status === 'passed').length;
   const green = !reds.length && !globalErrors.length && !missingReport.length && !skipped.length;
 
@@ -462,7 +513,7 @@ async function main() {
     say();
     say('| Test | Kind | Cause | Then |');
     say('|---|---|---|---|');
-    for (const f of failures) {
+    for (const f of [...failures, ...notRunReds]) {
       const first = errorText(f.result.errors?.[0] ?? f.result.error)
         .split('\n')[0]
         .replace(/\|/g, '\\|');
@@ -481,7 +532,8 @@ async function main() {
   if (probe.degraded.length) {
     say();
     say('### Probe readings that were slow or failed');
-    for (const d of probe.degraded.slice(0, 20))
+    // [NFR-12-m] Every one: a red's cause may be the 21st (WP-128: run 297's 16:56:55 was not shown).
+    for (const d of probe.degraded)
       say(`- ${new Date(d.at).toISOString().slice(11, 19)} UTC: ${d.what}`);
   }
   const timed = results.filter((r) => r.result && r.result.status === 'passed');
@@ -545,7 +597,7 @@ async function main() {
   const findingsFile = arg('--findings');
   if (findingsFile) {
     const entries = entriesOf({
-      failures: failures.map((f) => ({ ...f, cause: causeOf(f) })),
+      failures: [...failures, ...notRunReds].map((f) => ({ ...f, cause: causeOf(f) })),
       notRun: skipped,
       runErrors: [
         ...globalErrors.map((e) => ({ test: 'the run', cause: e.split('\n')[0] })),
