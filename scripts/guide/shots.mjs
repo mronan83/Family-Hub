@@ -684,6 +684,19 @@ const SHOTS = [
     url: '/dev/groceries?open=staples',
     element: '#staples',
   },
+  // [MEAL-32] Groceries' Bought before, open, and the add field's recall (WP-131).
+  {
+    name: 'admin-groceries-bought-phone',
+    device: 'phone',
+    url: '/dev/groceries?open=bought',
+    element: '#bought',
+  },
+  {
+    name: 'admin-groceries-recall-phone',
+    device: 'phone',
+    url: '/dev/groceries?typed=pap',
+    element: '#add',
+  },
   // [MEAL-31] Groceries' For later (WP-127), open, and an item's ⋯ with Not this week.
   {
     name: 'admin-groceries-later-phone',

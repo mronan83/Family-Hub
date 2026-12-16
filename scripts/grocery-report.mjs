@@ -126,6 +126,27 @@ export function counts(hh) {
     d163TodayLearned: k(byToday, (x) => x.state === 'learned'),
     events: hh.events ?? {},
     events90: hh.events90 ?? {},
+    ...keepCounts(hh),
+  };
+}
+
+/** [MEAL-33] The planner's Q7: unticks on the tick's day or later, and the counts read that way. */
+function keepCounts(hh) {
+  const today = 0;
+  const things = (hh.thingsKeep ?? []).map((ago) =>
+    [...new Set(ago)].map((a) => -a).sort((a, b) => a - b),
+  );
+  const in90 = (days) => days.filter((d) => d > today - 90).length;
+  const later = hh.untickLaterDays ?? [];
+  const mid = later.length ? later[Math.floor(later.length / 2)] : null;
+  return {
+    untickSameDay: hh.untickSameDay ?? 0,
+    untickLaterDay: hh.untickLaterDay ?? 0,
+    untickLaterMedianDays: mid,
+    keepBuys3in90: things.filter((d) => in90(d) >= 3).length,
+    keepD150: things.filter((d) => d150(d, today).state === 'learned').length,
+    keepD163: things.filter((d) => d163(d, today, { end: 'last' }).state === 'learned').length,
+    keepD163Due: things.filter((d) => d163(d, today, { end: 'last' }).due).length,
   };
 }
 
@@ -155,6 +176,13 @@ export function report(lines) {
     row('D-163: rhythm seen twice but more than 2 skips', c.d163Irregular);
     row('D-163: due now, before the list or a choice holds it back', c.d163Due);
     row('Would pass D-163 (90 days up to today)', c.d163TodayLearned);
+    row('Unticks on the same day as their tick (an undo)', c.untickSameDay);
+    row('Unticks on a later day than their tick (a re-add)', c.untickLaterDay);
+    row('... days from tick to that untick, the median', c.untickLaterMedianDays ?? '-');
+    row('Q7, a later-day untick keeps its buy: things with 3+ buys in 90 days', c.keepBuys3in90);
+    row("Q7: pass today's rule (D-150)", c.keepD150);
+    row('Q7: would pass D-163 (90 days up to its last buy)', c.keepD163);
+    row('Q7: D-163 due now', c.keepD163Due);
     out.push('', '| Event | All time | Last 90 days |', '|---|---|---|');
     for (const kind of KINDS)
       out.push(`| ${kind} | ${c.events[kind] ?? 0} | ${c.events90[kind] ?? 0} |`);

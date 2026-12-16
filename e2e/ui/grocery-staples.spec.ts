@@ -79,7 +79,7 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}`);
-        await expect(staples(page)).toContainText('8 learned · 3 still learning · 1 not suggested');
+        await expect(staples(page)).toContainText('8 learned · 7 still learning · 1 not suggested');
         await open(page, `/dev/groceries?theme=${theme}&open=staples`);
         const learned = staples(page).getByRole('list', { name: 'Learned' }).getByRole('listitem');
         await expect(learned).toHaveCount(8);
@@ -96,7 +96,7 @@ for (const [width, height, device] of [
           learned.filter({ hasText: 'Milk' }).getByRole('button', { name: 'Don’t suggest: Milk' }),
         ).toBeVisible();
         await expect(staples(page)).toContainText(
-          'Strawberries (no steady gap), Tortillas (3 buys), Cheddar (2 buys)',
+          'Coconut water (every 3 weeks, seen once: one more on time makes it a staple) · Pasta (every 9 days, seen once: one more on time makes it a staple) · Strawberries (no steady rhythm yet) · and 4 more',
         );
         const off = staples(page)
           .getByRole('list', { name: 'Not suggested' })

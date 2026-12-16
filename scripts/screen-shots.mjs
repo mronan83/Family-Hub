@@ -85,6 +85,13 @@ export const ADMIN = [
   ['groceries-parked', '/dev/groceries?park=Peanut%20butter'],
   ['groceries-select-later', '/dev/groceries?select=1&sel=Peanut%20butter,Rice,Dish%20soap'],
   ['groceries-later-typed', '/dev/groceries?typed=coconut%20water'],
+  // [MEAL-32][MEAL-33] WP-131's Bought before, the add field's recall, and Staples by rhythm.
+  ['groceries-bought', '/dev/groceries?open=bought'],
+  ['groceries-bought-search', '/dev/groceries?open=bought&find=pa'],
+  ['groceries-bought-added', '/dev/groceries?bought=added'],
+  ['groceries-recall', '/dev/groceries?typed=pap'],
+  ['home-recall', '/dev/home?typed=pap'],
+  ['groceries-staples-rhythm', '/dev/groceries?open=staples'],
   ['groceries-empty', '/dev/groceries?state=empty'],
   // [MEAL-19] WP-105's week into groceries.
   ['meals-groceries', '/dev/meals?groceries=1'],

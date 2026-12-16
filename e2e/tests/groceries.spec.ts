@@ -77,7 +77,12 @@ test('[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at 
     await expect.poll(() => stored(names.quince)).toBe('ticked Produce');
     const got = admin.locator('#got');
     await got.locator('summary').click();
-    await got.getByRole('button', { name: `Untick ${names.quince}` }).click();
+    // Untick on the tick's own household day; Add again if the run has just crossed midnight there.
+    await got
+      .getByRole('button', {
+        name: new RegExp(`^(Untick ${names.quince}|Add ${names.quince} again)$`),
+      })
+      .click();
     await expect(admin.getByText('Back on the list.')).toBeVisible();
     await expect(admin.getByRole('button', { name: `Got ${names.quince}` })).toBeVisible();
     await expect.poll(() => stored(names.quince)).toBe('open Produce');

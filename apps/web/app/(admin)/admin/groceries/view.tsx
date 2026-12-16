@@ -37,6 +37,8 @@ import {
   unparkGroceries,
 } from './actions';
 import { AddForm } from './add-form';
+import { BoughtBefore } from './bought-before';
+import { boughtBefore, untickChoice } from '@/lib/grocery-bought';
 import { BrandForm, EditForm, PlaceForm, PreferredStoreForm } from './forms';
 import { AskedFor } from './asked-for';
 import { RunningLow, Staples } from './staples';
@@ -74,6 +76,8 @@ const NOTICES: Record<string, (name: string) => string> = {
   merged: (n) => `${n} was already on the list, so it’s one item now.`,
   ticked: () => 'Got it. It’s under Got recently for a week.',
   unticked: () => 'Back on the list.',
+  // [MEAL-33] Add again from Got recently: back on the list, and still counted as bought (Q7).
+  'added-again': () => 'Back on the list. It still counts as bought.',
   edited: () => 'Saved.',
   'category-added': () => 'Category added. It’s last before Other.',
   'category-renamed': () => 'Category renamed.',
@@ -117,7 +121,7 @@ function noticeOf(did: string | undefined, name: string): string | null {
     const what = n === 1 ? '1 ask' : `${n} asks`;
     return a[1] === 'added' ? `Added ${what} to the list.` : `Not this time: ${what}.`;
   }
-  if (did === 'name-taken' || did === 'staple-added') return null;
+  if (did === 'name-taken' || did === 'staple-added' || did === 'bought-added') return null;
   return NOTICES[did]?.(name) ?? null;
 }
 
@@ -224,7 +228,7 @@ export function GroceriesView({
   query: GroceriesQuery;
   error: string | null;
   /** For the dev page only: the add field typed into, an item's ⋯ open, Select's panel open. */
-  dev?: { typed?: string; menu?: string; panel?: string; brand?: string };
+  dev?: { typed?: string; menu?: string; panel?: string; brand?: string; find?: string };
 }) {
   const { categories, stores, brands, items, people } = data;
   const store: StoreFilter = query.store || 'all';
@@ -281,8 +285,12 @@ export function GroceriesView({
     preferredStoreId: data.preferredStoreId,
     brands,
   };
+  // [MEAL-32] Bought before (WP-131): everything ever bought, with what each offers.
+  const bought = boughtBefore(data.bought ?? [], items);
+  // [MEAL-21][MEAL-32] Added from Running low?, Bought before or the add field's recall: Undo.
+  const asLastTime = query.did === 'bought-added';
   const stapleAdded =
-    query.did === 'staple-added' ? open.find((i) => i.id === query.id) : undefined;
+    query.did === 'staple-added' || asLastTime ? open.find((i) => i.id === query.id) : undefined;
   const notNow =
     query.did === 'staple-not-now' && /^\d{4}-\d{2}-\d{2}$/.test(query.until ?? '')
       ? `${query.name ?? 'It'} won’t be suggested until ${monthDay(query.until!)}.`
@@ -303,7 +311,7 @@ export function GroceriesView({
             {stapleAdded.storeId
               ? `, at ${stores.find((x) => x.id === stapleAdded.storeId)?.name ?? 'its store'}`
               : ''}
-            .
+            {asLastTime ? ', as last time' : ''}.
             <form action={removeGroceries}>
               {hidden(stapleAdded.id)}
               <Button
@@ -357,6 +365,8 @@ export function GroceriesView({
           }}
           fixedCategory={query.cat ?? null}
           storeFilter={store}
+          bought={bought}
+          today={today}
           initial={dev?.typed}
           initialBrand={dev?.brand}
           later={later}
@@ -736,14 +746,32 @@ export function GroceriesView({
                     <input type="hidden" name="id" value={item.id} />
                     <input type="hidden" name="ticked" value="false" />
                     <input type="hidden" name="store" value={store} />
-                    <Button
-                      type="submit"
-                      variant="ghost"
-                      icon="undo"
-                      aria-label={`Untick ${item.name}`}
-                    >
-                      Untick
-                    </Button>
+                    {untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) ===
+                    'add-again' ? (
+                      <input type="hidden" name="again" value="true" />
+                    ) : null}
+                    {/* [MEAL-33] Untick on its own day (an undo); Add again after (needed again,
+                        the buy kept: the owner's Q7 and Q8, D-163). */}
+                    {untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) ===
+                    'add-again' ? (
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        icon="plus"
+                        aria-label={`Add ${item.name} again`}
+                      >
+                        Add again
+                      </Button>
+                    ) : (
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        icon="undo"
+                        aria-label={`Untick ${item.name}`}
+                      >
+                        Untick
+                      </Button>
+                    )}
                   </form>
                 </li>
               );
@@ -751,6 +779,16 @@ export function GroceriesView({
           </ul>
         )}
       </Fold>
+
+      <BoughtBefore
+        rows={bought}
+        today={today}
+        stores={stores}
+        brands={brands}
+        storeFilter={store}
+        open={query.open === 'bought' || asLastTime}
+        initialSearch={dev?.find}
+      />
 
       <Staples
         view={staples}
