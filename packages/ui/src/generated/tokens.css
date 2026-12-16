@@ -88,6 +88,42 @@
   /* Motion */
   --ease: cubic-bezier(.2, .8, .2, 1);
   --dur-fast: 120ms; --dur-base: 220ms; --dur-celebrate: 1400ms;
+
+  /* [D-164] The redesign's foundation (WP-132). Materials: a bar is translucent over what scrolls
+     under it on the admin app, solid on the board and with reduced transparency; a sheet is solid
+     over a dimming scrim. Separators are hairlines; with more contrast they and field edges
+     strengthen and groups drop their shadow for an edge. */
+  --sep: rgb(60 50 30 / .13);
+  --sep-more: rgb(0 0 0 / .45);
+  --edge-more: #4B5563;
+  --tert: #6B7280;          /* chevrons */
+  --field: #F3EFE8;         /* a segmented control's track */
+  --mat-bar: rgb(250 247 242 / .72);
+  --mat-bar-solid: var(--bg);
+  --mat-blur: blur(20px) saturate(180%);
+  --mat-sheet: var(--bg);   /* grouped content sits on it, as on the page */
+  --mat-scrim: rgb(0 0 0 / .35);
+  --switch-on: var(--success);
+  --switch-off: var(--field-edge);
+  --switch-knob: #FFFFFF;
+  --group-edge: 0px;
+  --shadow-group: 0 1px 2px rgb(31 41 55 / .06), 0 2px 8px rgb(31 41 55 / .05);
+  --shadow-seg: 0 1px 3px rgb(0 0 0 / .12);
+  --shadow-knob: 0 2px 4px rgb(0 0 0 / .2);
+  --shadow-sheet: 0 -6px 30px rgb(0 0 0 / .18);
+
+  /* Press feedback: a pressable scales on pointer-down; with reduced motion it dims instead. */
+  --press-scale: .97; --press-dim: 1; --press-dur: 100ms;
+  /* The spring (packages/ui/src/spring.ts) as linear() curves, run by the compositor: the sheet
+     opening (damping 0.8, response 0.3) and closing (damping 1, response 0.3). A unit test keeps
+     these equal to springCurve(). */
+  --spring-open: linear(0, 0.027, 0.093, 0.182, 0.283, 0.371, 0.472, 0.566, 0.651, 0.726, 0.781, 0.836, 0.882, 0.918, 0.947, 0.966, 0.983, 0.995, 1.004, 1.01, 1.012, 1.014, 1.015, 1.014, 1.014, 1.012, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1);
+  --spring-open-dur: 453ms;
+  --spring-close: linear(0, 0.033, 0.098, 0.181, 0.27, 0.359, 0.444, 0.532, 0.602, 0.663, 0.716, 0.762, 0.801, 0.835, 0.867, 0.89, 0.909, 0.926, 0.939, 0.95, 0.959, 0.968, 0.974, 0.979, 0.983, 0.986, 0.989, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 0.999, 0.999, 1);
+  --spring-close-dur: 477ms;
+  --fade-dur: 150ms;
+  --sheet-from: translateY(100%);
+  --sheet-from-opacity: 1;
 }
 
 /* Evening theme */
@@ -120,12 +156,82 @@
   --member-16-line: #A3B1C6;
   --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
   --shadow-2: 0 4px 16px rgb(0 0 0 / .5);
+  --sep: rgb(255 255 255 / .1);
+  --sep-more: rgb(255 255 255 / .5);
+  --edge-more: #C9D3D0;
+  --tert: #9AA8A4;
+  --field: #14201F;
+  --mat-bar: rgb(20 32 31 / .72);
+  --shadow-group: none;
+  /* Redeclared so a scoped .theme-evening part resolves them to its own colors. */
+  --mat-bar-solid: var(--bg);
+  --mat-sheet: var(--bg);
+  --switch-on: var(--success);
+  --switch-off: var(--field-edge);
 }
 
 /* Board type scale (logical px at 1920×1080, DPR 2) */
 .board { --t-hero: 96px; --t-title: 56px; --t-heading: 40px; --t-body: 32px; --t-small: 28px; }
 /* Admin type scale (phone/laptop) */
 .admin { --t-hero: 40px; --t-title: 28px; --t-heading: 20px; --t-body: 16px; --t-small: 14px; }
+
+/* [D-164] Text styles with size-specific tracking and leading (WP-132): --type-* is a `font`
+   shorthand, --track-* its letter-spacing. The board's are 28 px and up. */
+.admin {
+  --type-large: 800 34px/1.1 var(--font-display);    --track-large: -0.02em;
+  --type-title: 800 22px/1.2 var(--font-display);    --track-title: -0.012em;
+  --type-headline: 600 17px/1.3 var(--font-body);    --track-headline: -0.005em;
+  --type-body: 400 17px/1.45 var(--font-body);       --track-body: 0em;
+  --type-subhead: 400 15px/1.35 var(--font-body);    --track-subhead: 0.003em;
+  --type-footnote: 400 14px/1.35 var(--font-body);   --track-footnote: 0.01em;
+  --type-section: 600 15px/1.3 var(--font-body);     --track-section: 0.005em;
+  --type-eyebrow: 600 13px/1.3 var(--font-body);     --track-eyebrow: 0.01em;
+  /* Spacing and shapes of the grouped list (D-164) */
+  --gutter: 16px; --section-gap: 22px; --row-min: 52px; --row-pad: 10px 14px; --row-gap: 12px;
+  --group-r: 14px; --cell-icon: 32px; --cell-icon-r: 9px; --row-inset: 56px;
+  --seg-h: 48px; --seg-r: 10px; --switch-w: 51px; --switch-h: 31px; --sheet-r: 22px;
+}
+.board {
+  --type-large: 800 56px/1.05 var(--font-display);   --track-large: -0.02em;
+  --type-title: 800 40px/1.1 var(--font-display);    --track-title: -0.012em;
+  --type-headline: 700 32px/1.2 var(--font-display); --track-headline: -0.01em;
+  --type-body: 500 28px/1.3 var(--font-body);        --track-body: 0em;
+  --type-subhead: 500 28px/1.3 var(--font-body);     --track-subhead: 0em;
+  --type-footnote: 500 28px/1.3 var(--font-body);    --track-footnote: 0em;
+  --type-section: 700 28px/1.3 var(--font-body);     --track-section: 0em;
+  --type-eyebrow: 700 28px/1.3 var(--font-body);     --track-eyebrow: 0em;
+  --gutter: 32px; --section-gap: 22px; --row-min: 72px; --row-pad: 8px 24px; --row-gap: 16px;
+  --group-r: 28px; --cell-icon: 56px; --cell-icon-r: 16px; --row-inset: 96px;
+  --seg-h: 64px; --seg-r: 999px; --switch-w: 96px; --switch-h: 56px; --sheet-r: 28px;
+  /* The board stays solid (D-164 (2)): blur dropped frames on Pi-class Chromium. */
+  --mat-bar: var(--mat-bar-solid);
+  --mat-blur: none;
+}
+
+/* [D-164] The accessibility fallbacks, as tokens (WP-132). The selectors match the theme blocks'
+   so the fallback wins in either theme and in a scoped .theme-* part of a page. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="evening"], .theme-day, .theme-evening, .admin, .board {
+    --mat-bar: var(--mat-bar-solid);
+    --mat-blur: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root, :root[data-theme="evening"], .theme-day, .theme-evening {
+    --sep: var(--sep-more);
+    --field-edge: var(--edge-more);
+    --group-edge: 1px;
+    --shadow-group: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root, :root[data-theme="evening"], .theme-day, .theme-evening {
+    --press-scale: 1;
+    --press-dim: .7;
+    --sheet-from: none;
+    --sheet-from-opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 1ms !important; transition-duration: 1ms !important; }

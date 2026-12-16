@@ -33,6 +33,12 @@ export const ADMIN = [
   ['goal-family', '/dev/goals?form=family'],
   ['goal-perfect', '/dev/goals?form=perfect'],
   ['goal-family-weeks', '/dev/goals?form=family-weeks'],
+  // [D-164] WP-132: the redesign's foundation on /dev/brand, the admin app's size and the board's,
+  // with its sheet open.
+  ['brand-parts', '/dev/brand?parts=1'],
+  ['brand-parts-sheet', '/dev/brand?parts=1&sheet=open'],
+  ['brand-parts-board', '/dev/brand?parts=1&surface=board'],
+  ['brand-parts-board-sheet', '/dev/brand?parts=1&surface=board&sheet=open'],
   ['admin-home', '/dev/admin'],
   ['admin-today', '/dev/admin?view=today'],
   ['admin-my', '/dev/admin?view=my'],

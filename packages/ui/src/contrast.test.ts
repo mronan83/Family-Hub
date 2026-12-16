@@ -2,7 +2,8 @@
 // (06 §4.1, §10). Text needs 4.5:1; borders, icons and large fills need 3:1.
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM helper shared with the brand build script
-import { hexOf, themes } from '../scripts/tokens.mjs';
+import { colorOf, hexOf, mediaBlock, themes, tokenBlock, TOKENS_FILE } from '../scripts/tokens.mjs';
+import { readFileSync } from 'node:fs';
 
 type Tokens = Record<string, string>;
 const { day, evening } = themes() as { day: Tokens; evening: Tokens };
@@ -92,4 +93,82 @@ describe('member colors', () => {
 it('[NFR-13] Evening success is fixed: Leaf 600 failed on the Evening surface', () => {
   expect(contrast(hexOf(day, '--fw-leaf-600'), hexOf(evening, '--surface'))).toBeLessThan(3);
   expect(contrast(hexOf(evening, '--success'), hexOf(evening, '--surface'))).toBeGreaterThan(4.5);
+});
+
+// [D-164] The redesign's materials and fallbacks (WP-132), in both themes. A translucent bar is read
+// over the page and over a card scrolling under it; with more contrast, hairlines and field edges
+// must reach 3:1 as graphics.
+const MORE = mediaBlock('(prefers-contrast: more)');
+const SOLID = mediaBlock('(prefers-reduced-transparency: reduce)');
+// [foreground, material, what lies under the material, minimum, where]
+const ON_MATERIAL: [string, string, string, number, string][] = [
+  ['--text', '--mat-bar', '--bg', 4.5, "a bar's title over the page"],
+  ['--text', '--mat-bar', '--surface', 4.5, "a bar's title over a card"],
+  ['--text-soft', '--mat-bar', '--bg', 4.5, "a bar's secondary text over the page"],
+  ['--text-soft', '--mat-bar', '--surface', 4.5, "a bar's secondary text over a card"],
+  ['--primary-text', '--mat-bar', '--bg', 4.5, "a bar's Cancel and Save over the page"],
+  ['--primary-text', '--mat-bar', '--surface', 4.5, "a bar's Cancel and Save over a card"],
+  ['--text', '--mat-sheet', '--bg', 4.5, 'text on a sheet'],
+  ['--primary-text', '--mat-sheet', '--bg', 4.5, "a sheet's Cancel and Save"],
+];
+const PARTS: [string, string, number, string][] = [
+  ['--text', '--field', 4.5, "a segmented control's chosen word on its track"],
+  ['--text-soft', '--field', 4.5, "a segmented control's other words"],
+  ['--switch-on', '--surface', 3, 'a switch that is on'],
+  ['--switch-off', '--surface', 3, 'a switch that is off'],
+  ['--tert', '--surface', 3, "a row's chevron"],
+];
+
+describe.each([
+  ['Day', day],
+  ['Evening', evening],
+])('%s materials', (_name, tokens: Tokens) => {
+  it.each(ON_MATERIAL)('[NFR-11-a] %s on %s over %s meets %s:1 (%s)', (fg, mat, under, min) => {
+    const ground = colorOf(tokens, mat, hexOf(tokens, under)) as string;
+    expect(contrast(hexOf(tokens, fg), ground)).toBeGreaterThanOrEqual(min);
+  });
+
+  it.each(PARTS)('[NFR-11-a] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it('[NFR-11-b] more contrast: hairlines reach 3:1 and field edges 4.5:1 on cards and the page', () => {
+    const more = { ...tokens, ...MORE };
+    for (const bg of ['--surface', '--bg']) {
+      const ground = hexOf(more, bg);
+      expect(contrast(colorOf(more, '--sep', ground) as string, ground)).toBeGreaterThanOrEqual(3);
+      expect(contrast(hexOf(more, '--field-edge'), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hexOf(more, '--switch-off'), ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Groups trade their shadow for an edge.
+    expect(more['--shadow-group']).toBe('none');
+    expect(more['--group-edge']).toBe('1px');
+  });
+
+  it('[NFR-11-b] reduced transparency: bars are the solid page color, with no blur', () => {
+    const solid = { ...tokens, ...SOLID };
+    expect(hexOf(solid, '--mat-bar')).toBe(hexOf(tokens, '--bg'));
+    expect(solid['--mat-blur']).toBe('none');
+  });
+});
+
+it('[NFR-11-b] reduced motion: a press dims instead of scaling, and a sheet fades instead of sliding', () => {
+  const still = mediaBlock('(prefers-reduced-motion: reduce)');
+  expect(still['--press-scale']).toBe('1');
+  expect(Number(still['--press-dim'])).toBeLessThan(1);
+  expect(still['--sheet-from']).toBe('none');
+  expect(still['--sheet-from-opacity']).toBe('0');
+});
+
+it('[NFR-11-b] the board stays solid: its bars are the page color with no blur, its text 28 px and up', () => {
+  const board = tokenBlock(readFileSync(TOKENS_FILE, 'utf8'), '.board') as Tokens;
+  for (const tokens of [day, evening]) {
+    expect(hexOf({ ...tokens, ...board }, '--mat-bar')).toBe(hexOf(tokens, '--bg'));
+  }
+  expect(board['--mat-blur']).toBe('none');
+  const sizes = Object.entries(board)
+    .filter(([k]) => k.startsWith('--type-'))
+    .map(([k, v]) => [k, Number(/(\d+)px/.exec(v)?.[1])] as const);
+  expect(sizes.length).toBe(8);
+  for (const [k, px] of sizes) expect(px, k).toBeGreaterThanOrEqual(28);
 });

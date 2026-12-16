@@ -6,6 +6,9 @@ import { Banner } from './Banner';
 import { Button } from './Button';
 import { ChoreTile } from './ChoreTile';
 import { Fold } from './Fold';
+import { Cell, Group } from './Group';
+import { Segmented } from './Segmented';
+import { Switch } from './Switch';
 import { GoalMeter } from './GoalMeter';
 import { Icon, iconLabel } from './Icon';
 import { PointsChip } from './PointsChip';
@@ -186,5 +189,41 @@ describe('Fold', () => {
     expect(head).not.toContain('data-icon="warning"');
     // Before the button, as the fold audit draws it.
     expect(head.indexOf('fw-fold__wait')).toBeLessThan(head.indexOf('fw-fold__closed'));
+  });
+});
+
+describe('[D-164] the foundation parts (WP-132)', () => {
+  it('[NFR-13-d] a group is a named section of a list; a link row has a chevron, a plain one none', () => {
+    const out = html(
+      <Group title="Quick actions" headingId="q" footer="A footnote">
+        <Cell title="Add a chore" icon="chore-bed" href="/admin/chores/new" />
+        <Cell title="Make bed" subtitle="Before school" />
+      </Group>,
+    );
+    expect(out).toContain('aria-labelledby="q"');
+    expect(out).toContain('<ul class="fw-group__list" role="list">');
+    expect(out).toContain('class="fw-cell fw-cell--icon"');
+    expect(out).toContain('class="fw-cell__hit fw-press" href="/admin/chores/new"');
+    expect(out.match(/data-icon="chevron-right"/g)).toHaveLength(1);
+    expect(out).toContain('A footnote');
+  });
+
+  it('[NFR-13-d] a segmented control holds two to four native radios, one chosen', () => {
+    const opts = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ value: `${i}`, label: `Choice ${i}` }));
+    const out = html(<Segmented label="Repeats" name="r" options={opts(3)} defaultValue="1" />);
+    expect(out.match(/type="radio"/g)).toHaveLength(3);
+    expect(out.match(/checked=""/g)).toHaveLength(1);
+    expect(out).toContain('<legend class="fw-visually-hidden">Repeats</legend>');
+    expect(() => html(<Segmented label="x" name="x" options={opts(1)} />)).toThrow(/two to four/);
+    expect(() => html(<Segmented label="x" name="x" options={opts(5)} />)).toThrow(/two to four/);
+  });
+
+  it('[NFR-13-d] a switch is a checkbox with role="switch", its whole row the label', () => {
+    const out = html(<Switch label="Private" hint="Only grown-ups see it" defaultChecked />);
+    expect(out).toMatch(/^<label class="fw-toggle">/);
+    expect(out).toContain('role="switch"');
+    expect(out).toContain('checked=""');
+    expect(out).toContain('Only grown-ups see it');
   });
 });

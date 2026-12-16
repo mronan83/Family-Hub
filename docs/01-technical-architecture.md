@@ -1,6 +1,7 @@
 # 01 — Technical Architecture
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.100: the redesign's foundation (WP-132, D-164 confirmed, §12.5): tokens for type, materials and motion with the fallbacks built in, the spring in `packages/ui` and its `linear()` curves, and the grouped list, row, segmented control, switch and sheet.
 > v0.8.99: the design direction and the board's motion budget (SPIKE-09, D-164, §12): blur measured on Pi-class Chromium drops frames, so the board stays on solid surfaces; the admin app gets translucent bars; one small spring of our own, no motion library.
 > v0.8.98: Bought before, and staples by rhythm (WP-131, D-163): `grocery_bought()` gives every thing ever bought with its last item's details; the server learns each staple's rhythm (`lib/grocery-staples.ts`) and builds Bought before and the add field's recall (`lib/grocery-bought.ts`).
 > v0.8.97: the board reads only what a change feeds (WP-128, D-161): a change's message names its table, and a grocery table's change reads the grocery list, any other the snapshot, `household` both (`readsFor()`); the e2e run judges a failed `afterAll` and an abandoned save to the worker's next result, and re-runs a file a hook's failure left tests of.
@@ -1031,5 +1032,12 @@ No Raspberry Pi is reachable from a cloud session, so the spike emulated one: Ch
 
 ### 12.4 The rollout
 
-Ten items, to be numbered once D-164 is confirmed, sized and ordered in `05` (SPIKE-09): a foundation item in `packages/ui`, six admin items by area, three board items. Each area item has its mockup approved on this direction first, and its side-by-side (D-127).
+Ten items, WP-132 to WP-141, sized and ordered in `05` (SPIKE-09): a foundation item in `packages/ui`, six admin items by area, three board items. Each area item has its mockup approved on this direction first, and its side-by-side (D-127). D-164 was confirmed by the owner on 16 December.
+
+### 12.5 The foundation, as built (WP-132)
+
+- **Tokens** (`brand/familywise-tokens.css`, copied into `packages/ui/src/generated/tokens.css`): `--type-*` (a `font` shorthand) and `--track-*` per surface, the admin app from a 34 px large title at −0.02em to a 13 px eyebrow, the board from 56 px down to 28 px; spacing and shapes; materials (`--mat-bar`, `--mat-blur`, `--mat-sheet`, `--mat-scrim`, `--sep`); press (`--press-scale`, `--press-dim`); the spring's `--spring-open` and `--spring-close` as `linear()` with their durations (453 and 477 ms). `.board` sets its bar to the page colour and its blur to none.
+- **Fallbacks, as tokens:** `@media (prefers-reduced-transparency: reduce)` makes bars solid with no blur; `(prefers-contrast: more)` strengthens hairlines and field edges and gives a group an edge for its shadow; `(prefers-reduced-motion: reduce)` makes a press dim instead of scale and a sheet fade instead of slide. Their selectors match the theme blocks', so they hold in either theme and in a scoped `.theme-*` part.
+- **The spring** (`packages/ui/src/spring.ts`, about 40 lines of logic): `spring()` steps a damped spring once a frame from the value on screen, with a starting velocity, lands exactly on its target and can be stopped; `springCurve()` samples it from rest into `linear()`; `project()` and `rubberBand()` for flicks and edges. A unit test keeps the tokens' curves equal to `springCurve()`.
+- **Components** (`packages/ui`): `Group` and `Cell` (the grouped list and its row), `Segmented` (native radios), `Switch` (a checkbox with `role="switch"`), `Sheet` (a modal `<dialog>`: from the bottom on a phone and the board, in the middle on a laptop; opens and closes on the curves; dragged 1:1 on a phone, then settled by `spring()` with the finger's velocity on the admin app, or by the curve on the board), `PressFeedback` (marks `.fw-press` on pointer-down). Shown on `/dev/brand?parts=1`; nothing in the app uses them until WP-133 to WP-141.
 

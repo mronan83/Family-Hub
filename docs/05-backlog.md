@@ -1,6 +1,8 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.192: WP-132 (the redesign foundation: tokens, type, materials and motion) done (NFR-11, NFR-13, NFR-16, D-164, confirmed by the owner): text styles with tracking and leading, spacing, materials per surface with the reduced-transparency, more-contrast and reduced-motion fallbacks as tokens, press feedback on pointer-down, the spring (no motion library) and its `linear()` curves, and the grouped list, row, segmented control, switch and sheet in `packages/ui`, on `/dev/brand?parts=1`. No migration; no screen of the app changes. Test cases NFR-11-a to NFR-11-e and NFR-13-a to NFR-13-d.
+> v0.8.191: SPIKE-09's rollout numbered WP-132 to WP-141, added at the owner's request (NFR-11, NFR-13, NFR-16, D-164): WP-132 the foundation (tokens, type, materials and motion), started by the owner on 16 December; WP-133 to WP-138 the admin app by area and WP-139 to WP-141 the board, recorded only.
 > v0.8.190: SPIKE-09 done (NFR-11, NFR-13, NFR-16, D-164): the audit and the direction mockup ([FamilyWise redesign direction](https://claude.ai/artifact/AW9mGPQisKgSjLewfKuK1i)), the motion prototype ([FamilyWise motion prototype](https://claude.ai/artifact/FXNertLs7iYPVwaLPCpUuP)), blur and springs measured on Pi-class Chromium (`01` §12: blur drops 23 to 33 % of frames on full CPU and 66 to 92 % at Pi-class speed; solid surfaces none until the whole browser is starved), and the rollout of ten items sized here, to be numbered once D-164 is confirmed. Nothing is built in the app.
 > v0.8.189: SPIKE-09 (a UI/UX redesign direction from Apple's design principles) added at the owner's request (NFR-11, NFR-13, NFR-16, D-164 reserved for the direction): an audit of today's screens against the principles, a direction mockup of 5 screens on the demo family next to today's, an interactive prototype of motion and materials, blur and spring animation measured on Raspberry Pi-class Chromium, and the rollout sized. The rollout (one foundation item, 5 or 6 admin items by area, 2 or 3 board items) is recorded unnumbered, to be numbered after the spike. Nothing is built in the app.
 > v0.8.188: WP-131 (Bought before, and staples by rhythm) done (MEAL-32, MEAL-33, US-725, US-726, D-163): the mockup approved by the owner on 16 December with every recommendation (the 90 days end at the last buy); **Bought before** folded under Got recently with Add, On the list, Add back, a search and Show all; the add field on Groceries and Home recalls past things; staples learned by rhythm (3 buys in 90 days, the rhythm seen twice, up to 2 skips). Migration `20261216112804_grocery_bought_before.sql`. Test cases MEAL-32-a to MEAL-32-g and MEAL-33-b to MEAL-33-i. The production report run on 16 December: 100 things ever ticked, none with 3 buys in 90 days, because 70 of 74 unticks were re-adds that took a buy back; with the owner's Q7 (a later-day untick keeps the buy) and Q8 (Got recently's Add again), 11 things pass D-163 at once.
@@ -240,7 +242,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | SPIKE-06 | Reading a document with AI on the free plan | P3 | S | WP-55 | Queued |
 | SPIKE-07 | Every e2e spec audited by layer | P3 | S | WP-90 | Ready |
 | SPIKE-08 | The grocery list's Mac sync: Apple Reminders both ways through the Mac Studio | P3 | S | — | Ready (needs the owner at the Mac to run it) |
-| SPIKE-09 | A UI/UX redesign direction from Apple's design principles | P3 | M | — | Done (`01` §12; the rollout to be numbered once D-164 is confirmed) |
+| SPIKE-09 | A UI/UX redesign direction from Apple's design principles | P3 | M | — | Done (`01` §12; the rollout is WP-132 to WP-141) |
 | WP-01 | Repo, CI/CD pipeline, environments | P0 | M | — | Done (PR #1) |
 | WP-41 | Turn on previews, production deploys, and keepalive | P0 | S | WP-01 | Done (PR #4, #5) |
 | WP-37 | Brand system and design tokens | P0 | M | WP-01 | Done (PR #3) |
@@ -364,13 +366,23 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-128 | The test database's clean-up load, and every open e2e red | P3 | M | WP-125, WP-126 | Done |
 | WP-129 | Home's quick actions as tiles: Groceries above them, a drawer for Give a penalty | P3 | M | WP-57, WP-73, WP-112, WP-120 | Done |
 | WP-131 | Bought before, and staples by rhythm | P3 | L | WP-104, WP-106, WP-112, WP-127 | Done |
+| WP-132 | The redesign foundation: tokens, type, materials and motion | P3 | M | SPIKE-09, WP-37 | Done |
+| WP-133 | The redesign of the admin app's Home and Today | P3 | M | WP-132 | Queued |
+| WP-134 | The redesign of the admin app's Groceries and Meals | P3 | L | WP-132 | Queued |
+| WP-135 | The redesign of the admin app's Chores and forms | P3 | L | WP-132 | Queued |
+| WP-136 | The redesign of the admin app's Rewards, Goals and Penalties | P3 | M | WP-132 | Queued |
+| WP-137 | The redesign of the admin app's Settings and set-up | P3 | M | WP-132 | Queued |
+| WP-138 | The redesign of the admin app's menu and laptop shell | P3 | S | WP-132 | Queued |
+| WP-139 | The redesign of the board's Home and rail | P3 | M | WP-132 | Queued |
+| WP-140 | The redesign of the board's Calendar and person screens | P3 | M | WP-132 | Queued |
+| WP-141 | The redesign of the board's Groceries, Meals and sheets | P3 | M | WP-132 | Queued |
 | WP-85 | The test strategy and the Test catalogue | P3 | M | — | Done |
 | WP-86 | Close the known test gaps | P3 | L | WP-85 | Ready |
 | WP-36 | Closure import | P3 | M | WP-22 | Queued |
 | WP-38 | Sign in with Apple and passkeys | P3 | M | WP-03 | Blocked: production domain (OQ-06b) and Apple Developer account |
 
 
-**Next, in order** (the owner's, 14 October): WP-70 (started by the owner on 14 October) and WP-65 before anything else; then (13 October) WP-62, WP-63, WP-58, WP-64 and WP-49 (mockups first for WP-64 and WP-49, together). WP-29 stays on hold. The grocery list (18 October, D-138, replacing 17 October's): WP-104 first; then SPIKE-08 and WP-103; then WP-105, WP-106 and WP-107. WP-112 (Groceries on Home and a preferred store), started by the owner on 18 October. WP-115 (the points register), started by the owner on 27 October. WP-116 (grocery brands), started by the owner on 28 October. WP-118 (the WebKit CI fix), started by the owner on 1 November. WP-119 (the e2e fix for #163 to #166, #174 and #183), started by the owner on 4 November. WP-117 (a missed chore marked done on time), added on 30 October, started by the owner on 15 November; done. Penalties (15 November): WP-120, then WP-121, then WP-122, after WP-117, one mockup for the three first; WP-120 started by the owner on 19 November, the mockup approved on 21 November; done. WP-121 started by the owner on 21 November; done. WP-122 started by the owner on 22 November; done. WP-123 (the board shows the reason for points taken away, 15 November), started by the owner on 19 November; done. WP-125 (the e2e fix for #189, #190, #191, #203, #206 and #208), started by the owner on 23 November; done. WP-126 (Realtime Broadcast and the board's extra reads), added and started by the owner on 23 November; done. WP-127 (Not this week and For later on Groceries), added and started by the owner on 29 November; the mockup approved the same day; done. WP-129 (Home's quick actions as tiles), added and started by the owner on 29 November; the mockup approved the same day; done. WP-128 (the test database's clean-up load and every open e2e red), added and started by the owner on 29 November. WP-131 (Bought before, and staples by rhythm), added and started by the owner on 15 December; the mockup approved on 16 December; done. SPIKE-09 (a UI/UX redesign direction), added and started by the owner on 16 December; its rollout is numbered after the spike.
+**Next, in order** (the owner's, 14 October): WP-70 (started by the owner on 14 October) and WP-65 before anything else; then (13 October) WP-62, WP-63, WP-58, WP-64 and WP-49 (mockups first for WP-64 and WP-49, together). WP-29 stays on hold. The grocery list (18 October, D-138, replacing 17 October's): WP-104 first; then SPIKE-08 and WP-103; then WP-105, WP-106 and WP-107. WP-112 (Groceries on Home and a preferred store), started by the owner on 18 October. WP-115 (the points register), started by the owner on 27 October. WP-116 (grocery brands), started by the owner on 28 October. WP-118 (the WebKit CI fix), started by the owner on 1 November. WP-119 (the e2e fix for #163 to #166, #174 and #183), started by the owner on 4 November. WP-117 (a missed chore marked done on time), added on 30 October, started by the owner on 15 November; done. Penalties (15 November): WP-120, then WP-121, then WP-122, after WP-117, one mockup for the three first; WP-120 started by the owner on 19 November, the mockup approved on 21 November; done. WP-121 started by the owner on 21 November; done. WP-122 started by the owner on 22 November; done. WP-123 (the board shows the reason for points taken away, 15 November), started by the owner on 19 November; done. WP-125 (the e2e fix for #189, #190, #191, #203, #206 and #208), started by the owner on 23 November; done. WP-126 (Realtime Broadcast and the board's extra reads), added and started by the owner on 23 November; done. WP-127 (Not this week and For later on Groceries), added and started by the owner on 29 November; the mockup approved the same day; done. WP-129 (Home's quick actions as tiles), added and started by the owner on 29 November; the mockup approved the same day; done. WP-128 (the test database's clean-up load and every open e2e red), added and started by the owner on 29 November. WP-131 (Bought before, and staples by rhythm), added and started by the owner on 15 December; the mockup approved on 16 December; done. SPIKE-09 (a UI/UX redesign direction), added and started by the owner on 16 December; done. The redesign's rollout (16 December), in this order: WP-132 (the foundation, started by the owner on 16 December; done), then WP-133 to WP-138 (the admin app), then WP-139 to WP-141 (the board); each area item's mockup on the direction is approved first.
 
 ---
 
@@ -603,6 +615,17 @@ flowchart LR
     WP106 --> WP131
     WP112 --> WP131
     WP127 --> WP131
+    SP09[SPIKE-09 Redesign direction] --> WP132[WP-132 Redesign foundation]
+    WP37 --> WP132
+    WP132 --> WP133[WP-133 Redesign: Admin Home and Today]
+    WP132 --> WP134[WP-134 Redesign: Admin Groceries and Meals]
+    WP132 --> WP135[WP-135 Redesign: Admin Chores and forms]
+    WP132 --> WP136[WP-136 Redesign: Admin Rewards Goals Penalties]
+    WP132 --> WP137[WP-137 Redesign: Admin Settings and set-up]
+    WP132 --> WP138[WP-138 Redesign: Admin menu and laptop shell]
+    WP132 --> WP139[WP-139 Redesign: Board Home and rail]
+    WP132 --> WP140[WP-140 Redesign: Board Calendar and person screens]
+    WP132 --> WP141[WP-141 Redesign: Board Groceries Meals sheets]
     WP90 --> SP07[SPIKE-07 e2e specs audited by layer]
     WP90 --> WP98[WP-98 e2e findings log]
     SP07 --> WP99[WP-99 Lean e2e]
@@ -2226,20 +2249,20 @@ flowchart LR
 - **Done when:** the audit, the direction mockup, the prototype and the measurements are published and linked here; the findings and the per-surface recommendation are recorded in `01`; D-164 (the direction) is in `00` for the owner to confirm; the rollout is sized here, ready to be numbered.
 - **Outcome:** the audit and the direction mockup are [FamilyWise redesign direction](https://claude.ai/artifact/AW9mGPQisKgSjLewfKuK1i) (Home, Groceries, Today and a new chore on an iPhone at 390 px and a laptop, the board's Home at 1920 × 1080, Day and Evening, each next to today's screen from CI's `screen-shots` on `main`, and the board's Home from a local build, as CI doesn't capture it); the motion and materials are [FamilyWise motion prototype](https://claude.ai/artifact/FXNertLs7iYPVwaLPCpUuP) (a press, Give a penalty's sheet dragged to dismiss, a fold, reduced motion, reduced transparency and more contrast, the board's mode, and **Measure this screen**). Findings, the measurements and the per-surface recommendation are in `01` §12; D-164 is in `00` for the owner to confirm.
 - **Not measured, as a plain fact:** no Raspberry Pi is reachable from a cloud session, so blur and springs were measured on Pi-class Chromium in the session's container, not on the Kitchen Pi 4. One run of Measure this screen in the Pi's Chromium answers it; until then the board's items use solid surfaces (D-164 (2)).
-- **The rollout, sized, to be numbered once D-164 is confirmed** (each area item: its mockup on the direction approved first, then its side-by-side, D-127):
+- **The rollout, sized, numbered WP-132 to WP-141 in this order on 16 December** (added at the owner's request, D-164; each area item: its mockup on the direction approved first, then its side-by-side, D-127):
 
 | Order | Item | Size | What it changes | Test impact |
 |---|---|---|---|---|
-| 1 | Foundation: tokens, type, materials and motion | M | The type scale with tracking and leading; spacing; materials (bar, sheet, scrim) per surface with reduced transparency and more contrast; press feedback; the spring and its `linear()` curves; the grouped list, row, segmented control, switch and sheet in `packages/ui`, shown on `/dev/brand`. No screen changes | `contrast.test.ts` gains the materials and more contrast; `no-raw-hex.test.ts` covers the new CSS; Vitest for the spring (settles, interrupts, carries velocity); one UI spec for the components; `/dev/brand` in `screen-shots` |
-| 2 | Admin: Home and Today | M | As in the mockup; Approve only in Waiting for you; Select for Not actually done | About 6 UI specs (home, home-groceries, today, day-folds, admin-day, on-time); their screen-shots retaken |
-| 3 | Admin: Groceries and Meals | L | The list first; asks and suggestions as sheets on a phone, a column on a laptop; List settings; Meals' week and the library as grouped lists | About 11 UI specs (the grocery, meal, lunch and menu specs); about 30 screen-shots |
-| 4 | Admin: Chores and the forms | L | Chores, an item's page, and every add and edit form (chore, task, reward, goal, meal, member) as grouped forms, a sheet on a phone | About 8 UI specs (chores, forms, controls, the goal specs); e2e specs that fill forms follow, nightly |
-| 5 | Admin: Rewards, Goals and Penalties | M | One button hierarchy; goal cards laid out wider; the points register | About 6 UI specs (rewards, reward-folds, points-register, penalties, streak, goals) |
-| 6 | Admin: Settings and set-up | M | Settings as a grouped list; Family, School, Calendars, Boards, Tags, Reminders, Health, Insights, Members, Help | About 9 UI specs (setup-folds, boards, calendars, reminders, insights, help, admin-menu, link-me, weather) |
-| 7 | Admin: the menu and the laptop shell | S | The sidebar as a material, the phone's Menu as a sheet, wider content on a 13" laptop | About 3 UI specs (admin-menu, hydrated, prefetch); every laptop screen-shot moves |
-| 8 | Board: Home and the rail | M | Solid surfaces, nothing cut off, an empty card as a line in the top bar, Groceries on the rail, the now line off red | About 5 UI specs (dashboard, board-fit, weather, board-update, offline); board-fit's sizes stay as tests |
-| 9 | Board: Calendar and person screens | M | The calendar without truncation; a person's day, points, goals and shop | About 4 UI specs (board-calendar, board-repeating, board-shop, streak) |
-| 10 | Board: Groceries, Meals and sheets | M | Groceries and Meals; the ask and recipe sheets with press feedback and the spring's curve | About 5 UI specs (board-groceries, board-grocery-asks, board-meals, board-recipe, board-sleep) |
+| 1 (WP-132) | Foundation: tokens, type, materials and motion | M | The type scale with tracking and leading; spacing; materials (bar, sheet, scrim) per surface with reduced transparency and more contrast; press feedback; the spring and its `linear()` curves; the grouped list, row, segmented control, switch and sheet in `packages/ui`, shown on `/dev/brand`. No screen changes | `contrast.test.ts` gains the materials and more contrast; `no-raw-hex.test.ts` covers the new CSS; Vitest for the spring (settles, interrupts, carries velocity); one UI spec for the components; `/dev/brand` in `screen-shots` |
+| 2 (WP-133) | Admin: Home and Today | M | As in the mockup; Approve only in Waiting for you; Select for Not actually done | About 6 UI specs (home, home-groceries, today, day-folds, admin-day, on-time); their screen-shots retaken |
+| 3 (WP-134) | Admin: Groceries and Meals | L | The list first; asks and suggestions as sheets on a phone, a column on a laptop; List settings; Meals' week and the library as grouped lists | About 11 UI specs (the grocery, meal, lunch and menu specs); about 30 screen-shots |
+| 4 (WP-135) | Admin: Chores and the forms | L | Chores, an item's page, and every add and edit form (chore, task, reward, goal, meal, member) as grouped forms, a sheet on a phone | About 8 UI specs (chores, forms, controls, the goal specs); e2e specs that fill forms follow, nightly |
+| 5 (WP-136) | Admin: Rewards, Goals and Penalties | M | One button hierarchy; goal cards laid out wider; the points register | About 6 UI specs (rewards, reward-folds, points-register, penalties, streak, goals) |
+| 6 (WP-137) | Admin: Settings and set-up | M | Settings as a grouped list; Family, School, Calendars, Boards, Tags, Reminders, Health, Insights, Members, Help | About 9 UI specs (setup-folds, boards, calendars, reminders, insights, help, admin-menu, link-me, weather) |
+| 7 (WP-138) | Admin: the menu and the laptop shell | S | The sidebar as a material, the phone's Menu as a sheet, wider content on a 13" laptop | About 3 UI specs (admin-menu, hydrated, prefetch); every laptop screen-shot moves |
+| 8 (WP-139) | Board: Home and the rail | M | Solid surfaces, nothing cut off, an empty card as a line in the top bar, Groceries on the rail, the now line off red | About 5 UI specs (dashboard, board-fit, weather, board-update, offline); board-fit's sizes stay as tests |
+| 9 (WP-140) | Board: Calendar and person screens | M | The calendar without truncation; a person's day, points, goals and shop | About 4 UI specs (board-calendar, board-repeating, board-shop, streak) |
+| 10 (WP-141) | Board: Groceries, Meals and sheets | M | Groceries and Meals; the ask and recipe sheets with press feedback and the spring's curve | About 5 UI specs (board-groceries, board-grocery-asks, board-meals, board-recipe, board-sleep) |
 
   The UI suite (55 specs in `e2e/ui/`) checks layout (overlap, clipping, sizes, AA contrast), not pixels, so a restyle changes the specs that find a control by its old role or text, not the rest; `scripts/screen-shots.mjs` takes 128 admin and 24 board screens (560 pictures), and each item retakes its own.
 
@@ -2955,3 +2978,102 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
 - **As built:** migration `20261216112804_grocery_bought_before.sql`: `grocery_bought()` (every thing ever bought, its buys in the 90 days up to its latest, and that item's store, brand and amounts; parents only); `grocery_buys()` stays for the app still deployed (expand, then contract). App: `lib/grocery-staples.ts` (`learn()` by rhythm, `near()`, `skipsIn()`, `stopped()`, `rhythmWords()`, `learningWords()`), `lib/grocery-bought.ts` (`boughtBefore()`, `searchBought()`, `recall()`, `lastGotWords()`, `boughtLine()`, `boughtSummary()`); Groceries' Bought before fold and the recall (`app/(admin)/admin/groceries/bought-before.tsx`), `addBought()` and the add actions taking a picked thing (`actions.ts`), Staples' words (`staples.tsx`), Home's card (`groceries-quick.tsx`); the dev pages' `?open=bought`, `?find=`, `?bought=added`, `?typed=pap`. Got recently's Untick or Add again (`untickChoice()`, `view.tsx`, `tickGrocery()`'s `added-again`). Tests: pgTAP `720_grocery_bought.test.sql` (MEAL-32-a, -b, -d, MEAL-33-f, -h); Vitest `lib/grocery-bought.test.ts` (MEAL-32-c, -e) (and MEAL-33-i) and `lib/grocery-rhythm.test.ts` (MEAL-33-b to -e), `lib/grocery-staples.test.ts` brought to the new rule; the UI suite's `grocery-bought.spec.ts` (MEAL-32-f, MEAL-33-g, MEAL-33-i; Chrome, iPhone WebKit and Safari); e2e `grocery-bought.spec.ts` (MEAL-32-g, nightly). Screens: `groceries-bought`, `groceries-bought-search`, `groceries-bought-added`, `groceries-recall`, `home-recall`, `groceries-staples-rhythm`.
 - **Deferred, as plain facts:** dropping `grocery_buys()`, which nothing calls once this is deployed (a later contract change). Bought before and the recall are admin-only by the owner's answer (D-163 (Q2)); the board is unchanged.
+
+### WP-132 — The redesign foundation: tokens, type, materials and motion
+**Phase:** P3 · **Size:** M · **Depends on:** SPIKE-09, WP-37 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 1 of SPIKE-09's rollout, started by the owner in the planner session ("Start the redesign foundation item").
+- **Its design:** [FamilyWise redesign direction](https://claude.ai/artifact/AW9mGPQisKgSjLewfKuK1i) and [FamilyWise motion prototype](https://claude.ai/artifact/FXNertLs7iYPVwaLPCpUuP), from SPIKE-09 (D-164, `01` §12).
+- **What it changes:** The type scale with tracking and leading; spacing; materials (bar, sheet, scrim) per surface with reduced transparency and more contrast; press feedback; the spring and its `linear()` curves; the grouped list, row, segmented control, switch and sheet in `packages/ui`, shown on `/dev/brand`. No screen changes.
+- **Rules that stay:** board text at least 28 px and buttons at least 56 px; the admin app works on a 13" laptop; AA contrast; the board uses solid surfaces (no `backdrop-filter`) until a Measure this screen run on the Pi says otherwise; the reduced-motion, reduced-transparency and more-contrast fallbacks built into the tokens; no motion library (D-164 (3)); free plans only; the demo family only.
+- **Test impact:** `contrast.test.ts` gains the materials and more contrast; `no-raw-hex.test.ts` covers the new CSS; Vitest for the spring (settles, interrupts, carries velocity); one UI spec for the components; `/dev/brand` in `screen-shots`.
+- **Done when:** D-164 is confirmed by the owner; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) of `/dev/brand`'s new components next to the prototype and the mockup's parts is in the PR; the fast checks are green.
+- **D-164 confirmed** by the owner on 16 December, in SPIKE-09's worker session and again in this item's ("Confirm D-164").
+- Test cases:
+
+| Case | Test case | Layer |
+|---|---|---|
+| NFR-11-a | The materials' contrast, Day and Evening: text, secondary text and Cancel and Save on a translucent bar over the page and over a card, text and Cancel and Save on a sheet, a segmented control's words on its track, a switch on and off, a chevron | Unit |
+| NFR-11-b | The fallbacks as tokens: more contrast (hairlines 3:1, field edges and an off switch 4.5:1, a group's edge for its shadow); reduced transparency (a bar the solid page color, no blur); reduced motion (a press dims, a sheet fades, no slide); the board solid, with no blur and every text style 28 px and up | Unit |
+| NFR-11-c | The spring: lands exactly once on its target within a second; critically damped never passes it, damping 0.8 passes it a little; stopped, it draws nothing more, and a new spring from where it stopped carries on with no jump; a finger's velocity handed over; a lost frame taken as one 64 ms step; the tokens' `linear()` curves equal `springCurve()`; a flick's projection and the rubber band | Unit |
+| NFR-11-d | A row answers on pointer-down, scaled to 0.97 before the release; moving 10 px away takes it back; with reduced motion it dims to 0.7 instead | UI |
+| NFR-11-e | On screen: the admin app's bar translucent with its blur, the board's solid with none; with more contrast a group gets an edge and loses its shadow | UI |
+| NFR-13-a | No raw color outside the tokens file, as hex or as a color function (`rgb()`, `hsl()`, `oklch()` …) | Unit |
+| NFR-13-b | `/dev/brand?parts=1` on a phone, a laptop and at the board's size, Day and Evening, the sheet closed and open: nothing scrolls sideways or leaves its group, controls at least 44 px (the board 56), text at least 13 px (the board 28), AA contrast; each text style its own size, leading, tracking and weight | UI |
+| NFR-13-c | The sheet: opens from its row with the focus on Cancel; Escape, Cancel, the scrim and Save close it, the focus back on its row; on a phone a short drag held still settles back open and a long one closes it; on a laptop it sits in the middle with no grabber | UI |
+| NFR-13-d | The grouped list (a named section of a list; a link row with a chevron), the segmented control (two to four native radios, one chosen, the arrows move it) and the switch (`role="switch"`, its whole row the label, Space toggles it) | Unit, UI |
+
+- **As built:** no migration. Tokens (`brand/familywise-tokens.css`): the text styles `--type-*` with `--track-*` for the admin app and the board (28 px and up); spacing and shapes (`--gutter`, `--section-gap`, `--row-min`, `--row-pad`, `--group-r`, `--seg-h`, `--switch-*`, `--sheet-r`); materials (`--mat-bar` translucent, `--mat-bar-solid`, `--mat-blur`, `--mat-sheet`, `--mat-scrim`, `--sep`, `--tert`, `--field`, the switch's colours, group, segment, knob and sheet shadows); press (`--press-scale`, `--press-dim`, `--press-dur`); the spring's curves (`--spring-open`, `--spring-close` and their durations); the board's bars solid with no blur; and `@media` blocks for reduced transparency, more contrast and reduced motion. `packages/ui`: `spring.ts` (`spring()`, `step()`, `springCurve()`, `project()`, `rubberBand()`, `SHEET_OPEN`, `SHEET_CLOSE`, `FOLD`), `Group.tsx` (`Group`, `Cell`), `Segmented.tsx`, `Switch.tsx`, `Sheet.tsx`, `PressFeedback.tsx`, and their CSS in `ui.css` (`.fw-type-*`, `.fw-press`, `.fw-matbar`, `.fw-group`, `.fw-cell`, `.fw-segmented`, `.fw-toggle`, `.fw-bsheet`); `scripts/tokens.mjs` (`mediaBlock()`, `colorOf()`; `tokenBlock()` merges a selector's rules). `/dev/brand?parts=1` (`apps/web/app/dev/brand/parts.tsx`), with `&surface=board` and `&sheet=open`. Tests: Vitest `contrast.test.ts` (NFR-11-a, NFR-11-b), `spring.test.ts` (NFR-11-c), `no-raw-hex.test.ts` (NFR-13-a), `components.test.tsx` (NFR-13-d); the UI suite's `brand-parts.spec.ts` (NFR-11-d, NFR-11-e, NFR-13-b to NFR-13-d; Chrome, iPhone WebKit and Safari). Screens: `brand-parts`, `brand-parts-sheet`, `brand-parts-board`, `brand-parts-board-sheet`. No screen of the app changes.
+- **Differences from the mockup, as built:** a segmented control's track is 48 px, not 44, so each choice is 44 px, the admin app's least; the sheet's surface is the page colour, so grouped rows stand out on it as on the page; the new switch and sheet are `.fw-toggle` and `.fw-bsheet`, as `.fw-switch` (Penalties) and `.fw-sheet` (Home's quick actions, Meals) are taken by today's.
+- **Deferred, as plain facts:** nothing in the app uses the new parts yet; WP-133 to WP-141 apply them area by area, each from its approved mockup. The fold's spring (`FOLD`) is in `spring.ts`; the Fold component moves to it with the first area item that restyles folds. Whether the board can take blur waits on a Measure this screen run on the Pi; until then it is solid.
+
+### WP-133 — The redesign of the admin app's Home and Today
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 2 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** As in the direction mockup; Approve only in Waiting for you; Select for Not actually done.
+- **Test impact:** About 6 UI specs (home, home-groceries, today, day-folds, admin-day, on-time); their screen-shots retaken.
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-134 — The redesign of the admin app's Groceries and Meals
+**Phase:** P3 · **Size:** L · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 3 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** The list first; asks and suggestions as sheets on a phone, a column on a laptop; List settings; Meals' week and the library as grouped lists.
+- **Test impact:** About 11 UI specs (the grocery, meal, lunch and menu specs); about 30 screen-shots.
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-135 — The redesign of the admin app's Chores and forms
+**Phase:** P3 · **Size:** L · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 4 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** Chores, an item's page, and every add and edit form (chore, task, reward, goal, meal, member) as grouped forms, a sheet on a phone.
+- **Test impact:** About 8 UI specs (chores, forms, controls, the goal specs); e2e specs that fill forms follow, nightly.
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-136 — The redesign of the admin app's Rewards, Goals and Penalties
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 5 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** One button hierarchy; goal cards laid out wider; the points register.
+- **Test impact:** About 6 UI specs (rewards, reward-folds, points-register, penalties, streak, goals).
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-137 — The redesign of the admin app's Settings and set-up
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 6 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** Settings as a grouped list; Family, School, Calendars, Boards, Tags, Reminders, Health, Insights, Members, Help.
+- **Test impact:** About 9 UI specs (setup-folds, boards, calendars, reminders, insights, help, admin-menu, link-me, weather).
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-138 — The redesign of the admin app's menu and laptop shell
+**Phase:** P3 · **Size:** S · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 7 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** The sidebar as a material, the phone's Menu as a sheet, wider content on a 13" laptop.
+- **Test impact:** About 3 UI specs (admin-menu, hydrated, prefetch); every laptop screen-shot moves.
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-139 — The redesign of the board's Home and rail
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 8 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** Solid surfaces, nothing cut off, an empty card as a line in the top bar, Groceries on the rail, the now line off red.
+- **Test impact:** About 5 UI specs (dashboard, board-fit, weather, board-update, offline); board-fit's sizes stay as tests.
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-140 — The redesign of the board's Calendar and person screens
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 9 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** The calendar without truncation; a person's day, points, goals and shop.
+- **Test impact:** About 4 UI specs (board-calendar, board-repeating, board-shop, streak).
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+
+### WP-141 — The redesign of the board's Groceries, Meals and sheets
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
+- Added at the owner's request on 16 December: item 10 of SPIKE-09's rollout (D-164). Recorded only; not started.
+- **What it changes:** Groceries and Meals; the ask and recipe sheets with press feedback and the spring's curve.
+- **Test impact:** About 5 UI specs (board-groceries, board-grocery-asks, board-meals, board-recipe, board-sleep).
+- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.

@@ -18,9 +18,11 @@ import {
 import type { Metadata } from 'next';
 import { COLOR_NAMES } from '@/lib/members';
 import './brand.css';
+import { Parts } from './parts';
 
 // The brand specimen rendered from the real components (WP-37). Day and Evening sit side by side;
 // ?surface=board|admin switches the type scale, ?theme=day|evening the page around them.
+// [D-164] ?parts=1 shows the redesign's foundation instead (WP-132); &sheet=open opens its sheet.
 export const metadata: Metadata = { title: 'Brand', robots: { index: false } };
 
 const STATUSES = Object.keys(TILE_STATES) as (keyof typeof TILE_STATES)[];
@@ -109,11 +111,19 @@ function Panel({ theme, view }: { theme: Theme; view: 'board' | 'admin' }) {
 export default async function BrandPage({
   searchParams,
 }: {
-  searchParams: Promise<{ surface?: string; theme?: string }>;
+  searchParams: Promise<{ surface?: string; theme?: string; parts?: string; sheet?: string }>;
 }) {
   const params = await searchParams;
   const view = params.surface === 'board' ? 'board' : 'admin';
   const theme: Theme = params.theme === 'evening' ? 'evening' : 'day';
+  if (params.parts) {
+    return (
+      <div className={`parts-page ${view}`}>
+        <ThemeLock theme={theme} />
+        <Parts surface={view} sheetOpen={params.sheet === 'open'} />
+      </div>
+    );
+  }
   const link = (next: { surface?: string; theme?: string }) =>
     `?${new URLSearchParams({ surface: view, theme, ...next })}`;
 
