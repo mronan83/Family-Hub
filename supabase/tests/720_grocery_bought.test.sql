@@ -4,7 +4,7 @@
 -- count, the latest day and name, the buys in the 90 days up to it, and the item it last bought with
 -- its aisle, store, brand and amounts. Its parents only. Add puts a thing back through the one way in.
 begin;
-select plan(19);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('72100000-0000-0000-0000-000000000001', 'parent@example.com'),
@@ -83,6 +83,14 @@ select pg_temp.got('Milk', 'milk', pg_temp.chi(2, '23:30'));
 -- Ticked at a board: a buy like any other.
 update public.grocery_item_event set device_id = '72dd0000-0000-0000-0000-000000000001'
  where item_id = (select id from public.grocery_item where name_key = 'milk' order by ticked_at desc limit 1);
+-- [MEAL-33-h] Eggs, one item re-added from Got recently (an untick a week after its tick, Add again)
+-- and ticked again: both ticks are buys; an untick the same day (Tea) is an undo.
+create function pg_temp.event(p_item uuid, p_kind text, p_at timestamptz) returns void language sql as $$
+  insert into public.grocery_item_event (household_id, item_id, kind, at)
+  values ('72000000-0000-0000-0000-000000000001', p_item, p_kind, p_at) $$;
+select pg_temp.event(pg_temp.got('Eggs', 'eggs', pg_temp.chi(14, '10:00')), 'unticked', pg_temp.chi(7, '09:00'));
+select pg_temp.event((select id from public.grocery_item where name_key = 'eggs'), 'ticked', pg_temp.chi(7, '18:00'));
+select pg_temp.got('Tea', 'tea', pg_temp.chi(3, '10:00'), true);
 -- Removed or parked, never ticked: never bought.
 insert into public.grocery_item (household_id, list_id, name, name_key, category_id, status, parked_at)
 select l.household_id, l.id, x.n, x.k, c.id, x.s, case when x.s = 'later' then now() end
@@ -93,7 +101,7 @@ select l.household_id, l.id, x.n, x.k, c.id, x.s, case when x.s = 'later' then n
 select pg_temp.parent();
 select is((select array_agg(name_key order by name_key)
              from public.grocery_bought('72000000-0000-0000-0000-000000000001')),
-          array['milk', 'paprika'],
+          array['eggs', 'milk', 'paprika'],
           '[MEAL-32-a] every thing ever bought, and nothing only removed or parked');
 select is((select buys from pg_temp.row('paprika') as (name text, buys int, last_day date, days date[],
              store_id uuid, brand_id uuid, amounts text[])), 3,
@@ -121,6 +129,13 @@ select is((select days from pg_temp.row('milk') as (name text, buys int, last_da
           '[MEAL-33-f] a tick is a buy (a board''s too), an untick takes it back, two on a day count once, the day is the household''s');
 select is((select buys from pg_temp.row('milk') as (name text, buys int, last_day date, days date[],
              store_id uuid, brand_id uuid, amounts text[])), 2, '[MEAL-33-f] so Milk has 2 buys');
+select is((select days from pg_temp.row('eggs') as (name text, buys int, last_day date, days date[],
+             store_id uuid, brand_id uuid, amounts text[])), array[current_date - 14, current_date - 7]::date[],
+          '[MEAL-33-h] an untick on a later day than its tick keeps the buy: re-added and bought again, two buys');
+select is((select count(*)::int from public.grocery_bought('72000000-0000-0000-0000-000000000001')
+            where name_key = 'tea'), 0, '[MEAL-33-h] an untick on the tick''s own day takes it back');
+select is((select count(*)::int from public.grocery_buys('72000000-0000-0000-0000-000000000001')
+            where name_key = 'eggs'), 1, '[MEAL-33-h] grocery_buys() for the app still deployed reads as before');
 select is((select name_key from public.grocery_bought('72000000-0000-0000-0000-000000000001') limit 1), 'paprika',
           '[MEAL-32-a] most bought first');
 

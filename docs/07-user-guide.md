@@ -1,7 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
-> v0.59: Bought before, and staples by rhythm (WP-131, D-163): **Bought before** under **Got recently**, with **Add**, a search and **Show all**; the add field on **Groceries** and Home recalls things bought before; **Running low?** and **Staples** learn by rhythm, 3 buys in 90 days with up to 2 skips (A17).
+> v0.59: Bought before, and staples by rhythm (WP-131, D-163): **Bought before** under **Got recently**, with **Add**, a search and **Show all**; the add field on **Groceries** and Home recalls things bought before; **Running low?** and **Staples** learn by rhythm, 3 buys in 90 days with up to 2 skips; **Got recently**'s **Add again** after the day something was got (A17).
 > v0.58: Home's quick actions as tiles (WP-129, D-162): **Groceries** above **Quick actions**; **Give a penalty**, **Add a meal** and **School today** open a sheet; **School lunches** and **School menu** are tiles; **Set up school** with no school year; **Refresh school menu** is gone from Home (A2).
 > v0.57: Not this week and For later (WP-127, D-160): an item's **⋯** and **Select** have **Not this week**; **For later** on **Groceries** with **Add back** and **Clear** (A17).
 > v0.56: Penalties paid back through a goal (WP-122, D-158): a rule's **Paid back by**, paused while nothing is owed, a win undone taken back, and where it shows: Settings, a child's **Penalties**, the board's goal card and **Owes** card, the register's **Penalty payback**.
@@ -1336,6 +1336,7 @@ FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on
 - A child's ask for the same thing, waiting under **Asked for**, keeps it off **Running low?**.
 - Something you stop buying stops showing once it's more than 2 skips late (for a weekly thing, after 23 days); it comes back once 3 buys in 90 days fit a rhythm again.
 - An extra trip (milk again 3 days after the last, on a weekly rhythm) doesn't count for or against it.
+- Putting something back on the list from **Got recently** with **Add again** keeps its buy; only **Untick** on the same day takes a buy back.
 
 ![Running low? on a phone: Butter · Kirkland, usually every 9 days, last got Fri, Oct 9, Costco; Trash bags · Kirkland Signature, usually every 3 weeks; Cereal, usually every week, at Kroger; each with Add and Not now.](guide/img/admin-groceries-low-phone.jpg "Running low?")
 
@@ -1364,7 +1365,7 @@ FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on
 
 - **By category**, in your order, then A to Z. Each thing has its amount, its store, and why it's on the list: a meal ("Tacos, Tue"), a child's ask, or who added it.
 - **The store chips** over it show one store's things (still by category), or **Any store** for things with no store.
-- **The box** gets it: it leaves the list at once and goes under **Got recently** for a week, where **Untick** puts it back.
+- **The box** gets it: it leaves the list at once and goes under **Got recently** for a week. **Untick** there puts it back the same day, as not bought after all; from the next day it reads **Add again**, which puts it back on the list and still counts it as bought.
 - **⋯** says why it's on the list (each meal and amount), and holds **Edit** (its name and amount), **Move to…** (another category, or a new one), **Store…**, **Select several**, **Not this week** (to [For later](#not-this-week-and-for-later)) and **Remove** (off the list for good, not counted as bought).
 - **Select** turns the boxes into selection: tick several, then **Move to…**, **Store…**, **Not this week** or **Remove** acts on them all at once. **Done** goes back.
 
@@ -1714,7 +1715,7 @@ In **Settings**, the first tile. It says the day the week starts on and how chec
 | Select | **N selected**; **Move to…** (each category and **New category…**), **Store…** (**Any store** and each store), **Not this week** (all of them under **For later**), **Remove** (asks first: **Remove** N **items** or **Keep them**). |
 | **Asked for** | The children's asks waiting, with **N waiting**; each with who asked, at which board and when, **Add it** and **Not this time**; **Add all** when two or more wait; then **Wait for a grown-up's OK**, a switch for each child. Folded to **None waiting** when nothing waits. |
 | **For later** | Between the list and **Got recently**. Folded to the newest things parked and how many more; opened, each with its amount, store, why, and since when and by whom, **Add back**, and **⋯** (why it was on the list, **Clear**). After **Not this week** or **Clear**, the line at the top has **Undo**. |
-| **Got recently** | Folded to the last thing got and how many more this week; opened, each with when and by whom (at which board, when it was ticked there), and **Untick**. |
+| **Got recently** | Folded to the last thing got and how many more this week; opened, each with when and by whom (at which board, when it was ticked there), and **Untick** (the same day: not bought after all) or **Add again** (a later day: back on the list, still counted as bought). |
 | **Bought before** | Under **Got recently**. Folded to the most bought and how many more; opened, a search, then each thing ever got, most bought first, with when it was last got, how many times and its store, and **Add** (**On the list** or **Add back** where that fits); ten, then **Show all**. |
 | **Categories and stores** | Folded to how many; opened, **Categories** in order with how many on the list, the arrows and **⋯** (**Rename**, **Remove**; with things in it, it asks first), **Other** always last; a new one's name and **Add**; **New items go to** (**Any store** or a store) with "A new item gets this store. One you've had before keeps the store it had last time."; **Stores** with how many on the list, **Preferred** on the chosen one, and **⋯** (**Rename**, **Move up**, **Move down**, **Remove**); a new one's name and **Add**. |
 

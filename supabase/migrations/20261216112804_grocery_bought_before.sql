@@ -1,8 +1,10 @@
 -- [MEAL-32][MEAL-33] Bought before, and staples by rhythm (WP-131, D-163; 02 §3.8).
 --   * `grocery_bought()`: every thing the household has ever bought, read from its history
---     (`grocery_item_event`) as `grocery_buys()` reads it (D-150): a tick, at a board too, is a buy;
---     an untick takes back the tick before it; two ticks of a thing on one household day count
---     once; a removal or a park is never a buy. For each thing: its merge key, the name at its latest
+--     (`grocery_item_event`): a tick, at a board too, is a buy; an untick on the tick's own household
+--     day takes it back (an undo), but an untick on a later day keeps it, as Got recently's Add again
+--     ("needed again", the owner's Q7, D-163); two ticks of a thing on one household day count once;
+--     a removal or a park is never a buy. The whole history is read this way, so what was recorded
+--     before is learned from at once. For each thing: its merge key, the name at its latest
 --     buy, how many buys ever, the day of its latest, the days of its buys in the 90 days up to that
 --     latest one (for D-163's rhythm, oldest first), and the item it last bought, with that item's
 --     category, store, brand and amounts, so Bought before's Add puts it back as last time.
@@ -17,17 +19,18 @@ begin
   perform private.grocery_access(p_household);
   return query
   with ev as (
-    select e.item_id, e.kind, e.at,
-           lead(e.kind) over (partition by e.item_id order by e.at, e.id) as next_kind
+    select e.item_id, e.kind, e.at, (e.at at time zone h.timezone)::date as d,
+           lead(e.kind) over w as next_kind,
+           (lead(e.at) over w at time zone h.timezone)::date as next_d
       from public.grocery_item_event e
+      join public.household h on h.id = p_household
      where e.household_id = p_household and e.kind in ('ticked', 'unticked')
+    window w as (partition by e.item_id order by e.at, e.id)
   ), bought as (
-    select i.name_key as k, i.name as n, i.id as item, ev.at,
-           (ev.at at time zone h.timezone)::date as d
+    select i.name_key as k, i.name as n, i.id as item, ev.at, ev.d
       from ev
       join public.grocery_item i on i.id = ev.item_id
-      join public.household h on h.id = p_household
-     where ev.kind = 'ticked' and ev.next_kind is distinct from 'unticked'
+     where ev.kind = 'ticked' and (ev.next_kind is distinct from 'unticked' or ev.next_d > ev.d)
   ), per_day as (
     select k, d, max(at) as at from bought group by k, d
   ), latest as (

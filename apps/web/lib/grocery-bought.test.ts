@@ -7,6 +7,7 @@ import {
   matches,
   recall,
   searchBought,
+  untickChoice,
 } from './grocery-bought';
 import type { Bought } from './grocery-staples';
 
@@ -155,5 +156,16 @@ describe('the add field’s recall', () => {
       'Tea 4',
       'Tea 5',
     ]);
+  });
+});
+
+describe('Got recently’s Untick and Add again', () => {
+  it('[MEAL-33-i] Untick on the day it was ticked, Add again from the next day', () => {
+    expect(untickChoice('2026-10-18', TODAY)).toBe('untick');
+    expect(untickChoice('2026-10-17', TODAY)).toBe('add-again');
+    expect(untickChoice('2026-10-11', TODAY)).toBe('add-again');
+    // Household days, across the end of DST and a year.
+    expect(untickChoice('2026-10-31', '2026-11-01')).toBe('add-again');
+    expect(untickChoice('2026-12-31', '2027-01-01')).toBe('add-again');
   });
 });

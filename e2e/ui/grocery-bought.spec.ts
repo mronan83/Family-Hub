@@ -143,6 +143,19 @@ for (const [width, height, device] of [
         await contrastOk(page);
       });
 
+      test(`[MEAL-33-i][US-726] Got recently: Add again for what was got before today, in ${theme}`, async ({
+        page,
+      }) => {
+        await open(page, `/dev/groceries?theme=${theme}&open=got`);
+        const got = page.locator('#got');
+        await expect(got.getByRole('button', { name: 'Add Foil again' })).toBeVisible();
+        await expect(got.getByRole('button', { name: /^Untick / })).toHaveCount(0);
+        await open(page, `/dev/groceries?theme=${theme}&did=added-again`);
+        await expect(page.getByText('Back on the list. It still counts as bought.')).toBeVisible();
+        await fits(page, '#got');
+        await contrastOk(page);
+      });
+
       test(`[MEAL-33-g][US-726] Staples by rhythm: 3 buys in 90 days, up to 2 skips, in ${theme}`, async ({
         page,
       }) => {

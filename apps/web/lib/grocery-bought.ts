@@ -144,3 +144,12 @@ export function boughtSummary(rows: readonly Pick<BoughtRow, 'name'>[]): string 
   const rest = rows.length - first.length;
   return rest > 0 ? `${first.join(', ')} and ${rest} more` : first.join(', ');
 }
+
+/**
+ * [MEAL-33] Got recently's button for a thing (the owner's Q8, D-163): Untick on the day it was
+ * ticked, which takes the buy back (an undo); Add again from the next day, which puts it back on the
+ * list and keeps the buy ("needed again", Q7). Days are the household's.
+ */
+export function untickChoice(tickedDay: string, today: string): 'untick' | 'add-again' {
+  return tickedDay < today ? 'add-again' : 'untick';
+}

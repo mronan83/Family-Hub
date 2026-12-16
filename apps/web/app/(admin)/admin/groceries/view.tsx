@@ -38,7 +38,7 @@ import {
 } from './actions';
 import { AddForm } from './add-form';
 import { BoughtBefore } from './bought-before';
-import { boughtBefore } from '@/lib/grocery-bought';
+import { boughtBefore, untickChoice } from '@/lib/grocery-bought';
 import { BrandForm, EditForm, PlaceForm, PreferredStoreForm } from './forms';
 import { AskedFor } from './asked-for';
 import { RunningLow, Staples } from './staples';
@@ -76,6 +76,8 @@ const NOTICES: Record<string, (name: string) => string> = {
   merged: (n) => `${n} was already on the list, so it’s one item now.`,
   ticked: () => 'Got it. It’s under Got recently for a week.',
   unticked: () => 'Back on the list.',
+  // [MEAL-33] Add again from Got recently: back on the list, and still counted as bought (Q7).
+  'added-again': () => 'Back on the list. It still counts as bought.',
   edited: () => 'Saved.',
   'category-added': () => 'Category added. It’s last before Other.',
   'category-renamed': () => 'Category renamed.',
@@ -744,14 +746,32 @@ export function GroceriesView({
                     <input type="hidden" name="id" value={item.id} />
                     <input type="hidden" name="ticked" value="false" />
                     <input type="hidden" name="store" value={store} />
-                    <Button
-                      type="submit"
-                      variant="ghost"
-                      icon="undo"
-                      aria-label={`Untick ${item.name}`}
-                    >
-                      Untick
-                    </Button>
+                    {untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) ===
+                    'add-again' ? (
+                      <input type="hidden" name="again" value="true" />
+                    ) : null}
+                    {/* [MEAL-33] Untick on its own day (an undo); Add again after (needed again,
+                        the buy kept: the owner's Q7 and Q8, D-163). */}
+                    {untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) ===
+                    'add-again' ? (
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        icon="plus"
+                        aria-label={`Add ${item.name} again`}
+                      >
+                        Add again
+                      </Button>
+                    ) : (
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        icon="undo"
+                        aria-label={`Untick ${item.name}`}
+                      >
+                        Untick
+                      </Button>
+                    )}
                   </form>
                 </li>
               );

@@ -1,7 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
-> v0.8.82: US-725 and US-726 as built (WP-131, MEAL-32, MEAL-33, D-163): Bought before under Got recently with Add, On the list, Add back, a search and Show all; the add field on Groceries and Home recalling things bought before; staples learned by rhythm, with up to 2 skips in the 90 days up to the last buy.
+> v0.8.82: US-725 and US-726 as built (WP-131, MEAL-32, MEAL-33, D-163): Bought before under Got recently with Add, On the list, Add back, a search and Show all; the add field on Groceries and Home recalling things bought before; staples learned by rhythm, with up to 2 skips in the 90 days up to the last buy; Got recently's Add again keeping the buy.
 > v0.8.81: US-725 and US-726 added at the owner's request (WP-131, MEAL-32, MEAL-33, D-163): Bought before, to add back anything the household has ever bought; staples learned by rhythm, with up to 2 skips in 90 days.
 > v0.8.80: US-109 as built (WP-129, NFR-17, D-162): Groceries above Home's quick actions; the quick actions as tiles, Give a penalty, Add a meal and School today opening a sheet; Refresh school menu gone from Home.
 > v0.8.79: US-724 as built (WP-127, MEAL-31, D-160): Not this week in an item's ⋯ and in Select, For later with Add back and Clear, never on the board.
@@ -943,6 +943,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given Eggs were bought 7, 21, 7 and 21 days apart, when FamilyWise learns them, then they are not a staple: 4 skips is more than 2.
 - Given Yogurt was bought 7 and 14 days apart, when I open **Staples**, then it is still being learned: its rhythm has been seen only once.
 - Given Milk is a weekly staple and was last bought 6 days ago, when I open Groceries, then it is under **Running low?**.
+- Given Milk was got last Sunday, when I choose **Add again** under **Got recently** this Sunday, then it is back on the list and last Sunday's buy still counts.
 
 ---
 

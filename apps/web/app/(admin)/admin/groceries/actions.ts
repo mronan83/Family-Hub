@@ -164,7 +164,13 @@ export async function tickGrocery(form: FormData): Promise<void> {
   if (!id) back(form, 'failed');
   const { error } = await db.rpc('set_groceries_ticked', { p_ids: [id], p_ticked: ticked });
   if (error) log('warn', 'grocery not ticked', { code: error.code, hint: error.hint });
-  back(form, error ? 'failed' : ticked ? 'ticked' : 'unticked', ticked ? '' : '#got');
+  // [MEAL-33] Unticked on a later day than its tick: Add again, the buy kept (Q7, D-163).
+  const again = !ticked && form.get('again') === 'true';
+  back(
+    form,
+    error ? 'failed' : ticked ? 'ticked' : again ? 'added-again' : 'unticked',
+    ticked ? '' : '#got',
+  );
 }
 
 /** [MEAL-18][MEAL-23] Takes one item, or the ones selected, off the list (not a buy). */

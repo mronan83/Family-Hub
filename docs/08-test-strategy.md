@@ -1,7 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
-> v0.8.25: WP-131's test cases, MEAL-32-a to MEAL-32-g and MEAL-33-b to MEAL-33-g (D-163): pgTAP, Vitest, the UI suite and a nightly e2e spec; MEAL-21-a and MEAL-21-b brought to the rule by rhythm (§9, regenerated).
+> v0.8.25: WP-131's test cases, MEAL-32-a to MEAL-32-g and MEAL-33-b to MEAL-33-i (D-163): pgTAP, Vitest, the UI suite and a nightly e2e spec; MEAL-21-a and MEAL-21-b brought to the rule by rhythm (§9, regenerated).
 > v0.8.24: WP-131 recorded (MEAL-32, MEAL-33, D-163): its first test case, MEAL-33-a (the read-only production grocery report, node:test and a script test in the database job); the rest are written before the build.
 > v0.8.23: WP-128's test cases, NFR-12-j to NFR-12-m and DEV-05-j (D-161): pgTAP, node:test and Vitest (§9, regenerated).
 > v0.8.22: WP-129's test cases, NFR-17-a to NFR-17-g (D-162): Vitest, the UI suite and nightly e2e specs (§9, regenerated).
@@ -288,7 +288,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3618** tests: Unit 1109 · DB 1954 · UI 405 · E2E 150. 3094 name at least one ID; 524 name none.
+**3623** tests: Unit 1110 · DB 1957 · UI 406 · E2E 150. 3099 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -297,7 +297,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 422 (with a test: 422) |
+| Test cases | 424 (with a test: 424) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -316,14 +316,14 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 50 | 1 | 4 | 65 |
-| Meals and lunch | 178 | 226 | 103 | 22 | 529 |
+| Meals and lunch | 179 | 229 | 104 | 22 | 534 |
 | School menu | 30 | 14 | 8 | 3 | 55 |
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
 | Platform | 211 | 172 | 64 | 19 | 466 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1109** | **1954** | **405** | **150** | **3618** |
+| **Total** | **1110** | **1957** | **406** | **150** | **3623** |
 
 ### 9.3 By requirement
 
@@ -441,7 +441,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-30 | S | Covered | US-723 | WP-107 | MEAL-30-a, MEAL-30-b, MEAL-30-c, MEAL-30-d, MEAL-30-e | U 4 · DB 14 · UI 4 · E2E 1 |
 | MEAL-31 | S | Covered | US-724 | WP-127 | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | U 8 · DB 25 · UI 6 · E2E 1 |
 | MEAL-32 | S | Covered | US-725 | WP-131 | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g | U 8 · DB 16 · UI 6 · E2E 1 |
-| MEAL-33 | S | Covered | US-726 | WP-131 | MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g | U 22 · DB 3 · UI 1 |
+| MEAL-33 | S | Covered | US-726 | WP-131 | MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g, MEAL-33-h, MEAL-33-i | U 23 · DB 6 · UI 2 |
 | MENU-01 | M | Covered | US-801 | WP-27 | — | U 3 · DB 1 · UI 2 · E2E 1 |
 | MENU-02 | M | Covered | US-801 | WP-27 | — | U 4 · DB 2 · UI 2 · E2E 1 |
 | MENU-03 | M | Covered | US-802 | WP-27 | — | U 6 · DB 3 · UI 2 · E2E 1 |
@@ -623,7 +623,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-127 | Done | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | 9 of 9 | — |
 | WP-128 | Done | NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, DEV-05-j | 5 of 5 | — |
 | WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
-| WP-131 | Done | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g, MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g | 14 of 14 | — |
+| WP-131 | Done | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g, MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g, MEAL-33-h, MEAL-33-i | 16 of 16 | — |
 
 Test cases and the tests that prove them:
 
@@ -853,7 +853,7 @@ Test cases and the tests that prove them:
 | MEAL-18-a | WP-104 | The grocery list, its items, their reasons and their history are the household's own: another household's admin and board read none of them and write none; the household's board reads its list and writes nothing | DB | DB `supabase/tests/540_groceries.test.sql`: `[MEAL-18-a] not onto another family's list`<br>DB `supabase/tests/540_groceries.test.sql`: `[MEAL-18-a] nobody writes the list directly`<br>DB `supabase/tests/540_groceries.test.sql`: `[MEAL-18-a] the household's board reads its list, reasons and categories`<br>DB `supabase/tests/540_groceries.test.sql`: `[MEAL-18-a] board_groceries gives a board its household's open items, categories and stores` |
 | MEAL-18-b | WP-104 | Ticking an item records a tick with when and who, unticking puts it back on the list, and removing it is not a tick; every event stays in the history after the item is removed | DB | DB `supabase/tests/540_groceries.test.sql`: `[MEAL-18-b] ticking is a buy`<br>DB `supabase/tests/540_groceries.test.sql`: `[MEAL-18-b] unticking puts it back` |
 | MEAL-18-c | WP-104 | Got recently holds the items ticked in the last 7 days, newest first, and not one ticked 8 days ago; a ticked item is off the list at once | Unit | Unit `apps/web/lib/groceries.test.ts`: `the list › [MEAL-18-c] Got recently: ticked in the last 7 days, newest first; not 8 days ago` |
-| MEAL-18-d | WP-104 | The admin app's Groceries on the demo family, as an iPhone in WebKit and on a laptop, Day and Evening: the add field open at the top, the list by category A to Z with each item's amount, store and why, an item's ⋯ (why it's on the list, Edit, Move to…, Store…, Select several, Remove), Got recently with Untick; nothing overflows, contrast is AA, targets are 44 px | UI | UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d][US-714] the list by category, A to Z, with amount, store and why; fits in ${theme}`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries with no service worker › [MEAL-18-d] an item’s ⋯ fits inside the screen and closes once a choice is made`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d] an item’s ⋯ says why it is on the list and holds the rest`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d] Got recently: what was got this week, with Untick`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d] an empty list says so` |
+| MEAL-18-d | WP-104 | The admin app's Groceries on the demo family, as an iPhone in WebKit and on a laptop, Day and Evening: the add field open at the top, the list by category A to Z with each item's amount, store and why, an item's ⋯ (why it's on the list, Edit, Move to…, Store…, Select several, Remove), Got recently with Untick; nothing overflows, contrast is AA, targets are 44 px | UI | UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d][US-714] the list by category, A to Z, with amount, store and why; fits in ${theme}`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries with no service worker › [MEAL-18-d] an item’s ⋯ fits inside the screen and closes once a choice is made`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d] an item’s ⋯ says why it is on the list and holds the rest`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d] Got recently: what was got this week, with Untick, or Add again after its day`<br>UI `e2e/ui/groceries.spec.ts`: `the admin app’s Groceries › [MEAL-18-d] an empty list says so` |
 | MEAL-18-e | WP-104 | The board's Groceries on the demo family, Day and Evening: the list by category A to Z with each item's picture, amount, and why for a meal; text 28 px or more; nothing on it changes the list; an empty list says "Nothing on the list right now."; Groceries is in the rail once the household has had its first item | UI | UI `e2e/ui/board-groceries.spec.ts`: `[MEAL-18-e] the list by category, A to Z, with pictures, amounts and why, in ${theme}`<br>UI `e2e/ui/board-groceries.spec.ts`: `[MEAL-18-e] store chips change only what the board shows`<br>UI `e2e/ui/board-groceries.spec.ts`: `[MEAL-18-e] an emptied list says so; a household with none has no Groceries in the rail` |
 | MEAL-18-f | WP-104 | On the real preview, an admin adds an item, ticks it, finds it under Got recently and unticks it back onto the list | E2E | E2E `e2e/tests/groceries.spec.ts`: `[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at once` |
 | MEAL-23-a | WP-104 | The list groups by the household's categories in their order, Other last, with items A to Z inside, whatever their capitals; a store chip shows only that store's items, still by category; Any store shows the items with no store; the counts on the chips match | Unit | Unit `apps/web/lib/groceries.test.ts`: `the list › [MEAL-23-a] groups by the household’s categories in their order, Other last, A to Z inside`<br>Unit `apps/web/lib/groceries.test.ts`: `the list › [MEAL-23-a] a store chip shows only its items, still by category; Any store those with none`<br>Unit `apps/web/lib/groceries.test.ts`: `the list › [MEAL-23-a] each item says what to buy and why, the meals once each` |
@@ -1051,6 +1051,8 @@ Test cases and the tests that prove them:
 | MEAL-33-e | WP-131 | The words: "Every 2 weeks · 1 skip in 90 days"; why a thing is still learning ("2 buys in 90 days", "every week, seen once…", "every week, but 4 skips in 90 days; 2 at most", "no steady rhythm yet") | Unit | Unit `apps/web/lib/grocery-rhythm.test.ts`: `the words › [MEAL-33-e] a staple's rhythm and skips in Staples`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the words › [MEAL-33-e] why a thing is still being learned` |
 | MEAL-33-f | WP-131 | `grocery_bought()`'s days are those in the 90 days up to the latest buy, oldest first, a buy read as D-150 reads it | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-f] the days are those in the 90 days up to its latest buy, oldest first`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-f] a tick is a buy (a board's too), an untick takes it back, two on a day count once, the day is the household's`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-f] so Milk has 2 buys` |
 | MEAL-33-g | WP-131 | Staples on the demo family, phone and laptop, Day and Evening: the rule in its words, a learned staple's rhythm, Still learning's reasons; fits, contrast | UI | UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-33-g][US-726] Staples by rhythm: 3 buys in 90 days, up to 2 skips, in ${theme}` |
+| MEAL-33-h | WP-131 | An untick on a later day than its tick keeps the buy (re-added from Got recently and bought again: two buys); one on the tick's own day takes it back; `grocery_buys()` for the deployed app reads as before | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-h] an untick on a later day than its tick keeps the buy: re-added and bought again, two buys`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-h] an untick on the tick's own day takes it back`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-h] grocery_buys() for the app still deployed reads as before` |
+| MEAL-33-i | WP-131 | Got recently's Untick on the day it was ticked, Add again from the next day (household days, across DST and a year), with its line "Back on the list. It still counts as bought."; on the demo family, phone and laptop, Day and Evening | Unit, UI | Unit `apps/web/lib/grocery-bought.test.ts`: `Got recently’s Untick and Add again › [MEAL-33-i] Untick on the day it was ticked, Add again from the next day`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-33-i][US-726] Got recently: Add again for what was got before today, in ${theme}` |
 
 ### 9.5 By user story
 
@@ -1157,7 +1159,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-723 | MEAL-30 | Covered | E2E 1 |
 | US-724 | MEAL-31 | Covered | UI 6 · E2E 1 |
 | US-725 | MEAL-32 | Covered | UI 6 · E2E 1 |
-| US-726 | MEAL-33 | Covered | UI 1 |
+| US-726 | MEAL-33 | Covered | UI 2 |
 | US-801 | MENU-01, MENU-02 | Covered | U 3 · UI 2 |
 | US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 2 · E2E 1 |
 | US-803 | MENU-04, MENU-05 | Covered | U 3 · DB 1 · UI 1 · E2E 1 |
@@ -1863,7 +1865,7 @@ Unit · 13 tests
 
 #### `apps/web/lib/grocery-bought.test.ts`
 
-Unit · 8 tests
+Unit · 9 tests
 
 | Test | Names |
 |---|---|
@@ -1875,6 +1877,7 @@ Unit · 8 tests
 | `the list › [MEAL-32-c] the fold's summary` | MEAL-32-c |
 | `the add field’s recall › [MEAL-32-e] past things matching what is typed, once 2 letters are typed, most bought first` | MEAL-32-e |
 | `the add field’s recall › [MEAL-32-e] five at most` | MEAL-32-e |
+| `Got recently’s Untick and Add again › [MEAL-33-i] Untick on the day it was ticked, Add again from the next day` | MEAL-33-i |
 
 #### `apps/web/lib/grocery-brands.test.ts`
 
@@ -3611,7 +3614,7 @@ UI · 13 tests
 | `the admin app’s Groceries › [MEAL-24-d][US-719] adding suggests the category and store before Add; one tap changes it` | MEAL-24-d, US-719 |
 | `the admin app’s Groceries › [MEAL-23-d][US-718] Select: tick several, then Move to…, Store… or Remove for all at once` | MEAL-23-d, US-718 |
 | `the admin app’s Groceries › [MEAL-23-d] the store chips filter the list, still by category` | MEAL-23-d |
-| `the admin app’s Groceries › [MEAL-18-d] Got recently: what was got this week, with Untick` | MEAL-18-d |
+| `the admin app’s Groceries › [MEAL-18-d] Got recently: what was got this week, with Untick, or Add again after its day` | MEAL-18-d |
 | `the admin app’s Groceries › [MEAL-23-d] Categories and stores: in order, each to rename, move or remove; removing one with items asks` | MEAL-23-d |
 | `the admin app’s Groceries › [MEAL-18-d] an empty list says so` | MEAL-18-d |
 | `the preferred store › [MEAL-28-e] New items go to, its help line and Preferred on the chosen store, in ${theme}` | MEAL-28-e |
@@ -3631,7 +3634,7 @@ UI · 3 tests
 
 #### `e2e/ui/grocery-bought.spec.ts`
 
-UI · 7 tests
+UI · 8 tests
 
 | Test | Names |
 |---|---|
@@ -3641,6 +3644,7 @@ UI · 7 tests
 | `bought before on ${device} › [MEAL-32-f][US-725] after Add, the notice with Undo, in ${theme}` | MEAL-32-f, US-725 |
 | `bought before on ${device} › [MEAL-32-f][US-725] the add field recalls past things as it is typed, in ${theme}` | MEAL-32-f, US-725 |
 | `bought before on ${device} › [MEAL-32-f][US-725] Home's add field recalls them too, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-33-i][US-726] Got recently: Add again for what was got before today, in ${theme}` | MEAL-33-i, US-726 |
 | `bought before on ${device} › [MEAL-33-g][US-726] Staples by rhythm: 3 buys in 90 days, up to 2 skips, in ${theme}` | MEAL-33-g, US-726 |
 
 #### `e2e/ui/grocery-brands.spec.ts`
@@ -6998,7 +7002,7 @@ DB · 3 tests
 
 #### `supabase/tests/720_grocery_bought.test.sql`
 
-DB · 19 tests
+DB · 22 tests
 
 | Test | Names |
 |---|---|
@@ -7012,6 +7016,9 @@ DB · 19 tests
 | `[MEAL-33-f] the days are those in the 90 days up to its latest buy, oldest first` | MEAL-33-f |
 | `[MEAL-33-f] a tick is a buy (a board's too), an untick takes it back, two on a day count once, the day is the household's` | MEAL-33-f |
 | `[MEAL-33-f] so Milk has 2 buys` | MEAL-33-f |
+| `[MEAL-33-h] an untick on a later day than its tick keeps the buy: re-added and bought again, two buys` | MEAL-33-h |
+| `[MEAL-33-h] an untick on the tick's own day takes it back` | MEAL-33-h |
+| `[MEAL-33-h] grocery_buys() for the app still deployed reads as before` | MEAL-33-h |
 | `[MEAL-32-a] most bought first` | MEAL-32-a |
 | `[MEAL-32-b] another household's parent can't read it` | MEAL-32-b |
 | `[MEAL-32-b] nor can a board` | MEAL-32-b |
