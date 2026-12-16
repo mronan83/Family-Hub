@@ -95,6 +95,11 @@ test('[MEAL-33-a] the report counts and names nothing', () => {
     ],
     events: { added: 20, ticked: 16, removed: 3 },
     events90: { ticked: 12 },
+    // Q7: Milk's re-adds kept as buys; 2 unticks the same day, 3 on later days.
+    thingsKeep: [[0, 7, 14, 21, 28], [5]],
+    untickSameDay: 2,
+    untickLaterDay: 3,
+    untickLaterDays: [6, 7, 8],
   };
   const c = counts(hh);
   assert.equal(c.thingsBought, 5);
@@ -107,5 +112,10 @@ test('[MEAL-33-a] the report counts and names nothing', () => {
   assert.match(text, /\| Things with 3\+ buys in the last 90 days \| 4 \|/);
   assert.match(text, /\| ticked \| 16 \| 12 \|/);
   assert.match(text, /\| removed \| 3 \| 0 \|/);
+  assert.equal(c.untickLaterDay, 3);
+  assert.equal(c.untickLaterMedianDays, 7);
+  assert.equal(c.keepBuys3in90, 1);
+  assert.equal(c.keepD163, 1);
+  assert.match(text, /\| Unticks on a later day than their tick \(a re-add\) \| 3 \|/);
   assert.equal(report([]), 'No households.');
 });
