@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.26: WP-132's test cases, NFR-11-a to NFR-11-e and NFR-13-a to NFR-13-d (D-164): Vitest for the tokens' contrast and fallbacks, the spring and the raw-colour guard, and the UI suite's `brand-parts.spec.ts` (§9, regenerated).
 > v0.8.25: WP-131's test cases, MEAL-32-a to MEAL-32-g and MEAL-33-b to MEAL-33-i (D-163): pgTAP, Vitest, the UI suite and a nightly e2e spec; MEAL-21-a and MEAL-21-b brought to the rule by rhythm (§9, regenerated).
 > v0.8.24: WP-131 recorded (MEAL-32, MEAL-33, D-163): its first test case, MEAL-33-a (the read-only production grocery report, node:test and a script test in the database job); the rest are written before the build.
 > v0.8.23: WP-128's test cases, NFR-12-j to NFR-12-m and DEV-05-j (D-161): pgTAP, node:test and Vitest (§9, regenerated).
@@ -288,7 +289,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3623** tests: Unit 1110 · DB 1957 · UI 406 · E2E 150. 3099 name at least one ID; 524 name none.
+**3657** tests: Unit 1134 · DB 1957 · UI 416 · E2E 150. 3133 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -297,7 +298,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 424 (with a test: 424) |
+| Test cases | 433 (with a test: 433) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -321,9 +322,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
-| Platform | 211 | 172 | 64 | 19 | 466 |
+| Platform | 235 | 172 | 74 | 19 | 500 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1110** | **1957** | **406** | **150** | **3623** |
+| **Total** | **1134** | **1957** | **416** | **150** | **3657** |
 
 ### 9.3 By requirement
 
@@ -469,7 +470,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | — | U 4 · UI 31 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e | U 24 · UI 35 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95 | PTS-01-a, PTS-01-b | U 12 · DB 42 · UI 1 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95 | PTS-03-a, PTS-03-b, PTS-03-c | U 7 · DB 6 · UI 7 · E2E 1 |
@@ -483,7 +484,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d | U 1 · DB 1 · UI 2 |
 | NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
-| NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | — | U 21 · UI 7 |
+| NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d | U 25 · UI 13 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w | U 23 · DB 10 · UI 26 |
 | NFR-17 | S | Covered | US-109 | WP-57, WP-129 | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | U 13 · DB 2 · UI 8 · E2E 3 |
@@ -624,7 +625,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-128 | Done | NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, DEV-05-j | 5 of 5 | — |
 | WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
 | WP-131 | Done | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g, MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g, MEAL-33-h, MEAL-33-i | 16 of 16 | — |
-| WP-132 | In | — | — | — |
+| WP-132 | Done | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d | 9 of 9 | U 3 |
 | WP-133 | Queued | — | — | — |
 | WP-134 | Queued | — | — | — |
 | WP-135 | Queued | — | — | — |
@@ -1063,6 +1064,15 @@ Test cases and the tests that prove them:
 | MEAL-33-g | WP-131 | Staples on the demo family, phone and laptop, Day and Evening: the rule in its words, a learned staple's rhythm, Still learning's reasons; fits, contrast | UI | UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-33-g][US-726] Staples by rhythm: 3 buys in 90 days, up to 2 skips, in ${theme}` |
 | MEAL-33-h | WP-131 | An untick on a later day than its tick keeps the buy (re-added from Got recently and bought again: two buys); one on the tick's own day takes it back; `grocery_buys()` for the deployed app reads as before | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-h] an untick on a later day than its tick keeps the buy: re-added and bought again, two buys`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-h] an untick on the tick's own day takes it back`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-h] grocery_buys() for the app still deployed reads as before` |
 | MEAL-33-i | WP-131 | Got recently's Untick on the day it was ticked, Add again from the next day (household days, across DST and a year), with its line "Back on the list. It still counts as bought."; on the demo family, phone and laptop, Day and Evening | Unit, UI | Unit `apps/web/lib/grocery-bought.test.ts`: `Got recently’s Untick and Add again › [MEAL-33-i] Untick on the day it was ticked, Add again from the next day`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-33-i][US-726] Got recently: Add again for what was got before today, in ${theme}` |
+| NFR-11-a | WP-132 | The materials' contrast, Day and Evening: text, secondary text and Cancel and Save on a translucent bar over the page and over a card, text and Cancel and Save on a sheet, a segmented control's words on its track, a switch on and off, a chevron | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s materials › [NFR-11-a] %s on %s over %s meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s materials › [NFR-11-a] %s on %s meets %s:1 (%s)` |
+| NFR-11-b | WP-132 | The fallbacks as tokens: more contrast (hairlines 3:1, field edges and an off switch 4.5:1, a group's edge for its shadow); reduced transparency (a bar the solid page color, no blur); reduced motion (a press dims, a sheet fades, no slide); the board solid, with no blur and every text style 28 px and up | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s materials › [NFR-11-b] more contrast: hairlines reach 3:1 and field edges 4.5:1 on cards and the page`<br>Unit `packages/ui/src/contrast.test.ts`: `%s materials › [NFR-11-b] reduced transparency: bars are the solid page color, with no blur`<br>Unit `packages/ui/src/contrast.test.ts`: `[NFR-11-b] reduced motion: a press dims instead of scaling, and a sheet fades instead of sliding`<br>Unit `packages/ui/src/contrast.test.ts`: `[NFR-11-b] the board stays solid: its bars are the page color with no blur, its text 28 px and up` |
+| NFR-11-c | WP-132 | The spring: lands exactly once on its target within a second; critically damped never passes it, damping 0.8 passes it a little; stopped, it draws nothing more, and a new spring from where it stopped carries on with no jump; a finger's velocity handed over; a lost frame taken as one 64 ms step; the tokens' `linear()` curves equal `springCurve()`; a flick's projection and the rubber band | Unit | Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring settles › %s lands exactly on its target, once, within a second`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring settles › critically damped (a fold, a sheet closing) never passes its target`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring settles › under-damped (a sheet opening, 0.8) passes its target a little and comes back`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring settles › takes about its response to get most of the way there`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring can be interrupted › stop() draws nothing more and never calls done`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring can be interrupted › a new spring from where the last one stopped carries on without a jump`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring carries velocity › a flick away from the target first carries it further away, then brings it back`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring carries velocity › a flick toward the target arrives sooner than from rest`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring carries velocity › reports its velocity as it moves`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the spring carries velocity › a lost frame (a background tab) is taken as one 64 ms step, never a jump past`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the compositor curves › %s in the tokens is springCurve() of its spring`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] the compositor curves › starts at 0, ends at 1, with 41 points; the open curve overshoots a little`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] flicks and edges › projects a flick at the scroll rate: 1000 px/s carries about 500 px`<br>Unit `packages/ui/src/spring.test.ts`: `[NFR-11-c] flicks and edges › a drag past the edge resists more the further it goes and never passes the dimension` |
+| NFR-11-d | WP-132 | A row answers on pointer-down, scaled to 0.97 before the release; moving 10 px away takes it back; with reduced motion it dims to 0.7 instead | UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-11-d] a row answers on pointer-down, before the release; moving away takes it back`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-11-d] with reduced motion a press dims instead of scaling` |
+| NFR-11-e | WP-132 | On screen: the admin app's bar translucent with its blur, the board's solid with none; with more contrast a group gets an edge and loses its shadow | UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-11-e] the admin bar is translucent and blurred; the board bar is solid, with no blur`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-11-e] with more contrast hairlines strengthen and groups trade their shadow for an edge` |
+| NFR-13-a | WP-132 | No raw color outside the tokens file, as hex or as a color function (`rgb()`, `hsl()`, `oklch()` …) | Unit | Unit `packages/ui/src/no-raw-hex.test.ts`: `raw colors › [NFR-13][NFR-13-a] no raw color, hex or a function, outside the tokens file`<br>Unit `packages/ui/src/no-raw-hex.test.ts`: `raw colors › [NFR-13-a] the guard catches a raw color written as a function, and lets tokens through` |
+| NFR-13-b | WP-132 | `/dev/brand?parts=1` on a phone, a laptop and at the board's size, Day and Evening, the sheet closed and open: nothing scrolls sideways or leaves its group, controls at least 44 px (the board 56), text at least 13 px (the board 28), AA contrast; each text style its own size, leading, tracking and weight | UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-b] the foundation's parts fit and read on a phone, a laptop and the board, in ${theme}`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-b] each text style has its own size, tracking and leading` |
+| NFR-13-c | WP-132 | The sheet: opens from its row with the focus on Cancel; Escape, Cancel, the scrim and Save close it, the focus back on its row; on a phone a short drag held still settles back open and a long one closes it; on a laptop it sits in the middle with no grabber | UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-c] the sheet opens from its row, keeps the focus, and closes by Escape, Cancel, the scrim and Save`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-c] on a phone the sheet follows a drag: a short one settles back, a long one closes it`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-c] on a laptop the sheet sits in the middle, with no grabber` |
+| NFR-13-d | WP-132 | The grouped list (a named section of a list; a link row with a chevron), the segmented control (two to four native radios, one chosen, the arrows move it) and the switch (`role="switch"`, its whole row the label, Space toggles it) | Unit, UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-d] the segmented control and the switch work by touch, mouse and keyboard`<br>Unit `packages/ui/src/components.test.tsx`: `[D-164] the foundation parts (WP-132) › [NFR-13-d] a group is a named section of a list; a link row has a chevron, a plain one none`<br>Unit `packages/ui/src/components.test.tsx`: `[D-164] the foundation parts (WP-132) › [NFR-13-d] a segmented control holds two to four native radios, one chosen`<br>Unit `packages/ui/src/components.test.tsx`: `[D-164] the foundation parts (WP-132) › [NFR-13-d] a switch is a checkbox with role="switch", its whole row the label` |
 
 ### 9.5 By user story
 
@@ -3421,6 +3431,23 @@ UI · 2 tests
 | `Boards on ${device} › [DEV-03][DEV-09][D-118] every fold closed, then each opened by a tap, in ${theme}` | DEV-03, DEV-09 |
 | `[DEV-09][D-120] a board comes back open after a save in it, the rest folded` | DEV-09 |
 
+#### `e2e/ui/brand-parts.spec.ts`
+
+UI · 10 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-13-b] the foundation's parts fit and read on a phone, a laptop and the board, in ${theme}` | NFR-13-b |
+| `[NFR-13-b] each text style has its own size, tracking and leading` | NFR-13-b |
+| `[NFR-11-d] a row answers on pointer-down, before the release; moving away takes it back` | NFR-11-d |
+| `[NFR-11-d] with reduced motion a press dims instead of scaling` | NFR-11-d |
+| `[NFR-11-e] the admin bar is translucent and blurred; the board bar is solid, with no blur` | NFR-11-e |
+| `[NFR-11-e] with more contrast hairlines strengthen and groups trade their shadow for an edge` | NFR-11-e |
+| `[NFR-13-c] the sheet opens from its row, keeps the focus, and closes by Escape, Cancel, the scrim and Save` | NFR-13-c |
+| `[NFR-13-c] on a phone the sheet follows a drag: a short one settles back, a long one closes it` | NFR-13-c |
+| `[NFR-13-c] on a laptop the sheet sits in the middle, with no grabber` | NFR-13-c |
+| `[NFR-13-d] the segmented control and the switch work by touch, mouse and keyboard` | NFR-13-d |
+
 #### `e2e/ui/brand.spec.ts`
 
 UI · 8 tests
@@ -4226,7 +4253,7 @@ Unit · 3 tests
 
 #### `packages/ui/src/components.test.tsx`
 
-Unit · 16 tests
+Unit · 19 tests
 
 | Test | Names |
 |---|---|
@@ -4246,10 +4273,13 @@ Unit · 16 tests
 | `Fold › [NFR-18][D-120] opens after a save in it; an inner fold has an h3 and its summary lines` | NFR-18 |
 | `Fold › [NFR-18][DEV-09][D-118] a row shows its name, its facts and its warning on the header` | DEV-09, NFR-18 |
 | `Fold › [NFR-18-k][D-120] a count waiting for a parent sits on the header in amber, without the sign` | NFR-18-k |
+| `[D-164] the foundation parts (WP-132) › [NFR-13-d] a group is a named section of a list; a link row has a chevron, a plain one none` | NFR-13-d, WP-132 |
+| `[D-164] the foundation parts (WP-132) › [NFR-13-d] a segmented control holds two to four native radios, one chosen` | NFR-13-d, WP-132 |
+| `[D-164] the foundation parts (WP-132) › [NFR-13-d] a switch is a checkbox with role="switch", its whole row the label` | NFR-13-d, WP-132 |
 
 #### `packages/ui/src/contrast.test.ts`
 
-Unit · 5 tests
+Unit · 11 tests
 
 | Test | Names |
 |---|---|
@@ -4258,6 +4288,12 @@ Unit · 5 tests
 | `member colors %s lines › [NFR-11] %s-line meets 3:1 on the surface and background` | NFR-11 |
 | `member colors › [D-70] the colors are 16, each different` | — |
 | `[NFR-13] Evening success is fixed: Leaf 600 failed on the Evening surface` | NFR-13 |
+| `%s materials › [NFR-11-a] %s on %s over %s meets %s:1 (%s)` | NFR-11-a |
+| `%s materials › [NFR-11-a] %s on %s meets %s:1 (%s)` | NFR-11-a |
+| `%s materials › [NFR-11-b] more contrast: hairlines reach 3:1 and field edges 4.5:1 on cards and the page` | NFR-11-b |
+| `%s materials › [NFR-11-b] reduced transparency: bars are the solid page color, with no blur` | NFR-11-b |
+| `[NFR-11-b] reduced motion: a press dims instead of scaling, and a sheet fades instead of sliding` | NFR-11-b |
+| `[NFR-11-b] the board stays solid: its bars are the page color with no blur, its text 28 px and up` | NFR-11-b |
 
 #### `packages/ui/src/icons.test.tsx`
 
@@ -4280,12 +4316,34 @@ Unit · 12 tests
 
 #### `packages/ui/src/no-raw-hex.test.ts`
 
-Unit · 2 tests
+Unit · 3 tests
 
 | Test | Names |
 |---|---|
-| `raw colors › [NFR-13] no raw hex color outside the tokens file` | NFR-13 |
+| `raw colors › [NFR-13][NFR-13-a] no raw color, hex or a function, outside the tokens file` | NFR-13-a |
 | `raw colors › [NFR-13] the guard catches a raw color` | NFR-13 |
+| `raw colors › [NFR-13-a] the guard catches a raw color written as a function, and lets tokens through` | NFR-13-a |
+
+#### `packages/ui/src/spring.test.ts`
+
+Unit · 14 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-11-c] the spring settles › %s lands exactly on its target, once, within a second` | NFR-11-c |
+| `[NFR-11-c] the spring settles › critically damped (a fold, a sheet closing) never passes its target` | NFR-11-c |
+| `[NFR-11-c] the spring settles › under-damped (a sheet opening, 0.8) passes its target a little and comes back` | NFR-11-c |
+| `[NFR-11-c] the spring settles › takes about its response to get most of the way there` | NFR-11-c |
+| `[NFR-11-c] the spring can be interrupted › stop() draws nothing more and never calls done` | NFR-11-c |
+| `[NFR-11-c] the spring can be interrupted › a new spring from where the last one stopped carries on without a jump` | NFR-11-c |
+| `[NFR-11-c] the spring carries velocity › a flick away from the target first carries it further away, then brings it back` | NFR-11-c |
+| `[NFR-11-c] the spring carries velocity › a flick toward the target arrives sooner than from rest` | NFR-11-c |
+| `[NFR-11-c] the spring carries velocity › reports its velocity as it moves` | NFR-11-c |
+| `[NFR-11-c] the spring carries velocity › a lost frame (a background tab) is taken as one 64 ms step, never a jump past` | NFR-11-c |
+| `[NFR-11-c] the compositor curves › %s in the tokens is springCurve() of its spring` | NFR-11-c |
+| `[NFR-11-c] the compositor curves › starts at 0, ends at 1, with 41 points; the open curve overshoots a little` | NFR-11-c |
+| `[NFR-11-c] flicks and edges › projects a flick at the scroll rate: 1000 px/s carries about 500 px` | NFR-11-c |
+| `[NFR-11-c] flicks and edges › a drag past the edge resists more the further it goes and never passes the dimension` | NFR-11-c |
 
 #### `packages/ui/src/theme.test.ts`
 

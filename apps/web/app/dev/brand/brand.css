@@ -99,3 +99,91 @@
   font-size: 12px;
   color: var(--text-soft);
 }
+
+/* [D-164] The redesign's foundation (WP-132), ?parts=1: layout of the specimen only. */
+.parts-page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+.parts {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.board .parts {
+  max-width: 1400px;
+}
+.parts-bar__end {
+  margin-left: auto;
+}
+.parts-head {
+  padding: var(--s-2) var(--gutter) 0;
+}
+.parts-head p,
+.parts-head h1 {
+  margin: 0;
+}
+.parts-type {
+  justify-content: space-between;
+}
+.parts-type > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.parts-space {
+  display: block;
+  flex: none;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+.parts-mats {
+  flex-wrap: wrap;
+}
+.parts-mat {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-width: 80px;
+  min-height: 64px;
+  border: 0.5px solid var(--sep);
+  border-radius: 12px;
+  font-weight: 600;
+}
+.parts-mat--bar {
+  background: var(--mat-bar);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+}
+.parts-mat--sheet {
+  background: var(--mat-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+.parts-mat--scrim {
+  background: var(--mat-scrim);
+}
+.parts-curves {
+  flex-wrap: wrap;
+}
+.parts-curve {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.parts-curve svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+.parts-curve__line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+.parts-curve__target {
+  stroke: var(--sep);
+  stroke-dasharray: 4 4;
+}
+.parts-tail {
+  height: var(--s-12);
+}

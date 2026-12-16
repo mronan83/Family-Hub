@@ -62,3 +62,22 @@ export {
   type ThemeOverride,
 } from './theme';
 export { BoardThemeController, SystemThemeController, ThemeLock } from './ThemeControllers';
+// [D-164] The redesign's foundation (WP-132).
+export { Cell, Group, type CellProps, type CellTone, type GroupProps } from './Group';
+export { Segmented, type SegmentedProps } from './Segmented';
+export { Switch, type SwitchProps } from './Switch';
+export { Sheet, type SheetProps } from './Sheet';
+export { PRESS_SLOP, PressFeedback, pressHandlers } from './PressFeedback';
+export {
+  FOLD,
+  SHEET_CLOSE,
+  SHEET_OPEN,
+  project,
+  rubberBand,
+  spring,
+  springCurve,
+  step,
+  type SpringOptions,
+  type SpringRun,
+  type SpringShape,
+} from './spring';
