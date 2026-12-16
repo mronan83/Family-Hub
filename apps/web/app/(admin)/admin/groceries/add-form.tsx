@@ -18,7 +18,9 @@ import {
   type Person,
   laterLine,
 } from '@/lib/groceries';
+import { recall, type BoughtRow } from '@/lib/grocery-bought';
 import { addGrocery } from './actions';
+import { Recall } from './bought-before';
 import { BrandField } from './brand-field';
 
 const FROM_WORDS = {
@@ -34,7 +36,8 @@ const FROM_WORDS = {
  * the starter list, else Other; [MEAL-28] the store last time's, then the preferred store, D-142),
  * each one tap to change; an open item it may be offers Make it one; [MEAL-29] its Brand, a
  * type-ahead over the household's brands, filled with the brand it had last time (D-148).
- * Adding under a category's + fixes the category and skips the suggestion.
+ * Adding under a category's + fixes the category and skips the suggestion. [MEAL-32] As it is typed,
+ * the past things it may be, each put on as last time in one tap (WP-131, D-163).
  */
 export function AddForm({
   categories,
@@ -48,6 +51,8 @@ export function AddForm({
   initial = '',
   initialBrand,
   later = [],
+  bought = [],
+  today = '',
 }: {
   categories: readonly GroceryCategory[];
   stores: readonly GroceryStore[];
@@ -63,6 +68,10 @@ export function AddForm({
   initialBrand?: string;
   /** [MEAL-31] What is under For later: adding one of them brings it back (WP-127, D-160 (4)). */
   later?: readonly GroceryItem[];
+  /** [MEAL-32] Everything ever bought, for the recall as something is typed (WP-131). */
+  bought?: readonly BoughtRow[];
+  /** [MEAL-32] The household's today. */
+  today?: string;
 }) {
   const [state, onSubmit, pending] = useFormAction(addGrocery, {} as FormState);
   const [typed, setTyped] = useState(initial);
@@ -72,6 +81,11 @@ export function AddForm({
   const [brand, setBrand] = useState<string | null>(initialBrand ?? null);
   const ordered = categoryOrder(categories);
   const parked = useMemo(() => laterLine(typed, later, brands), [typed, later, brands]);
+  // [MEAL-32] Past things matching what's typed, unless it is a category's own add (WP-131).
+  const recalled = useMemo(
+    () => (fixedCategory ? [] : recall(bought, typed)),
+    [bought, typed, fixedCategory],
+  );
   const s = useMemo(
     () => (typed.trim() ? suggest(typed, { ...ctx, starter: starterList }) : null),
     [typed, ctx],
@@ -148,6 +162,14 @@ export function AddForm({
           Add
         </Button>
       </div>
+      <Recall
+        rows={recalled}
+        typed={typed}
+        today={today}
+        stores={stores}
+        brands={brands}
+        pending={pending}
+      />
       {fixed ? (
         <p className="fw-muted">
           Goes in <b>{fixed.name}</b>.

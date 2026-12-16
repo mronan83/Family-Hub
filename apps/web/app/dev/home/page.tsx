@@ -5,6 +5,7 @@ import { type AlertFacts, homeAlerts } from '@/lib/home-alerts';
 import { lunchQuickWords, lunchWeekToOpen } from '@/lib/lunch-list';
 import { groceriesData, homeGroceries } from '../groceries/fixture';
 import { runningLowCount } from '@/lib/grocery-staples';
+import { boughtBefore } from '@/lib/grocery-bought';
 import { PENALTY_PEOPLE, PENALTY_REASONS } from '../penalties-fixture';
 
 // [NFR-17][US-109] Home at a glance (WP-57) with the made-up family and no database, for the UI suite
@@ -118,6 +119,12 @@ export default async function DevHomePage({
           // [MEAL-21] The demo family's staples on Sun, Oct 18 (WP-106): 3 running low.
           runningLow:
             p.groceries === 'empty' ? 0 : runningLowCount(groceriesData('busy'), '2026-10-18'),
+          // [MEAL-32] Everything the demo family ever bought, for the add field's recall (WP-131).
+          bought:
+            p.groceries === 'empty'
+              ? []
+              : boughtBefore(groceriesData('busy').bought ?? [], groceriesData('busy').items),
+          today: '2026-10-18',
         }}
         groceriesDev={{
           typed: p.typed,

@@ -277,7 +277,9 @@ test.describe('the admin app’s Groceries', () => {
     ]);
   });
 
-  test('[MEAL-18-d] Got recently: what was got this week, with Untick', async ({ page }) => {
+  test('[MEAL-18-d] Got recently: what was got this week, with Untick, or Add again after its day', async ({
+    page,
+  }) => {
     await open(page, '/dev/groceries');
     const got = page.locator('#got');
     await expect(got).toContainText('Coffee, Sat 4:42 pm, and 3 more this week');
@@ -291,7 +293,8 @@ test.describe('the admin app’s Groceries', () => {
       'Foil',
     ]);
     await expect(rows.first()).toContainText('Got Sat 4:42 pm by Sam');
-    await expect(got.getByRole('button', { name: 'Untick Foil' })).toBeVisible();
+    // Got on Friday, two days ago: Add again, the buy kept (WP-131, D-163).
+    await expect(got.getByRole('button', { name: 'Add Foil again' })).toBeVisible();
     await fits(page);
     await contrastOk(page);
   });

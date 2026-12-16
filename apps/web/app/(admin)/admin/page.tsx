@@ -17,6 +17,7 @@ import { loadMembers } from './members/data';
 import { loadPenaltySettings } from './penalties/data';
 import { loadGroceries } from './groceries/data';
 import { runningLowCount } from '@/lib/grocery-staples';
+import { boughtBefore } from '@/lib/grocery-bought';
 import { loadLunch } from './meals/data';
 
 export const metadata: Metadata = { title: 'Home' };
@@ -262,6 +263,9 @@ export default async function AdminHome({
         preferredStoreId: groceries.preferredStoreId,
         // [MEAL-21] How many staples are running low (WP-106, D-150).
         runningLow: runningLowCount(groceries, today),
+        // [MEAL-32] Everything ever bought, for the add field's recall (WP-131).
+        bought: boughtBefore(groceries.bought ?? [], groceries.items),
+        today,
       }}
       notice={
         Object.keys(params).find((k) => k === 'welcome' || k === 'joined' || k === 'password') ??

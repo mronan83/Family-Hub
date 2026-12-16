@@ -20,6 +20,8 @@ import {
 import { quickAddGrocery, type QuickAddState } from './groceries/actions';
 import { BrandField } from './groceries/brand-field';
 import { runningLowLine } from '@/lib/grocery-staples';
+import { recall, type BoughtRow } from '@/lib/grocery-bought';
+import { Recall } from './groceries/bought-before';
 
 /** What Home's Groceries card needs: the list as it is, and what the suggestion learns from. */
 export interface GroceriesQuickData {
@@ -33,6 +35,9 @@ export interface GroceriesQuickData {
   preferredStoreId: string | null;
   /** [MEAL-21] How many staples are running low (WP-106); none shows no line. */
   runningLow?: number;
+  /** [MEAL-32] Everything ever bought, for the add field's recall (WP-131), and the household's today. */
+  bought?: BoughtRow[];
+  today?: string;
 }
 
 /**
@@ -81,6 +86,7 @@ export function GroceriesQuick({
     [typed, data.open, data.brands],
   );
   const where = s ? whereLine(s, data.categories, data.stores) : null;
+  const recalled = useMemo(() => recall(data.bought ?? [], typed), [data.bought, typed]);
   const lastBrand = brandOf(s?.brandId, data.brands);
 
   return (
@@ -127,6 +133,14 @@ export function GroceriesQuick({
             Add
           </Button>
         </div>
+        <Recall
+          rows={recalled}
+          typed={typed}
+          today={data.today ?? ''}
+          stores={data.stores}
+          brands={data.brands}
+          pending={pending}
+        />
         {typed.trim() ? (
           <BrandField
             brands={data.brands}

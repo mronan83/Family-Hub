@@ -62,6 +62,7 @@ export default defineConfig({
         'grocery-asks.spec.ts',
         'grocery-staples.spec.ts',
         'grocery-for-later.spec.ts',
+        'grocery-bought.spec.ts',
         'on-time.spec.ts',
         // [NFR-17] Home's sheets in WebKit (WP-129).
         'home.spec.ts',
@@ -74,7 +75,7 @@ export default defineConfig({
     // and WP-97's Today, My tasks and Insights. [RWD-21] WP-114's goal Some items. [PTS-08] WP-115's
     // points register. [MEAL-29] WP-116's grocery brands. [MEAL-22] WP-107's grocery asks. [MEAL-21]
     // WP-106's staples. [NFR-16-w] WP-118's tap during a real prefetch. [CHR-24] WP-117's Done on
-    // time…. [MEAL-31] WP-127's For later.
+    // time…. [MEAL-31] WP-127's For later. [MEAL-32] WP-131's Bought before.
     {
       name: 'mac',
       use: {
@@ -94,6 +95,7 @@ export default defineConfig({
         'grocery-asks.spec.ts',
         'grocery-staples.spec.ts',
         'grocery-for-later.spec.ts',
+        'grocery-bought.spec.ts',
         'prefetch.spec.ts',
         'on-time.spec.ts',
         // [NFR-17] Home's sheets in WebKit (WP-129).
