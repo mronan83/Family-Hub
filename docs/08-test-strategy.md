@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.24: WP-131 recorded (MEAL-32, MEAL-33, D-163): its first test case, MEAL-33-a (the read-only production grocery report, node:test and a script test in the database job); the rest are written before the build.
 > v0.8.23: WP-128's test cases, NFR-12-j to NFR-12-m and DEV-05-j (D-161): pgTAP, node:test and Vitest (§9, regenerated).
 > v0.8.22: WP-129's test cases, NFR-17-a to NFR-17-g (D-162): Vitest, the UI suite and nightly e2e specs (§9, regenerated).
 > v0.8.21: WP-125's test cases, NFR-15-a, MEAL-27-f and NFR-12-i: an e2e spec, Vitest and node:test (§9, regenerated).
@@ -286,16 +287,16 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3562** tests: Unit 1080 · DB 1935 · UI 398 · E2E 149. 3038 name at least one ID; 524 name none.
+**3568** tests: Unit 1086 · DB 1935 · UI 398 · E2E 149. 3044 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
-| Requirements built (a Done item builds them) | 143 of 157 |
+| Requirements built (a Done item builds them) | 143 of 159 |
 | Built requirements with no test | 0 |
-| Stories built | 126 of 139 |
+| Stories built | 126 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 408 (with a test: 408) |
+| Test cases | 409 (with a test: 409) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -314,14 +315,14 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 50 | 1 | 4 | 65 |
-| Meals and lunch | 149 | 207 | 96 | 21 | 473 |
+| Meals and lunch | 155 | 207 | 96 | 21 | 479 |
 | School menu | 30 | 14 | 8 | 3 | 55 |
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
 | Platform | 211 | 172 | 64 | 19 | 466 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1080** | **1935** | **398** | **149** | **3562** |
+| **Total** | **1086** | **1935** | **398** | **149** | **3568** |
 
 ### 9.3 By requirement
 
@@ -438,6 +439,8 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-29 | S | Covered | US-722 | WP-116, WP-119 | MEAL-29-a, MEAL-29-b, MEAL-29-c, MEAL-29-d, MEAL-29-e, MEAL-29-f, MEAL-29-g, MEAL-29-h, MEAL-29-i, MEAL-29-j, MEAL-29-k, MEAL-29-l, MEAL-29-m | U 12 · DB 37 · UI 15 · E2E 1 |
 | MEAL-30 | S | Covered | US-723 | WP-107 | MEAL-30-a, MEAL-30-b, MEAL-30-c, MEAL-30-d, MEAL-30-e | U 4 · DB 14 · UI 4 · E2E 1 |
 | MEAL-31 | S | Covered | US-724 | WP-127 | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | U 8 · DB 25 · UI 6 · E2E 1 |
+| MEAL-32 | S | Not built | US-725 | WP-131 | — | — |
+| MEAL-33 | S | Not built | US-726 | WP-131 | MEAL-33-a | U 6 |
 | MENU-01 | M | Covered | US-801 | WP-27 | — | U 3 · DB 1 · UI 2 · E2E 1 |
 | MENU-02 | M | Covered | US-801 | WP-27 | — | U 4 · DB 2 · UI 2 · E2E 1 |
 | MENU-03 | M | Covered | US-802 | WP-27 | — | U 6 · DB 3 · UI 2 · E2E 1 |
@@ -619,6 +622,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-127 | Done | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | 9 of 9 | — |
 | WP-128 | Done | NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, DEV-05-j | 5 of 5 | — |
 | WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
+| WP-131 | In | MEAL-33-a | 1 of 1 | — |
 
 Test cases and the tests that prove them:
 
@@ -1032,6 +1036,7 @@ Test cases and the tests that prove them:
 | NFR-17-e | WP-129 | School lunches' line: who has days to pick ("Maya: 1 day, Leo: 3 days to pick"), else "All set", and "Next week · " at the weekend | Unit | Unit `apps/web/lib/lunch-list.test.ts`: `[MEAL-12] what Home’s lunch card says › [NFR-17-e] the tile names who has days to pick, else All set, and the coming week` |
 | NFR-17-f | WP-129 | By keyboard: a sheet opens from its tile with Enter, keeps the focus inside (Tab and Shift+Tab go round its controls, the page behind can't be reached), closes on Escape, on its close button and on the scrim, and gives the focus back to its tile | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back` |
 | NFR-17-g | WP-129 | On a preview, as a parent: Give a penalty from Home's sheet is given, and Home comes back with the notice and the sheet closed; No school today from School today's sheet, then Undo | E2E | E2E `e2e/tests/home.spec.ts`: `[NFR-17-g][SCH-01] the done-when: No school today from School today's sheet, then Undo`<br>E2E `e2e/tests/penalties.spec.ts`: `[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` |
+| MEAL-33-a | WP-131 | The production report (`grocery-report`): today's rule and D-163 on the owner's examples, the window's end, an extra trip and a gap between the multiples; counts only, households numbered, nothing named, read only | Unit | Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] near is a quarter of the rhythm rounded up, at least a day`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] D-163 on the owner's examples`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] D-163: an extra trip is left out; a long gap counts the skips it covers`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] D-163: the window up to the last buy keeps a monthly staple due; up to today loses it`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] today's rule (D-150): 4 buys at a steady gap`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] the report counts and names nothing` |
 
 ### 9.5 By user story
 
@@ -1137,6 +1142,8 @@ Status as in §9.3, for tests that name the story itself.
 | US-722 | MEAL-29 | Covered | UI 1 |
 | US-723 | MEAL-30 | Covered | E2E 1 |
 | US-724 | MEAL-31 | Covered | UI 6 · E2E 1 |
+| US-725 | MEAL-32 | Not built | — |
+| US-726 | MEAL-33 | Not built | — |
 | US-801 | MENU-01, MENU-02 | Covered | U 3 · UI 2 |
 | US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 2 · E2E 1 |
 | US-803 | MENU-04, MENU-05 | Covered | U 3 · DB 1 · UI 1 · E2E 1 |
@@ -4354,6 +4361,19 @@ Unit · 4 tests
 | `a statement timeout in the error` | — |
 | `a Supabase 5xx the browser saw, then an assertion on what the page shows` | — |
 | `the preview’s demo sign-in finding Supabase Auth not answering` | — |
+
+#### `scripts/grocery-report.test.mjs`
+
+Unit · 6 tests
+
+| Test | Names |
+|---|---|
+| `[MEAL-33-a] near is a quarter of the rhythm rounded up, at least a day` | MEAL-33-a |
+| `[MEAL-33-a] D-163 on the owner's examples` | MEAL-33-a |
+| `[MEAL-33-a] D-163: an extra trip is left out; a long gap counts the skips it covers` | MEAL-33-a |
+| `[MEAL-33-a] D-163: the window up to the last buy keeps a monthly staple due; up to today loses it` | MEAL-33-a |
+| `[MEAL-33-a] today's rule (D-150): 4 buys at a steady gap` | MEAL-33-a |
+| `[MEAL-33-a] the report counts and names nothing` | MEAL-33-a |
 
 #### `scripts/job-schedules.test.mjs`
 

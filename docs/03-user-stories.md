@@ -1,6 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.81: US-725 and US-726 added at the owner's request (WP-131, MEAL-32, MEAL-33, D-163): Bought before, to add back anything the household has ever bought; staples learned by rhythm, with up to 2 skips in 90 days.
 > v0.8.80: US-109 as built (WP-129, NFR-17, D-162): Groceries above Home's quick actions; the quick actions as tiles, Give a penalty, Add a meal and School today opening a sheet; Refresh school menu gone from Home.
 > v0.8.79: US-724 as built (WP-127, MEAL-31, D-160): Not this week in an item's ⋯ and in Select, For later with Add back and Clear, never on the board.
 > v0.8.78: US-724 added at the owner's request (WP-127, MEAL-31, D-160): an item not needed this week goes to For later, to add back another week.
@@ -925,6 +926,22 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given Coconut water is under **For later**, when I choose **Add back** the next week, then it is on the list again as it was.
 - Given something is under **For later**, when weeks go by, then it stays there and never comes back onto the list by itself, until I add it back or clear it.
 - Given I park Butter, when FamilyWise works out what's running low, then it learns nothing from it: it was not bought.
+
+### US-725 — Bought before
+**As a** parent **I want** to find anything we have ever bought and put it back on this week's list in one tap **so that** I don't have to type it again once it has left Got recently (added at the owner's request).
+**Priority:** Should · **Phase:** P3 · **Reqs:** MEAL-32
+- Given Paprika was ticked 5 weeks ago, when I open **Bought before** under Got recently, then it is there with "5 weeks ago" and **Add**.
+- Given Paprika is under **Bought before**, when I choose **Add**, then it is on this week's list with last time's amount, category, store and brand.
+- Given I type "pap" in the add field, when Paprika comes up as one we've had before, then picking it adds it with last time's details.
+- Given Milk is on the list, when I look for it under **Bought before**, then it says "On the list" instead of Add.
+
+### US-726 — Staples by rhythm
+**As a** parent **I want** FamilyWise to learn our staples from the rhythm we buy them at, allowing a skipped week or two **so that** Running low? suggests what we really buy, even when we miss a shop (added at the owner's request).
+**Priority:** Should · **Phase:** P3 · **Reqs:** MEAL-33
+- Given Milk was bought 7, 7, 14 and 6 days apart in the last 90 days, when FamilyWise learns it, then it is a weekly staple with 1 skip.
+- Given Eggs were bought 7, 21, 7 and 21 days apart, when FamilyWise learns them, then they are not a staple: 4 skips is more than 2.
+- Given Yogurt was bought 7 and 14 days apart, when I open **Staples**, then it is still being learned: its rhythm has been seen only once.
+- Given Milk is a weekly staple and was last bought 6 days ago, when I open Groceries, then it is under **Running low?**.
 
 ---
 

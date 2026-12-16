@@ -1,0 +1,26 @@
+# [MEAL-33] What the grocery history can teach, for staples (WP-131, D-163): reads production, read
+# only, and reports counts only (households numbered, nothing named) to the log and the run summary:
+# things with 3+ and 4+ buys in 90 days, how many pass today's rule (D-150) and D-163, and the ticks
+# against the removals. Actions → grocery-report → Run workflow.
+name: grocery-report
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Report
+        shell: bash # pipefail: a failed read fails the step despite tee
+        run: bash scripts/grocery-report.sh | tee -a "$GITHUB_STEP_SUMMARY"
