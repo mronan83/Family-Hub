@@ -129,6 +129,8 @@ export function architecture(m, ctx) {
     section('s-9', 'Environments and delivery', prose(sec('9.'))),
     section('s-10', 'Failure modes and degradation', prose(sec('10.'))),
     section('s-11', 'Alternatives considered', prose(sec('11.'))),
+    // [NFR-13] SPIKE-09's findings: the design direction and the board's motion budget (D-164).
+    section('s-12', 'Design direction', prose(sec('12.'))),
     section('decisions', 'Decision log', decisions, {
       note: 'Decisions D-01 to D-29 from the project brief (00-README). Each is binding until a later decision replaces it.',
     }),
@@ -176,6 +178,7 @@ export function architecture(m, ctx) {
       { id: 's-9', label: 'Environments and delivery' },
       { id: 's-10', label: 'Failure modes' },
       { id: 's-11', label: 'Alternatives considered' },
+      { id: 's-12', label: 'Design direction' },
       { id: 'decisions', label: 'Decision log' },
       { id: 'questions', label: 'Questions' },
       { id: 'conventions', label: 'Repository and conventions' },

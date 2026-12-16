@@ -1,6 +1,7 @@
 # 01 — Technical Architecture
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.98: the design direction and the board's motion budget (SPIKE-09, D-164, §12): blur measured on Pi-class Chromium drops frames, so the board stays on solid surfaces; the admin app gets translucent bars; one small spring of our own, no motion library.
 > v0.8.97: the board reads only what a change feeds (WP-128, D-161): a change's message names its table, and a grocery table's change reads the grocery list, any other the snapshot, `household` both (`readsFor()`); the e2e run judges a failed `afterAll` and an abandoned save to the worker's next result, and re-runs a file a hook's failure left tests of.
 > v0.8.96: the board's live updates by Realtime Broadcast, and one read at a time (WP-126, D-159): the database sends a message on each active board's own private topic when a board-readable change commits, instead of Realtime polling the WAL for each board's Postgres Changes; a board's read is never joined by another while the database may still be running it (§6.1, §7).
 > v0.8.95: the e2e run judges a red over the time it really ran (WP-125): a test failed in its `beforeAll` hook, which Playwright reports with no duration, up to the next result its worker ran or the pass's end; a server error in the preview's log over its request, from the log's time (the request's start) to the app's (when it failed) (§9.5).
@@ -989,3 +990,44 @@ Every GitHub secret below is a repository secret, which any workflow run in the 
 | Supabase plan | Free, with keepalive and our own encrypted backups | Pro | Cost ceiling of zero (D-29) |
 | Reminders | Web push to the admin app, switchable per person, device and item | Email or SMS | Free, and works for Home Screen apps on iPhone; Supabase's built-in email is limited and SMS costs money (D-29, D-35) |
 | Production deploy order | GitHub Actions: migrations, then app | Vercel auto-deploy on merge | The app never runs ahead of its schema |
+
+---
+
+## 12. The design direction (SPIKE-09, D-164)
+
+Added at the owner's request on 16 December ("What would it take to do a complete UI/UX redesign using the apple-design skill?"). The audit, the direction mockup of five screens and the measurements are in [FamilyWise redesign direction](https://claude.ai/artifact/AW9mGPQisKgSjLewfKuK1i); the motion and materials in [FamilyWise motion prototype](https://claude.ai/artifact/FXNertLs7iYPVwaLPCpUuP). Both use the made-up demo family only.
+
+### 12.1 What the audit found
+
+- **Hierarchy, not decoration, is what makes screens feel messy.** Today a region often has a filled button on every row (Today: Mark done on 6 rows and Approve on 3), cards hold cards that hold bordered alerts (Home's Needs you, Groceries' Asked for), and the page's main list starts late (Groceries' list about 1,600 px down an iPhone page, under Asked for, the grown-up's OK switches and Running low).
+- **Type:** a scale exists (`--t-*`, `tokens.css`), but with no size-specific tracking or leading, and `ui.css` uses eleven raw pixel sizes outside it.
+- **Feedback:** two rules in `ui.css` use `:active`; no control answers on pointer-down; no motion is interruptible.
+- **The board:** 28 px and 56 px hold everywhere; eight titles end in "…" on Home, Today's meals runs out of its card, an empty "Waiting for a parent" card holds a whole slot, Groceries on the rail sits below 1080 px, and the calendar's now line is red (D-18 keeps red off the board).
+- **What works and stays:** Needs you shown only while its cause lasts, with where to deal with it; Chores' sections and ⋯ rows (D-132); folds with their facts on the header (D-120); icons with colour for every state (NFR-11).
+
+### 12.2 Blur and springs on Pi-class Chromium
+
+No Raspberry Pi is reachable from a cloud session, so the spike emulated one: Chromium 158 headless at 1920 × 1080 in the session's container (no GPU, so software compositing), a 1200 × 780 sheet opened and closed 6 times over a screenshot of the board's Home, dropped frames counted from `requestAnimationFrame` intervals. Three CPU levels: full; the renderer's main thread 6× slower (DevTools throttling); and the whole browser pinned to one core shared with three busy loops (about a quarter of a core, which also slows compositing and raster; my estimate of a Pi 4, not measured).
+
+| Scene | Full CPU | Renderer ×6 | Whole browser, ¼ core |
+|---|---|---|---|
+| Solid sheet, JavaScript spring | 0 % | 0 % | 37 % |
+| Blurred sheet (`backdrop-filter: blur(20px)`), JavaScript spring | 28 % | 31 % | 71 % |
+| Solid sheet, content moving under it | 0 % | 0 % | 62 % |
+| Blurred sheet, content moving under it | 28 % | 31 % | 82 % |
+| Solid sheet, CSS transition | 0 % | 0 % | 10 % |
+| Blurred sheet, CSS transition | 23 % | 29 % | 66 % |
+
+**Reading:** blur costs frames at every CPU level tested; a solid surface costs none until the whole browser is starved, and then a compositor transition holds up far better than a script-driven spring. **What this can't tell:** the Pi 4's own GPU compositing (which may make blur cheaper, or at 1080p fill rate no better), the labwc Wayland compositor, thermal throttling over hours, touch latency, and the 24" Dell's real resolution (assumed 1920 × 1080). The prototype's **Measure this screen** runs the same test on any device; one run in the Pi's Chromium settles blur on the board.
+
+### 12.3 The direction, per surface
+
+- **Both:** the FamilyWise brand as it is (Teal, Sun, Plum, the warm paper, Nunito and Inter). One primary action per region; grouped lists, not cards in cards; each page's main list first, the rest one tap deeper; a type scale with size-specific tracking and leading (large title 34/1.1 at −0.02em down to footnote 14 at +0.01em; the board keeps 28 px and up); every pressable scales to 0.97 on pointer-down in 100 ms; reduced motion cross-fades, reduced transparency goes solid, more contrast draws edges, all as tokens.
+- **Admin app:** translucent navigation and action bars (`backdrop-filter`) over scrolling content; sheets solid with a dimming scrim, dragged 1:1 and settled on a spring (damping 0.8, response 0.3) with the release velocity handed over and the flick projected (rate 0.998); folds on a critically damped spring (damping 1, response 0.35), retargeted from where they are.
+- **Board:** solid surfaces with one soft shadow, no `backdrop-filter`, until a Measure this screen run on the Pi shows blur under 5 % dropped; open and close by compositor transitions (transform and opacity) whose curve is the same spring sampled into CSS `linear()`; a script spring only while a finger drags a sheet.
+- **No motion library.** The prototype's spring is about 40 lines; with `linear()` for the rest, the app needs no dependency. Motion (MIT) stays the fallback if gestures outgrow it.
+
+### 12.4 The rollout
+
+Ten items, to be numbered once D-164 is confirmed, sized and ordered in `05` (SPIKE-09): a foundation item in `packages/ui`, six admin items by area, three board items. Each area item has its mockup approved on this direction first, and its side-by-side (D-127).
+
