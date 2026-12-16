@@ -67,6 +67,20 @@ const brandOfForm = (form: FormData): string | null => {
  */
 export async function addGrocery(_prev: FormState, form: FormData): Promise<FormState> {
   const { db, household } = await context();
+  // [MEAL-32] A past thing picked from the add field's recall goes on as last time.
+  const pick = picked(form);
+  if (pick) {
+    const { data, error } = await db.rpc('add_groceries', {
+      p_household: household.id,
+      p_items: [pick],
+    });
+    const id = (data as { id: string }[] | null)?.[0]?.id;
+    if (error || !id) {
+      log('warn', 'recalled grocery not added', { code: error?.code, hint: error?.hint });
+      return { message: error ? refusal(error) : 'That didn’t change. Try again in a moment.' };
+    }
+    back(form, 'bought-added', `&id=${id}#add`);
+  }
   const typed = String(form.get('item') ?? '').trim();
   const { name, amount } = parseItem(typed);
   const key = itemKey(typed);
@@ -94,6 +108,52 @@ export async function addGrocery(_prev: FormState, form: FormData): Promise<Form
   }
   const merged = (data as { merged: boolean }[] | null)?.[0]?.merged;
   back(form, merged ? 'merged' : 'added', `&name=${encodeURIComponent(name)}&t=${Date.now()}#add`);
+}
+
+/**
+ * [MEAL-32] A thing picked from Bought before or the add field's recall (WP-131, D-163): its name,
+ * key and last time's aisle, store, brand and amount, sent as one value, checked here. It goes on the
+ * list through the one way in as the parent's own; a thing under For later comes back (D-160 (4)).
+ */
+function picked(form: FormData): Record<string, unknown> | null {
+  const raw = form.get('bought');
+  if (typeof raw !== 'string' || !raw) return null;
+  let v: Record<string, unknown>;
+  try {
+    v = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  const text = (x: unknown, n: number) =>
+    typeof x === 'string' && x.trim() && x.trim().length <= n ? x.trim() : null;
+  const id = (x: unknown) => (typeof x === 'string' && GUID.test(x) ? x : null);
+  const name = text(v.name, 80);
+  const key = text(v.key, 80);
+  if (!name || !key) return null;
+  return {
+    name,
+    key,
+    amount: text(v.amount, 40),
+    category_id: id(v.categoryId),
+    store_id: id(v.storeId),
+    brand_id: id(v.brandId),
+    reason: { kind: 'added' },
+  };
+}
+
+/** [MEAL-32] Bought before's Add: on the list as last time, with Undo (WP-131). */
+export async function addBought(form: FormData): Promise<void> {
+  const { db, household } = await context();
+  const item = picked(form);
+  if (!item) back(form, 'failed');
+  const { data, error } = await db.rpc('add_groceries', {
+    p_household: household.id,
+    p_items: [item],
+  });
+  if (error) log('warn', 'bought before not added', { code: error.code, hint: error.hint });
+  const id = (data as { id: string }[] | null)?.[0]?.id;
+  if (error || !id) back(form, 'failed');
+  back(form, 'bought-added', `&id=${id}&open=bought#bought`);
 }
 
 /** [MEAL-18] Ticks one item (a buy) or unticks it back onto the list. */
@@ -363,15 +423,17 @@ export async function quickAddGrocery(
   form: FormData,
 ): Promise<QuickAddState> {
   const { db, household } = await context();
-  const typed = String(form.get('item') ?? '').trim();
+  // [MEAL-32] A past thing picked from the add field's recall goes on as last time (WP-131).
+  const pick = picked(form);
+  const typed = pick ? String(pick.name) : String(form.get('item') ?? '').trim();
   const { name, amount } = parseItem(typed);
-  const key = itemKey(typed);
+  const key = pick ? String(pick.key) : itemKey(typed);
   if (!name || !key) return { message: 'Type what to get, like 2 lb ground beef.' };
   if (name.length > 80) return { message: 'That’s a long name. Keep it under 80 letters.' };
   const { data, error } = await db.rpc('add_groceries', {
     p_household: household.id,
     p_items: [
-      {
+      pick ?? {
         name,
         key,
         amount,

@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.25: WP-131's test cases, MEAL-32-a to MEAL-32-g and MEAL-33-b to MEAL-33-g (D-163): pgTAP, Vitest, the UI suite and a nightly e2e spec; MEAL-21-a and MEAL-21-b brought to the rule by rhythm (§9, regenerated).
 > v0.8.24: WP-131 recorded (MEAL-32, MEAL-33, D-163): its first test case, MEAL-33-a (the read-only production grocery report, node:test and a script test in the database job); the rest are written before the build.
 > v0.8.23: WP-128's test cases, NFR-12-j to NFR-12-m and DEV-05-j (D-161): pgTAP, node:test and Vitest (§9, regenerated).
 > v0.8.22: WP-129's test cases, NFR-17-a to NFR-17-g (D-162): Vitest, the UI suite and nightly e2e specs (§9, regenerated).
@@ -287,16 +288,16 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3568** tests: Unit 1086 · DB 1935 · UI 398 · E2E 149. 3044 name at least one ID; 524 name none.
+**3618** tests: Unit 1109 · DB 1954 · UI 405 · E2E 150. 3094 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
-| Requirements built (a Done item builds them) | 143 of 159 |
+| Requirements built (a Done item builds them) | 145 of 159 |
 | Built requirements with no test | 0 |
-| Stories built | 126 of 141 |
+| Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 409 (with a test: 409) |
+| Test cases | 422 (with a test: 422) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -315,14 +316,14 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 50 | 1 | 4 | 65 |
-| Meals and lunch | 155 | 207 | 96 | 21 | 479 |
+| Meals and lunch | 178 | 226 | 103 | 22 | 529 |
 | School menu | 30 | 14 | 8 | 3 | 55 |
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
 | Platform | 211 | 172 | 64 | 19 | 466 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1086** | **1935** | **398** | **149** | **3568** |
+| **Total** | **1109** | **1954** | **405** | **150** | **3618** |
 
 ### 9.3 By requirement
 
@@ -428,7 +429,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-18 | S | Covered | US-714 | WP-104 | MEAL-18-a, MEAL-18-b, MEAL-18-c, MEAL-18-d, MEAL-18-e, MEAL-18-f | U 4 · DB 6 · UI 8 · E2E 1 |
 | MEAL-19 | S | Covered | US-715 | WP-105, WP-113 | MEAL-19-a, MEAL-19-b, MEAL-19-c, MEAL-19-d, MEAL-19-e, MEAL-19-f | U 4 · DB 2 · UI 2 · E2E 1 |
 | MEAL-20 | S | Covered | US-715 | WP-105 | MEAL-20-a, MEAL-20-b, MEAL-20-c, MEAL-20-d | U 8 · DB 2 · E2E 1 |
-| MEAL-21 | S | Covered | US-716 | WP-106 | MEAL-21-a, MEAL-21-b, MEAL-21-c, MEAL-21-d, MEAL-21-e, MEAL-21-f, MEAL-21-g, MEAL-21-h | U 14 · DB 23 · UI 5 · E2E 1 |
+| MEAL-21 | S | Covered | US-716 | WP-106 | MEAL-21-a, MEAL-21-b, MEAL-21-c, MEAL-21-d, MEAL-21-e, MEAL-21-f, MEAL-21-g, MEAL-21-h | U 13 · DB 23 · UI 5 · E2E 1 |
 | MEAL-22 | S | Covered | US-717 | WP-107 | MEAL-22-a, MEAL-22-b, MEAL-22-c, MEAL-22-d, MEAL-22-e, MEAL-22-f, MEAL-22-g, MEAL-22-h, MEAL-22-i, MEAL-22-j | U 9 · DB 34 · UI 7 · E2E 1 |
 | MEAL-23 | S | Covered | US-718 | WP-104 | MEAL-23-a, MEAL-23-b, MEAL-23-c, MEAL-23-d, MEAL-23-e | U 3 · DB 3 · UI 3 · E2E 1 |
 | MEAL-24 | S | Covered | US-719 | WP-104 | MEAL-24-a, MEAL-24-b, MEAL-24-c, MEAL-24-d, MEAL-24-e | U 5 · DB 1 · UI 1 |
@@ -439,8 +440,8 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-29 | S | Covered | US-722 | WP-116, WP-119 | MEAL-29-a, MEAL-29-b, MEAL-29-c, MEAL-29-d, MEAL-29-e, MEAL-29-f, MEAL-29-g, MEAL-29-h, MEAL-29-i, MEAL-29-j, MEAL-29-k, MEAL-29-l, MEAL-29-m | U 12 · DB 37 · UI 15 · E2E 1 |
 | MEAL-30 | S | Covered | US-723 | WP-107 | MEAL-30-a, MEAL-30-b, MEAL-30-c, MEAL-30-d, MEAL-30-e | U 4 · DB 14 · UI 4 · E2E 1 |
 | MEAL-31 | S | Covered | US-724 | WP-127 | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | U 8 · DB 25 · UI 6 · E2E 1 |
-| MEAL-32 | S | Not built | US-725 | WP-131 | — | — |
-| MEAL-33 | S | Not built | US-726 | WP-131 | MEAL-33-a | U 6 |
+| MEAL-32 | S | Covered | US-725 | WP-131 | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g | U 8 · DB 16 · UI 6 · E2E 1 |
+| MEAL-33 | S | Covered | US-726 | WP-131 | MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g | U 22 · DB 3 · UI 1 |
 | MENU-01 | M | Covered | US-801 | WP-27 | — | U 3 · DB 1 · UI 2 · E2E 1 |
 | MENU-02 | M | Covered | US-801 | WP-27 | — | U 4 · DB 2 · UI 2 · E2E 1 |
 | MENU-03 | M | Covered | US-802 | WP-27 | — | U 6 · DB 3 · UI 2 · E2E 1 |
@@ -622,7 +623,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-127 | Done | MEAL-31-a, MEAL-31-b, MEAL-31-c, MEAL-31-d, MEAL-31-e, MEAL-31-f, MEAL-31-g, MEAL-31-h, MEAL-31-i | 9 of 9 | — |
 | WP-128 | Done | NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, DEV-05-j | 5 of 5 | — |
 | WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
-| WP-131 | In | MEAL-33-a | 1 of 1 | — |
+| WP-131 | Done | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g, MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g | 14 of 14 | — |
 
 Test cases and the tests that prove them:
 
@@ -885,8 +886,8 @@ Test cases and the tests that prove them:
 | MEAL-25-f | WP-105 | A meal's recipe files are the household's own: up to 10 MB each, a photo or a PDF; another household's admin and board can't read or add them; the household's board reads them | DB | DB `supabase/tests/550_meal_groceries.test.sql`: `[MEAL-25-f] a parent adds a photo to a meal's recipe`<br>DB `supabase/tests/550_meal_groceries.test.sql`: `[MEAL-25-f] another family's board reads none of them` |
 | MEAL-25-g | WP-105 | A meal's form shows its Recipe: the link with Read ingredients, its photos and PDFs each with Read ingredients and ×, Add a photo or PDF, and what was found filled in for the admin to check | UI | UI `e2e/ui/meal-groceries.spec.ts`: `with no service worker › [MEAL-25-g][US-720] a meal’s Recipe: the link with Read ingredients, its photos and PDFs, and what was read filled in to check` |
 | MEAL-26-a | WP-105 | On the board's Meals, a tap on a meal with a recipe opens it full screen, read-only: its photos and PDFs with chips between them, its ingredients and the link's steps, text 28 px or more, and Close goes back | UI | UI `e2e/ui/board-recipe.spec.ts`: `[MEAL-26-a][US-720] a tap on a meal opens its recipe full screen, read-only, and Close goes back, in ${theme}` |
-| MEAL-21-a | WP-106 | The usual gap: with fewer than 4 buys a thing is still being learned; a regular staple's gap is the median of the gaps between its last 8 buys, to the day; one bought at no steady gap (the middle half of its gaps spanning more than half the median) is never suggested; the gap in words ("every 9 days", "every week", "every 2 weeks") | Unit | Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] with fewer than 4 buys a thing is still being learned`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] a regular staple’s gap is the median of its last 8 buys’ gaps, to the day`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] one bought irregularly is never suggested`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] the gap in words` |
-| MEAL-21-b | WP-106 | Due a day before the gap is up, two days for a gap over a week, and not the day before; not suggested while it is on the list or a child's ask for it waits; stopped once 3 gaps pass with no buy, and its next buy starts it again; calendar days across the end of DST, a month and a year | Unit | Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] due a day early for a gap of a week or less, two days early for a longer one`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] a regular staple not on the list is running low from its due day, not the day before`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] on the list, or asked for by a child waiting for a grown-up, it is not suggested`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] one no longer bought stops after 3 gaps with no buy, and its next buy starts it again`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] dates across the end of DST, a month and a year work by calendar days` |
+| MEAL-21-a | WP-106 | The usual gap (by rhythm since D-163, MEAL-33): a thing still being learned is never suggested, nor one bought at no steady rhythm; the gap in words ("every 9 days", "every week", "every 2 weeks") | Unit | Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] a thing still being learned is never suggested`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] one bought at no steady rhythm is never suggested`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `the gap › [MEAL-21-a] the gap in words` |
+| MEAL-21-b | WP-106 | Due a day before the gap is up, two days for a gap over a week, and not the day before; not suggested while it is on the list or a child's ask for it waits; stopped once more than 2 skips late (D-163), until 3 buys in its 90 days fit a rhythm again; calendar days across the end of DST, a month and a year | Unit | Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] due a day early for a gap of a week or less, two days early for a longer one`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] a regular staple not on the list is running low from its due day, not the day before`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] on the list, or asked for by a child waiting for a grown-up, it is not suggested`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] one no longer bought stops once more than 2 skips late, until 3 buys in its 90 days fit a rhythm again`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `when it is suggested › [MEAL-21-b] dates across the end of DST, a month and a year work by calendar days` |
 | MEAL-21-c | WP-106 | A dismissed suggestion: Not now hides it until one gap from that day, back on its day unless it was bought meanwhile; Don't suggest moves it to Not suggested until Suggest again; Running low? most overdue first; Home's "3 running low", none at 0, leaving out what is on the list or asked for; Staples' summary; a Running low? row's words and each staple's state | Unit | Unit `apps/web/lib/grocery-staples.test.ts`: `Not now and Don’t suggest › [MEAL-21-c] a dismissed suggestion: Not now hides it until one more gap has passed`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `Not now and Don’t suggest › [MEAL-21-c] Don’t suggest stops it, in Staples’ Not suggested, until Suggest again`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `Not now and Don’t suggest › [MEAL-21-c] Running low? is most overdue first; Home’s line and Staples’ summary say how many`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `the words › [MEAL-21-c] a Running low? row and each staple’s state in Staples`<br>Unit `apps/web/lib/grocery-staples.test.ts`: `Home’s count › [MEAL-21-c] counts the staples running low, leaving out what is open on the list or asked for` |
 | MEAL-21-d | WP-106 | The buys from a history (`grocery_buys()`): a tick is a buy, a board's too; an untick takes it back; two on one household day count once; a removal is never one; the count and the latest 8 days, oldest first, with the name of the latest buy | DB | DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] a tick is a buy, an untick takes it back, two on a day count once, the day is the household's`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] Milk has 4 buys, the board's among them`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] with the name of its latest buy`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] a removal is not a buy`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] Eggs were bought 10 times`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] and the latest 8 days come back`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-d] oldest first, the latest last` |
 | MEAL-21-e | WP-106 | Only the household's parents read its buys and set its choices (`set_grocery_staple()`: Not now to a day in the coming year, Don't suggest, Suggest again; one a thing); another household's parent and a board are refused, and nobody writes `grocery_staple` directly | DB | DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] another household's parent can't read the buys`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] nor can a board`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] a board can't set a choice`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] Not now on Milk`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] it is hidden until its day`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] Not now needs a day to come`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] within the coming year`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] only Not now, Don't suggest or Suggest again`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] Don't suggest stops it`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] Suggest again brings it back, Not now cleared`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] one choice a thing`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] nobody writes the table directly`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] another household's parent can't set one`<br>DB `supabase/tests/620_grocery_staples.test.sql`: `[MEAL-21-e] nor read the household's choices` |
@@ -1036,7 +1037,20 @@ Test cases and the tests that prove them:
 | NFR-17-e | WP-129 | School lunches' line: who has days to pick ("Maya: 1 day, Leo: 3 days to pick"), else "All set", and "Next week · " at the weekend | Unit | Unit `apps/web/lib/lunch-list.test.ts`: `[MEAL-12] what Home’s lunch card says › [NFR-17-e] the tile names who has days to pick, else All set, and the coming week` |
 | NFR-17-f | WP-129 | By keyboard: a sheet opens from its tile with Enter, keeps the focus inside (Tab and Shift+Tab go round its controls, the page behind can't be reached), closes on Escape, on its close button and on the scrim, and gives the focus back to its tile | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back` |
 | NFR-17-g | WP-129 | On a preview, as a parent: Give a penalty from Home's sheet is given, and Home comes back with the notice and the sheet closed; No school today from School today's sheet, then Undo | E2E | E2E `e2e/tests/home.spec.ts`: `[NFR-17-g][SCH-01] the done-when: No school today from School today's sheet, then Undo`<br>E2E `e2e/tests/penalties.spec.ts`: `[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` |
+| MEAL-32-a | WP-131 | `grocery_bought()` reads every thing ever bought, with no cut-off, nothing only removed or parked: its count, latest day and name, and the item it last bought with its store, brand and amount; most bought first | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] every thing ever bought, and nothing only removed or parked`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] with no cut-off: a buy 400 days ago counts`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] its latest buy's day`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] the name of its latest buy`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] the store it was last bought at`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] and its brand`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] and its amount`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] most bought first` |
+| MEAL-32-b | WP-131 | Only the household's parents read it: another household's parent, a board and anyone signed out are refused | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-b] another household's parent can't read it`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-b] nor can a board`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-b] nor anyone signed out` |
+| MEAL-32-c | WP-131 | Bought before's rows: most bought first, the latest first on a tie; On the list, Add back for one under For later, else Add, with last time's details; the search over the whole history (a word's start, capitals and plurals set aside); the line "Last got yesterday · 7 times · Kroger" and "For later · 3 times"; the fold's summary; calendar days across midnight UTC, DST and a year | Unit | Unit `apps/web/lib/grocery-bought.test.ts`: `the list › [MEAL-32-c] most bought first, the latest first on a tie, with what each offers`<br>Unit `apps/web/lib/grocery-bought.test.ts`: `the list › [MEAL-32-c] nothing bought yet`<br>Unit `apps/web/lib/grocery-bought.test.ts`: `the list › [MEAL-32-c] the search covers the whole history: a word’s start, capitals and plurals set aside`<br>Unit `apps/web/lib/grocery-bought.test.ts`: `the list › [MEAL-32-c] its words: when it was last got, how many times, last time’s store`<br>Unit `apps/web/lib/grocery-bought.test.ts`: `the list › [MEAL-32-c] calendar days across midnight UTC, the end of DST and a year`<br>Unit `apps/web/lib/grocery-bought.test.ts`: `the list › [MEAL-32-c] the fold's summary` |
+| MEAL-32-d | WP-131 | Add goes through the one way in with last time's store, brand and amount, as the parent's own, in the item's history, and is not a buy; a thing under For later comes back, still one item | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-d] Add puts it on the list with last time's store, brand and amount, as the parent's own`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-d] in the item's history`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-d] adding it again is not a buy`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-d] a parked thing comes back: still one item`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-d] on the list again` |
+| MEAL-32-e | WP-131 | The add field's recall: past things matching what's typed once 2 letters are typed, most bought first, 5 at most, one on the list marked so | Unit | Unit `apps/web/lib/grocery-bought.test.ts`: `the add field’s recall › [MEAL-32-e] past things matching what is typed, once 2 letters are typed, most bought first`<br>Unit `apps/web/lib/grocery-bought.test.ts`: `the add field’s recall › [MEAL-32-e] five at most` |
+| MEAL-32-f | WP-131 | Groceries and Home on the demo family, phone and laptop, Day and Evening: Bought before folded between Got recently and Staples, open (On the list, Add, Add back, Show all), searched, after Add with Undo; the add field's recall on Groceries and Home; fits, contrast, 44 px | UI | UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-32-f][US-725] Bought before folded under Got recently, in ${theme}`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-32-f][US-725] Bought before open: most bought first, Add, On the list and Add back, in ${theme}`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-32-f][US-725] Bought before searched, in ${theme}`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-32-f][US-725] after Add, the notice with Undo, in ${theme}`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-32-f][US-725] the add field recalls past things as it is typed, in ${theme}`<br>UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-32-f][US-725] Home's add field recalls them too, in ${theme}` |
+| MEAL-32-g | WP-131 | On a preview, as a parent: a thing ticked weeks ago is found by Bought before's search and Add puts it on the list with its amount and store; the add field's recall adds another as last time | E2E | E2E `e2e/tests/grocery-bought.spec.ts`: `[MEAL-32-g][US-725] Bought before: found by its search and added back, and picked from the add field` |
 | MEAL-33-a | WP-131 | The production report (`grocery-report`): today's rule and D-163 on the owner's examples, the window's end, an extra trip and a gap between the multiples; counts only, households numbered, nothing named, read only | Unit | Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] near is a quarter of the rhythm rounded up, at least a day`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] D-163 on the owner's examples`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] D-163: an extra trip is left out; a long gap counts the skips it covers`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] D-163: the window up to the last buy keeps a monthly staple due; up to today loses it`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] today's rule (D-150): 4 buys at a steady gap`<br>Unit `scripts/grocery-report.test.mjs`: `[MEAL-33-a] the report counts and names nothing` |
+| MEAL-33-b | WP-131 | The owner's examples: Milk 7, 7, 14, 6 weekly with 1 skip; Butter 14, 13, 28 every 2 weeks with 1 skip; Paper towels 30, 33 monthly; Eggs 7, 21, 7, 21 not a staple (4 skips); Birthday candles 40, 12 and Yogurt 7, 14 still learning | Unit | Unit `apps/web/lib/grocery-rhythm.test.ts`: `the owner's examples › [MEAL-33-b] Milk 7, 7, 14, 6: weekly with 1 skip, a staple`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the owner's examples › [MEAL-33-b] Butter 14, 13, 28: every 2 weeks with 1 skip, a staple`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the owner's examples › [MEAL-33-b] Paper towels 30, 33: monthly, a staple`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the owner's examples › [MEAL-33-b] Eggs 7, 21, 7, 21: weekly but 4 skips, not a staple`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the owner's examples › [MEAL-33-b] Birthday candles 40, 12: no rhythm seen twice, not a staple`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the owner's examples › [MEAL-33-b] Yogurt 7, 14: its rhythm seen once, still learning` |
+| MEAL-33-c | WP-131 | The rule: near is a quarter of the rhythm rounded up, at least a day; the 90 days up to the last buy with 3 buys; the rhythm seen twice; an extra trip left out; a gap between the multiples counts the skips it covers, rounded up; more than 2 skips is not a staple | Unit | Unit `apps/web/lib/grocery-rhythm.test.ts`: `the rule › [MEAL-33-c] near is a quarter of the rhythm rounded up, at least a day: weekly fits at 5 to 9`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the rule › [MEAL-33-c] the window is the 90 days up to its last buy, with at least 3 buys in it`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the rule › [MEAL-33-c] the rhythm must be seen twice: 3 buys count only with no skip between them`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the rule › [MEAL-33-c] an extra trip is left out: it neither proves nor breaks the rhythm`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the rule › [MEAL-33-c] a gap between the multiples counts the skips it covers, rounded up` |
+| MEAL-33-d | WP-131 | Due a rhythm after the last buy, a day early (two over a week); stopped once more than 2 skips late; calendar days across DST, a month and a year | Unit | Unit `apps/web/lib/grocery-rhythm.test.ts`: `when it is suggested › [MEAL-33-d] due a rhythm after the last buy, a day early, two for a rhythm over a week`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `when it is suggested › [MEAL-33-d] it stops once more than 2 skips late: weekly after 23 days`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `when it is suggested › [MEAL-33-d] calendar days across the end of DST, a month and a year` |
+| MEAL-33-e | WP-131 | The words: "Every 2 weeks · 1 skip in 90 days"; why a thing is still learning ("2 buys in 90 days", "every week, seen once…", "every week, but 4 skips in 90 days; 2 at most", "no steady rhythm yet") | Unit | Unit `apps/web/lib/grocery-rhythm.test.ts`: `the words › [MEAL-33-e] a staple's rhythm and skips in Staples`<br>Unit `apps/web/lib/grocery-rhythm.test.ts`: `the words › [MEAL-33-e] why a thing is still being learned` |
+| MEAL-33-f | WP-131 | `grocery_bought()`'s days are those in the 90 days up to the latest buy, oldest first, a buy read as D-150 reads it | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-f] the days are those in the 90 days up to its latest buy, oldest first`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-f] a tick is a buy (a board's too), an untick takes it back, two on a day count once, the day is the household's`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-33-f] so Milk has 2 buys` |
+| MEAL-33-g | WP-131 | Staples on the demo family, phone and laptop, Day and Evening: the rule in its words, a learned staple's rhythm, Still learning's reasons; fits, contrast | UI | UI `e2e/ui/grocery-bought.spec.ts`: `bought before on ${device} › [MEAL-33-g][US-726] Staples by rhythm: 3 buys in 90 days, up to 2 skips, in ${theme}` |
 
 ### 9.5 By user story
 
@@ -1142,8 +1156,8 @@ Status as in §9.3, for tests that name the story itself.
 | US-722 | MEAL-29 | Covered | UI 1 |
 | US-723 | MEAL-30 | Covered | E2E 1 |
 | US-724 | MEAL-31 | Covered | UI 6 · E2E 1 |
-| US-725 | MEAL-32 | Not built | — |
-| US-726 | MEAL-33 | Not built | — |
+| US-725 | MEAL-32 | Covered | UI 6 · E2E 1 |
+| US-726 | MEAL-33 | Covered | UI 1 |
 | US-801 | MENU-01, MENU-02 | Covered | U 3 · UI 2 |
 | US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 2 · E2E 1 |
 | US-803 | MENU-04, MENU-05 | Covered | U 3 · DB 1 · UI 1 · E2E 1 |
@@ -1847,6 +1861,21 @@ Unit · 13 tests
 | `[MEAL-30] ticking off and taking off at the board › [MEAL-30-c] Got today: newest first, 5, then how many more` | MEAL-30-c |
 | `[MEAL-30] ticking off and taking off at the board › [MEAL-30-c] Got recently says who got it, and at which board` | MEAL-30-c |
 
+#### `apps/web/lib/grocery-bought.test.ts`
+
+Unit · 8 tests
+
+| Test | Names |
+|---|---|
+| `the list › [MEAL-32-c] most bought first, the latest first on a tie, with what each offers` | MEAL-32-c |
+| `the list › [MEAL-32-c] nothing bought yet` | MEAL-32-c |
+| `the list › [MEAL-32-c] the search covers the whole history: a word’s start, capitals and plurals set aside` | MEAL-32-c |
+| `the list › [MEAL-32-c] its words: when it was last got, how many times, last time’s store` | MEAL-32-c |
+| `the list › [MEAL-32-c] calendar days across midnight UTC, the end of DST and a year` | MEAL-32-c |
+| `the list › [MEAL-32-c] the fold's summary` | MEAL-32-c |
+| `the add field’s recall › [MEAL-32-e] past things matching what is typed, once 2 letters are typed, most bought first` | MEAL-32-e |
+| `the add field’s recall › [MEAL-32-e] five at most` | MEAL-32-e |
+
 #### `apps/web/lib/grocery-brands.test.ts`
 
 Unit · 11 tests
@@ -1897,20 +1926,42 @@ Unit · 10 tests
 | `reading an item as typed › [MEAL-20-b] reads amounts as counts, units or words` | MEAL-20-b |
 | `home-groceries.spec’s names (WP-125, #190) › [MEAL-27-f] a name ending in a tag of letters keys the same typed with an amount as saved; one ending "333kg" did…` | MEAL-27-f, WP-125 |
 
-#### `apps/web/lib/grocery-staples.test.ts`
+#### `apps/web/lib/grocery-rhythm.test.ts`
 
-Unit · 14 tests
+Unit · 16 tests
 
 | Test | Names |
 |---|---|
-| `the gap › [MEAL-21-a] with fewer than 4 buys a thing is still being learned` | MEAL-21-a |
-| `the gap › [MEAL-21-a] a regular staple’s gap is the median of its last 8 buys’ gaps, to the day` | MEAL-21-a |
-| `the gap › [MEAL-21-a] one bought irregularly is never suggested` | MEAL-21-a |
+| `the owner's examples › [MEAL-33-b] Milk 7, 7, 14, 6: weekly with 1 skip, a staple` | MEAL-33-b |
+| `the owner's examples › [MEAL-33-b] Butter 14, 13, 28: every 2 weeks with 1 skip, a staple` | MEAL-33-b |
+| `the owner's examples › [MEAL-33-b] Paper towels 30, 33: monthly, a staple` | MEAL-33-b |
+| `the owner's examples › [MEAL-33-b] Eggs 7, 21, 7, 21: weekly but 4 skips, not a staple` | MEAL-33-b |
+| `the owner's examples › [MEAL-33-b] Birthday candles 40, 12: no rhythm seen twice, not a staple` | MEAL-33-b |
+| `the owner's examples › [MEAL-33-b] Yogurt 7, 14: its rhythm seen once, still learning` | MEAL-33-b |
+| `the rule › [MEAL-33-c] near is a quarter of the rhythm rounded up, at least a day: weekly fits at 5 to 9` | MEAL-33-c |
+| `the rule › [MEAL-33-c] the window is the 90 days up to its last buy, with at least 3 buys in it` | MEAL-33-c |
+| `the rule › [MEAL-33-c] the rhythm must be seen twice: 3 buys count only with no skip between them` | MEAL-33-c |
+| `the rule › [MEAL-33-c] an extra trip is left out: it neither proves nor breaks the rhythm` | MEAL-33-c |
+| `the rule › [MEAL-33-c] a gap between the multiples counts the skips it covers, rounded up` | MEAL-33-c |
+| `when it is suggested › [MEAL-33-d] due a rhythm after the last buy, a day early, two for a rhythm over a week` | MEAL-33-d |
+| `when it is suggested › [MEAL-33-d] it stops once more than 2 skips late: weekly after 23 days` | MEAL-33-d |
+| `when it is suggested › [MEAL-33-d] calendar days across the end of DST, a month and a year` | MEAL-33-d |
+| `the words › [MEAL-33-e] a staple's rhythm and skips in Staples` | MEAL-33-e |
+| `the words › [MEAL-33-e] why a thing is still being learned` | MEAL-33-e |
+
+#### `apps/web/lib/grocery-staples.test.ts`
+
+Unit · 13 tests
+
+| Test | Names |
+|---|---|
+| `the gap › [MEAL-21-a] a thing still being learned is never suggested` | MEAL-21-a |
+| `the gap › [MEAL-21-a] one bought at no steady rhythm is never suggested` | MEAL-21-a |
 | `the gap › [MEAL-21-a] the gap in words` | MEAL-21-a |
 | `when it is suggested › [MEAL-21-b] due a day early for a gap of a week or less, two days early for a longer one` | MEAL-21-b |
 | `when it is suggested › [MEAL-21-b] a regular staple not on the list is running low from its due day, not the day before` | MEAL-21-b |
 | `when it is suggested › [MEAL-21-b] on the list, or asked for by a child waiting for a grown-up, it is not suggested` | MEAL-21-b |
-| `when it is suggested › [MEAL-21-b] one no longer bought stops after 3 gaps with no buy, and its next buy starts it again` | MEAL-21-b |
+| `when it is suggested › [MEAL-21-b] one no longer bought stops once more than 2 skips late, until 3 buys in its 90 days fit a rhythm again` | MEAL-21-b |
 | `when it is suggested › [MEAL-21-b] dates across the end of DST, a month and a year work by calendar days` | MEAL-21-b |
 | `Not now and Don’t suggest › [MEAL-21-c] a dismissed suggestion: Not now hides it until one more gap has passed` | MEAL-21-c |
 | `Not now and Don’t suggest › [MEAL-21-c] Don’t suggest stops it, in Staples’ Not suggested, until Suggest again` | MEAL-21-c |
@@ -2865,6 +2916,14 @@ E2E · 1 tests
 |---|---|
 | `[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at once` | MEAL-18-f, MEAL-23-e |
 
+#### `e2e/tests/grocery-bought.spec.ts`
+
+E2E · 1 tests
+
+| Test | Names |
+|---|---|
+| `[MEAL-32-g][US-725] Bought before: found by its search and added back, and picked from the add field` | MEAL-32-g, US-725 |
+
 #### `e2e/tests/grocery-brands.spec.ts`
 
 E2E · 1 tests
@@ -3569,6 +3628,20 @@ UI · 3 tests
 | `grocery asks on ${device} › [MEAL-22-i] Asked for with Add it, Not this time, Add all and each child’s OK, in ${theme}` | MEAL-22-i |
 | `grocery asks on ${device} › [MEAL-22-i] Home’s Needs you counts the grocery asks and opens Asked for` | MEAL-22-i |
 | `grocery asks on ${device} › [MEAL-30-c] Got recently says who got a thing at the board` | MEAL-30-c |
+
+#### `e2e/ui/grocery-bought.spec.ts`
+
+UI · 7 tests
+
+| Test | Names |
+|---|---|
+| `bought before on ${device} › [MEAL-32-f][US-725] Bought before folded under Got recently, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-32-f][US-725] Bought before open: most bought first, Add, On the list and Add back, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-32-f][US-725] Bought before searched, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-32-f][US-725] after Add, the notice with Undo, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-32-f][US-725] the add field recalls past things as it is typed, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-32-f][US-725] Home's add field recalls them too, in ${theme}` | MEAL-32-f, US-725 |
+| `bought before on ${device} › [MEAL-33-g][US-726] Staples by rhythm: 3 buys in 90 days, up to 2 skips, in ${theme}` | MEAL-33-g, US-726 |
 
 #### `e2e/ui/grocery-brands.spec.ts`
 
@@ -6922,5 +6995,31 @@ DB · 3 tests
 | `[DEV-05-j] board_snapshot() and what it calls read no grocery table` | DEV-05-j |
 | `[DEV-05-j] board_groceries() reads only the grocery tables (live.ts GROCERY_TABLES) and household` | DEV-05-j |
 | `[DEV-05-j] every table that tells the board of a change is read by the read that change makes` | DEV-05-j |
+
+#### `supabase/tests/720_grocery_bought.test.sql`
+
+DB · 19 tests
+
+| Test | Names |
+|---|---|
+| `[MEAL-32-a] every thing ever bought, and nothing only removed or parked` | MEAL-32-a |
+| `[MEAL-32-a] with no cut-off: a buy 400 days ago counts` | MEAL-32-a |
+| `[MEAL-32-a] its latest buy's day` | MEAL-32-a |
+| `[MEAL-32-a] the name of its latest buy` | MEAL-32-a |
+| `[MEAL-32-a] the store it was last bought at` | MEAL-32-a |
+| `[MEAL-32-a] and its brand` | MEAL-32-a |
+| `[MEAL-32-a] and its amount` | MEAL-32-a |
+| `[MEAL-33-f] the days are those in the 90 days up to its latest buy, oldest first` | MEAL-33-f |
+| `[MEAL-33-f] a tick is a buy (a board's too), an untick takes it back, two on a day count once, the day is the household's` | MEAL-33-f |
+| `[MEAL-33-f] so Milk has 2 buys` | MEAL-33-f |
+| `[MEAL-32-a] most bought first` | MEAL-32-a |
+| `[MEAL-32-b] another household's parent can't read it` | MEAL-32-b |
+| `[MEAL-32-b] nor can a board` | MEAL-32-b |
+| `[MEAL-32-b] nor anyone signed out` | MEAL-32-b |
+| `[MEAL-32-d] Add puts it on the list with last time's store, brand and amount, as the parent's own` | MEAL-32-d |
+| `[MEAL-32-d] in the item's history` | MEAL-32-d |
+| `[MEAL-32-d] adding it again is not a buy` | MEAL-32-d |
+| `[MEAL-32-d] a parked thing comes back: still one item` | MEAL-32-d |
+| `[MEAL-32-d] on the list again` | MEAL-32-d |
 
 <!-- /catalogue -->

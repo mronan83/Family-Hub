@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { GroceryBrand } from '@/lib/grocery-brands';
 import type { Bought, StapleChoice } from '@/lib/grocery-staples';
+import { combineAmounts } from '@/lib/grocery-merge';
 import { GOT_RECENTLY_DAYS } from '@/lib/groceries';
 import type {
   GroceryCategory,
@@ -212,26 +213,47 @@ export async function loadGroceries(
 }
 
 /**
- * [MEAL-21] Each thing's buys (`grocery_buys()`, read from the history) and the household's Not now
- * and Don't suggest (WP-106), for Running low?, Staples and Home's line.
+ * [MEAL-21][MEAL-32][MEAL-33] Each thing ever bought (`grocery_bought()`, read from the history:
+ * its buys in the 90 days up to its latest, and that item's details) and the household's Not now and
+ * Don't suggest (WP-106, WP-131), for Running low?, Staples, Bought before and Home's line.
  */
 export async function loadStaples(
   db: SupabaseClient,
   householdId: string,
 ): Promise<{ bought: Bought[]; stapleChoices: StapleChoice[] }> {
   const [buys, choices] = await Promise.all([
-    db.rpc('grocery_buys', { p_household: householdId }),
+    db.rpc('grocery_bought', { p_household: householdId }),
     db
       .from('grocery_staple')
       .select('name_key, not_now_until, off_at')
       .eq('household_id', householdId),
   ]);
-  fail('grocery buys', buys.error);
+  fail('grocery bought', buys.error);
   fail('staples', choices.error);
   return {
     bought: (
-      (buys.data ?? []) as { name_key: string; name: string; buys: number; days: string[] }[]
-    ).map((b) => ({ key: b.name_key, name: b.name, buys: b.buys, days: b.days ?? [] })),
+      (buys.data ?? []) as {
+        name_key: string;
+        name: string;
+        buys: number;
+        last_day: string;
+        days: string[] | null;
+        category_id: string | null;
+        store_id: string | null;
+        brand_id: string | null;
+        amounts: string[] | null;
+      }[]
+    ).map((b) => ({
+      key: b.name_key,
+      name: b.name,
+      buys: b.buys,
+      days: b.days ?? [],
+      last: b.last_day,
+      categoryId: b.category_id,
+      storeId: b.store_id,
+      brandId: b.brand_id,
+      amount: combineAmounts(b.amounts ?? []),
+    })),
     stapleChoices: (
       (choices.data ?? []) as {
         name_key: string;

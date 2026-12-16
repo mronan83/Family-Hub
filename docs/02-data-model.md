@@ -1,6 +1,7 @@
 # 02 — Data Model
 
 > Version 0.8 · Status: build baseline · Database: Supabase Postgres 15+ · Maintained by Claude Code
+> v0.8.71: Bought before, and staples by rhythm (WP-131, D-163): `grocery_bought()` (every thing ever bought, its buys in the 90 days up to its latest, and the item it last bought with its store, brand and amounts); `grocery_buys()` kept for the deployed app until a later change drops it (§3.8).
 > v0.8.70: the school year's replan once a statement (WP-128, D-161): `private.replan_school_rows()` and its nine statement triggers on `school_year`, `school_closure` and `member_school_profile` replace the row triggers and `private.replan_school()`; the same days, one replan for each household a statement touched.
 > v0.8.69: Not this week and For later (WP-127, D-160; §3.8): `grocery_item.status` `later`, `parked_at`, `parked_by`; the `parked` and `unparked` events; `park_groceries()`, `unpark_groceries()`, `clear_groceries()`, `unclear_groceries()`; `add_groceries()` brings a parked thing back; `board_groceries()` never shows one.
 > v0.8.68: the board's live updates by Realtime Broadcast (WP-126, D-159; §4.6): `private.board_notify()` and its statement triggers on every board-readable table, `private.device_id()`, and the policy `board_hears_its_own_topic` on `realtime.messages`.
@@ -722,6 +723,7 @@ FamilyWise's own grocery list (D-138 (1)): it works with no Mac and no Apple Rem
 **As built (WP-106, D-150).** Migration `20261030205957_grocery_staples.sql`, pgTAP `620_grocery_staples.test.sql`:
 - `grocery_staple` has `household_id`, RLS (the household's parents read it; nobody writes it but its function) and the audit trigger.
 - `grocery_buys(household)` (a parent of the household): each thing's merge key, the name at its latest buy, how many buys and the household days of its latest 8, oldest first. A buy is a `ticked` event not followed (for that item) by `unticked`; ticks at a board count; two on one household day count once; things last bought over 400 days ago are left out. The app works out the gap and what is due (`lib/grocery-staples.ts`).
+- `grocery_bought(household)` (a parent of the household; WP-131, D-163): every thing the household has ever bought, read from its history as `grocery_buys()` reads a buy, with no cut-off: its merge key, the name at its latest buy, how many buys ever, the household day of its latest, the days of its buys in the 90 days up to that latest one (oldest first, for staples by rhythm), and the item it last bought with its category, store, brand and amounts (the item's own, then its reasons'), so Bought before's Add puts it back as last time. Most bought first, then the latest, at most 5000. `grocery_buys()` stays for the app deployed before it, until a later change drops it.
 - `set_grocery_staple(household, key, 'not_now' | 'off' | 'on', until?)` (a parent of the household): Not now until a day in the coming year, Don't suggest, or Suggest again (which clears Not now too); one row a thing.
 - A staple goes on the list only through `add_groceries()`, its reason `{kind: 'staple'}`, when a parent taps Add.
 

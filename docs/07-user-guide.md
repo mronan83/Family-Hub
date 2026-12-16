@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.59: Bought before, and staples by rhythm (WP-131, D-163): **Bought before** under **Got recently**, with **Add**, a search and **Show all**; the add field on **Groceries** and Home recalls things bought before; **Running low?** and **Staples** learn by rhythm, 3 buys in 90 days with up to 2 skips (A17).
 > v0.58: Home's quick actions as tiles (WP-129, D-162): **Groceries** above **Quick actions**; **Give a penalty**, **Add a meal** and **School today** open a sheet; **School lunches** and **School menu** are tiles; **Set up school** with no school year; **Refresh school menu** is gone from Home (A2).
 > v0.57: Not this week and For later (WP-127, D-160): an item's **⋯** and **Select** have **Not this week**; **For later** on **Groceries** with **Add back** and **Clear** (A17).
 > v0.56: Penalties paid back through a goal (WP-122, D-158): a rule's **Paid back by**, paused while nothing is owed, a win undone taken back, and where it shows: Settings, a child's **Penalties**, the board's goal card and **Owes** card, the register's **Penalty payback**.
@@ -1326,22 +1327,38 @@ What the children ask for at the board waits under **Asked for**, at the top of 
 ![Groceries on a phone with Asked for open: Popcorn, Maya asked at the Kitchen board, and Orange juice · Kirkland, Leo asked, each with Add it and Not this time, Add all, then Wait for a grown-up's OK with Maya and Leo both on.](guide/img/admin-groceries-asked-phone.jpg "Asked for")
 
 #### Running low?
-<!-- covers: US-716 -->
+<!-- covers: US-716 US-726 -->
 
-FamilyWise learns how often you buy each thing from what's ticked as got, on **Groceries** and at the board. Once something has been bought 4 times at a steady gap, and it isn't on the list, it shows under **Running low?** a day before it's usually needed (two days for things bought less often than weekly). **Running low?** sits under **Asked for** on **Groceries**, and Home's Groceries card says how many ("3 running low", **Review**). Nothing goes on the list by itself.
+FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on **Groceries** and at the board. Once something has been bought at least 3 times in 90 days, its rhythm seen at least twice, with no more than 2 skipped rhythms (a fortnight's gap in a weekly thing is one skip), and it isn't on the list, it shows under **Running low?** a day before it's usually needed (two days for things bought less often than weekly). **Running low?** sits under **Asked for** on **Groceries**, and Home's Groceries card says how many ("3 running low", **Review**). Nothing goes on the list by itself.
 
 - **Add** puts it on the list, with the store and brand it had last time, marked as a staple. **Undo**, in the line that says what was added, takes it off again.
 - **Not now** hides it until another usual gap has passed.
 - A child's ask for the same thing, waiting under **Asked for**, keeps it off **Running low?**.
-- Something you stop buying stops showing once three usual gaps pass with no buy; buying it again starts it again.
+- Something you stop buying stops showing once it's more than 2 skips late (for a weekly thing, after 23 days); it comes back once 3 buys in 90 days fit a rhythm again.
+- An extra trip (milk again 3 days after the last, on a weekly rhythm) doesn't count for or against it.
 
 ![Running low? on a phone: Butter · Kirkland, usually every 9 days, last got Fri, Oct 9, Costco; Trash bags · Kirkland Signature, usually every 3 weeks; Cereal, usually every week, at Kroger; each with Add and Not now.](guide/img/admin-groceries-low-phone.jpg "Running low?")
 
 #### Staples
 
-**Staples**, folded under **Got recently**, shows what FamilyWise has learned: each thing, how often you buy it, and where it stands ("On the list", "For later", "Running low", "Due Oct 29"). **Still learning** names what doesn't have 4 buys yet, or has no steady gap. **Don't suggest** stops one being suggested; it moves to **Not suggested**, where **Suggest again** brings it back.
+**Staples**, folded under **Got recently**, shows what FamilyWise has learned: each thing, how often you buy it, and where it stands ("On the list", "For later", "Running low", "Due Oct 29"). Each learned thing says its rhythm and any skips ("Every 2 weeks · 1 skip in 90 days"). **Still learning** says why each isn't a staple yet: "2 buys in 90 days", "every week, seen once: one more on time makes it a staple", "every week, but 4 skips in 90 days; 2 at most", or "no steady rhythm yet". **Don't suggest** stops one being suggested; it moves to **Not suggested**, where **Suggest again** brings it back.
 
 ![Staples open on a laptop: 8 learned A to Z, each with how often and where it stands, and Don't suggest; Still learning, and Birthday candles under Not suggested with Suggest again.](guide/img/admin-groceries-staples-laptop.jpg "Staples")
+
+#### Bought before
+<!-- covers: US-725 -->
+
+**Bought before**, folded under **Got recently**, keeps everything ever ticked as got, on **Groceries** or at the board, for good: **Got recently** clears after a week, **Bought before** never does. The most bought come first, each with when it was last got, how many times, and last time's store.
+
+- **Add** puts it on this week's list as last time: its amount, aisle, store and brand. The line at the top says so, with **Undo**.
+- Something already on the list says **On the list**; something under [For later](#not-this-week-and-for-later) has **Add back**.
+- **Find something** searches the whole history ("pa" finds Pasta, Paper towels and Paprika). Ten show at first; **Show all** shows the rest.
+- **The add field** on **Groceries** and on Home's Groceries card offers things bought before as you type ("pap" offers Paprika). Tap one to add it as last time; **Add** still adds exactly what you typed.
+- Only the admin app has it; the board doesn't change.
+
+![Bought before open on a phone: Milk · Kirkland ×2, Sourdough and Bananas on the list; Cereal, Butter · Kirkland and Trash bags · Kirkland Signature, each with when it was last got, how many times and its store, and Add.](guide/img/admin-groceries-bought-phone.jpg "Bought before")
+
+![The add field on a phone with "pap" typed: Bought before offers Paper towels · Kirkland Signature (on the list) and Paprika, last got 6 weeks ago at Kroger, to add as last time.](guide/img/admin-groceries-recall-phone.jpg "The add field recalls things bought before")
 
 #### The list
 
@@ -1698,6 +1715,7 @@ In **Settings**, the first tile. It says the day the week starts on and how chec
 | **Asked for** | The children's asks waiting, with **N waiting**; each with who asked, at which board and when, **Add it** and **Not this time**; **Add all** when two or more wait; then **Wait for a grown-up's OK**, a switch for each child. Folded to **None waiting** when nothing waits. |
 | **For later** | Between the list and **Got recently**. Folded to the newest things parked and how many more; opened, each with its amount, store, why, and since when and by whom, **Add back**, and **⋯** (why it was on the list, **Clear**). After **Not this week** or **Clear**, the line at the top has **Undo**. |
 | **Got recently** | Folded to the last thing got and how many more this week; opened, each with when and by whom (at which board, when it was ticked there), and **Untick**. |
+| **Bought before** | Under **Got recently**. Folded to the most bought and how many more; opened, a search, then each thing ever got, most bought first, with when it was last got, how many times and its store, and **Add** (**On the list** or **Add back** where that fits); ten, then **Show all**. |
 | **Categories and stores** | Folded to how many; opened, **Categories** in order with how many on the list, the arrows and **⋯** (**Rename**, **Remove**; with things in it, it asks first), **Other** always last; a new one's name and **Add**; **New items go to** (**Any store** or a store) with "A new item gets this store. One you've had before keeps the store it had last time."; **Stores** with how many on the list, **Preferred** on the chosen one, and **⋯** (**Rename**, **Move up**, **Move down**, **Remove**); a new one's name and **Add**. |
 
 ### B2 The board, screen by screen

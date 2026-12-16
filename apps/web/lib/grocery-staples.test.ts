@@ -38,41 +38,23 @@ const thing = (
 });
 
 describe('the gap', () => {
-  it('[MEAL-21-a] with fewer than 4 buys a thing is still being learned', () => {
-    expect(learn(history('2026-10-12', [7, 7]))).toEqual({ state: 'learning', buys: 3 });
+  it('[MEAL-21-a] a thing still being learned is never suggested', () => {
+    expect(learn(history('2026-10-12', [7]))).toEqual({ state: 'learning', buys: 2 });
     expect(learn([])).toEqual({ state: 'learning', buys: 0 });
-  });
-
-  it('[MEAL-21-a] a regular staple’s gap is the median of its last 8 buys’ gaps, to the day', () => {
-    expect(learn(history('2026-10-09', [9, 8, 10, 9]))).toEqual({
-      state: 'learned',
-      buys: 5,
-      gap: 9,
-      last: '2026-10-09',
-    });
-    // Only the last 8 buys count: an old slow spell is forgotten.
-    const days = history('2026-10-14', [30, 30, 5, 5, 6, 5, 4, 5, 5]);
-    expect(learn(days)).toMatchObject({ state: 'learned', gap: 5 });
-    // The database sends the latest 8 days with the count of every buy.
-    expect(learn(days.slice(-8), 10)).toMatchObject({ state: 'learned', buys: 10, gap: 5 });
-    // An even number of gaps: the middle two averaged, then rounded.
-    expect(learn(history('2026-10-17', [14, 13, 15, 14]))).toMatchObject({ gap: 14 });
-  });
-
-  it('[MEAL-21-a] one bought irregularly is never suggested', () => {
-    expect(learn(history('2026-10-15', [3, 11, 20, 4, 15]))).toEqual({
-      state: 'irregular',
-      buys: 6,
-    });
-    const v = staples(
-      [thing('strawberries', history('2026-09-01', [3, 11, 20, 4, 15]))],
-      [],
-      TODAY,
-      new Set(),
-    );
+    const v = staples([thing('cheddar', history('2026-10-06', [12]))], [], TODAY, new Set());
     expect(v.runningLow).toEqual([]);
     expect(v.learning).toEqual([
-      { key: 'strawberries', name: 'Strawberries', buys: 6, irregular: true },
+      { key: 'cheddar', name: 'Cheddar', buys: 2, inWindow: 2, irregular: false },
+    ]);
+  });
+
+  it('[MEAL-21-a] one bought at no steady rhythm is never suggested', () => {
+    const eggs = thing('eggs', history('2026-10-10', [7, 21, 7, 21]));
+    const v = staples([eggs], [], TODAY, new Set());
+    expect(v.runningLow).toEqual([]);
+    expect(v.learned).toEqual([]);
+    expect(v.learning).toEqual([
+      { key: 'eggs', name: 'Eggs', buys: 5, inWindow: 5, gap: 7, skips: 4, irregular: true },
     ]);
   });
 
@@ -122,16 +104,21 @@ describe('when it is suggested', () => {
     expect(staples([milk], [], TODAY, new Set(), new Set(['milk'])).runningLow).toEqual([]);
   });
 
-  it('[MEAL-21-b] one no longer bought stops after 3 gaps with no buy, and its next buy starts it again', () => {
+  it('[MEAL-21-b] one no longer bought stops once more than 2 skips late, until 3 buys in its 90 days fit a rhythm again', () => {
     const days = history('2026-08-30', [6, 6, 6, 6]);
-    // Aug 30 + 3 × 6 days = Sep 17.
-    expect(staples([thing('lemonade', days)], [], '2026-09-16', new Set()).runningLow).toHaveLength(
+    // Every 6 days, near is 2: 2 skips late runs to Aug 30 + 3 × 6 + 2 days = Sep 19.
+    expect(staples([thing('lemonade', days)], [], '2026-09-19', new Set()).runningLow).toHaveLength(
       1,
     );
-    const stopped = staples([thing('lemonade', days)], [], '2026-09-17', new Set());
+    const stopped = staples([thing('lemonade', days)], [], '2026-09-20', new Set());
     expect(stopped.runningLow).toEqual([]);
     expect(stopped.learned[0]!.status).toEqual({ kind: 'stopped' });
-    const again = staples([thing('lemonade', [...days, '2026-10-14'])], [], TODAY, new Set());
+    // One buy after the break is a gap of many skips (D-163): not a staple yet.
+    const once = staples([thing('lemonade', [...days, '2026-10-14'])], [], TODAY, new Set());
+    expect(once.learned).toEqual([]);
+    // Three on a rhythm, once the old buys are out of the 90 days to the latest: a staple again.
+    const back = [...days, '2026-11-28', '2026-12-04', '2026-12-10'];
+    const again = staples([thing('lemonade', back)], [], '2026-12-12', new Set());
     expect(again.learned[0]!.status.kind).not.toBe('stopped');
   });
 
@@ -183,7 +170,7 @@ describe('Not now and Don’t suggest', () => {
         thing('butter', history('2026-10-09', [9, 8, 10, 9])),
         thing('trash bags', history('2026-09-27', [21, 21, 20, 22]), 'Trash bags'),
         thing('milk', history('2026-10-14', [5, 5, 5, 5])),
-        thing('tortillas', history('2026-10-10', [7, 7])),
+        thing('tortillas', history('2026-10-10', [7])),
       ],
       [{ key: 'candles', notNowUntil: null, offAt: '2026-09-12T15:00:00Z' }],
       TODAY,
@@ -201,6 +188,7 @@ describe('Not now and Don’t suggest', () => {
 
 describe('the words', () => {
   it('[MEAL-21-c] a Running low? row and each staple’s state in Staples', () => {
+    expect(statusWords({ status: { kind: 'for-later' }, last: '2026-10-01' })).toBe('For later');
     expect(runningLowWords({ gap: 9, last: '2026-10-09' }, 'Kroger')).toBe(
       'Usually every 9 days · last got Fri, Oct 9 · Kroger',
     );

@@ -6498,6 +6498,84 @@ textarea.fw-groc__addinput {
 .fw-groc__laterhelp {
   margin: 0 0 var(--s-2);
 }
+/* [MEAL-32] Bought before (WP-131, D-163): its search over everything ever bought, On the list in
+   place of Add, and the add field's recall of past things under the field, each row a 44 px target. */
+.fw-groc__boughtfind {
+  display: block;
+  margin: 0 0 var(--s-2);
+}
+.fw-groc__boughtfind .fw-input {
+  width: 100%;
+}
+.fw-groc__onlist {
+  padding: 0 var(--s-3);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fw-groc__recall {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: var(--border-w) solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.fw-groc__recall ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.fw-groc__recallh,
+.fw-groc__recallnew {
+  margin: 0;
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--t-small);
+  color: var(--text-soft);
+}
+.fw-groc__recallh {
+  font-weight: 700;
+}
+.fw-groc__recallrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+button.fw-groc__recallrow {
+  cursor: pointer;
+}
+button.fw-groc__recallrow:hover,
+button.fw-groc__recallrow:focus-visible {
+  background: var(--primary-tint);
+}
+button.fw-groc__recallrow:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fw-groc__recallwords {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.fw-groc__recallwords span {
+  font-size: var(--t-small);
+  color: var(--text-soft);
+}
+.fw-groc__recalladd {
+  color: var(--primary-text);
+  flex: none;
+}
 .fw-groc__inline {
   display: contents;
 }

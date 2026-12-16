@@ -3,8 +3,9 @@ import { brandOf, type GroceryBrand, withBrand } from '@/lib/grocery-brands';
 import type { GroceryCategory, GroceryStore, SuggestContext } from '@/lib/groceries';
 import { suggest } from '@/lib/groceries';
 import {
-  gapWords,
+  learningWords,
   notNowUntil,
+  rhythmWords,
   runningLowWords,
   type StaplesView,
   staplesSummary,
@@ -155,12 +156,7 @@ export function Staples({
     </form>
   );
   const learning = view.learning;
-  const firstFew = learning
-    .slice(0, 3)
-    .map(
-      (l) =>
-        `${l.name} (${l.irregular ? 'no steady gap' : `${l.buys} ${l.buys === 1 ? 'buy' : 'buys'}`})`,
-    );
+  const firstFew = learning.slice(0, 3).map((l) => `${l.name} (${learningWords(l)})`);
   return (
     <Fold
       id="staples"
@@ -170,8 +166,9 @@ export function Staples({
       summary={[<span key="s">{staplesSummary(view)}</span>]}
     >
       <p className="fw-muted">
-        Learned from what’s ticked as got, here and at the board. A thing needs 4 buys at a steady
-        gap before it’s suggested.
+        Learned from what’s ticked as got, here and at the board. A staple has{' '}
+        <b>3 buys in 90 days</b> at a steady rhythm, seen at least twice, with up to{' '}
+        <b>2 skipped</b> rhythms.
       </p>
       <h3 className="fw-groc__staph">
         Learned <span>{view.learned.length}</span>
@@ -183,7 +180,7 @@ export function Staples({
             <Tile categoryId={cat(s.name)} categories={ctx.categories} />
             <strong>{s.name}</strong>
             <span className="fw-muted fw-groc__ask-by">
-              {gapWords(s.gap).replace(/^e/, 'E')} ·{' '}
+              {rhythmWords(s)} ·{' '}
               {s.status.kind === 'running-low' ? (
                 <b className="fw-groc__low">Running low</b>
               ) : (
@@ -200,7 +197,7 @@ export function Staples({
       <p className="fw-muted">
         {learning.length === 0
           ? 'Nothing.'
-          : `${firstFew.join(', ')}${learning.length > 3 ? `, and ${learning.length - 3} more` : ''}`}
+          : `${firstFew.join(' · ')}${learning.length > 3 ? ` · and ${learning.length - 3} more` : ''}`}
       </p>
       {view.off.length > 0 ? (
         <>

@@ -1,7 +1,7 @@
 import type { GroceryBrand } from '@/lib/grocery-brands';
 import { itemKey } from '@/lib/grocery-merge';
 import type { GroceriesData } from '../../(admin)/admin/groceries/data';
-import { addDays, type Bought, type StapleChoice } from '@/lib/grocery-staples';
+import { addDays, daysBetween, type Bought, type StapleChoice } from '@/lib/grocery-staples';
 import type {
   GroceryCategory,
   GroceryItem,
@@ -246,11 +246,31 @@ export function withParked(data: GroceriesData, name: string): GroceriesData {
   };
 }
 
-/** Buy days from the last one and the gaps before it, oldest first. */
-function bought(name: string, last: string, gaps: number[], buys?: number): Bought {
+/**
+ * Buy days from the last one and the gaps before it, oldest first, as `grocery_bought()` sends them:
+ * the days in the 90 up to the last, the count of every buy, and [MEAL-32] the last item's aisle,
+ * store, brand and amount.
+ */
+function bought(
+  name: string,
+  last: string,
+  gaps: number[],
+  buys?: number,
+  had: { cat?: string; store?: string; brand?: string; amount?: string } = {},
+): Bought {
   const days = [last];
   for (const g of [...gaps].reverse()) days.unshift(addDays(days[0]!, -g));
-  return { key: itemKey(name), name, buys: buys ?? days.length, days: days.slice(-8) };
+  return {
+    key: itemKey(name),
+    name,
+    buys: buys ?? days.length,
+    days: days.filter((d) => daysBetween(d, last) < 90),
+    last,
+    categoryId: had.cat ? CAT[had.cat]! : null,
+    storeId: had.store ? STORE[had.store]! : null,
+    brandId: had.brand ? BRAND[had.brand]! : null,
+    amount: had.amount ?? null,
+  };
 }
 
 /**
@@ -259,18 +279,48 @@ function bought(name: string, last: string, gaps: number[], buys?: number): Boug
  * Cheddar, Tortillas and Strawberries still learning; Birthday candles not suggested.
  */
 export const BOUGHT: Bought[] = [
-  bought('Milk', '2026-10-14', [5, 5, 4, 5, 5, 6, 5], 14),
-  bought('Bananas', '2026-10-13', [6, 6, 7, 6, 5]),
-  bought('Eggs', '2026-10-11', [8, 8, 7, 9, 8]),
-  bought('Butter', '2026-10-09', [9, 8, 10, 9]),
-  bought('Cereal', '2026-10-12', [7, 7, 6, 8, 7]),
-  bought('Trash bags', '2026-09-27', [21, 21, 20, 22]),
-  bought('Coffee', '2026-10-17', [14, 13, 15]),
-  bought('Sourdough', '2026-10-15', [4, 4, 3, 4, 4, 5, 4], 12),
-  bought('Cheddar', '2026-10-06', [12]),
-  bought('Tortillas', '2026-10-13', [7, 9]),
-  bought('Strawberries', '2026-10-17', [3, 11, 20, 4, 15]),
-  bought('Birthday candles', '2026-08-30', [40, 50, 60]),
+  bought('Milk', '2026-10-14', [5, 5, 4, 5, 5, 6, 5], 14, {
+    cat: 'dairy',
+    store: 'Costco',
+    brand: 'Kirkland',
+    amount: '×2',
+  }),
+  bought('Bananas', '2026-10-13', [6, 6, 7, 6, 5], undefined, { cat: 'produce', store: 'Aldi' }),
+  bought('Eggs', '2026-10-11', [8, 8, 7, 9, 8], undefined, {
+    cat: 'dairy',
+    store: 'Aldi',
+    amount: '1 dozen',
+  }),
+  bought('Butter', '2026-10-09', [9, 8, 10, 9], undefined, {
+    cat: 'dairy',
+    store: 'Costco',
+    brand: 'Kirkland',
+  }),
+  bought('Cereal', '2026-10-12', [7, 7, 6, 8, 7], undefined, { cat: 'pantry', store: 'Kroger' }),
+  bought('Trash bags', '2026-09-27', [21, 21, 20, 22], undefined, {
+    cat: 'household',
+    store: 'Costco',
+    brand: 'Kirkland Signature',
+  }),
+  bought('Coffee', '2026-10-17', [14, 13, 15], undefined, { cat: 'pantry', store: 'Kroger' }),
+  bought('Sourdough', '2026-10-15', [4, 4, 3, 4, 4, 5, 4], 12, { cat: 'bakery' }),
+  bought('Cheddar', '2026-10-06', [12], undefined, { cat: 'dairy', store: 'Kroger' }),
+  bought('Tortillas', '2026-10-13', [12], undefined, { cat: 'bakery', store: 'Kroger' }),
+  bought('Strawberries', '2026-10-17', [40, 12], undefined, { cat: 'produce' }),
+  bought('Birthday candles', '2026-08-30', [40, 50, 60], undefined, { cat: 'household' }),
+  // [MEAL-32] Bought before only (WP-131): had once or twice, some long ago.
+  bought('Pasta', '2026-10-17', [21, 9], undefined, { cat: 'pantry', amount: '×2' }),
+  bought('Paprika', '2026-09-06', [70], undefined, { cat: 'pantry', store: 'Kroger' }),
+  bought('Paper towels', '2026-09-19', [33], undefined, {
+    cat: 'household',
+    store: 'Costco',
+    brand: 'Kirkland Signature',
+  }),
+  bought('Coconut water', '2026-09-12', [30, 20], undefined, {
+    cat: 'pantry',
+    store: 'Costco',
+    amount: '×2',
+  }),
 ];
 export const STAPLE_CHOICES: StapleChoice[] = [
   { key: itemKey('Birthday candles'), notNowUntil: null, offAt: '2026-09-12T15:00:00Z' },
@@ -385,6 +435,15 @@ export function homeGroceries(state: 'busy' | 'added' | 'empty' = 'busy'): Groce
 }
 
 /** [MEAL-21] Running low?'s Add on Butter (WP-106): Butter · Kirkland on the list as a staple. */
+/** [MEAL-32] Bought before's Add on Paprika, just now: on the list as last time (WP-131). */
+export function withBoughtAdded(data: GroceriesData): { data: GroceriesData; id: string } {
+  const paprika = item('Paprika', 'pantry', [r('added', { byUser: ALEX_USER, createdAt: at(1) })], {
+    storeId: STORE.Kroger!,
+    createdAt: at(1),
+  });
+  return { data: { ...data, items: [...data.items, paprika] }, id: paprika.id };
+}
+
 export function withStapleAdded(data: GroceriesData): { data: GroceriesData; id: string } {
   const butter = item('Butter', 'dairy', [r('staple', { byUser: ALEX_USER, createdAt: at(1) })], {
     storeId: STORE.Costco!,
