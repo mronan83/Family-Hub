@@ -84,26 +84,37 @@ for (const theme of THEMES) {
 
 test('[NFR-13-b] each text style has its own size, tracking and leading', async ({ page }) => {
   await open(page, 'surface=admin');
+  // Sizes in px as numbers: WebKit computes 24.650002px where Chrome says 24.65px, so each is
+  // checked to within 0.005 px. Zero tracking reads `normal` in Chrome and `0px` in WebKit.
   const styles = await page.locator('[data-type]').evaluateAll((els) =>
-    Object.fromEntries(
-      els.map((el) => {
-        const s = getComputedStyle(el);
-        // Zero tracking reads `normal` in Chrome and `0px` in WebKit.
-        const track = s.letterSpacing === 'normal' ? '0px' : s.letterSpacing;
-        return [el.getAttribute('data-type'), [s.fontSize, s.lineHeight, track, s.fontWeight]];
-      }),
-    ),
+    els.map((el) => {
+      const s = getComputedStyle(el);
+      const px = (v: string) => (v === 'normal' ? 0 : parseFloat(v));
+      return {
+        type: el.getAttribute('data-type')!,
+        got: [px(s.fontSize), px(s.lineHeight), px(s.letterSpacing)],
+        weight: s.fontWeight,
+      };
+    }),
   );
-  expect(styles).toEqual({
-    large: ['34px', '37.4px', '-0.68px', '800'],
-    title: ['22px', '26.4px', '-0.264px', '800'],
-    headline: ['17px', '22.1px', '-0.085px', '600'],
-    body: ['17px', '24.65px', '0px', '400'],
-    subhead: ['15px', '20.25px', '0.045px', '400'],
-    footnote: ['14px', '18.9px', '0.14px', '400'],
-    section: ['15px', '19.5px', '0.075px', '600'],
-    eyebrow: ['13px', '16.9px', '0.13px', '600'],
-  });
+  // [size, leading, tracking] in px: 34 × 1.1 = 37.4, 34 × −0.02em = −0.68, and so on.
+  const WANT: Record<string, [number, number, number, string]> = {
+    large: [34, 37.4, -0.68, '800'],
+    title: [22, 26.4, -0.264, '800'],
+    headline: [17, 22.1, -0.085, '600'],
+    body: [17, 24.65, 0, '400'],
+    subhead: [15, 20.25, 0.045, '400'],
+    footnote: [14, 18.9, 0.14, '400'],
+    section: [15, 19.5, 0.075, '600'],
+    eyebrow: [13, 16.9, 0.13, '600'],
+  };
+  expect(styles.map((s) => s.type)).toEqual(Object.keys(WANT));
+  for (const { type, got, weight } of styles) {
+    const [size, leading, track, w] = WANT[type]!;
+    const off = [size, leading, track].map((want, i) => Math.abs(got[i]! - want));
+    expect(Math.max(...off), `${type}: got ${got.join(', ')}`).toBeLessThan(0.005);
+    expect(weight, type).toBe(w);
+  }
 });
 
 /** The scale an element is drawn at, from its transform. */
