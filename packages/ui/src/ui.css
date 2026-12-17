@@ -621,165 +621,8 @@ body {
   color: var(--reward-text);
 }
 
-/* [NFR-17] Home at a glance (WP-57): alerts, each with where to deal with it, then quick actions. */
-.fw-alerts {
-  display: grid;
-  gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fw-alert {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
-  border: var(--border-w) solid var(--line);
-  border-left: 4px solid var(--reward);
-  border-radius: var(--r-sm);
-  background: var(--bg);
-}
-.fw-alert[data-level='note'] {
-  border-left-color: var(--primary);
-}
-.fw-alert__icon {
-  color: var(--reward-text);
-}
-.fw-alert[data-level='note'] .fw-alert__icon {
-  color: var(--primary-text);
-}
-.fw-alert__text {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.admin a.fw-alert__go {
-  white-space: nowrap;
-}
-.fw-alerts__clear {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin: 0;
-  color: var(--primary-text);
-  font-weight: 600;
-}
-@media (max-width: 479px) {
-  .fw-alert {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .admin a.fw-alert__go {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-}
-.fw-quick-wrap {
-  display: grid;
-  gap: var(--s-3);
-}
-.fw-quick-wrap h2 {
-  margin: 0;
-}
-.fw-card h3#heads-up-heading {
-  margin: var(--s-2) 0 0;
-}
-/* Four "add" tiles: a row on a laptop, two by two on a phone. */
-.fw-quick {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (max-width: 599px) {
-  .fw-quick {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-/* [MEAL-27] Groceries, its own card above the quick actions, across the page (WP-129, D-162). */
-.fw-quick.fw-quick--groceries {
-  grid-template-columns: minmax(0, 1fr);
-}
-.fw-quick__tile {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: var(--s-2);
-  box-sizing: border-box;
-  height: 100%;
-  min-height: 96px;
-  padding: var(--s-3) var(--s-4);
-  border: var(--border-w) solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-  color: var(--text);
-  text-decoration: none;
-}
-.admin a.fw-quick__tile {
-  color: var(--text);
-}
-.fw-quick__tile:hover {
-  border-color: var(--primary);
-}
-/* [NFR-17] A tile that opens a sheet is a button that looks like the others (WP-129). */
-button.fw-quick__tile {
-  width: 100%;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.fw-quick__tile:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
-/* The tile's short line: "A school day", "Maya: 1 day to pick". */
-.fw-quick__line2 {
-  margin-top: calc(-1 * var(--s-1));
-  font-size: var(--t-small);
-  font-weight: 600;
-  color: var(--text-soft);
-}
-.fw-quick__card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  align-content: start;
-  gap: var(--s-2) var(--s-3);
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--s-3) var(--s-4);
-  border: var(--border-w) solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-}
-.fw-quick__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-sm);
-  background: var(--primary-tint);
-  color: var(--primary-text);
-}
-.fw-quick__name {
-  font-family: var(--font-display);
-  font-size: var(--t-heading);
-  font-weight: 800;
-}
-.fw-quick__actions {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2);
-}
-.fw-quick__actions form {
-  display: contents;
-}
+/* [NFR-17] Home at a glance (WP-57): its Groceries add (WP-112) and School today's words; the rest
+   of Home is grouped rows and tiles (WP-133, at the end of this file). */
 .fw-quick__status {
   font-weight: 600;
   color: var(--text-soft);
@@ -1597,37 +1440,22 @@ select.fw-input.fw-input--short {
 .fw-day .fw-bar h2 {
   margin: 0;
 }
+.fw-list__row.fw-day__row {
+  align-items: flex-start;
+}
+/* The item keeps room for its name; on a phone the buttons go on their own line below it (Members'
+   Missed or late, a goal's day). */
+.fw-list__row.fw-day__row > .fw-item {
+  flex: 1 1 260px;
+}
+.fw-list__row.fw-day__row > .fw-actions {
+  flex: 0 1 auto;
+}
 .fw-fold__done {
   width: 28px;
   height: 28px;
 }
-.fw-day__row {
-  align-items: flex-start;
-}
-/* The item keeps room for its name; on a phone the buttons go on their own line below it. */
-.fw-day__row > .fw-item {
-  flex: 1 1 260px;
-}
-.fw-day__row > .fw-actions {
-  flex: 0 1 auto;
-}
-.fw-day__select {
-  flex: none;
-  min-height: auto;
-  padding-top: 2px;
-}
-.fw-day__who > summary {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch);
-  color: var(--primary-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-.fw-day__who[open] {
-  display: grid;
-  gap: var(--s-3);
-}
+
 /* [CHR-24] Done on time… (WP-117, the approved mockup): an outlined button that opens a panel framed
    in the primary color; when it was done, who did it, the goals it counts for, and a settled week's
    confirm in the reward tint. The trace under a check-off marked on time is a soft chip. */
@@ -8384,10 +8212,6 @@ details:not([open]) > .fw-fold__head .fw-fold__count {
 }
 
 /* [PTS-09] Penalties in the admin app (WP-120, the approved mockup). ------------------------- */
-.fw-quick__icon--penalty {
-  background: var(--missed-tint);
-  color: var(--missed-text);
-}
 .fw-penalty__who {
   gap: var(--s-2);
 }
@@ -9099,4 +8923,528 @@ dialog.fw-bsheet::backdrop {
   .fw-bsheet__scrim {
     transition-duration: var(--fade-dur) !important;
   }
+}
+
+/* Home and Today on the redesign (WP-133, D-165) ------------------------------------------------ */
+/* Inside a page the page keeps the gutter, so a group spans it. */
+.fw-daycols .fw-group,
+.fw-home .fw-group {
+  margin-inline: 0;
+}
+
+/* Today's bar: ‹ › (and Today) at the start, Select at the end. */
+.fw-daybar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -8px;
+}
+.fw-daybar__sp {
+  flex: 1;
+}
+.fw-daybar__icon,
+.fw-daybar__text,
+.fw-daybar__today {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--primary-text);
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fw-daybar__today {
+  margin-left: 4px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  font: var(--type-subhead);
+  font-weight: 600;
+}
+.fw-dayhead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.fw-dayhead__text {
+  min-width: 0;
+}
+.fw-dayhead h1,
+.fw-dayhead p {
+  margin: 0;
+}
+.fw-ring {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.fw-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+.fw-ring__track {
+  stroke: var(--sep-more);
+}
+.fw-ring__bar {
+  stroke: var(--success);
+  stroke-linecap: round;
+}
+
+/* The day and Waiting for you: one column on a phone (Waiting first), two on a laptop (D-165 (7)). */
+.fw-daycols {
+  display: grid;
+  align-items: start;
+}
+.fw-daycols__main {
+  display: block;
+}
+@media (min-width: 900px) {
+  .fw-daycols {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .fw-daycols__main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .fw-daycols__side {
+    position: sticky;
+    top: var(--s-4);
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+.fw-day__foot,
+.fw-day__none {
+  margin-top: var(--s-4);
+}
+
+/* A part of the day: its heading above, its rows in a group; folded to one line in a group. */
+.fw-group--fold > details > .fw-fold__head {
+  flex-wrap: wrap;
+  gap: 6px var(--s-2);
+  min-height: var(--touch);
+  margin: 0 0 4px;
+  padding: 0 4px;
+  color: var(--text-soft);
+}
+.fw-group--fold > details > .fw-fold__head > h2 {
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+  color: var(--text-soft);
+}
+.fw-group--fold .fw-lunchday__chev {
+  width: 18px;
+  height: 18px;
+}
+.fw-group--fold .fw-fold__count {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--type-section);
+  font-weight: 500;
+}
+.fw-group--fold .fw-fold__done {
+  width: 22px;
+  height: 22px;
+}
+.fw-group--fold .fw-fold__wait {
+  margin-left: auto;
+}
+.fw-group--fold > details:not([open]) > .fw-fold__head .fw-fold__sum {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: var(--group-edge) solid var(--sep);
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  color: var(--text);
+  font: var(--type-subhead);
+}
+.fw-group--fold > details > .fw-fold__body {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+/* A row: the circle, its words, ⋯. */
+.fw-day__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-day__list > .fw-day__row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: var(--row-min);
+  padding: 4px 2px 4px 4px;
+}
+.fw-day__list > .fw-day__row + .fw-day__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 52px;
+  border-top: 0.5px solid var(--sep);
+}
+.fw-day__circle {
+  flex: none;
+}
+.fw-done {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--on-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.fw-done i,
+.fw-day__select i {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--field-edge);
+  border-radius: 50%;
+}
+.fw-done[data-look='done'] i {
+  border-color: var(--success);
+  background: var(--success);
+}
+.fw-done[data-look='skipped'] i {
+  border-style: dashed;
+  color: var(--text-soft);
+}
+.fw-done[data-look='missed'] i {
+  border-color: var(--missed);
+}
+.fw-done[data-look='waiting'] i {
+  border-color: var(--reward);
+}
+.fw-done[data-look='off'] {
+  cursor: default;
+}
+.fw-done[data-look='off'] i {
+  border-style: dotted;
+}
+.fw-done .fw-icon {
+  stroke-width: 3;
+}
+.fw-day__main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 0 8px;
+}
+.fw-day__words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.fw-day__title {
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+  font-weight: 500;
+}
+.fw-day__list > .fw-day__row[data-status='completed'] .fw-day__title,
+.fw-day__list > .fw-day__row[data-status='approved'] .fw-day__title,
+.fw-day__list > .fw-day__row[data-status='skipped'] .fw-day__title {
+  color: var(--text-soft);
+}
+.fw-day__sub {
+  font: var(--type-subhead);
+  letter-spacing: var(--track-subhead);
+  color: var(--text-soft);
+}
+.fw-day__words .fw-history,
+.fw-day__words .fw-ontime__trace {
+  font: var(--type-subhead);
+}
+.fw-day__flag {
+  display: block;
+  color: var(--reward-text);
+}
+.fw-day__chip {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: var(--reward-tint);
+  color: var(--reward-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+  text-decoration: none;
+}
+.fw-day__tail {
+  flex: none;
+}
+.fw-rowmore {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tert);
+  cursor: pointer;
+}
+.fw-day__ontime {
+  margin: var(--s-4) var(--gutter) 0;
+}
+
+/* Waiting for you: an amber edge; Approve and Send back on each row. */
+.fw-group--waiting .fw-group__box {
+  box-shadow:
+    0 0 0 1.5px var(--reward),
+    var(--shadow-group);
+}
+.fw-group__box > .fw-subhead {
+  margin: var(--s-3) 14px 0;
+}
+.fw-group__box > :is(.fw-lunchq, form) {
+  margin: 0;
+}
+.fw-group__box > .fw-lunchq {
+  padding: var(--s-3);
+}
+/* Lunch changes stack as on a phone wherever their room is narrow: the laptop's second column. */
+.fw-daycols__side {
+  container-type: inline-size;
+}
+@container (max-width: 640px) {
+  .fw-lunchq__day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fw-lunchq__date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .fw-lunchq__buttons > *,
+  .fw-lunchq__head > .fw-btn {
+    flex: 1;
+  }
+}
+.fw-day__list > .fw-day__row--waiting {
+  gap: 12px;
+  padding: 10px 14px;
+}
+.fw-day__list > .fw-day__row--waiting + .fw-day__row--waiting::before {
+  left: 58px;
+}
+.fw-day__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 6px;
+  border-radius: 9px;
+  background: var(--reward-tint);
+  color: var(--reward-text);
+}
+.fw-day__list > .fw-day__row--waiting .fw-day__main {
+  padding: 4px 0 0;
+}
+.fw-day__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: var(--s-2);
+}
+
+/* Select (D-165 (5)): tick boxes on done items only, no circle or ⋯; the bar at the foot. */
+.fw-day__select {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--on-primary);
+  cursor: pointer;
+}
+.fw-day__select input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.fw-day__select i {
+  border-radius: 8px;
+}
+.fw-day__select .fw-icon {
+  visibility: hidden;
+  stroke-width: 3;
+}
+.fw-day__select:has(input:checked) i {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.fw-day__select:has(input:checked) .fw-icon {
+  visibility: visible;
+}
+.fw-day__select:has(input:focus-visible) i {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-selecting] .fw-day__select {
+  display: grid;
+}
+[data-selecting] .fw-day__circle,
+[data-selecting] .fw-day__list > .fw-day__row .fw-rowmore {
+  visibility: hidden;
+}
+[data-selecting] .fw-day__list > .fw-day__row:has(.fw-day__select) .fw-day__circle {
+  display: none;
+}
+.fw-selectbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-6) calc(-1 * var(--gutter)) 0;
+  padding: 10px var(--gutter) calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--mat-bar);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  border-top: 0.5px solid var(--sep);
+}
+.fw-selectbar p {
+  flex: 1;
+  margin: 0;
+  font: var(--type-footnote);
+  letter-spacing: var(--track-footnote);
+  color: var(--text-soft);
+}
+.fw-selectbar b {
+  display: block;
+  color: var(--text);
+  font: var(--type-headline);
+}
+
+/* Who did it? (D-165 (2)): one row per person, the app's own tick box at the end. */
+.fw-who {
+  cursor: pointer;
+}
+/* A sheet keeps its own gutter, wherever its opener sits. */
+.fw-daycols .fw-bsheet__body .fw-group,
+.fw-home .fw-bsheet__body .fw-group,
+.fw-my__groups .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+
+/* Home (D-165 (9)): the title, what waits on the left and Groceries and the tiles on the right on a
+   laptop; one column on a phone. */
+.fw-homehead p,
+.fw-homehead h1 {
+  margin: 0;
+}
+.fw-homecols {
+  display: grid;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .fw-homecols {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+}
+/* A row's place, at its end: "Review", "Open the list". */
+.fw-cell__go {
+  color: var(--primary-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fw-groc-quick__add {
+  padding: 8px 14px 10px;
+}
+.fw-groc-quick__add .fw-quick__add {
+  display: grid;
+  gap: var(--s-2);
+}
+.fw-groc-quick__add .fw-quick__line:empty {
+  display: none;
+}
+/* The tiles: three across, each a pressable surface with the group's shadow. */
+.fw-qtiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-qtiles > li {
+  display: grid;
+}
+.fw-qtile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px;
+  border: var(--group-edge) solid var(--sep);
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.admin .fw-qtile {
+  text-align: start;
+}
+.admin a.fw-qtile,
+.admin a.fw-qtile:visited {
+  color: var(--text);
+}
+.fw-qtile__name {
+  font: var(--type-headline);
+  letter-spacing: var(--track-headline);
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.fw-qtile__line {
+  margin-top: -4px;
+  font: var(--type-footnote);
+  letter-spacing: var(--track-footnote);
+  color: var(--text-soft);
+}
+/* What a sheet holds that isn't a group (a form, School today's body). */
+.fw-sheet-pad {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-1) var(--gutter) 0;
+}
+.fw-home .fw-bsheet__body .fw-group:first-child {
+  margin-top: var(--s-2);
 }

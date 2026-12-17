@@ -57,6 +57,12 @@ for (const theme of ['day', 'evening'] as const) {
     const late = row(page, 'Reading, 20 minutes');
     await expect(late).toContainText('Leo: done late · ticked 8:10 pm, after 3:30 pm');
     await expect(late.locator('details.fw-ontime')).not.toHaveAttribute('open', '');
+    // [NFR-13-g] Under the late row's ⋯ (WP-133, D-165 (3)): the missed row's sheet closes first.
+    await page
+      .getByRole('dialog', { name: 'Homework folder home' })
+      .getByRole('button', { name: 'Close' })
+      .click();
+    await late.getByRole('button', { name: /^More for Reading, 20 minutes/ }).click();
     await late.locator('details.fw-ontime > summary').click();
     await expect(late.getByRole('radio', { name: /On time/ })).toBeVisible();
     // Done on time is not on a chore done on time.

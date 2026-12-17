@@ -392,6 +392,8 @@ export default async function DevAdminPage({
     lunches?: string;
     changed?: string;
     ontime?: string;
+    /** [NFR-13] WP-133: who (Feed the dog's Who did it?), more (Piano practice's ⋯), select. */
+    sheet?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -512,6 +514,17 @@ export default async function DevAdminPage({
           request={request}
           // [D-145] ?changed=1: back from marking Leo's bed done, Morning open with its count.
           changed={params.changed ? items[1]!.id : null}
+          dev={{
+            who:
+              params.sheet === 'who'
+                ? items.find((i) => i.title === 'Feed the dog')?.id
+                : undefined,
+            more:
+              params.sheet === 'more'
+                ? items.find((i) => i.title === 'Piano practice')?.id
+                : undefined,
+            selecting: params.sheet === 'select',
+          }}
         />
       )}
     </div>

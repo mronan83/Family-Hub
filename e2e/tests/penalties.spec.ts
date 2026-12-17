@@ -79,7 +79,8 @@ test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, 
         await form.getByRole('radio', { name: 'Leo' }).check();
         await form.getByRole('radio', { name: new RegExp(`^${reason}`) }).check();
         await expect(form.getByLabel(/^Penalty, in/)).toHaveValue(amount);
-        await form.getByRole('button', { name: 'Give the penalty' }).click();
+        // [NFR-13-l] Give is on the sheet's top bar (WP-133, D-165 (10)).
+        await sheet.getByRole('button', { name: 'Give', exact: true }).click();
         await expect(
           page.getByText('Penalty given. It shows on the board with its reason.'),
         ).toBeVisible();

@@ -311,7 +311,7 @@ const SHOTS = [
     name: 'admin-home-meal-phone',
     device: 'phone',
     url: '/dev/home?open=meal',
-    element: 'dialog[open] .fw-sheet__box',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-home-phone',
@@ -335,6 +335,18 @@ const SHOTS = [
   { name: 'admin-today-laptop', device: 'laptop', url: '/dev/admin', full: true, quality: 52 },
   { name: 'admin-not-done-phone', device: 'phone', url: '/dev/admin?notice=1', maxHeight: 1300 },
   { name: 'admin-my-tasks-phone', device: 'phone', url: '/dev/admin?view=my', full: true },
+  // [NFR-13] WP-133 (D-165): a shared item's Who did it?, and Select for Not actually done.
+  {
+    name: 'admin-today-who-phone',
+    device: 'phone',
+    url: '/dev/admin?sheet=who',
+    element: 'dialog[open] .fw-bsheet__panel',
+  },
+  {
+    name: 'admin-today-select-laptop',
+    device: 'laptop',
+    url: '/dev/admin?sheet=select&changed=1',
+  },
   // [NFR-18] My devices open, as after a device's action; When to remind me folded (WP-94).
   {
     name: 'admin-reminders-phone',
@@ -357,7 +369,7 @@ const SHOTS = [
     device: 'phone',
     // [NFR-17] Its sheet on Home (WP-129).
     url: '/dev/home?penalties=1&open=penalty',
-    element: 'dialog[open] .fw-sheet__box',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-member-penalties-laptop',
@@ -597,13 +609,14 @@ const SHOTS = [
     name: 'admin-on-time-phone',
     device: 'phone',
     url: '/dev/admin?ontime=open',
-    element: '#item-e2000000-0000-4000-8000-000000000001',
+    // [NFR-13] Under the row's ⋯, in its sheet (WP-133, D-165 (3)).
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-on-time-confirm-laptop',
     device: 'laptop',
     url: '/dev/admin?ontime=confirm',
-    element: '#item-e2000000-0000-4000-8000-000000000001',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-missed-or-late-phone',
@@ -735,13 +748,13 @@ const SHOTS = [
     name: 'admin-home-groceries-phone',
     device: 'phone',
     url: '/dev/home?typed=olive%20oil',
-    element: 'li[aria-labelledby="groceries-quick-heading"]',
+    element: 'section[aria-labelledby="groceries-quick-heading"]',
   },
   {
     name: 'admin-home-groceries-added-phone',
     device: 'phone',
     url: '/dev/home?groceries=added',
-    element: 'li[aria-labelledby="groceries-quick-heading"]',
+    element: 'section[aria-labelledby="groceries-quick-heading"]',
   },
   {
     name: 'admin-groceries-preferred-phone',

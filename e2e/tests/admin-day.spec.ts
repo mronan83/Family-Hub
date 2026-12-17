@@ -146,10 +146,12 @@ test('[CHR-08][PTS-01][CHR-12-e] four of five check-offs unchecked in one action
   await admin.goto('/admin/today');
   const day = admin.getByRole('region', { name: 'Today' });
   // [NFR-18][CHR-12-e] A part with everything done is folded (WP-97): open them all to tick. Every
-  // fold of the day: a part is a card fold, whose `fw-fold` class is on its section, not its details.
-  const parts = await day.locator('details').all();
+  // part of the day is a grouped fold (WP-133), whose `fw-group--fold` class is on its section.
+  const parts = await day.locator('.fw-group--fold > details').all();
   expect(parts.length, "Today's parts").toBeGreaterThan(0);
   for (const part of parts) await unfold(part);
+  // [NFR-13-i] Not actually done is Select (WP-133, D-165 (5)): tick boxes on done items only.
+  await admin.getByRole('button', { name: 'Select', exact: true }).click();
   for (const name of [
     'Select Make bed (Maya)',
     'Select Make bed (Leo)',
@@ -158,7 +160,7 @@ test('[CHR-08][PTS-01][CHR-12-e] four of five check-offs unchecked in one action
   ]) {
     await day.getByRole('checkbox', { name, exact: true }).check();
   }
-  await day.getByRole('button', { name: 'Not actually done', exact: true }).click();
+  await admin.getByRole('button', { name: 'Not actually done', exact: true }).click();
   await expect(admin.getByRole('status')).toContainText(
     'Unchecked 4 items. Their points are taken back.',
   );
@@ -223,9 +225,8 @@ test('[CHR-12-d][D-145] the last open item of a part marked done: open with its 
       await expect(admin.getByRole('status')).toHaveText('Marked Make bed (Leo) done.');
       expect(status(bed)).toBe('approved');
       await expect(part).toHaveAttribute('open', '');
-      await expect(part.locator(':scope > summary .fw-fold__count')).toHaveText(
-        /^(\d+) of \1 done$/,
-      );
+      // [NFR-13] A part's count on its heading (WP-133): "3 of 3".
+      await expect(part.locator(':scope > summary .fw-fold__count')).toHaveText(/^(\d+) of \1$/);
       await expect(
         admin.getByRole('button', { name: 'Uncheck Make bed (Leo)', exact: true }),
       ).toBeVisible();
@@ -274,7 +275,12 @@ test('[CHR-06] late credit for yesterday, then unchecked again; a day ahead skip
   await expect(admin.getByRole('heading', { name: 'Tomorrow', level: 1 })).toBeVisible();
   // A routine can't be done ahead of its day, only skipped.
   await expect(admin.getByRole('button', { name: 'Mark Set the table done' })).toHaveCount(0);
-  await admin.getByRole('button', { name: 'Skip Set the table', exact: true }).click();
+  // [NFR-13-g] Skip is under the row's ⋯ (WP-133, D-165 (3)).
+  await admin.getByRole('button', { name: 'More for Set the table', exact: true }).click();
+  await admin
+    .getByRole('dialog', { name: 'Set the table' })
+    .getByRole('button', { name: 'Skip Set the table', exact: true })
+    .click();
   await expect(admin.getByRole('status')).toContainText('Skipped Set the table.');
   expect(status(tomorrow)).toBe('skipped');
   await admin.getByRole('button', { name: 'Put Set the table back', exact: true }).click();

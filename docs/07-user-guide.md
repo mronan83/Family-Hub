@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.60: Home and Today on the redesign (WP-133, D-165): on **Today** a row's circle marks it done (a shared item asks **Who did it?**), unchecks it or puts it back; **⋯** holds **Skip**, **Uncheck**, **Put back** and **Done on time…**; **Approve** and **Send back** only in **Waiting for you**; **Select** for **Not actually done**; ‹ › and **Today** above the day's name, with its count and a ring; **My tasks** has the same rows. **Home**'s alerts and **Groceries** as grouped rows, the tiles three to a row, its sheets with **Close** or **Cancel** and **Give** on top (A2, A6, B1.1 to B1.3).
 > v0.59: Bought before, and staples by rhythm (WP-131, D-163): **Bought before** under **Got recently**, with **Add**, a search and **Show all**; the add field on **Groceries** and Home recalls things bought before; **Running low?** and **Staples** learn by rhythm, 3 buys in 90 days with up to 2 skips; **Got recently**'s **Add again** after the day something was got (A17).
 > v0.58: Home's quick actions as tiles (WP-129, D-162): **Groceries** above **Quick actions**; **Give a penalty**, **Add a meal** and **School today** open a sheet; **School lunches** and **School menu** are tiles; **Set up school** with no school year; **Refresh school menu** is gone from Home (A2).
 > v0.57: Not this week and For later (WP-127, D-160): an item's **⋯** and **Select** have **Not this week**; **For later** on **Groceries** with **Add back** and **Clear** (A17).
@@ -209,21 +210,21 @@ The board shows the family's day at once. From then on it keeps itself signed in
 
 **What this is.** The admin app's **Today** and **My tasks** pages. **When.** Whenever you want to see how the day is going, settle what's waiting for you, or put something right. **How.** Open **Today** from the menu.
 
-![The admin Today page on a laptop: "Waiting for you" lists Homework and Practice piano with Approve and Send back; below, Overdue open, Morning folded to "3 of 3 done" with a tick, After school, Evening and Anytime open with Mark done, Skip, Uncheck and Put back, and the Not actually done button at the end.](guide/img/admin-today-laptop.jpg "Today in the admin app, on a laptop")
+![The admin Today page on a laptop: the title "Today" with the date, "5 of 11 done" and a ring, ‹ › above it and Select at the right. On the left the day: Overdue open, Morning folded to "3 of 3 done" with a tick, then After school, Evening and Anytime, each row a circle, its name, who it's for and how it stands, and ⋯. On the right, Waiting for you lists Homework and Practice piano with Approve and Send back.](guide/img/admin-today-laptop.jpg "Today in the admin app, on a laptop")
 
 #### Home: what needs you, and quick actions
 
 **Home** is the first page you see. It shows what needs you, then the things you do most, a tap away.
 
-![Home on a laptop: Needs you lists 2 check-offs wait for you (Review), 1 reward request waits for you (Decide), and School can't sync (Calendars); Heads-up says Den hasn't been seen for 3 days (Boards) and No school menu for next week yet (School menus). Then Groceries across the page (8 on the list, 3 running low, the add field, Open the list, This week's meals). Below, Quick actions as tiles, four to a row: Add a chore, Add a task, Add a meal, School today (A school day), School lunches (Maya: 1 day to pick), School menu, Add a reward and Add a goal.](guide/img/admin-home-laptop.jpg "Home, on a laptop")
+![Home on a laptop: on the left, Needs you lists 2 check-offs wait for you (Review), 1 reward request waits for you (Decide), and School can't sync (Calendars); Heads-up says Den hasn't been seen for 3 days (Boards) and No school menu for next week yet (School menus). On the right, Groceries (8 on the list, Open the list; 3 running low, Review; the add field; This week's meals), then Quick actions as tiles, three to a row: Add a chore, Add a task, Add a meal, School today (A school day), School lunches (Maya: 1 day to pick), School menu, Add a reward and Add a goal.](guide/img/admin-home-laptop.jpg "Home, on a laptop")
 
-- **Needs you** lists what needs you now, each with a button to where you deal with it: check-offs and reward requests waiting for you, a calendar that can't sync, a school menu that can't be read, and a background job that needs a look.
+- **Needs you** lists what needs you now, each a row you tap to go where you deal with it, its place at the end ("Review"): check-offs and reward requests waiting for you, a calendar that can't sync, a school menu that can't be read, and a background job that needs a look.
 - **Heads-up** lists what to know soon: no school menu for next week yet, no school year set up (or this one ending within two weeks), weather that hasn't updated, an invite about to run out, and a board that hasn't been seen for a day (switched off, or off the Wi-Fi; a board asleep overnight doesn't count).
 - An alert stays while its cause lasts and goes once you've dealt with it. There's nothing to dismiss. With nothing to look at, Home says "Nothing needs you right now."
 
-**Groceries**, under what needs you, says how many things are on the list, and adds one without leaving Home: see [Add from Home](#add-from-home).
+**Groceries**, under what needs you (beside it on a laptop), says how many things are on the list (tap it to open the list) and how many staples are running low (tap for **Review**), and adds one without leaving Home: see [Add from Home](#add-from-home).
 
-**Quick actions** are tiles, two to a row on a phone and four on a laptop. Tap one, or move to it with Tab and press Enter:
+**Quick actions** are tiles, three to a row. Tap one, or move to it with Tab and press Enter:
 
 - **Add a chore**, **Add a task**, **Add a reward** and **Add a goal** open the page that adds one.
 - **Give a penalty** (while penalties are on) opens the penalty form over Home: see [Give a penalty](#penalties).
@@ -233,28 +234,30 @@ The board shows the family's day at once. From then on it keeps itself signed in
 - **School menu** opens **School menus**, where each feed has **Fetch now**.
 - With no school year set up, **Set up school** stands in for the three school tiles and opens **School**.
 
-A tile that opens something over Home (**Give a penalty**, **Add a meal**, **School today**) comes up from the bottom on a phone and in the middle on a laptop. Close it with **×**, by tapping outside it, or with Escape. While it is open, Tab stays inside it.
+A tile that opens something over Home (**Give a penalty**, **Add a meal**, **School today**) comes up from the bottom on a phone and in the middle on a laptop. Close it with **Close** (or **Cancel**) at its top left, by dragging it down on a phone, by tapping outside it, or with Escape. While it is open, Tab stays inside it.
 
 ![Add a meal on a phone: Plan this week (Put a meal on a day of the week) and New meal (Add one to the meal library), each with its icon.](guide/img/admin-home-meal-phone.jpg "Add a meal, on Home")
 
-![Home on a phone in Evening, on a quiet day: Nothing needs you right now; Groceries with 8 on the list; then the tiles two by two, School today saying No school: Snow day.](guide/img/admin-home-phone.jpg "Home on a phone, on a snow day")
+![Home on a phone in Evening, on a quiet day: Nothing needs you right now; Groceries with 8 on the list; then the tiles three to a row, School today saying No school: Snow day.](guide/img/admin-home-phone.jpg "Home on a phone, on a snow day")
 
 #### Check the day on Today
 
 **Today** shows the whole family's day, grouped like the board: **Overdue**, **Morning**, **After school**, **Evening** and **Anytime**. Each item says who it is for and how it stands, with an icon and a word: **Open**, **Done**, **Approved**, **Needs review**, **Sent back**, **Skipped**, **Missed**, **Overdue** or **Covered**. For an item everyone does their own, each person's line starts with their name ("Maya: done").
 
-Move between days with **Day before** and **Day after**; **Today** brings you back.
+The title says the day (**Today**, **Yesterday**, **Tomorrow** or the date), with its date and how many of its items are done ("5 of 11 done"), and a ring that fills as the day gets done. Move between days with **‹** (the day before) and **›** (the day after) above it; **Today** brings you back from any other day.
 
-**Parts fold when they're done.** Each part shows how many of its items are done ("1 of 4 done"). Once everything in a part is done or skipped, it gets a tick and, the next time you open Today, it is folded to one line: "6 of 6 done · Make bed, Brush teeth, Feed the dog and 3 more". So by evening the page is the few things still open. Tap a folded part to open it, for **Uncheck** or **Not actually done**. When you mark the last item of a part done yourself, the part stays open with its count, so the page doesn't move under your finger and **Uncheck** is still there. **Overdue** and **Waiting for you** never fold while they hold anything. Something waiting for a parent, sent back or missed keeps its part open.
+On a phone, **Waiting for you** comes first, then the day. On a laptop, the day is on the left and **Waiting for you** on the right, so it stays in view.
+
+**Parts fold when they're done.** Each part shows how many of its items are done ("1 of 4"). Once everything in a part is done or skipped, it gets a tick and, the next time you open Today, it is folded to one line: "6 of 6 done · Make bed, Brush teeth, Feed the dog and 3 more". So by evening the page is the few things still open. Tap a folded part to open it, for **Uncheck** or **Not actually done**. When you mark the last item of a part done yourself, the part stays open with its count, so the page doesn't move under your finger and **Uncheck** is still there. **Overdue** and **Waiting for you** never fold while they hold anything. Something waiting for a parent, sent back or missed keeps its part open.
 
 #### Approve or send back a check-off
 
-If check-offs wait for a parent (see [Approval: on or off](#approval-on-or-off)), they appear at the top under **Waiting for you**, from any day.
+If check-offs wait for a parent (see [Approval: on or off](#approval-on-or-off)), they appear under **Waiting for you**, from any day. **Approve** and **Send back** are only here: in its part of the day, an item waiting for you has an amber circle and **Waits for you**, which take you up to it.
 
 - **Approve** counts it. The points are earned and it counts toward goals and streaks.
 - **Send back** shows it as open again on the board ("Try again"), so your child can do it and check it off again.
 
-A check-off marked "after its day: check it was really done" was made after the item's day had ended (for example, a board that was offline at midnight). It always waits for you, whatever the approval setting.
+A check-off marked "After its day: check it was really done" was made after the item's day had ended (for example, a board that was offline at midnight). It always waits for you, whatever the approval setting.
 
 #### Lunch changes from the board
 <!-- covers: US-707 -->
@@ -280,25 +283,29 @@ Approval applies only to members who earn rewards. A check-off by someone who do
 
 #### Mark done, skip, uncheck
 
-Each item on **Today** has the buttons that make sense for it:
+Each item on **Today** starts with a circle. Tap it, as in Reminders:
 
-| Button | What it does | Shown for |
+| The circle | Tap it to | Shown for |
 |---|---|---|
-| **Mark done** | Checks it off as a parent. It counts at once, as approved, and earns its points. | Open, sent back or missed items. A chore only once its day has come; a task any time. |
-| **Mark done…** | Asks **Who did** it, then **Mark done**. Tick one or several people. | A shared item with several people. |
-| **Skip** | Leaves it out for that day. "It won't count for or against anyone." | Open, sent back or missed items, on any day. |
-| **Put back** | Undoes a skip. | Skipped items. |
-| **Uncheck** | Makes it not done. Its points are taken back. | Done or approved items. |
-| **Approve** / **Send back** | Decides a check-off that waits for a parent. | Items waiting for review. |
+| Empty | **Mark done**: checks it off as a parent. It counts at once, as approved, and earns its points. | Open, sent back or missed items (missed in Plum). A chore only once its day has come; a task any time. |
+| Empty, on a shared item | Asks **Who did it?** Tick one or several people (the item's own people come first), then **Done**. | A shared item with several people, or for anyone. |
+| Green, with a tick | **Uncheck**: makes it not done. Its points are taken back. | Done or approved items. |
+| Dashed, with a moon | **Put back**: undoes a skip. | Skipped items. |
+| Amber | Takes you to **Waiting for you**, to **Approve** or **Send back** it. | Items waiting for review. |
+| Dotted | Nothing yet: a chore can't be done before its day. | A chore on a day still to come. |
 
-**Late credit.** Go back with **Day before** to a past day and use **Mark done** on a routine that was missed. It counts as done by a parent and earns its points; streaks and goals are worked out again. Only a parent can catch up a past day: the board shows today only.
+**⋯** at the end of a row holds the rest: **Skip** ("It won't count for or against anyone."), **Uncheck** or **Put back**, and **Done on time…** where it applies.
 
-**Skipping ahead.** Go forward with **Day after** to skip a day in advance, for example for a sick day or a trip.
+![Who did it? on a phone, for Feed the dog at 5:00 pm: Maya and Alex first ("It's for them"), then Leo and Sam, each with a tick box; Cancel and Done at the top.](guide/img/admin-today-who-phone.jpg "Who did it?, for a shared item")
+
+**Late credit.** Go back with **‹** to a past day and tap the circle of a routine that was missed. It counts as done by a parent and earns its points; streaks and goals are worked out again. Only a parent can catch up a past day: the board shows today only.
+
+**Skipping ahead.** Go forward with **›** to skip a day in advance, for example for a sick day or a trip: choose **⋯**, then **Skip**.
 
 #### Mark a chore done on time
 <!-- covers: US-326 -->
 
-**What this is.** A way to count a chore as done by its time when it was done but nobody ticked it, or it was ticked late. **When.** Your child brought the homework folder home, but grandma met the bus and the board never got the tick; or they ticked their reading at 8:10 pm when it was done by 3:30 pm. A goal done by a time would count that day as missed. **How.** On the chore, choose **Done on time…**.
+**What this is.** A way to count a chore as done by its time when it was done but nobody ticked it, or it was ticked late. **When.** Your child brought the homework folder home, but grandma met the bus and the board never got the tick; or they ticked their reading at 8:10 pm when it was done by 3:30 pm. A goal done by a time would count that day as missed. **How.** On the chore, choose **⋯**, then **Done on time…**.
 
 - **Where.** On **Today**, on any past day (and today, once a chore is past its time), on a chore that is **Missed**, still open, or ticked late ("Leo: done late · ticked 8:10 pm, after 3:30 pm"). On your child's page in **Members**, under **Missed or late** (the last 14 days). On **Goals**, tap a missed day under a goal's week to see what it missed that day.
 - **When it was done.** **On time** (the default) counts it as done by its time, for every goal, a goal "by 6:00 pm" included. Or choose **Earlier** and give the time it was done, on that day, up to its due time. A shared chore with several people asks **Who did** it.
@@ -320,8 +327,11 @@ Only a parent can do this, in the admin app. Your own **Mark done** on a past da
 
 When your child checked off things they didn't really do, uncheck them together:
 
-1. On **Today**, tick the box beside each item that wasn't really done.
-2. Choose **Not actually done**.
+1. On **Today**, choose **Select** at the top right. A box shows beside each done item.
+2. Tick the box beside each item that wasn't really done.
+3. Choose **Not actually done** in the bar at the bottom. (**Done** leaves Select without changing anything.)
+
+![Today on a laptop in Select: Done at the top right, a box beside each done item instead of its circle (Make bed and Brush teeth in Morning), and the bar at the bottom with Not actually done.](guide/img/admin-today-select-laptop.jpg "Select, for Not actually done")
 
 They go back to open (or to missed, if their day is over), and their points are taken back once each. The banner says "Unchecked 2 items. Their points are taken back." with an **Undo** button: if you unticked the wrong ones, **Undo** puts back each item that hasn't changed since, done by whoever had done it, with its points.
 
@@ -335,11 +345,11 @@ They go back to open (or to missed, if their day is over), and their points are 
 - **Today**: everything due today.
 - **Coming up**: the next seven days, folded to how many and the next one ("5 in the next 7 days · next: Leo's dentist, Tuesday 3:30 pm"). Tap it to see them all. After you change a bell or mark one done in it, it stays open.
 
-**Mark done** credits only you. **Uncheck** takes it back. The **Bell on** / **Bell off** button beside each open item says whether it reminds you (see [A3](#a3-reminders-on-your-phone)).
+An item's circle marks it done, crediting only you, and a green one unchecks it. The **Bell on** / **Bell off** button beside each open item says whether it reminds you (see [A3](#a3-reminders-on-your-phone)).
 
 **Quick add:** type under **Add a task for today** and choose **Add**. It becomes a task for you, due today, with no points, visible to the family. It shows on the board straight away.
 
-![My tasks on a phone: quick add at the top, then Overdue and Today, each item with Bell on or Bell off and Mark done, and Coming up folded to how many and the next one.](guide/img/admin-my-tasks-phone.jpg "My tasks, on a phone")
+![My tasks on a phone: quick add at the top, then Overdue and Today, each item with its circle and Bell on or Bell off, and Coming up folded to how many and the next one.](guide/img/admin-my-tasks-phone.jpg "My tasks, on a phone")
 
 ### A3 Reminders on your phone
 <!-- covers: US-317 US-318 US-319 US-322 -->
@@ -694,11 +704,11 @@ Turn them on: in **Settings**, choose **Penalties**, then the switch beside **Pe
 
 **Penalty reasons.** What you pick from: each has a name, an amount, and **Points** or **Money**. Under **Add a reason**, type the name, the amount (points, or dollars such as 1.50) and choose **Add**. **Remove** takes a reason off the list; penalties already given with it keep it.
 
-**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's page has it under **Penalties** too). After **Give the penalty**, Home says "Penalty given. It shows on the board with its reason."
+**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's page has it under **Penalties** too). After **Give** (at the top of Home's sheet; **Give the penalty** on a child's page), Home says "Penalty given. It shows on the board with its reason."
 
 1. Choose **Who** (only those who earn rewards).
 2. Choose the **Reason**. Its amount fills in; change it for this one if you need to.
-3. Check the line saying what the board will show, then choose **Give the penalty**.
+3. Check the line saying what the board will show, then choose **Give** at the top (on a child's page, **Give the penalty**).
 
 ![Give a penalty on Home, on a phone: Who with Maya and Leo; Reason with the four reasons and their amounts; Penalty, in points, 10; and the line "On the board, they see: Rude to a sibling −10. Points are taken at once, so their points can go below 0."](guide/img/admin-penalty-give-phone.jpg "Give a penalty, on Home")
 
@@ -1466,10 +1476,10 @@ The admin app is for parents, on a phone or a laptop. On a laptop its menu is do
 | Part | What it shows or does |
 |---|---|
 | The household | Its name and today's date. |
-| **Needs you** | Check-offs and reward requests waiting for you, calendars that can't sync, school menus that can't be read and background jobs that need a look, each with a button to where you deal with it (**Review**, **Decide**, **Calendars**, **School menus**, **Health**). "Nothing needs you right now." when there's none. |
+| **Needs you** | Check-offs and reward requests waiting for you, calendars that can't sync, school menus that can't be read and background jobs that need a look, each a row that opens where you deal with it, named at its end (**Review**, **Decide**, **Calendars**, **School menus**, **Health**). "Nothing needs you right now." when there's none. On a laptop, **Needs you** and **Heads-up** are on the left. |
 | **Heads-up** | No school menu for next week, no school year (or one ending within two weeks), weather that hasn't updated, an invite about to run out. Shown only when there is one. |
-| **Groceries** | Across the page, above **Quick actions**: "8 on the list" or "Nothing on the list"; "3 running low · Review"; the add field and **Add**; one line saying where it goes, or that it is on the list already and what adding makes; after **Add**, "Added … to …" with **Change**; **Open the list**, **This week's meals**. |
-| **Quick actions** | Tiles: **Add a chore**, **Add a task**, **Give a penalty** (while penalties are on; opens the form), **Add a meal** (opens **Plan this week** and **New meal**), **School today** ("A school day", "No school: Snow day", "No school: the weekend" or "No school year today"; opens **No school today**, or **Undo** on today's snow day, and **Add a day off**, a fold with **Name**, **Kind**, **From**, **To (optional)** and **Add day off**), **School lunches** (who still has days to pick, or "All set"; opens the lunch week on the child chosen last), **School menu** (opens **School menus**), **Add a reward**, **Add a goal**. With no school year, **Set up school** instead of the three school tiles. A tile's form or choice closes with **×**, a tap outside it or Escape. |
+| **Groceries** | Above **Quick actions** (on the right on a laptop), as rows: "8 on the list" (**Open the list**) or "Nothing on the list"; "3 running low" (**Review**); the add field and **Add**; one line saying where it goes, or that it is on the list already and what adding makes; after **Add**, "Added … to …" with **Change**; **This week's meals**. |
+| **Quick actions** | Tiles, three to a row: **Add a chore**, **Add a task**, **Give a penalty** (while penalties are on; opens the form), **Add a meal** (opens **Plan this week** and **New meal**), **School today** ("A school day", "No school: Snow day", "No school: the weekend" or "No school year today"; opens **No school today**, or **Undo** on today's snow day, and **Add a day off**, a fold with **Name**, **Kind**, **From**, **To (optional)** and **Add day off**), **School lunches** (who still has days to pick, or "All set"; opens the lunch week on the child chosen last), **School menu** (opens **School menus**), **Add a reward**, **Add a goal**. With no school year, **Set up school** instead of the three school tiles. A tile's form or choice closes with **Close** or **Cancel**, a drag down on a phone, a tap outside it or Escape; **Give a penalty** has **Give** at the top. |
 
 Messages: "Added Ground beef 2 lb to Meat & Seafood.", "No school today. Today's chores follow a day off school.", "Today is a school day again.", "Day off saved.", "Penalty given. It shows on the board with its reason."
 
@@ -1479,9 +1489,9 @@ Messages: "Added Ground beef 2 lb to Meat & Seafood.", "No school today. Today's
 | Part | What it shows or does |
 |---|---|
 | **Waiting for you** | **Lunch changes** from the board, a group a child (each day: what it usually is, the change, the picks; **Approve**, **Keep Bring** / **Keep Buy** / **Keep as it was**; **Approve both** or **Approve all**), until the morning cut-off. Then **Check-offs** that need a parent, from any day: **Approve** or **Send back**. Shown only when something waits. |
-| The day | The day's name above, then its date in full, **Day before**, **Today**, **Day after**. Items by **Overdue**, **Morning**, **After school**, **Evening**, **Anytime**, each with who it is for, its status, and its buttons. Each part shows "N of M done"; one with everything done or skipped has a tick, and is folded to its count and first names the next time Today opens. **Overdue** stays open, with how many are open. |
-| Buttons per item | **Mark done** (or **Mark done…** with **Who did** it), **Done on time…** (a missed, late or overdue chore: **On time** or **Earlier**, then **Mark done on time**), **Skip**, **Put back**, **Uncheck**, **Approve**, **Send back**. See [Mark done, skip, uncheck](#mark-done-skip-uncheck) and [Mark a chore done on time](#mark-a-chore-done-on-time). |
-| **Not actually done** | Unchecks every ticked done item together, then offers **Undo** in the banner. |
+| The day | **‹** and **›** (the day before and after), **Today** on any other day, and **Select**; then the day's name, its date in full with "N of M done", and a ring. Items by **Overdue**, **Morning**, **After school**, **Evening**, **Anytime**, each a circle, who it is for, its status, and **⋯**. Each part shows "N of M"; one with everything done or skipped has a tick, and is folded to its count and first names the next time Today opens. **Overdue** stays open, with how many are open. |
+| Per item | The circle: **Mark done** (a shared item asks **Who did it?**), **Uncheck** or **Put back**; **⋯**: **Skip**, **Uncheck** or **Put back**, and **Done on time…** (a missed, late or overdue chore: **On time** or **Earlier**, then **Mark done on time**). **Approve** and **Send back** are in **Waiting for you**. See [Mark done, skip, uncheck](#mark-done-skip-uncheck) and [Mark a chore done on time](#mark-a-chore-done-on-time). |
+| **Select** | Boxes beside done items; **Not actually done** in the bar at the bottom unchecks every ticked one together, then offers **Undo** in the banner. **Done** leaves Select. |
 
 Messages: "Marked … done on time. It counts for Maya's goals.", "Approved 2 lunch changes.", "Kept the day as it was.", "… was past the morning cut-off, so that day stays as it was.", "Marked Make bed done.", "Unchecked … Its points are taken back.", "Skipped … It won't count for or against anyone.", "… is back on the list.", "Approved …", "Sent … back. It shows as open to try again." If something changed meanwhile: "That item changed: it was taken off the list."
 
@@ -1493,7 +1503,7 @@ Messages: "Marked … done on time. It counts for Maya's goals.", "Approved 2 lu
 | Reminders line | "Your reminders are on" or "off", with a link to **Reminders**. |
 | **Add a task for today** | Type a name, **Add**: a task for you today, no points, visible to the family. |
 | **Overdue**, **Today**, **Coming up** | Your items: open tasks from before today, today's items, the next seven days. **Coming up** is folded to how many and the next one. |
-| Per item | **Mark done** (credits only you), **Uncheck**, and **Bell on** / **Bell off** on items still to do. |
+| Per item | The circle (**Mark done**, crediting only you, or **Uncheck**), and **Bell on** / **Bell off** on items still to do. |
 | **Which one is you?** | Shown instead when your sign-in isn't linked to a member: choose **I'm** (name). |
 
 #### B1.4 Reminders
@@ -2053,7 +2063,7 @@ A parent can still mark a missed chore done later (late credit). Waiting check-o
 
 **Can my child undo something after two minutes?** Not on the board. A parent can uncheck it on **Today**.
 
-**Can I give credit for yesterday?** Yes. On **Today**, choose **Day before** and **Mark done**. It counts as done by a parent, with its points, and streaks and goals catch up.
+**Can I give credit for yesterday?** Yes. On **Today**, choose **‹** and tap the item's circle. It counts as done by a parent, with its points, and streaks and goals catch up.
 
 **Does a sleeping board still count as seen?** Yes. Asleep it is still on and reports in, so it never goes missing by sleeping. **Only while awake** is for a board that is switched off at the wall overnight.
 

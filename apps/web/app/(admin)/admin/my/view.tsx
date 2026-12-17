@@ -89,7 +89,7 @@ export function MyTasksView({
     list.length === 0 ? (
       <p className="fw-muted">{key === 'today' ? 'Nothing for you today.' : 'Nothing yet.'}</p>
     ) : (
-      <ul className="fw-list" aria-labelledby={`my-${key}`}>
+      <ul className="fw-day__list" aria-labelledby={`my-${key}`}>
         {list.map((i) => (
           <ItemRow
             key={i.id}

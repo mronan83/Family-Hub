@@ -200,11 +200,8 @@ test('[MEAL-29-j] Rename opens in place with the brand’s name', async ({ page 
   ).toHaveValue('Fairlife');
 });
 
-const homeCard = (page: Page) =>
-  page
-    .getByRole('list', { name: 'Groceries' })
-    .getByRole('listitem')
-    .filter({ hasText: 'Groceries' });
+// [NFR-13-k] Home's Groceries group (WP-133, D-165 (9)).
+const homeCard = (page: Page) => page.getByRole('region', { name: 'Groceries' });
 
 for (const theme of ['day', 'evening'] as const) {
   test(`[MEAL-29-k] Home’s card: the Brand field as an item is typed, last time’s brand, in ${theme}`, async ({

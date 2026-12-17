@@ -1,7 +1,7 @@
 'use client';
 
 import { Avatar, type AvatarKey, Banner, Button, type MemberColor } from '@familywise/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormState } from '@/lib/auth/messages';
 import { useFormAction } from '@/lib/forms';
 import { amountInput, penaltyAmount, type PenaltyReason } from '@/lib/penalties';
@@ -27,6 +27,8 @@ export function GivePenaltyForm({
   requestId,
   back,
   fixed = null,
+  formId,
+  onReady,
 }: {
   /** Who can get one: members who earn rewards. */
   people: PenaltyPerson[];
@@ -36,6 +38,13 @@ export function GivePenaltyForm({
   back: string;
   /** On a member's page, the member it is for. */
   fixed?: string | null;
+  /**
+   * [D-165 (10)] In Home's sheet: the form's id, for the sheet's Give on top; the form's own button
+   * goes.
+   */
+  formId?: string;
+  /** In Home's sheet: told whether Give can be pressed (someone chosen, nothing sending). */
+  onReady?: (ready: boolean) => void;
 }) {
   const [state, onSubmit, pending] = useFormAction(givePenalty, {} as FormState);
   const [who, setWho] = useState<string | null>(
@@ -45,6 +54,10 @@ export function GivePenaltyForm({
   const reason = reasons.find((r) => r.id === reasonId) ?? null;
   const [amount, setAmount] = useState(reason ? amountInput(reason.unit, reason.amount) : '');
   const person = people.find((p) => p.id === who) ?? null;
+  const ready = !pending && !!who;
+  useEffect(() => {
+    onReady?.(ready);
+  }, [ready, onReady]);
 
   if (reasons.length === 0) {
     return (
@@ -55,7 +68,7 @@ export function GivePenaltyForm({
     );
   }
   return (
-    <form onSubmit={onSubmit} className="fw-form" aria-label="Give a penalty">
+    <form id={formId} onSubmit={onSubmit} className="fw-form" aria-label="Give a penalty">
       <input type="hidden" name="requestId" value={requestId} />
       <input type="hidden" name="back" value={back} />
       {fixed ? (
@@ -148,11 +161,13 @@ export function GivePenaltyForm({
         </p>
       ) : null}
       {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
-      <div className="fw-actions">
-        <Button type="submit" disabled={pending || !who} icon="minus-circle">
-          Give the penalty
-        </Button>
-      </div>
+      {formId ? null : (
+        <div className="fw-actions">
+          <Button type="submit" disabled={!ready} icon="minus-circle">
+            Give the penalty
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

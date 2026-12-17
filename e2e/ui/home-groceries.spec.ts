@@ -32,9 +32,8 @@ async function fits(page: Page) {
   expect(small).toEqual([]);
 }
 
-// [NFR-17] Groceries, its own card above the quick actions (WP-129).
-const cards = (page: Page) => page.getByRole('list', { name: 'Groceries' });
-const card = (page: Page) => cards(page).getByRole('listitem').filter({ hasText: 'Groceries' });
+// [NFR-17] Groceries, its own group above the quick actions (WP-129; WP-133, D-165 (9)).
+const card = (page: Page) => page.getByRole('region', { name: 'Groceries' });
 const field = (page: Page) => card(page).getByRole('textbox', { name: 'Add an item' });
 const line = (page: Page) => card(page).getByRole('status');
 
@@ -50,18 +49,18 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/home?theme=${theme}`);
-        // [NFR-17] Its own card, above the Quick actions heading (WP-129, D-162).
-        await expect(cards(page).locator(':scope > li .fw-quick__name')).toHaveText(['Groceries']);
+        // [NFR-17][NFR-13-k] Its own group, above the Quick actions heading (WP-129, D-162; D-165).
+        await expect(card(page).getByRole('heading', { name: 'Groceries' })).toBeVisible();
         await expect(card(page)).toContainText('8 on the list');
         await expect(field(page)).toHaveAttribute(
           'placeholder',
           'Add an item, like 2 lb ground beef',
         );
-        await expect(card(page).getByRole('link', { name: 'Open the list' })).toHaveAttribute(
+        await expect(card(page).getByRole('link', { name: /Open the list$/ })).toHaveAttribute(
           'href',
           '/admin/groceries',
         );
-        await expect(card(page).getByRole('link', { name: 'This week’s meals' })).toHaveAttribute(
+        await expect(card(page).getByRole('link', { name: /^This week’s meals/ })).toHaveAttribute(
           'href',
           '/admin/meals?groceries=1',
         );
@@ -74,9 +73,9 @@ for (const [width, height, device] of [
         expect(mine.y + mine.height).toBeLessThanOrEqual(heading.y);
         // Across the page, as wide as the tiles.
         expect(Math.abs(mine.width - tiles.width)).toBeLessThan(2);
-        // Its title beside its icon, never pushed away by the "running low" line (WP-129).
-        const icon = (await card(page).locator('.fw-quick__icon').boundingBox())!;
-        const title = (await card(page).locator('.fw-quick__name').boundingBox())!;
+        // Each row's words beside its icon (WP-129; a grouped row, D-165).
+        const icon = (await card(page).locator('.fw-cell__icon').first().boundingBox())!;
+        const title = (await card(page).getByText('8 on the list').boundingBox())!;
         expect(title.x - (icon.x + icon.width)).toBeLessThan(24);
         if (width < 600) {
           // Two lines on a phone, so the hint shows in full.

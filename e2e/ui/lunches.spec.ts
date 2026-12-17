@@ -196,7 +196,7 @@ test.describe('Today in the admin app', () => {
     [390, 'day'],
     [1280, 'evening'],
   ] as const) {
-    test(`[MEAL-09][NFR-11] lunch changes at ${width} px, ${theme}: nothing sideways, 44 px buttons, AA contrast`, async ({
+    test(`[MEAL-09][NFR-11][NFR-16-x] lunch changes at ${width} px, ${theme}: nothing sideways or squeezed, 44 px buttons, AA contrast`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -208,6 +208,15 @@ test.describe('Today in the admin app', () => {
           .map((b) => b.textContent),
       );
       expect(small).toEqual([]);
+      // [NFR-16-x] In Waiting for you's column on a laptop (WP-133) the days stack, as on a phone:
+      // a day's change and picks keep the group's width, never a sliver beside the buttons.
+      const narrow = await page.evaluate(() => {
+        const group = document.querySelector('.fw-lunchq')!.getBoundingClientRect().width;
+        return [...document.querySelectorAll('.fw-lunchq__change')]
+          .map((c) => c.getBoundingClientRect().width)
+          .filter((w) => w < group / 2);
+      });
+      expect(narrow, 'changes squeezed beside their buttons').toEqual([]);
       await contrastOk(page);
     });
   }

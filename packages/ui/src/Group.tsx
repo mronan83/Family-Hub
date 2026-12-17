@@ -14,10 +14,12 @@ export interface GroupProps {
   aside?: ReactNode;
   /** A footnote under the group. */
   footer?: ReactNode;
+  /** The list's own name, where a page names it ("Needs you"). */
+  listLabel?: string;
   children: ReactNode;
 }
 
-export function Group({ title, headingId, aside, footer, children }: GroupProps) {
+export function Group({ title, headingId, aside, footer, listLabel, children }: GroupProps) {
   return (
     <section className="fw-group" aria-labelledby={title ? headingId : undefined}>
       {title ? (
@@ -26,7 +28,7 @@ export function Group({ title, headingId, aside, footer, children }: GroupProps)
           {aside ? <span className="fw-group__aside">{aside}</span> : null}
         </h2>
       ) : null}
-      <ul className="fw-group__list" role="list">
+      <ul className="fw-group__list" role="list" aria-label={listLabel}>
         {children}
       </ul>
       {footer ? <p className="fw-group__foot">{footer}</p> : null}

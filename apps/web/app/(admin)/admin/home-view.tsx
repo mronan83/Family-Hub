@@ -1,13 +1,13 @@
 import type { PenaltyReason } from '@/lib/penalties';
-import { GivePenaltyForm, type PenaltyPerson } from './penalties/give-form';
-import { Banner, Button, Fold, Icon, type IconName } from '@familywise/ui';
+import type { PenaltyPerson } from './penalties/give-form';
+import { Banner, Button, Cell, Fold, Group, type IconName } from '@familywise/ui';
 import Link from 'next/link';
 import type { HomeAlert } from '@/lib/home-alerts';
 import { GroceriesQuick, type GroceriesQuickData } from './groceries-quick';
 import type { QuickAddState } from './groceries/actions';
 import { AdminHeader } from './header';
 import { noSchoolToday, undoNoSchool } from './home-actions';
-import { QuickSheet } from './quick-sheet';
+import { PenaltyTile, QuickSheet, TileFace } from './quick-sheet';
 import { schoolTodayLine } from '@/lib/home-quick';
 import type { NavWho } from './nav';
 import { ClosureForm } from './school/forms';
@@ -52,6 +52,7 @@ export interface PenaltyQuick {
   requestId: string;
 }
 
+/** [NFR-17][NFR-13] A tile that opens a page (WP-129, D-162; WP-133, D-165 (9)). */
 function Tile({
   icon,
   href,
@@ -66,26 +67,23 @@ function Tile({
 }) {
   return (
     <li>
-      <Link href={href} className="fw-quick__tile">
-        <span className="fw-quick__icon">
-          <Icon name={icon} size={24} />
-        </span>
-        <span className="fw-quick__name">{label}</span>
-        {line ? <span className="fw-quick__line2">{line}</span> : null}
+      <Link href={href} className="fw-qtile fw-press">
+        <TileFace icon={icon} label={label} line={line} />
       </Link>
     </li>
   );
 }
 
+/** [NFR-13][D-165 (9)] A Needs you or Heads-up row: the whole row a link, its place at the end. */
 function AlertRow({ a }: { a: HomeAlert }) {
   return (
-    <li className="fw-alert" data-level={a.level}>
-      <Icon name={a.icon} size={22} className="fw-alert__icon" />
-      <span className="fw-alert__text">{a.text}</span>
-      <Link href={a.href} className="fw-btn fw-btn--secondary fw-alert__go">
-        {a.cta}
-      </Link>
-    </li>
+    <Cell
+      icon={a.icon}
+      tone={a.level === 'act' ? 'reward' : 'plain'}
+      title={a.text}
+      trailing={<span className="fw-cell__go">{a.cta}</span>}
+      href={a.href}
+    />
   );
 }
 
@@ -138,154 +136,141 @@ export function HomeView({
   const act = alerts.filter((a) => a.level === 'act');
   const note = alerts.filter((a) => a.level === 'note');
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-home">
       <AdminHeader current="/admin" waiting={waiting} who={who} />
       {n ? <Banner kind={n.kind}>{n.text}</Banner> : null}
-      <header className="fw-settings__head">
-        <h1>{name}</h1>
-        <p className="fw-muted">{dateLine}</p>
+      <header className="fw-homehead">
+        <p className="fw-type-eyebrow">{dateLine}</p>
+        <h1 className="fw-type-large">{name}</h1>
       </header>
 
-      <section className="fw-card" aria-labelledby="needs-heading">
-        <h2 id="needs-heading">Needs you</h2>
-        {act.length ? (
-          <ul className="fw-alerts" aria-label="Needs you">
-            {act.map((a) => (
-              <AlertRow key={a.key} a={a} />
-            ))}
-          </ul>
-        ) : (
-          <p className="fw-alerts__clear">
-            <Icon name="check" size={22} />
-            Nothing needs you right now.
-          </p>
-        )}
-        {note.length ? (
-          <>
-            <h3 id="heads-up-heading">Heads-up</h3>
-            <ul className="fw-alerts" aria-label="Heads-up">
+      <div className="fw-homecols">
+        <div className="fw-homecols__main">
+          <Group
+            title="Needs you"
+            headingId="needs-heading"
+            aside={act.length || undefined}
+            listLabel="Needs you"
+          >
+            {act.length ? (
+              act.map((a) => <AlertRow key={a.key} a={a} />)
+            ) : (
+              <Cell icon="check" tone="plain" title="Nothing needs you right now." />
+            )}
+          </Group>
+          {note.length ? (
+            <Group title="Heads-up" headingId="heads-up-heading" listLabel="Heads-up">
               {note.map((a) => (
                 <AlertRow key={a.key} a={a} />
               ))}
-            </ul>
-          </>
-        ) : null}
-      </section>
-
-      {/* [MEAL-27] Groceries, above the quick actions (WP-112; WP-129, D-162). */}
-      <ul className="fw-quick fw-quick--groceries" aria-label="Groceries">
-        <GroceriesQuick data={groceries} dev={groceriesDev} />
-      </ul>
-
-      <section aria-labelledby="quick-heading" className="fw-quick-wrap">
-        <h2 id="quick-heading">Quick actions</h2>
-        {/* [NFR-17][US-109] Tiles only, by use (WP-129, D-162); a sheet's tile is remade on each
-            render of the page, so a saved form's redirect back here shows it closed. */}
-        <ul className="fw-quick" aria-label="Quick actions" key={renderKey}>
-          <Tile icon="clipboard-check" href="/admin/chores/new" label="Add a chore" />
-          <Tile icon="list-check" href="/admin/chores/new?kind=task" label="Add a task" />
-          {penalty ? (
-            // [PTS-09][US-1111] Give a penalty, its form as it was (WP-120), in a sheet.
-            <QuickSheet
-              id="penalties"
-              icon="minus-circle"
-              label="Give a penalty"
-              tone="penalty"
-              open={open === 'penalty'}
-            >
-              <GivePenaltyForm
-                people={penalty.people}
-                reasons={penalty.reasons}
-                requestId={penalty.requestId}
-                back="/admin"
-              />
-            </QuickSheet>
+            </Group>
           ) : null}
-          <QuickSheet icon="utensils" label="Add a meal" narrow open={open === 'meal'}>
-            <ul className="fw-choice" aria-label="Add a meal">
-              <li>
-                <Link href="/admin/meals?add=1#add">
-                  <span className="fw-quick__icon">
-                    <Icon name="calendar" size={24} />
-                  </span>
-                  <span>
-                    <b>Plan this week</b>
-                    <span className="fw-choice__hint">Put a meal on a day of the week</span>
-                  </span>
-                  <Icon name="chevron-right" size={20} />
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/meals/library?add=1#add-meal">
-                  <span className="fw-quick__icon">
-                    <Icon name="plus" size={24} />
-                  </span>
-                  <span>
-                    <b>New meal</b>
-                    <span className="fw-choice__hint">Add one to the meal library</span>
-                  </span>
-                  <Icon name="chevron-right" size={20} />
-                </Link>
-              </li>
-            </ul>
-          </QuickSheet>
-          {school.yearId ? (
-            <>
-              <QuickSheet
-                icon="snowflake"
-                label="School today"
-                line={schoolTodayLine(school)}
-                narrow
-                open={open === 'school'}
-              >
-                <div className="fw-sheet__body">
-                  {school.state === 'school' ? (
-                    <>
-                      <p className="fw-quick__status">Today is a school day.</p>
-                      <form action={noSchoolToday}>
-                        <Button type="submit" variant="secondary" icon="snowflake">
-                          No school today
-                        </Button>
-                      </form>
-                    </>
-                  ) : school.state === 'off' ? (
-                    <>
-                      <p className="fw-quick__status">No school today: {school.name}</p>
-                      {school.snowDayId ? (
-                        <form action={undoNoSchool}>
-                          <input type="hidden" name="id" value={school.snowDayId} />
-                          <Button type="submit" variant="ghost" icon="undo">
-                            Undo
-                          </Button>
-                        </form>
-                      ) : null}
-                    </>
-                  ) : (
-                    <p className="fw-quick__status">
-                      {school.state === 'weekend'
-                        ? 'No school today: the weekend'
-                        : 'No school year today'}
-                    </p>
-                  )}
-                  {/* [NFR-18] The fold's look, as a school year's Add a day off (WP-94). */}
-                  <Fold variant="inner" id="home-day-off" title="Add a day off">
-                    <ClosureForm schoolYearId={school.yearId} fromHome />
-                  </Fold>
-                </div>
-              </QuickSheet>
-              {lunch ? (
-                // [MEAL-12][US-709] The lunch picks, this week or the coming one (WP-73).
-                <Tile icon="lunch" href={lunch.href} label="School lunches" line={lunch.words} />
+        </div>
+
+        <div className="fw-homecols__side">
+          {/* [MEAL-27] Groceries, above the quick actions (WP-112; WP-129, D-162). */}
+          <GroceriesQuick data={groceries} dev={groceriesDev} />
+
+          <section aria-labelledby="quick-heading" className="fw-group fw-qtiles-wrap">
+            <h2 className="fw-group__title" id="quick-heading">
+              <span>Quick actions</span>
+            </h2>
+            {/* [NFR-17][US-109] Tiles only, by use (WP-129, D-162), three across (D-165 (9)); a
+                sheet's tile is remade on each render of the page, so a saved form's redirect back
+                here shows it closed. */}
+            <ul className="fw-qtiles" aria-label="Quick actions" key={renderKey}>
+              <Tile icon="clipboard-check" href="/admin/chores/new" label="Add a chore" />
+              <Tile icon="list-check" href="/admin/chores/new?kind=task" label="Add a task" />
+              {penalty ? (
+                // [PTS-09][US-1111] Give a penalty, its form as it was (WP-120), in a sheet.
+                <PenaltyTile
+                  people={penalty.people}
+                  reasons={penalty.reasons}
+                  requestId={penalty.requestId}
+                  open={open === 'penalty'}
+                />
               ) : null}
-              <Tile icon="sync" href="/admin/meals/menus" label="School menu" />
-            </>
-          ) : (
-            <Tile icon="school" href="/admin/school" label="Set up school" />
-          )}
-          <Tile icon="gift" href="/admin/rewards/new" label="Add a reward" />
-          <Tile icon="target" href="/admin/goals/new" label="Add a goal" />
-        </ul>
-      </section>
+              <QuickSheet icon="utensils" label="Add a meal" open={open === 'meal'}>
+                <section className="fw-group">
+                  <ul className="fw-group__list" role="list" aria-label="Add a meal">
+                    <Cell
+                      icon="calendar"
+                      title="Plan this week"
+                      subtitle="Put a meal on a day of the week"
+                      href="/admin/meals?add=1#add"
+                    />
+                    <Cell
+                      icon="plus"
+                      title="New meal"
+                      subtitle="Add one to the meal library"
+                      href="/admin/meals/library?add=1#add-meal"
+                    />
+                  </ul>
+                </section>
+              </QuickSheet>
+              {school.yearId ? (
+                <>
+                  <QuickSheet
+                    icon="snowflake"
+                    label="School today"
+                    line={schoolTodayLine(school)}
+                    open={open === 'school'}
+                  >
+                    <div className="fw-sheet-pad">
+                      {school.state === 'school' ? (
+                        <>
+                          <p className="fw-quick__status">Today is a school day.</p>
+                          <form action={noSchoolToday}>
+                            <Button type="submit" variant="secondary" icon="snowflake">
+                              No school today
+                            </Button>
+                          </form>
+                        </>
+                      ) : school.state === 'off' ? (
+                        <>
+                          <p className="fw-quick__status">No school today: {school.name}</p>
+                          {school.snowDayId ? (
+                            <form action={undoNoSchool}>
+                              <input type="hidden" name="id" value={school.snowDayId} />
+                              <Button type="submit" variant="ghost" icon="undo">
+                                Undo
+                              </Button>
+                            </form>
+                          ) : null}
+                        </>
+                      ) : (
+                        <p className="fw-quick__status">
+                          {school.state === 'weekend'
+                            ? 'No school today: the weekend'
+                            : 'No school year today'}
+                        </p>
+                      )}
+                      {/* [NFR-18] The fold's look, as a school year's Add a day off (WP-94). */}
+                      <Fold variant="inner" id="home-day-off" title="Add a day off">
+                        <ClosureForm schoolYearId={school.yearId} fromHome />
+                      </Fold>
+                    </div>
+                  </QuickSheet>
+                  {lunch ? (
+                    // [MEAL-12][US-709] The lunch picks, this week or the coming one (WP-73).
+                    <Tile
+                      icon="lunch"
+                      href={lunch.href}
+                      label="School lunches"
+                      line={lunch.words}
+                    />
+                  ) : null}
+                  <Tile icon="sync" href="/admin/meals/menus" label="School menu" />
+                </>
+              ) : (
+                <Tile icon="school" href="/admin/school" label="Set up school" />
+              )}
+              <Tile icon="gift" href="/admin/rewards/new" label="Add a reward" />
+              <Tile icon="target" href="/admin/goals/new" label="Add a goal" />
+            </ul>
+          </section>
+        </div>
+      </div>
     </main>
   );
 }
