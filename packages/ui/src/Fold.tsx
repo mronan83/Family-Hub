@@ -11,9 +11,11 @@ export interface FoldProps {
   title: ReactNode;
   /**
    * card: a section of its own on the page (an h2 in a card); inner: a fold inside a card (an h3);
-   * row: one of several things a list holds (a board, a calendar), its name and facts on the header.
+   * row: one of several things a list holds (a board, a calendar), its name and facts on the header;
+   * group: a grouped list's section (WP-133, D-165): the heading above, its rows in a group, folded to
+   * one line in a group (Today's parts).
    */
-  variant?: 'card' | 'inner' | 'row';
+  variant?: 'card' | 'inner' | 'row' | 'group';
   /** The heading's level: h2 for a card or a row, h3 inside one. */
   level?: 2 | 3;
   /** The heading's id, for the section's name. */
@@ -64,7 +66,7 @@ export function Fold({
   ) : null;
   const details = (
     <details
-      id={variant === 'card' ? undefined : id}
+      id={variant === 'card' || variant === 'group' ? undefined : id}
       className={variant === 'card' ? undefined : `fw-fold fw-fold--${variant}`}
       open={open || undefined}
     >
@@ -107,6 +109,10 @@ export function Fold({
   );
   return variant === 'card' ? (
     <section id={id} className="fw-card fw-fold" aria-labelledby={headingId}>
+      {details}
+    </section>
+  ) : variant === 'group' ? (
+    <section id={id} className="fw-group fw-group--fold" aria-labelledby={headingId}>
       {details}
     </section>
   ) : (

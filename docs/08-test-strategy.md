@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.27: WP-133's test cases, NFR-11-f, NFR-13-e to NFR-13-m and NFR-16-x (D-165): Vitest for a row's circle and ⋯ and the day's count, and the new parts' contrast; the UI suite's `admin-day.spec.ts` and `home.spec.ts`, Chrome and iPhone WebKit (§9, regenerated).
 > v0.8.26: WP-132's test cases, NFR-11-a to NFR-11-e and NFR-13-a to NFR-13-d (D-164): Vitest for the tokens' contrast and fallbacks, the spring and the raw-colour guard, and the UI suite's `brand-parts.spec.ts` (§9, regenerated).
 > v0.8.25: WP-131's test cases, MEAL-32-a to MEAL-32-g and MEAL-33-b to MEAL-33-i (D-163): pgTAP, Vitest, the UI suite and a nightly e2e spec; MEAL-21-a and MEAL-21-b brought to the rule by rhythm (§9, regenerated).
 > v0.8.24: WP-131 recorded (MEAL-32, MEAL-33, D-163): its first test case, MEAL-33-a (the read-only production grocery report, node:test and a script test in the database job); the rest are written before the build.
@@ -289,7 +290,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3657** tests: Unit 1134 · DB 1957 · UI 416 · E2E 150. 3133 name at least one ID; 524 name none.
+**3670** tests: Unit 1145 · DB 1957 · UI 418 · E2E 150. 3146 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -298,7 +299,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 433 (with a test: 433) |
+| Test cases | 444 (with a test: 444) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -312,7 +313,7 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 
 | Area | Unit | DB | UI | E2E | Total |
 |---|---|---|---|---|---|
-| Chores | 144 | 234 | 49 | 35 | 462 |
+| Chores | 144 | 234 | 50 | 35 | 463 |
 | Points | 87 | 257 | 45 | 14 | 403 |
 | Goals and rewards | 198 | 140 | 47 | 8 | 393 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
@@ -322,9 +323,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 27 | 87 | 11 | 15 | 140 |
-| Platform | 235 | 172 | 74 | 19 | 500 |
+| Platform | 246 | 172 | 75 | 19 | 512 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1134** | **1957** | **416** | **150** | **3657** |
+| **Total** | **1145** | **1957** | **418** | **150** | **3670** |
 
 ### 9.3 By requirement
 
@@ -354,7 +355,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | CHR-03 | M | Covered | US-303, US-308, US-311 | WP-09 | — | U 4 · DB 18 · E2E 1 |
 | CHR-04 | M | Covered | US-304, US-305, US-1006 | WP-10, WP-11 | — | U 11 · DB 9 · UI 4 · E2E 3 |
 | CHR-05 | M | Covered | US-306, US-310 | WP-12, WP-92 | — | U 4 · DB 8 · UI 3 · E2E 1 |
-| CHR-06 | M | Covered | US-307, US-309 | WP-12 | — | U 5 · DB 3 · UI 3 · E2E 2 |
+| CHR-06 | M | Covered | US-307, US-309 | WP-12 | — | U 5 · DB 3 · UI 4 · E2E 2 |
 | CHR-07 | M | Covered | US-307, US-314 | WP-10 | — | U 5 · DB 15 · E2E 1 |
 | CHR-08 | M | Covered | US-309 | WP-12 | — | U 2 · DB 1 · UI 2 · E2E 1 |
 | CHR-09 | M | Covered | US-304, US-311, US-316, US-320 | WP-08, WP-09, WP-10, WP-43 | — | U 8 · DB 15 · UI 1 · E2E 3 |
@@ -470,7 +471,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e | U 24 · UI 35 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f | U 25 · UI 35 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95 | PTS-01-a, PTS-01-b | U 12 · DB 42 · UI 1 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95 | PTS-03-a, PTS-03-b, PTS-03-c | U 7 · DB 6 · UI 7 · E2E 1 |
@@ -484,9 +485,9 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d | U 1 · DB 1 · UI 2 |
 | NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
-| NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d | U 25 · UI 13 |
+| NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m | U 35 · UI 25 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
-| NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w | U 23 · DB 10 · UI 26 |
+| NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x | U 23 · DB 10 · UI 28 |
 | NFR-17 | S | Covered | US-109 | WP-57, WP-129 | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | U 13 · DB 2 · UI 8 · E2E 3 |
 | NFR-18 | S | Covered | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | NFR-18-a, NFR-18-b, NFR-18-c, NFR-18-d, NFR-18-e, NFR-18-f, NFR-18-g, NFR-18-h, NFR-18-i, NFR-18-j, NFR-18-k, NFR-18-l, NFR-18-m, NFR-18-n, NFR-18-o, NFR-18-p, NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-18-v, NFR-18-w, NFR-18-x, NFR-18-y, NFR-18-z | U 34 · UI 15 · E2E 7 |
 | NFR-14 | M | Covered | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | NFR-14-a, NFR-14-b, NFR-14-c, NFR-14-d, NFR-14-e, NFR-14-f, NFR-14-g, NFR-14-h, NFR-14-o, NFR-14-p, NFR-14-q, NFR-14-r, NFR-14-s, NFR-14-t, NFR-14-u, NFR-14-v, NFR-14-w, NFR-14-x, NFR-14-y, NFR-14-z, NFR-14-i, NFR-14-j, NFR-14-k, NFR-14-l, NFR-14-m, NFR-14-n | U 46 · DB 14 · UI 1 · E2E 19 |
@@ -611,7 +612,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-114 | Done | RWD-21-a, RWD-21-b, RWD-21-c, RWD-21-d, RWD-21-e, RWD-21-f, RWD-21-g, RWD-21-h, RWD-21-i, RWD-21-j | 10 of 10 | — |
 | WP-115 | Done | PTS-08-a, PTS-08-b, PTS-08-c, PTS-08-d, PTS-08-e, PTS-08-f, PTS-08-g, PTS-08-h, PTS-08-i, PTS-08-j, PTS-08-k, PTS-08-l, PTS-08-m | 13 of 13 | — |
 | WP-116 | Done | MEAL-29-a, MEAL-29-b, MEAL-29-c, MEAL-29-d, MEAL-29-e, MEAL-29-f, MEAL-29-g, MEAL-29-h, MEAL-29-i, MEAL-29-j, MEAL-29-k, MEAL-29-l | 12 of 12 | — |
-| WP-117 | Done | CHR-24-a, CHR-24-b, CHR-24-c, CHR-24-d, CHR-24-e, CHR-24-f, CHR-24-g, CHR-24-h, CHR-24-i, CHR-24-j, CHR-24-k, CHR-24-l, CHR-24-m, CHR-24-n | 14 of 14 | — |
+| WP-117 | Done | CHR-24-a, CHR-24-b, CHR-24-c, CHR-24-d, CHR-24-e, CHR-24-f, CHR-24-g, CHR-24-h, CHR-24-i, CHR-24-j, CHR-24-k, CHR-24-l, CHR-24-m, CHR-24-n | 14 of 14 | U 1 |
 | WP-118 | Done | NFR-16-u, NFR-16-v, NFR-16-w | 3 of 3 | — |
 | WP-119 | Done | CHR-12-e, CHR-14-c, CHR-16-a, PTS-02-a, RWD-11-a, RWD-12-c, MEAL-29-m, NFR-12-f, NFR-12-g | 9 of 9 | — |
 | WP-120 | Done | PTS-09-a, PTS-09-b, PTS-09-c, PTS-09-d, PTS-09-e, PTS-09-f, PTS-09-g, PTS-09-h, PTS-09-i, PTS-09-j, PTS-09-k, PTS-09-l, PTS-09-m | 13 of 13 | U 2 |
@@ -626,7 +627,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-129 | Done | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | 7 of 7 | U 1 |
 | WP-131 | Done | MEAL-32-a, MEAL-32-b, MEAL-32-c, MEAL-32-d, MEAL-32-e, MEAL-32-f, MEAL-32-g, MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g, MEAL-33-h, MEAL-33-i | 16 of 16 | — |
 | WP-132 | Done | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d | 9 of 9 | U 3 |
-| WP-133 | Queued | — | — | — |
+| WP-133 | Done | NFR-11-f, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-16-x | 11 of 11 | — |
 | WP-134 | Queued | — | — | — |
 | WP-135 | Queued | — | — | — |
 | WP-136 | Queued | — | — | — |
@@ -1041,12 +1042,12 @@ Test cases and the tests that prove them:
 | MEAL-31-g | WP-127 | Groceries on the demo family, phone and laptop, Day and Evening: the ⋯'s Not this week above Remove; For later folded between the list and Got recently, and open with each thing's amount, store, why, when and who, Add back and Clear in its ⋯; after Not this week the notice with Undo; Select's Not this week; typing a parked thing; fits and contrast | UI | UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] an item's ⋯ has Not this week above Remove, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] For later folded between the list and Got recently, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] For later open: Add back, and Clear in its ⋯, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] after Not this week: the notice with Undo, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] Select has Not this week, in ${theme}`<br>UI `e2e/ui/grocery-for-later.spec.ts`: `for later on ${device} › [MEAL-31-g][US-724] typing a parked thing says adding brings it back, in ${theme}` |
 | MEAL-31-h | WP-127 | For later's words: newest first and off the list, the store chips and Got recently; the fold's summary; "For later today · Alex" or "Since Oct 11 · Alex" in the household's days (midnight UTC and DST); a meal off the plan; the add field's line for a parked thing | Unit | Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] lists what is parked, newest first, and nothing else`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] a parked thing is off the list, its store chips and Got recently`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] the fold while closed: the newest, the next, and how many more`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] when and by whom, in the household’s days`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] a meal taken off the plan while parked says so`<br>Unit `apps/web/lib/grocery-later.test.ts`: `For later › [MEAL-31-h] typing a parked thing says adding brings that one back` |
 | MEAL-31-i | WP-127 | On a preview, as a parent: Not this week, Add back, then Not this week and Clear with its Undo, each in the database | E2E | E2E `e2e/tests/grocery-later.spec.ts`: `[MEAL-31-i][US-724] Not this week, Add back, and Clear with its Undo` |
-| NFR-17-a | WP-129 | Home on the demo family, phone and laptop, Day and Evening: Groceries above Quick actions; under the heading tiles only, in their order (Add a chore, Add a task, Give a penalty, Add a meal, School today, School lunches, School menu, Add a reward, Add a goal), two columns on the phone and four on the laptop; nothing overlapping or scrolling sideways, every control 44 px tall at least, AA contrast | UI | UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c][NFR-17-a][US-721] above the quick actions, with the count, the field and both links, in ${theme}`<br>UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-a][NFR-16] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast` |
+| NFR-17-a | WP-129 | Home on the demo family, phone and laptop, Day and Evening: Groceries above Quick actions; under the heading tiles only, in their order (Add a chore, Add a task, Give a penalty, Add a meal, School today, School lunches, School menu, Add a reward, Add a goal), two columns on the phone and four on the laptop; nothing overlapping or scrolling sideways, every control 44 px tall at least, AA contrast | UI | UI `e2e/ui/home-groceries.spec.ts`: `Home’s Groceries card on ${device} › [MEAL-27-c][NFR-17-a][US-721] above the quick actions, with the count, the field and both links, in ${theme}`<br>UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-a][NFR-13-k][NFR-16-x] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast` |
 | NFR-17-b | WP-129 | Each tile opens its place: the add pages, School lunches the lunch week, School menu School menus; Give a penalty only while penalties are on; School lunches only while a child has school lunch; with no school year, Set up school (School) instead of the three school tiles | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-b][US-109] each tile opens its place; the school tiles need a school year` |
-| NFR-17-c | WP-129 | Each sheet, phone and laptop, Day and Evening: Give a penalty holds its form; Add a meal offers Plan this week (the week's Add to the plan, opened with no day chosen) and New meal (the library's Add a meal, opened); School today holds No school today, or Undo on a snow day, and Add a day off; it fits, 44 px controls, AA contrast | UI | UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-c][NFR-16] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][SCH-01] the sheets: the penalty form, Plan this week or New meal, School today`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][MEAL-01][MEAL-02] Plan this week and New meal open their Add, nothing chosen yet` |
+| NFR-17-c | WP-129 | Each sheet, phone and laptop, Day and Evening: Give a penalty holds its form; Add a meal offers Plan this week (the week's Add to the plan, opened with no day chosen) and New meal (the library's Add a meal, opened); School today holds No school today, or Undo on a snow day, and Add a day off; it fits, 44 px controls, AA contrast | UI | UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-c][NFR-13-l][NFR-16-x] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][SCH-01][NFR-13-l] the sheets: the penalty form with Give on top, Plan this week or New meal, School today`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][MEAL-01][MEAL-02] Plan this week and New meal open their Add, nothing chosen yet` |
 | NFR-17-d | WP-129 | School today's line: "A school day", "No school: Snow day", "No school: the weekend", "No school year today" | Unit | Unit `apps/web/lib/home-quick.test.ts`: `[NFR-17] Home quick-action tile lines (WP-129) › [NFR-17-d] School today says the day: a school day, a day off by name, the weekend, no year` |
 | NFR-17-e | WP-129 | School lunches' line: who has days to pick ("Maya: 1 day, Leo: 3 days to pick"), else "All set", and "Next week · " at the weekend | Unit | Unit `apps/web/lib/lunch-list.test.ts`: `[MEAL-12] what Home’s lunch card says › [NFR-17-e] the tile names who has days to pick, else All set, and the coming week` |
-| NFR-17-f | WP-129 | By keyboard: a sheet opens from its tile with Enter, keeps the focus inside (Tab and Shift+Tab go round its controls, the page behind can't be reached), closes on Escape, on its close button and on the scrim, and gives the focus back to its tile | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back` |
+| NFR-17-f | WP-129 | By keyboard: a sheet opens from its tile with Enter, keeps the focus inside (Tab and Shift+Tab go round its controls, the page behind can't be reached), closes on Escape, on its close button and on the scrim, and gives the focus back to its tile | UI | UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-f][NFR-13-l][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim, Close or Cancel, and gives it back` |
 | NFR-17-g | WP-129 | On a preview, as a parent: Give a penalty from Home's sheet is given, and Home comes back with the notice and the sheet closed; No school today from School today's sheet, then Undo | E2E | E2E `e2e/tests/home.spec.ts`: `[NFR-17-g][SCH-01] the done-when: No school today from School today's sheet, then Undo`<br>E2E `e2e/tests/penalties.spec.ts`: `[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back` |
 | MEAL-32-a | WP-131 | `grocery_bought()` reads every thing ever bought, with no cut-off, nothing only removed or parked: its count, latest day and name, and the item it last bought with its store, brand and amount; most bought first | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] every thing ever bought, and nothing only removed or parked`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] with no cut-off: a buy 400 days ago counts`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] its latest buy's day`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] the name of its latest buy`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] the store it was last bought at`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] and its brand`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] and its amount`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-a] most bought first` |
 | MEAL-32-b | WP-131 | Only the household's parents read it: another household's parent, a board and anyone signed out are refused | DB | DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-b] another household's parent can't read it`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-b] nor can a board`<br>DB `supabase/tests/720_grocery_bought.test.sql`: `[MEAL-32-b] nor anyone signed out` |
@@ -1073,6 +1074,17 @@ Test cases and the tests that prove them:
 | NFR-13-b | WP-132 | `/dev/brand?parts=1` on a phone, a laptop and at the board's size, Day and Evening, the sheet closed and open: nothing scrolls sideways or leaves its group, controls at least 44 px (the board 56), text at least 13 px (the board 28), AA contrast; each text style its own size, leading, tracking and weight | UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-b] the foundation's parts fit and read on a phone, a laptop and the board, in ${theme}`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-b] each text style has its own size, tracking and leading` |
 | NFR-13-c | WP-132 | The sheet: opens from its row with the focus on Cancel; Escape, Cancel, the scrim and Save close it, the focus back on its row; on a phone a short drag held still settles back open and a long one closes it; on a laptop it sits in the middle with no grabber | UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-c] the sheet opens from its row, keeps the focus, and closes by Escape, Cancel, the scrim and Save`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-c] on a phone the sheet follows a drag: a short one settles back, a long one closes it`<br>UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-c] on a laptop the sheet sits in the middle, with no grabber` |
 | NFR-13-d | WP-132 | The grouped list (a named section of a list; a link row with a chevron), the segmented control (two to four native radios, one chosen, the arrows move it) and the switch (`role="switch"`, its whole row the label, Space toggles it) | Unit, UI | UI `e2e/ui/brand-parts.spec.ts`: `[NFR-13-d] the segmented control and the switch work by touch, mouse and keyboard`<br>Unit `packages/ui/src/components.test.tsx`: `[D-164] the foundation parts (WP-132) › [NFR-13-d] a group is a named section of a list; a link row has a chevron, a plain one none`<br>Unit `packages/ui/src/components.test.tsx`: `[D-164] the foundation parts (WP-132) › [NFR-13-d] a segmented control holds two to four native radios, one chosen`<br>Unit `packages/ui/src/components.test.tsx`: `[D-164] the foundation parts (WP-132) › [NFR-13-d] a switch is a checkbox with role="switch", its whole row the label` |
+| NFR-11-f | WP-133 | The new parts' contrast, Day and Evening: the done circle's ring on a row (open, missed, waiting) and its tick on leaf, the "Waits for you" chip, the ring's leaf on its track, Select's bar text | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s: Home and Today › [NFR-11-f] %s on %s meets %s:1 (%s)` |
+| NFR-13-e | WP-133 | A Today row's circle by its state: open with one doer marks it done for them; done unchecks; skipped puts back; a chore not yet due is off; one waiting for a parent goes to Waiting for you; a shared item asks who did it | Unit, UI | Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-e] a row’s circle by its state › marks an open item done for its one person`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-e] a row’s circle by its state › asks who did it for a shared item, and never in My tasks`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-e] a row’s circle by its state › unchecks a done item and puts a skipped one back, in one tap`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-e] a row’s circle by its state › sends one waiting for a parent to Waiting for you`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-e] a row’s circle by its state › is off for a chore whose day hasn’t come, but not for a task`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-e] a row’s circle by its state › looks missed for a missed chore and an overdue task, and still marks them done`<br>UI `e2e/ui/admin-day.spec.ts`: `[CHR-06][CHR-12][NFR-13-e] the day by part of day, overdue tasks first; each circle does what fits its state` |
+| NFR-13-f | WP-133 | Who did it?: a shared item's circle opens the sheet with the item's people first, then everyone; Done is off until someone is ticked; Done marks it done for those ticked; Cancel changes nothing | UI | UI `e2e/ui/admin-day.spec.ts`: `[CHR-09][CHR-06][NFR-13-f] a shared item’s circle asks who did it: its people first, anyone allowed` |
+| NFR-13-g | WP-133 | A row's ⋯ holds what the circle doesn't: Skip on an open item, Uncheck on a done one, Put back on a skipped one, and Done on time… where it applies (WP-117); a row waiting for a parent has no ⋯ | Unit, UI | Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-g] what a row’s ⋯ holds › Skip on an open item, Uncheck on a done one, Put back on a skipped one`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-g] what a row’s ⋯ holds › Done on time… first where it applies (WP-117)`<br>Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-g] what a row’s ⋯ holds › nothing for a row waiting for a parent: Approve and Send back are only in Waiting for you`<br>UI `e2e/ui/admin-day.spec.ts`: `[CHR-06][NFR-13-g] a row’s ⋯ holds what the circle doesn’t: Skip, Uncheck, Put back` |
+| NFR-13-h | WP-133 | Approve and Send back only in Waiting for you: a check-off waiting for a parent has them there and none in its part of the day | UI | UI `e2e/ui/admin-day.spec.ts`: `[CHR-05][NFR-13-h] waiting check-offs come first, each to approve or send back, a late one marked; nowhere else` |
+| NFR-13-i | WP-133 | Select: tick boxes on done items only, with no circle or ⋯ while selecting; the bar's Not actually done unchecks the ticked ones together; Done leaves Select | UI | UI `e2e/ui/admin-day.spec.ts`: `[CHR-08][NFR-13-i] Select: tick boxes on done items only; Not actually done unchecks the ticked ones` |
+| NFR-13-j | WP-133 | The day's title: Today, Yesterday, Tomorrow or the date; its line "N of M done" and the ring saying the same; ‹ › go a day back and on; Today comes back from any other day | Unit, UI | Unit `apps/web/lib/day-row.test.ts`: `[NFR-13-j] the day’s count for its title and ring › counts done, approved and skipped of everything on the day`<br>UI `e2e/ui/admin-day.spec.ts`: `[NFR-13-j] the day’s title: the day, its date and count, the ring, ‹ › and Today` |
+| NFR-13-k | WP-133 | Home: Needs you and Heads-up as rows with their place at the end ("Review"), or "Nothing needs you right now."; Groceries as one group (the list, running low, Add, This week's meals) above the tiles; the tiles in D-162's order, three across | UI | UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-a][NFR-13-k][NFR-16-x] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17][US-109][NFR-13-k] what needs you, then heads-ups, each a row with its place at the end` |
+| NFR-13-l | WP-133 | Home's sheets on the foundation's Sheet: Give a penalty with Give on top, off until a person and an amount are chosen; Add a meal with Plan this week and New meal; School today with its body; Cancel or Close gives the focus back to the tile | UI | UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-c][NFR-13-l][NFR-16-x] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-c][SCH-01][NFR-13-l] the sheets: the penalty form with Give on top, Plan this week or New meal, School today`<br>UI `e2e/ui/home.spec.ts`: `what Home says › [NFR-17-f][NFR-13-l][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim, Close or Cancel, and gives it back` |
+| NFR-13-m | WP-133 | My tasks has Today's rows: the circle marks it done for me and unchecks it, with no Who did it?; its bell stays; no ⋯, as it had only Mark done and Uncheck | UI | UI `e2e/ui/admin-day.spec.ts`: `[CHR-14][US-316][NFR-13-m] My tasks: overdue, today’s, then coming up; the circle credits me; quick add` |
+| NFR-16-x | WP-133 | Home, its three sheets, Today, Who did it?, ⋯ and Select, and My tasks, on a phone and a laptop, Chrome and iPhone WebKit, Day and Evening: nothing scrolls sideways, overlaps or is clipped; every control at least 44 px; AA contrast | UI | UI `e2e/ui/admin-day.spec.ts`: `on ${device} › [CHR-14][NFR-11][NFR-16-x] ${view} fits ${device} in ${theme}: no sideways scroll, 44 px buttons, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-a][NFR-13-k][NFR-16-x] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/home.spec.ts`: `on ${device} › [NFR-17-c][NFR-13-l][NFR-16-x] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`<br>UI `e2e/ui/lunches.spec.ts`: `Today in the admin app › [MEAL-09][NFR-11][NFR-16-x] lunch changes at ${width} px, ${theme}: nothing sideways or squeezed, 44 px buttons, AA contrast` |
 
 ### 9.5 By user story
 
@@ -1701,6 +1713,23 @@ Unit · 13 tests
 | `[CHR-14-a] My tasks’ Coming up, folded › nothing coming up` | CHR-14-a |
 | `[CHR-14-c] My tasks’ Coming up, open again after a save inside it › after a bell on one of its items, or a done or an uncheck on one` | CHR-14-c |
 | `[CHR-14-c] My tasks’ Coming up, open again after a save inside it › folded otherwise: a first load, or a save on something today or overdue` | CHR-14-c |
+
+#### `apps/web/lib/day-row.test.ts`
+
+Unit · 10 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-13-e] a row’s circle by its state › marks an open item done for its one person` | NFR-13-e |
+| `[NFR-13-e] a row’s circle by its state › asks who did it for a shared item, and never in My tasks` | NFR-13-e |
+| `[NFR-13-e] a row’s circle by its state › unchecks a done item and puts a skipped one back, in one tap` | NFR-13-e |
+| `[NFR-13-e] a row’s circle by its state › sends one waiting for a parent to Waiting for you` | NFR-13-e |
+| `[NFR-13-e] a row’s circle by its state › is off for a chore whose day hasn’t come, but not for a task` | NFR-13-e |
+| `[NFR-13-e] a row’s circle by its state › looks missed for a missed chore and an overdue task, and still marks them done` | NFR-13-e |
+| `[NFR-13-g] what a row’s ⋯ holds › Skip on an open item, Uncheck on a done one, Put back on a skipped one` | NFR-13-g |
+| `[NFR-13-g] what a row’s ⋯ holds › Done on time… first where it applies (WP-117)` | NFR-13-g, WP-117 |
+| `[NFR-13-g] what a row’s ⋯ holds › nothing for a row waiting for a parent: Approve and Send back are only in Waiting for you` | NFR-13-g |
+| `[NFR-13-j] the day’s count for its title and ring › counts done, approved and skipped of everything on the day` | NFR-13-j |
 
 #### `apps/web/lib/devices.test.ts`
 
@@ -3262,17 +3291,19 @@ E2E · 3 tests
 
 #### `e2e/ui/admin-day.spec.ts`
 
-UI · 8 tests
+UI · 10 tests
 
 | Test | Names |
 |---|---|
-| `on a phone › [CHR-14][NFR-11] ${view} fits a phone in ${theme}: no sideways scroll, 44 px buttons, AA contrast` | CHR-14, NFR-11 |
-| `[CHR-05] waiting check-offs come first, each to approve or send back, a late one marked` | CHR-05 |
-| `[CHR-06][CHR-12] the day by part of day, overdue tasks first; each item offers what fits its state` | CHR-06, CHR-12 |
-| `[CHR-08] only done items can be ticked for “Not actually done”` | CHR-08 |
-| `[CHR-09][CHR-06] a shared item with several people asks who did it: its people first, anyone allowed` | CHR-06, CHR-09 |
+| `on ${device} › [CHR-14][NFR-11][NFR-16-x] ${view} fits ${device} in ${theme}: no sideways scroll, 44 px buttons, AA contrast` | NFR-16-x, CHR-14, NFR-11 |
+| `[CHR-05][NFR-13-h] waiting check-offs come first, each to approve or send back, a late one marked; nowhere else` | NFR-13-h, CHR-05 |
+| `[CHR-06][CHR-12][NFR-13-e] the day by part of day, overdue tasks first; each circle does what fits its state` | NFR-13-e, CHR-06, CHR-12 |
+| `[CHR-06][NFR-13-g] a row’s ⋯ holds what the circle doesn’t: Skip, Uncheck, Put back` | NFR-13-g, CHR-06 |
+| `[CHR-08][NFR-13-i] Select: tick boxes on done items only; Not actually done unchecks the ticked ones` | NFR-13-i, CHR-08 |
+| `[CHR-09][CHR-06][NFR-13-f] a shared item’s circle asks who did it: its people first, anyone allowed` | NFR-13-f, CHR-06, CHR-09 |
+| `[NFR-13-j] the day’s title: the day, its date and count, the ring, ‹ › and Today` | NFR-13-j |
 | `[CHR-08] after “Not actually done”, the notice offers Undo` | CHR-08 |
-| `[CHR-14][US-316] My tasks: overdue, today’s, then coming up; done credits me; quick add` | CHR-14, US-316 |
+| `[CHR-14][US-316][NFR-13-m] My tasks: overdue, today’s, then coming up; the circle credits me; quick add` | NFR-13-m, CHR-14, US-316 |
 | `[CHR-14] a sign-in not linked to anyone is told how to link it` | CHR-14 |
 
 #### `e2e/ui/admin-menu.spec.ts`
@@ -3761,14 +3792,14 @@ UI · 11 tests
 
 | Test | Names |
 |---|---|
-| `on ${device} › [NFR-17-a][NFR-16] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast` | NFR-17-a, NFR-16 |
-| `on ${device} › [NFR-17-c][NFR-16] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast` | NFR-17-c, NFR-16 |
+| `on ${device} › [NFR-17-a][NFR-13-k][NFR-16-x] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast` | NFR-13-k, NFR-16-x, NFR-17-a |
+| `on ${device} › [NFR-17-c][NFR-13-l][NFR-16-x] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast` | NFR-13-l, NFR-16-x, NFR-17-c |
 | `on ${device} › [ACC-08][NFR-16] Family options in ${theme}: tidy, nothing overlapping, AA contrast` | ACC-08, NFR-16 |
-| `what Home says › [NFR-17][US-109] what needs you, then heads-ups, each with where to deal with it` | NFR-17, US-109 |
+| `what Home says › [NFR-17][US-109][NFR-13-k] what needs you, then heads-ups, each a row with its place at the end` | NFR-13-k, NFR-17, US-109 |
 | `what Home says › [NFR-17-b][US-109] each tile opens its place; the school tiles need a school year` | NFR-17-b, US-109 |
-| `what Home says › [NFR-17-c][SCH-01] the sheets: the penalty form, Plan this week or New meal, School today` | NFR-17-c, SCH-01 |
+| `what Home says › [NFR-17-c][SCH-01][NFR-13-l] the sheets: the penalty form with Give on top, Plan this week or New meal, School today` | NFR-13-l, NFR-17-c, SCH-01 |
 | `what Home says › [NFR-17-c][MEAL-01][MEAL-02] Plan this week and New meal open their Add, nothing chosen yet` | NFR-17-c, MEAL-01, MEAL-02 |
-| `what Home says › [NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back` | NFR-17-f, NFR-16 |
+| `what Home says › [NFR-17-f][NFR-13-l][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim, Close or Cancel, and gives it back` | NFR-13-l, NFR-17-f, NFR-16 |
 | `Family options › [ACC-08][US-110] the week starts on a day; a change waits for next week, and can be kept as is` | ACC-08, US-110 |
 | `Family options › [CHR-05][NFR-16] check-offs: each choice on a line of its own` | CHR-05, NFR-16 |
 | `Family options › [ACC-08] Family options holds check-offs, the weather, the admins and invites` | ACC-08 |
@@ -3846,7 +3877,7 @@ UI · 7 tests
 | `the board › [MEAL-09] an earlier day, and today after the cut-off, are locked` | MEAL-09 |
 | `the board › [BRD-03] Lunches keep the board’s floors and AA contrast, ${theme}` | BRD-03 |
 | `Today in the admin app › [MEAL-09][US-707] the children’s lunch changes wait, a group a child, with Approve and Keep` | MEAL-09, US-707 |
-| `Today in the admin app › [MEAL-09][NFR-11] lunch changes at ${width} px, ${theme}: nothing sideways, 44 px buttons, AA contrast` | MEAL-09, NFR-11 |
+| `Today in the admin app › [MEAL-09][NFR-11][NFR-16-x] lunch changes at ${width} px, ${theme}: nothing sideways or squeezed, 44 px buttons, AA contrast` | NFR-16-x, MEAL-09, NFR-11 |
 
 #### `e2e/ui/meal-groceries.spec.ts`
 
@@ -4279,7 +4310,7 @@ Unit · 19 tests
 
 #### `packages/ui/src/contrast.test.ts`
 
-Unit · 11 tests
+Unit · 12 tests
 
 | Test | Names |
 |---|---|
@@ -4294,6 +4325,7 @@ Unit · 11 tests
 | `%s materials › [NFR-11-b] reduced transparency: bars are the solid page color, with no blur` | NFR-11-b |
 | `[NFR-11-b] reduced motion: a press dims instead of scaling, and a sheet fades instead of sliding` | NFR-11-b |
 | `[NFR-11-b] the board stays solid: its bars are the page color with no blur, its text 28 px and up` | NFR-11-b |
+| `%s: Home and Today › [NFR-11-f] %s on %s meets %s:1 (%s)` | NFR-11-f |
 
 #### `packages/ui/src/icons.test.tsx`
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Banner, Button, Icon } from '@familywise/ui';
+import { Banner, Button, Cell, Icon } from '@familywise/ui';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useFormAction } from '@/lib/forms';
@@ -89,103 +89,112 @@ export function GroceriesQuick({
   const recalled = useMemo(() => recall(data.bought ?? [], typed), [data.bought, typed]);
   const lastBrand = brandOf(s?.brandId, data.brands);
 
+  const low = runningLowLine(data.runningLow ?? 0);
   return (
-    <li className="fw-quick__card" aria-labelledby="groceries-quick-heading">
-      <span className="fw-quick__icon">
-        <Icon name="shopping-cart" size={24} />
-      </span>
-      <span className="fw-quick__name" id="groceries-quick-heading">
-        Groceries
-      </span>
-      <p className="fw-quick__status fw-quick__words">{onTheList(data.open.length)}</p>
-      {runningLowLine(data.runningLow ?? 0) ? (
-        <p className="fw-quick__line fw-quick__low">
-          <b>{runningLowLine(data.runningLow ?? 0)}</b> ·{' '}
-          <Link href="/admin/groceries?open=low#low">Review</Link>
-        </p>
-      ) : null}
-      <form onSubmit={onSubmit} className="fw-quick__add" aria-label="Add to groceries">
-        <input type="hidden" name="categoryId" value={s?.categoryId ?? ''} />
-        <input type="hidden" name="storeId" value={s?.storeId ?? ''} />
-        <div className="fw-groc__addrow">
-          <label className="fw-groc__addfield">
-            <span className="fw-visually-hidden">Add an item</span>
-            {/* Groceries' own field: two lines on a phone, one on a laptop; Enter adds, and it
-                takes no line breaks. */}
-            <textarea
-              className="fw-input fw-groc__addinput"
-              name="item"
-              rows={2}
-              maxLength={100}
-              autoComplete="off"
-              placeholder="Add an item, like 2 lb ground beef"
-              value={typed}
-              onChange={(e) => setTyped(e.target.value.replace(/\s*\n\s*/g, ' '))}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }}
-              required
-            />
-          </label>
-          <Button type="submit" disabled={pending}>
-            Add
-          </Button>
-        </div>
-        <Recall
-          rows={recalled}
-          typed={typed}
-          today={data.today ?? ''}
-          stores={data.stores}
-          brands={data.brands}
-          pending={pending}
+    <section className="fw-group fw-groc-quick" aria-labelledby="groceries-quick-heading">
+      <h2 className="fw-group__title" id="groceries-quick-heading">
+        <span>Groceries</span>
+      </h2>
+      <ul className="fw-group__list" role="list" aria-label="Groceries">
+        <Cell
+          icon="shopping-cart"
+          title={<span className="fw-quick__words">{onTheList(data.open.length)}</span>}
+          trailing={<span className="fw-cell__go">Open the list</span>}
+          href="/admin/groceries"
         />
-        {typed.trim() ? (
-          <BrandField
-            brands={data.brands}
-            value={brand ?? lastBrand ?? ''}
-            onChange={setBrand}
-            hint={brand === null && lastBrand ? 'its brand last time' : null}
-            initialOpen={dev?.brand !== undefined}
+        {low ? (
+          <Cell
+            icon="sparkles"
+            tone="reward"
+            title={<span className="fw-quick__low">{low}</span>}
+            trailing={<span className="fw-cell__go">Review</span>}
+            href="/admin/groceries?open=low#low"
           />
         ) : null}
-        <p className="fw-quick__line" role="status">
-          {already ? (
-            <>
-              <b>{already.has}</b> {already.are ? 'are' : 'is'} on the list already.{' '}
-              {already.makes ? (
+        <li className="fw-cell fw-groc-quick__add">
+          <form onSubmit={onSubmit} className="fw-quick__add" aria-label="Add to groceries">
+            <input type="hidden" name="categoryId" value={s?.categoryId ?? ''} />
+            <input type="hidden" name="storeId" value={s?.storeId ?? ''} />
+            <div className="fw-groc__addrow">
+              <label className="fw-groc__addfield">
+                <span className="fw-visually-hidden">Add an item</span>
+                {/* Groceries' own field: two lines on a phone, one on a laptop; Enter adds, and it
+                takes no line breaks. */}
+                <textarea
+                  className="fw-input fw-groc__addinput"
+                  name="item"
+                  rows={2}
+                  maxLength={100}
+                  autoComplete="off"
+                  placeholder="Add an item, like 2 lb ground beef"
+                  value={typed}
+                  onChange={(e) => setTyped(e.target.value.replace(/\s*\n\s*/g, ' '))}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }}
+                  required
+                />
+              </label>
+              <Button type="submit" disabled={pending}>
+                Add
+              </Button>
+            </div>
+            <Recall
+              rows={recalled}
+              typed={typed}
+              today={data.today ?? ''}
+              stores={data.stores}
+              brands={data.brands}
+              pending={pending}
+            />
+            {typed.trim() ? (
+              <BrandField
+                brands={data.brands}
+                value={brand ?? lastBrand ?? ''}
+                onChange={setBrand}
+                hint={brand === null && lastBrand ? 'its brand last time' : null}
+                initialOpen={dev?.brand !== undefined}
+              />
+            ) : null}
+            <p className="fw-quick__line" role="status">
+              {already ? (
                 <>
-                  Adding makes <b>{already.makes}</b>.
+                  <b>{already.has}</b> {already.are ? 'are' : 'is'} on the list already.{' '}
+                  {already.makes ? (
+                    <>
+                      Adding makes <b>{already.makes}</b>.
+                    </>
+                  ) : (
+                    'Adding keeps it one item.'
+                  )}
                 </>
-              ) : (
-                'Adding keeps it one item.'
-              )}
-            </>
-          ) : where ? (
-            <>
-              <b>{where.category}</b> · {where.store}
-            </>
-          ) : state.added ? (
-            <>
-              <Icon name="check" size={16} />
-              Added <b>{state.added.what}</b> to {state.added.category}.{' '}
-              <Link href={`/admin/groceries?item=${state.added.id}#item-${state.added.id}`}>
-                Change
-              </Link>
-            </>
-          ) : null}
-        </p>
-        {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
-      </form>
-      <div className="fw-quick__actions">
-        <Link href="/admin/groceries" className="fw-btn fw-btn--secondary">
-          Open the list
-        </Link>
-        <Link href="/admin/meals?groceries=1" className="fw-btn fw-btn--ghost">
-          This week’s meals
-        </Link>
-      </div>
-    </li>
+              ) : where ? (
+                <>
+                  <b>{where.category}</b> · {where.store}
+                </>
+              ) : state.added ? (
+                <>
+                  <Icon name="check" size={16} />
+                  Added <b>{state.added.what}</b> to {state.added.category}.{' '}
+                  <Link href={`/admin/groceries?item=${state.added.id}#item-${state.added.id}`}>
+                    Change
+                  </Link>
+                </>
+              ) : null}
+            </p>
+            {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
+          </form>
+        </li>
+        <Cell
+          icon="utensils"
+          tone="plain"
+          title="This week’s meals"
+          subtitle="Add what they need to the list"
+          href="/admin/meals?groceries=1"
+        />
+      </ul>
+    </section>
   );
 }

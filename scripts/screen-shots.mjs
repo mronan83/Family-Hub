@@ -45,6 +45,10 @@ export const ADMIN = [
   // [NFR-18] WP-97: Today just after a part's last item was marked done (D-145), Insights back from
   // a rebuild with History open.
   ['admin-today-changed', '/dev/admin?changed=1'],
+  // [NFR-13] WP-133 (D-165): Today's Who did it? for a shared item, a row's ⋯, and Select.
+  ['today-who', '/dev/admin?view=today&sheet=who'],
+  ['today-more', '/dev/admin?view=today&sheet=more'],
+  ['today-select', '/dev/admin?view=today&sheet=select'],
   // [CHR-24] WP-117's Done on time…: Today on a past day with it open, a settled week's confirm, the
   // page after; Maya's Missed or late; a goal's missed day; the register's trace.
   ['ontime-today', '/dev/admin?ontime=open'],

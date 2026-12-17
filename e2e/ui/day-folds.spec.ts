@@ -94,13 +94,13 @@ test('[CHR-12-c] Today: the title above the cards; a done part folded to its cou
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
   // What waits for a parent is open, marked in amber.
   await expect(
-    page.getByRole('region', { name: 'Waiting for you' }).and(page.locator('.fw-card--attn')),
+    page.getByRole('region', { name: 'Waiting for you' }).and(page.locator('.fw-group--waiting')),
   ).toBeVisible();
   await opened(page, ['Overdue', 'After school', 'Evening', 'Anytime']);
   await expect(head(page, 'Overdue')).toContainText('1 open');
   // Open parts show their count on the header.
-  await expect(head(page, 'After school')).toContainText('0 of 3 done');
-  await expect(head(page, 'Evening')).toContainText('2 of 3 done');
+  await expect(head(page, 'After school')).toContainText('0 of 3');
+  await expect(head(page, 'Evening')).toContainText('2 of 3');
   await folded(page, ['Morning']);
   const morning = head(page, 'Morning');
   await expect(morning).toContainText('3 of 3 done · Make bed and Brush teeth');
@@ -109,9 +109,12 @@ test('[CHR-12-c] Today: the title above the cards; a done part folded to its cou
   await morning.click();
   await expect(foldOf(page, 'Morning')).toHaveAttribute('open', '');
   await expect(page.getByRole('button', { name: 'Uncheck Make bed (Maya)' })).toBeVisible();
+  // [NFR-13-i] Its tick boxes wait for Select (WP-133, D-165 (5)).
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
   await expect(
     page.getByRole('checkbox', { name: 'Select Make bed (Leo)', exact: true }),
-  ).toBeVisible();
+  ).toBeAttached();
+  await expect(page.locator('label.fw-day__select').first()).toBeVisible();
 });
 
 test('[CHR-12-c][D-145] Today just after a part’s last item is marked done: that part open, with its count', async ({
@@ -119,7 +122,7 @@ test('[CHR-12-c][D-145] Today just after a part’s last item is marked done: th
 }) => {
   await open(page, '/dev/admin?changed=1');
   await opened(page, ['Morning']);
-  await expect(head(page, 'Morning').locator('.fw-fold__count')).toHaveText('3 of 3 done');
+  await expect(head(page, 'Morning').locator('.fw-fold__count')).toHaveText('3 of 3');
   await expect(head(page, 'Morning').getByRole('img', { name: 'All done' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Uncheck Make bed (Leo)' })).toBeVisible();
 });

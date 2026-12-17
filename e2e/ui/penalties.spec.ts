@@ -149,10 +149,10 @@ test.describe('the admin app', () => {
       .getByRole('list', { name: 'Quick actions' })
       .getByRole('button', { name: 'Give a penalty' })
       .click();
-    const form = page.getByRole('dialog', { name: 'Give a penalty' }).getByRole('form', {
-      name: 'Give a penalty',
-    });
-    const give = form.getByRole('button', { name: 'Give the penalty' });
+    const sheet = page.getByRole('dialog', { name: 'Give a penalty' });
+    const form = sheet.getByRole('form', { name: 'Give a penalty' });
+    // [NFR-13-l] Give is on the sheet's top bar (WP-133, D-165 (10)).
+    const give = sheet.getByRole('button', { name: 'Give', exact: true });
     // Nobody is chosen for them: the parent picks who.
     await expect(give).toBeDisabled();
     await form.getByRole('radio', { name: 'Leo' }).check();

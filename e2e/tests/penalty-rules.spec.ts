@@ -99,6 +99,8 @@ test('[PTS-10-m][US-1112] a parent adds a rule; a missed day adds to what is owe
       await page.goto(`/admin/today?date=${yesterday}`);
       const row = page.locator('li.fw-day__row').filter({ hasText: ITEM });
       await expect(row).toContainText('Missed');
+      // [NFR-13-g] Done on time… is under the row's ⋯ (WP-133, D-165 (3)).
+      await row.getByRole('button', { name: new RegExp(`^More for ${ITEM}`) }).click();
       await row.locator('details.fw-ontime > summary').click();
       const mark = row.getByRole('button', { name: `Mark ${ITEM} done on time` });
       await mark.click();

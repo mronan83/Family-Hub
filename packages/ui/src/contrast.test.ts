@@ -172,3 +172,28 @@ it('[NFR-11-b] the board stays solid: its bars are the page color with no blur, 
   expect(sizes.length).toBe(8);
   for (const [k, px] of sizes) expect(px, k).toBeGreaterThanOrEqual(28);
 });
+
+// [NFR-11-f] Home and Today's new parts (WP-133, D-165): a row's done circle by its state, its tick,
+// Select's box, "Waits for you", the day's ring and a row's ⋯. A circle waiting for a parent is amber
+// like a waiting tile's border, paired with the words "Waits for you", so it needs no 3:1 itself.
+const DAY_PARTS: [string, string, number, string][] = [
+  ['--field-edge', '--surface', 3, "an open row's circle"],
+  ['--missed', '--surface', 3, "a missed row's circle"],
+  ['--success', '--surface', 3, "a done row's circle, and the day's ring"],
+  ['--on-primary', '--success', 3, "the tick in a done row's circle"],
+  ['--primary', '--surface', 3, "Select's ticked box"],
+  ['--on-primary', '--primary', 3, "the tick in Select's box"],
+  ['--reward-text', '--reward-tint', 4.5, '"Waits for you" and a waiting row\'s icon'],
+  ['--reward-text', '--surface', 4.5, '"After its day: check it was really done"'],
+  ['--tert', '--surface', 3, "a row's ⋯"],
+  ['--primary-text', '--primary-tint', 4.5, 'Today, back from another day'],
+];
+
+describe.each([
+  ['Day', day],
+  ['Evening', evening],
+])('%s: Home and Today', (_name, tokens: Tokens) => {
+  it.each(DAY_PARTS)('[NFR-11-f] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+});

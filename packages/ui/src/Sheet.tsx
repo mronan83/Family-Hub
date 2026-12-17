@@ -6,6 +6,7 @@
 // spring with the finger's velocity (the admin app), or on the same curve from where it is (the
 // board, D-164 (2)). Escape, Cancel and the scrim close it; the focus goes back to what opened it.
 import {
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
@@ -21,14 +22,29 @@ export interface SheetProps {
   onClose: () => void;
   title: string;
   cancelLabel?: string;
-  /** The sheet's one action, at the top end (Save). With `form`, it submits that form. */
-  action?: { label: string; onAction?: () => void; form?: string; disabled?: boolean };
+  /**
+   * The sheet's one action, at the top end (Save). With `form`, it submits that form; with `name`
+   * (and `value`), it submits the form the sheet sits in, as that button (WP-133: Today's Done).
+   */
+  action?: {
+    label: string;
+    onAction?: () => void;
+    form?: string;
+    name?: string;
+    value?: string;
+    disabled?: boolean;
+    /** Its words for a screen reader, when the label alone is too short ("Mark Feed the dog done"). */
+    ariaLabel?: string;
+  };
   /** The board drags on the same curve as it opens, with no script spring after the finger. */
   surface?: 'admin' | 'board';
   children: ReactNode;
 }
 
 type State = 'closed' | 'open' | 'closing';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 /** The panel's translateY on screen, mid-transition included. */
 function shownY(el: HTMLElement) {
@@ -121,6 +137,24 @@ export function Sheet({
     [],
   );
 
+  /** [D-162 (9)] Tab and Shift+Tab go round the sheet's own controls, never out to the browser. */
+  const keepTab = (e: ReactKeyboardEvent<HTMLDialogElement>) => {
+    if (e.key !== 'Tab' || !dialog.current) return;
+    const all = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (el) => el.offsetParent !== null || el === document.activeElement,
+    );
+    if (all.length === 0) return;
+    const first = all[0]!;
+    const last = all[all.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   const draggable = () =>
     !!panel.current &&
     getComputedStyle(panel.current).getPropertyValue('--sheet-drag').trim() === '1';
@@ -209,6 +243,7 @@ export function Sheet({
         e.preventDefault();
         close();
       }}
+      onKeyDown={keepTab}
     >
       <div className="fw-bsheet__scrim" ref={scrim} onClick={() => close()} />
       <div className="fw-bsheet__panel" ref={panel}>
@@ -222,8 +257,11 @@ export function Sheet({
           <h2 id={titleId}>{title}</h2>
           {action ? (
             <button
-              type={action.form ? 'submit' : 'button'}
+              type={action.form || action.name ? 'submit' : 'button'}
               form={action.form}
+              name={action.name}
+              value={action.value}
+              aria-label={action.ariaLabel}
               className="fw-bsheet__action fw-press"
               disabled={action.disabled}
               onClick={action.onAction}

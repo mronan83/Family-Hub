@@ -131,6 +131,10 @@ test('[CHR-24-m][CHR-24-n][US-326] Alex marks Maya’s missed Wednesday done on 
   await test.step('Today on that Wednesday: Done on time… asks first, saying what it pays', async () => {
     await admin.goto(`/admin/today?date=${wednesday}`);
     await expect(row()).toContainText('Missed');
+    // [NFR-13-g] Done on time… is under the row's ⋯ (WP-133, D-165 (3)); its confirm opens it again.
+    await row()
+      .getByRole('button', { name: new RegExp(`^More for ${ITEM}`) })
+      .click();
     await row().locator('details.fw-ontime > summary').click();
     await expect(row().getByRole('radio', { name: /On time/ })).toBeChecked();
     await row()

@@ -62,11 +62,8 @@ test.afterAll(async () => {
   await admin?.close();
 });
 
-const card = () =>
-  admin
-    .getByRole('list', { name: 'Groceries' })
-    .getByRole('listitem')
-    .filter({ hasText: 'Groceries' });
+// [NFR-13-k] Home's Groceries group (WP-133, D-165 (9)).
+const card = () => admin.getByRole('region', { name: 'Groceries' });
 
 /** How many Home's card says are on the list. */
 async function count(): Promise<number> {

@@ -6,7 +6,8 @@ import { foldOf, unfold } from '../support/fold';
 // /dev/family with the made-up family and no database: what needs a parent first, each with where to
 // deal with it, then heads-ups; Groceries; then the quick actions as tiles (WP-129, D-162), three of
 // them opening a sheet (Give a penalty, Add a meal, School today); and the household's options in
-// Settings.
+// Settings. [NFR-13] On the redesign (WP-133, D-165 (9), (10)): grouped rows with their place at the
+// end, tiles three across, the foundation's sheet.
 // On a phone and a laptop, in Day and Evening: nothing overlaps or scrolls sideways, buttons and links
 // are 44 px tall at least, and contrast is AA. The actions themselves run on the preview
 // (e2e/tests/home.spec.ts).
@@ -61,7 +62,7 @@ for (const [width, height, device] of [
   test.describe(`on ${device}`, () => {
     test.use({ viewport: { width, height } });
     for (const theme of ['day', 'evening'] as const) {
-      test(`[NFR-17-a][NFR-16] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast`, async ({
+      test(`[NFR-17-a][NFR-13-k][NFR-16-x] Home in ${theme}: Groceries, then tiles only, tidy, 44 px controls, AA contrast`, async ({
         page,
       }) => {
         await page.goto(`/dev/home?theme=${theme}&penalties=1`);
@@ -71,7 +72,7 @@ for (const [width, height, device] of [
         const heading = page.getByRole('heading', { name: 'Quick actions' });
         const [g, h] = await Promise.all([groceries.boundingBox(), heading.boundingBox()]);
         expect(g!.y + g!.height).toBeLessThanOrEqual(h!.y);
-        // Tiles only, in their order, two or four to a row.
+        // Tiles only, in their order, three to a row (D-165 (9)).
         const tiles = page.getByRole('list', { name: 'Quick actions' }).getByRole('listitem');
         await expect(tiles).toHaveText([
           /^Add a chore/,
@@ -87,7 +88,11 @@ for (const [width, height, device] of [
         const tops = await tiles.evaluateAll((els) =>
           els.map((e) => e.getBoundingClientRect().top),
         );
-        expect(tops.filter((t) => Math.abs(t - tops[0]!) < 1)).toHaveLength(width < 600 ? 2 : 4);
+        expect(tops.filter((t) => Math.abs(t - tops[0]!) < 1)).toHaveLength(3);
+        // [NFR-13-k] On a laptop what waits is on the left, Groceries and the tiles on the right.
+        const needs = await page.getByRole('list', { name: 'Needs you' }).boundingBox();
+        if (width >= 900) expect(needs!.x + needs!.width).toBeLessThan(g!.x);
+        else expect(needs!.y + needs!.height).toBeLessThan(g!.y);
         const f = await fit(page);
         expect(f.wide).toBe(width);
         expect(f.small).toEqual([]);
@@ -100,13 +105,14 @@ for (const [width, height, device] of [
         ['meal', 'Add a meal'],
         ['school', 'School today'],
       ] as const) {
-        test(`[NFR-17-c][NFR-16] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`, async ({
+        test(`[NFR-17-c][NFR-13-l][NFR-16-x] ${name}'s sheet in ${theme}: tidy, 44 px controls, AA contrast`, async ({
           page,
         }) => {
           await page.goto(`/dev/home?theme=${theme}&penalties=1&open=${sheet}`);
           const dialog = page.getByRole('dialog', { name });
           await expect(dialog).toBeVisible();
-          const box = await dialog.locator('.fw-sheet__box').boundingBox();
+          // [NFR-13-l] The foundation's sheet (WP-132).
+          const box = await dialog.locator('.fw-bsheet__panel').boundingBox();
           // From the bottom on a phone; a panel in the middle on a laptop.
           if (width < 720) expect(Math.round(box!.y + box!.height)).toBe(height);
           else expect(Math.round(box!.x + box!.width / 2)).toBe(width / 2);
@@ -136,7 +142,7 @@ for (const [width, height, device] of [
 test.describe('what Home says', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('[NFR-17][US-109] what needs you, then heads-ups, each with where to deal with it', async ({
+  test('[NFR-17][US-109][NFR-13-k] what needs you, then heads-ups, each a row with its place at the end', async ({
     page,
   }) => {
     await page.goto('/dev/home');
@@ -146,18 +152,19 @@ test.describe('what Home says', () => {
       /1 reward request waits for you/,
       /School can’t sync/,
     ]);
-    await expect(needs.getByRole('link', { name: 'Review' })).toHaveAttribute(
+    // The whole row is the link, its place at its end (D-165 (9)).
+    await expect(needs.getByRole('link', { name: /Review$/ })).toHaveAttribute(
       'href',
       '/admin/today',
     );
-    await expect(needs.getByRole('link', { name: 'Decide' })).toHaveAttribute(
+    await expect(needs.getByRole('link', { name: /Decide$/ })).toHaveAttribute(
       'href',
       '/admin/rewards',
     );
     const heads = page.getByRole('list', { name: 'Heads-up' });
     await expect(heads).toContainText('Den hasn’t been seen for 3 days');
     await expect(heads).toContainText('No school menu for next week yet');
-    await expect(heads.getByRole('link', { name: 'School menus' })).toHaveAttribute(
+    await expect(heads.getByRole('link', { name: /School menus$/ })).toHaveAttribute(
       'href',
       '/admin/meals/menus',
     );
@@ -203,7 +210,7 @@ test.describe('what Home says', () => {
     }
   });
 
-  test('[NFR-17-c][SCH-01] the sheets: the penalty form, Plan this week or New meal, School today', async ({
+  test('[NFR-17-c][SCH-01][NFR-13-l] the sheets: the penalty form with Give on top, Plan this week or New meal, School today', async ({
     page,
   }) => {
     await page.goto('/dev/home?penalties=1');
@@ -213,7 +220,13 @@ test.describe('what Home says', () => {
     await quick.getByRole('button', { name: 'Give a penalty' }).click();
     const penalty = page.getByRole('dialog', { name: 'Give a penalty' });
     await expect(penalty.getByRole('form', { name: 'Give a penalty' })).toBeVisible();
-    await penalty.getByRole('button', { name: 'Close' }).click();
+    // Give is on the sheet's top bar, off until someone is chosen; the form has no button of its own.
+    const give = penalty.getByRole('button', { name: 'Give', exact: true });
+    await expect(give).toBeDisabled();
+    await expect(penalty.getByRole('button', { name: 'Give the penalty' })).toHaveCount(0);
+    await penalty.getByRole('radio', { name: 'Leo' }).check();
+    await expect(give).toBeEnabled();
+    await penalty.getByRole('button', { name: 'Cancel' }).click();
     await expect(penalty).toBeHidden();
     // Add a meal: two ways, each with its icon.
     await quick.getByRole('button', { name: 'Add a meal' }).click();
@@ -226,7 +239,7 @@ test.describe('what Home says', () => {
       'href',
       '/admin/meals/library?add=1#add-meal',
     );
-    await expect(meal.locator('.fw-choice .fw-quick__icon svg')).toHaveCount(2);
+    await expect(meal.locator('.fw-cell__icon svg')).toHaveCount(2);
     await meal.getByRole('button', { name: 'Close' }).click();
     // School today: its line, No school today, and Add a day off in place (WP-94).
     const today = quick.getByRole('button', { name: 'School today A school day' });
@@ -264,7 +277,7 @@ test.describe('what Home says', () => {
     await expect(foldOf(page, 'Add a meal')).not.toHaveAttribute('open', '');
   });
 
-  test('[NFR-17-f][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim or Close, and gives it back', async ({
+  test('[NFR-17-f][NFR-13-l][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim, Close or Cancel, and gives it back', async ({
     page,
     browserName,
   }) => {
@@ -288,7 +301,7 @@ test.describe('what Home says', () => {
     }
     // Safari's Tab skips links by default, so there only the focus staying inside is checked.
     if (browserName === 'chromium') {
-      expect(new Set(seen.map((t) => t.split(' ')[0]))).toEqual(new Set(['', 'Plan', 'New']));
+      expect(new Set(seen.map((t) => t.split(' ')[0]))).toEqual(new Set(['Close', 'Plan', 'New']));
     }
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Shift+Tab');
@@ -307,13 +320,13 @@ test.describe('what Home says', () => {
     await page.mouse.click(5, 5);
     await expect(meal).toBeHidden();
     await expect(tile).toBeFocused();
-    // So does Close, the focus back on Give a penalty.
+    // So does Cancel, the focus back on Give a penalty.
     const give = page
       .getByRole('list', { name: 'Quick actions' })
       .getByRole('button', { name: 'Give a penalty' });
     await give.click();
     const penalty = page.getByRole('dialog', { name: 'Give a penalty' });
-    await penalty.getByRole('button', { name: 'Close' }).click();
+    await penalty.getByRole('button', { name: 'Cancel' }).click();
     await expect(penalty).toBeHidden();
     await expect(give).toBeFocused();
   });

@@ -142,9 +142,9 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/home?theme=${theme}`);
+        // [NFR-13-k] A row of Home's Groceries group, its place at its end (WP-133, D-165 (9)).
         const card = page.getByRole('list', { name: 'Groceries' });
-        await expect(card).toContainText('3 running low · Review');
-        await expect(card.getByRole('link', { name: 'Review' })).toHaveAttribute(
+        await expect(card.getByRole('link', { name: '3 running low Review' })).toHaveAttribute(
           'href',
           '/admin/groceries?open=low#low',
         );
