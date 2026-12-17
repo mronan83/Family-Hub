@@ -33,6 +33,10 @@ for (const [width, height, device] of [
       test(`[D-72][NFR-11] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast`, async ({
         page,
       }) => {
+        // [D-110] Measured on CI: 18 s before WP-133, 21 to 24 s after its pictures, and over the
+        // default 30 s on a slower runner (#231), as the guide's pictures each load and the whole
+        // page gets axe's contrast scan. 100 s keeps 3× the slowest; it grows with the guide.
+        test.setTimeout(100_000);
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto('/help');
         await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
