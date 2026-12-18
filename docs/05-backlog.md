@@ -3045,6 +3045,7 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - **Test impact:** About 11 UI specs (the grocery, meal, lunch and menu specs); about 30 screen-shots.
 - Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
 - **Its mockup:** [WP-134 Groceries and Meals mockup](https://claude.ai/artifact/W9813UCbL6nFfE5JwXxRoq) (Groceries, Asked for, Running low?, an item's ⋯, Move to…, Edit, Select, adding, the recall, For later, Got recently, Bought before, Staples, List settings, Categories; Meals, an entry's sheet, Add this week to groceries, School lunch, Usual week, the Meal library and a meal's ⋯, School menus and a menu; iPhone at 390 px and a laptop, Day and Evening, next to `main`'s screen-shots, with where each action went), approved by the owner on 18 December ("approve mockup") with each of its nine questions as recommended (D-166).
+- **D-166 confirmed:** by the owner on 18 December in the worker session ("Confirm d166 and approve 232"), with their approval of #232; the side-by-side: [WP-134 side-by-side](https://claude.ai/artifact/BaB7YeGMUcvrDHJCzbQDx8).
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
 - Test cases:
 
