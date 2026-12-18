@@ -85,9 +85,16 @@ for (const [width, height, device] of [
         await expect(rows(page).first()).toContainText('On the list');
         // [NFR-13-t] Milk ×2 with a space, and On the list at the row's end, beside the words.
         await expect(rows(page).first()).toContainText('Milk · Kirkland ×2');
-        const milkWords = (await rows(page).first().locator('.fw-cell__text').boundingBox())!;
-        const onList = (await rows(page).first().getByText('On the list').boundingBox())!;
-        expect(onList.y).toBeLessThan(milkWords.y + milkWords.height);
+        // Read at rest and in one frame, so a sheet still springing open can't skew it.
+        await sheetsSettled(page);
+        const beside = await rows(page)
+          .first()
+          .evaluate((li) => {
+            const words = li.querySelector('.fw-cell__text')!.getBoundingClientRect();
+            const onList = li.querySelector('.fw-groc__onlist')!.getBoundingClientRect();
+            return onList.top < words.bottom;
+          });
+        expect(beside).toBe(true);
         const butter = rows(page).filter({ hasText: 'Butter' });
         await expect(butter).toContainText('Last got a week ago · 5 times · Costco');
         await expect(butter.getByRole('button', { name: 'Add Butter to the list' })).toBeVisible();
