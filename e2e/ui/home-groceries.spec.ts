@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-27][MEAL-28][US-721] Home's Groceries card (WP-112, D-142) on /dev/home: the made-up demo
 // family, no database; 8 on the list (Onions ×3 among them), Ground beef had before at Kroger, Costco
@@ -22,6 +22,8 @@ async function contrastOk(page: Page) {
 
 /** Nothing wider than the screen, and the card's buttons, links and field 44 px tall at least. */
 async function fits(page: Page) {
+  // A sheet that is still springing open is measured once it is at rest (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await card(page).evaluate((c) =>

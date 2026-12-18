@@ -9672,8 +9672,13 @@ dialog.fw-bsheet::backdrop {
 .fw-groc__act .fw-cell__text {
   flex: 1 1 160px;
 }
-.fw-groc__side .fw-groc__act .fw-groc__acts,
-.fw-bsheet .fw-groc__act.fw-cell--icon .fw-groc__acts {
+/* Asked for's and Running low?'s two buttons go under the words, in a sheet and in the laptop's
+   column; Staples' and Bought before's one stays at the row's end, as the mockup draws them
+   (WP-134: a sheet opened from the column sits inside it, so the column's rule reached them too). */
+.fw-groc__act:not(.fw-groc__act--under) > .fw-cell__hit {
+  flex-wrap: nowrap;
+}
+.fw-groc__act--under .fw-groc__acts {
   flex-basis: 100%;
   padding-left: calc(var(--cell-icon) + var(--row-gap));
 }
@@ -9986,7 +9991,9 @@ dialog.fw-bsheet::backdrop {
 .fw-meals__narrow {
   max-width: 760px;
 }
-.fw-pagebar__back {
+.fw-pagebar__back,
+.admin a.fw-pagebar__back {
+  /* The chevron beside "Meals", not above it (WP-134: .admin a.fw-pagebar__btn's grid stacked them). */
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -10096,6 +10103,12 @@ dialog.fw-bsheet::backdrop {
 }
 .fw-mealpage .fw-meal-slot__head .fw-pagebar__btn {
   margin-right: -10px;
+}
+.fw-mealpage .fw-meal-slot__none {
+  margin: 0;
+  padding: 0 0 var(--s-2);
+  color: var(--text-soft);
+  font: var(--type-subhead);
 }
 .fw-mealpage .fw-meal-slot__list {
   display: grid;

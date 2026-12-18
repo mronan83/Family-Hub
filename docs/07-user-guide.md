@@ -1146,7 +1146,7 @@ Each meal is one row with what it's good for and its **Recipe**. Tap its name, o
 
 Each thing planned names who it's for, unless it's for everyone. A meal of the day can hold several things, like two snacks. They show in the order you added them.
 
-![The week's meals on a laptop: ‹ › and Meal library and + in the bar, This week · 14 of 28 set, then Sunday to Saturday a row each with its meals on one line and 1 of 4 or a check; Wednesday, Today, open with breakfast, snack, lunch and dinner, a + on each and ⋯ on each meal; then Plan with Add a meal and Copy last week, and School lunch beside it with Leo's days and Usual week.](guide/img/admin-meals-laptop.jpg "The week's meals, on a laptop")
+![The week's meals on a laptop: ‹ › and Meal library and + in the bar, This week · 14 of 28 set, then Sunday to Saturday a row each with its meals on one line and 1 of 4 or a check; Wednesday, Today, open with breakfast, snack, lunch and dinner, a + on each and ⋯ on each meal, and lunch's "Nothing planned. School lunch is beside."; then Plan with Add a meal and Copy last week, and School lunch beside it with Leo's days and Usual week.](guide/img/admin-meals-laptop.jpg "The week's meals, on a laptop")
 
 #### Change a planned meal
 

@@ -87,6 +87,8 @@ export const ADMIN = [
   ['groceries-menu', '/dev/groceries?menu=Onions'],
   ['groceries-adding', '/dev/groceries?typed=greek%20yog'],
   ['groceries-select', '/dev/groceries?select=1&sel=Apples,Avocados,Bananas&panel=move'],
+  // [NFR-13-r] Select with three ticked and its bar of tools, before a tool is picked (WP-134).
+  ['groceries-select-bar', '/dev/groceries?select=1&sel=Apples,Avocados,Bananas'],
   ['groceries-places', '/dev/groceries?store=Costco&open=places'],
   ['groceries-got', '/dev/groceries?open=got'],
   // [MEAL-31] WP-127's Not this week and For later.
@@ -327,9 +329,19 @@ async function shoot(context, url, file, person, whole = false, then = null) {
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   );
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running'),
-  );
+  // Safari doesn't always list a sheet's opening transition while it starts, so each open sheet's
+  // panel must also be at rest: open, with no transform and full opacity (as e2e/ui/test.ts's
+  // sheetsSettled waits; a picture taken mid-spring cut the School menus sheet in WP-134's run).
+  await page.waitForFunction(() => {
+    const atRest = [...document.querySelectorAll('dialog[open].fw-bsheet')].every((d) => {
+      if (d.getAttribute('data-state') !== 'open') return false;
+      const panel = d.querySelector(':scope > .fw-bsheet__panel');
+      if (!panel) return true;
+      const style = getComputedStyle(panel);
+      return style.transform === 'none' && style.opacity === '1';
+    });
+    return atRest && document.getAnimations().every((a) => a.playState !== 'running');
+  });
   const sheet = !person && (await page.locator('dialog[open]').count()) > 0;
   if (person && whole) {
     await page.screenshot({ path: file });

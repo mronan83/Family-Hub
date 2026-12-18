@@ -83,6 +83,11 @@ for (const [width, height, device] of [
         await expect(rows(page).first()).toContainText('Milk · Kirkland');
         await expect(rows(page).first()).toContainText('Last got Wed, Oct 14 · 14 times · Costco');
         await expect(rows(page).first()).toContainText('On the list');
+        // [NFR-13-t] Milk ×2 with a space, and On the list at the row's end, beside the words.
+        await expect(rows(page).first()).toContainText('Milk · Kirkland ×2');
+        const milkWords = (await rows(page).first().locator('.fw-cell__text').boundingBox())!;
+        const onList = (await rows(page).first().getByText('On the list').boundingBox())!;
+        expect(onList.y).toBeLessThan(milkWords.y + milkWords.height);
         const butter = rows(page).filter({ hasText: 'Butter' });
         await expect(butter).toContainText('Last got a week ago · 5 times · Costco');
         await expect(butter.getByRole('button', { name: 'Add Butter to the list' })).toBeVisible();

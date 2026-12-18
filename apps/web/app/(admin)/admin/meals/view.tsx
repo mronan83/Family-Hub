@@ -350,7 +350,21 @@ export function MealsView({
                                     );
                                   })}
                                 </ul>
-                              ) : null}
+                              ) : (
+                                // [NFR-13-u] An empty meal says so; lunch points at School lunch.
+                                <p className="fw-meal-slot__none">
+                                  Nothing planned.
+                                  {s === 'lunch' && lunch.length > 0 ? (
+                                    <>
+                                      {' '}
+                                      <span className="fw-groc__phone">School lunch is below.</span>
+                                      <span className="fw-groc__laptop">
+                                        School lunch is beside.
+                                      </span>
+                                    </>
+                                  ) : null}
+                                </p>
+                              )}
                             </div>
                           );
                         })}

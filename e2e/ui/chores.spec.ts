@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [CHR-21][CHR-22][CHR-23][NFR-16][NFR-18] Chores and tasks in four sections (WP-96, D-132) on
 // /dev/chores: the made-up demo family, no database, today Wed, Oct 14. The page at 390 and 1280 px
@@ -23,6 +23,8 @@ async function contrastOk(page: Page) {
 
 /** No sideways scroll, and every control at least 44 px tall (the admin's touch size). */
 async function fits(page: Page) {
+  // A sheet that is still springing open is measured once it is at rest (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>
@@ -446,7 +448,10 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
     await moreFor(page, 'Tacos').click();
     // [NFR-13-x] Its ⋯ is a sheet named for the meal (WP-134).
     const menu = page.getByRole('dialog', { name: 'Tacos' });
-    await expect(menu.getByRole('link')).toHaveText(['Edit', 'DuplicateA copy to change']);
+    await expect(menu.getByRole('link')).toHaveText([
+      'Edit',
+      'DuplicateA copy to change, like Tacos for two',
+    ]);
     await expect(menu.getByRole('button', { name: 'Archive Tacos' })).toBeVisible();
     await fits(page);
     await contrastOk(page);

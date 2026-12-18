@@ -158,6 +158,11 @@ test('[MEAL-01][MEAL-08][US-701][NFR-13-u] the week: seven days of four meals, e
   // [NFR-13-u][D-166 (7)] Today's day is open when the page loads, and only it.
   await expect(week(page).locator(':scope > li > details[open]')).toHaveCount(1);
   await expect(day(page, WED).locator(':scope > details')).toHaveAttribute('open', '');
+  // [NFR-13-u] An empty meal says so, and lunch points at School lunch beside it on a laptop.
+  const emptyLunch = page.getByRole('group', { name: 'Wed, Oct 14 lunch' });
+  await expect(emptyLunch).toContainText('Nothing planned.');
+  await expect(emptyLunch.getByText('School lunch is beside.')).toBeVisible();
+  await expect(emptyLunch.getByText('School lunch is below.')).toBeHidden();
   for (const d of ['2026-10-12', '2026-10-13']) await summary(page, d).click();
   const snack = page.getByRole('group', { name: 'Wed, Oct 14 snack' });
   await expect(snack.getByRole('listitem')).toHaveCount(2);
@@ -530,6 +535,13 @@ test('[MEAL-02][NFR-13-x] the library: each meal, what it’s good for and its r
       .getByRole('navigation', { name: 'Meal library' })
       .getByRole('link', { name: 'Meals', exact: true }),
   ).toHaveAttribute('href', '/admin/meals');
+  // [NFR-13-x] ‹ and Meals on one line.
+  expect(
+    (await page
+      .getByRole('navigation', { name: 'Meal library' })
+      .getByRole('link', { name: 'Meals', exact: true })
+      .boundingBox())!.height,
+  ).toBeLessThan(56);
   const meals = page.getByRole('list', { name: 'Meals', exact: true });
   await expect(meals.getByRole('listitem')).toHaveCount(7);
   await expect(meals.getByRole('listitem').filter({ hasText: 'Chicken soup' })).toContainText(

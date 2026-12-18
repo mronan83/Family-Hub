@@ -65,7 +65,7 @@ export function AskList({
             const m = who(a.memberId);
             const brand = brandOf(a.brandId, brands);
             return (
-              <li key={a.id} className="fw-cell fw-cell--icon fw-groc__act">
+              <li key={a.id} className="fw-cell fw-cell--icon fw-groc__act fw-groc__act--under">
                 <div className="fw-cell__hit">
                   {m ? (
                     <Avatar

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-29] Grocery brands (WP-116, D-148) on /dev/groceries and /dev/home: the made-up demo family,
 // no database. Kirkland, Kirkland Signature, Chobani, Peet's (Coffee's last time) and more; Horizon
@@ -24,6 +24,8 @@ async function contrastOk(page: Page) {
 
 /** Nothing wider than the screen, and the brand field and its offers 44 px tall at least. */
 async function fits(page: Page) {
+  // A sheet that is still springing open is measured once it is at rest (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>

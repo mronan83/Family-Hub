@@ -172,7 +172,9 @@ export function MealLibraryView({
                               </span>
                               <span className="fw-cell__text">
                                 <span className="fw-cell__title">Duplicate</span>
-                                <span className="fw-cell__sub">A copy to change</span>
+                                <span className="fw-cell__sub">
+                                  A copy to change, like {m.name} for two
+                                </span>
                               </span>
                               <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
                             </Link>

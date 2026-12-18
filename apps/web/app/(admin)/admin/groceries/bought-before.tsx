@@ -85,7 +85,12 @@ export function BoughtBefore({
                   <span className="fw-cell__text">
                     <span className="fw-cell__title">
                       {withBrand(r.name, brandOf(r.brandId, brands))}
-                      {r.amount ? <span className="fw-groc__amt">{r.amount}</span> : null}
+                      {r.amount ? (
+                        <>
+                          {' '}
+                          <span className="fw-groc__amt">{r.amount}</span>
+                        </>
+                      ) : null}
                     </span>
                     <span className="fw-cell__sub">
                       {boughtLine(r, today, storeName(r.storeId))}

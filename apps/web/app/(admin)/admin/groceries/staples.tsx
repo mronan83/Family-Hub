@@ -68,7 +68,7 @@ export function RunningLow({
             const brand = brandOf(at?.brandId ?? null, brands);
             const store = stores.find((x) => x.id === at?.storeId)?.name ?? null;
             return (
-              <li key={s.key} className="fw-cell fw-cell--icon fw-groc__act">
+              <li key={s.key} className="fw-cell fw-cell--icon fw-groc__act fw-groc__act--under">
                 <div className="fw-cell__hit">
                   <Tile categoryId={at?.categoryId ?? ''} categories={ctx.categories} />
                   <span className="fw-cell__text">
