@@ -17,7 +17,7 @@ import { TagForm } from '../../(admin)/admin/tags/tag-form';
 // the UI suite: the one icon picker (search, groups, chosen) and the sixteen colors, on a phone and a
 // laptop, in Day and Evening (?theme=evening). ?form=chore (default), tag, member or calendar;
 // ?form=chore&icon=washing-machine edits an item with a Lucide icon, and &icon=image one whose icon
-// the picker no longer offers.
+// the picker no longer offers; ?kind=task a new task (WP-135's side-by-side).
 export const metadata: Metadata = { title: 'Forms', robots: { index: false } };
 
 const MEMBERS: MemberOption[] = [
@@ -59,7 +59,7 @@ const TAGS: TagOption[] = [
 export default async function DevFormsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; form?: string; icon?: string }>;
+  searchParams: Promise<{ theme?: string; form?: string; icon?: string; kind?: string }>;
 }) {
   const params = await searchParams;
   const theme = params.theme === 'evening' ? 'theme-evening' : 'theme-day';
@@ -151,7 +151,7 @@ export default async function DevFormsPage({
         <main className="fw-page fw-page--sheet">
           <AdminHeader current="/admin/chores" />
           <FormBar
-            title={editing ? 'Do the laundry' : 'New chore'}
+            title={editing ? 'Do the laundry' : params.kind === 'task' ? 'New task' : 'New chore'}
             back={{ href: '/admin/chores', label: 'Chores' }}
             cancel={editing ? undefined : { href: '/admin/chores' }}
             save={{ label: 'Save' }}
@@ -183,6 +183,7 @@ export default async function DevFormsPage({
               today="2026-10-10"
               members={MEMBERS}
               tags={TAGS}
+              defaultKind={params.kind === 'task' ? 'task' : 'chore'}
               approvalMode="off"
               offerVisibility
             />
