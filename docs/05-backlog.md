@@ -1,6 +1,7 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.197: D-167 (WP-135, Chores and forms on the redesign) confirmed by the owner on 18 December ("Confirm D167 and approve 233").
 > v0.8.196: WP-135 (the redesign of the admin app's Chores and forms) done (NFR-11, NFR-13, NFR-16, CHR-01, CHR-21, CHR-23, RWD-01, PTS-03, MEAL-02, ACC-04, D-167), from the mockup the owner approved on 18 December: Chores as grouped lists with one +, the faces in a row, Filters a sheet on a phone and a column on a laptop, a row's ⋯, Do again, Completed and Archived as sheets; an item's page as its form with Coming up and Last 7 days beside it on a laptop; every add and edit form (chore, task, goal, reward, meal, member) as groups with Save in the form's bar, pickers, the icon and a rule's What counts and Counts only when done as sheets, segmented controls, faces, day circles, a points stepper and tag chips. No migration. CHR-21 reworded (Completed and Archived open as sheets). Test cases NFR-11-h, NFR-13-y, NFR-13-z, CHR-21-j, CHR-23-d, CHR-01-a to CHR-01-c, RWD-01-a to RWD-01-c, PTS-03-d, MEAL-02-a, ACC-04-c and NFR-16-z.
 > v0.8.195: WP-134 (the redesign of the admin app's Groceries and Meals) done (NFR-11, NFR-13, NFR-16, D-166), from the mockup the owner approved on 18 December: Groceries opens on the list, with Asked for and Running low? as sheets on a phone and a column on a laptop, an item's ⋯ and its pickers as sheets, Select's bar of tools, the four rows of what's not on the list, and List settings; Meals' week as one grouped list with today open, its sheets, School lunch beside it on a laptop, Usual week a sheet, and the Meal library and School menus as grouped lists. No migration. Test cases NFR-11-g, NFR-13-n to NFR-13-x and NFR-16-y.
 > v0.8.194: D-165 (WP-133, Home and Today on the redesign) confirmed by the owner on 17 December ("Confirm").
@@ -3076,6 +3077,7 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
 - **Its mockup:** [WP-135 Chores and forms mockup](https://claude.ai/artifact/Q7jRKCamBzS6a7vK4SXqmy) (Chores, Filters, a row's ⋯, Do again, Completed, an item's page, Coming up and Last 7 days, the icon, a picker; the chore, task, goal (new, What counts, weighted in steps, every child, a started goal's page), reward, meal and member forms; iPhone at 390 px and a laptop, Day and Evening, next to `main`'s screen-shots, with where each field and action went), approved by the owner on 18 December ("Approve mockup") with each of its ten questions as recommended (D-167).
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+- **D-167 confirmed** by the owner on 18 December, in this item's worker session ("Confirm D167 and approve 233").
 - Test cases:
 
 | Case | Test case | Layer |
