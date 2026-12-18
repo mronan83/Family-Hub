@@ -647,7 +647,7 @@ export default async function DevGoalsPage({
     const counted = params.form === 'perfect';
     return (
       <div className={`admin ${theme}`}>
-        <main className="fw-page">
+        <main className={`fw-page${params.form === 'family-weeks' ? '' : ' fw-page--sheet'}`}>
           <AdminHeader current="/admin/goals" />
           {params.form === 'family-weeks' ? (
             <FormBar
@@ -871,7 +871,7 @@ export default async function DevGoalsPage({
             };
     return (
       <div className={`admin ${theme}`}>
-        <main className="fw-page">
+        <main className={`fw-page${params.form === 'weighted' ? ' fw-page--sheet' : ''}`}>
           <AdminHeader current="/admin/goals" />
           <FormBar
             title={params.form === 'weighted' ? 'Set a goal' : initial.title}
@@ -924,7 +924,7 @@ export default async function DevGoalsPage({
           : ids('Feed the dog', 'Homework');
     return (
       <div className={`admin ${theme}`}>
-        <main className="fw-page">
+        <main className="fw-page fw-page--sheet">
           <AdminHeader current="/admin/goals" />
           <FormBar
             title={'Set a goal'}
@@ -971,7 +971,7 @@ export default async function DevGoalsPage({
   if (params.form === 'homework') {
     return (
       <div className={`admin ${theme}`}>
-        <main className="fw-page">
+        <main className="fw-page fw-page--sheet">
           <AdminHeader current="/admin/goals" />
           <FormBar
             title={'Set a goal'}
@@ -1174,7 +1174,7 @@ export default async function DevGoalsPage({
     const started = params.form !== 'new';
     return (
       <div className={`admin ${theme}`}>
-        <main className="fw-page">
+        <main className={`fw-page${started ? '' : ' fw-page--sheet'}`}>
           <AdminHeader current="/admin/goals" />
           <FormBar
             title={started ? 'Trip to the park' : 'Set a goal'}

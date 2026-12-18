@@ -221,7 +221,7 @@ export function ChoreForm({
 
       <FormGroup
         title="When"
-        foot="A time orders the day into morning, after school and evening. It never changes points."
+        foot="A time orders the day into morning, after school and evening. It never changes points. Reminders go to people who turned them on."
       >
         <FieldRow>
           <Segmented

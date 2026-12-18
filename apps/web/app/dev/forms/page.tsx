@@ -106,7 +106,7 @@ export default async function DevFormsPage({
             title="Movie night"
             sub="300 points · in the shop"
             back={{ href: '/admin/rewards', label: 'Rewards' }}
-            save={{ label: 'Save changes' }}
+            save={{ label: 'Save' }}
             form={REWARD_FORM}
           />
           <div className="fw-formcol">

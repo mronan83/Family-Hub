@@ -36,7 +36,7 @@ export default async function EditRewardPage({
         title={item.title}
         sub={`${item.costPoints.toLocaleString('en-US')} points · ${item.archivedAt ? 'archived' : item.active ? 'in the shop' : 'not in the shop now'}`}
         back={{ href: '/admin/rewards', label: 'Rewards' }}
-        save={{ label: 'Save changes' }}
+        save={{ label: 'Save' }}
         form={REWARD_FORM}
       />
       {removed ? <Banner kind="info">The photo is removed; the icon shows instead.</Banner> : null}

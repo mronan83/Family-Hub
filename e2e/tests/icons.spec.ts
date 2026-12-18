@@ -146,7 +146,7 @@ test('[CHR-10][D-70] a tag takes a new color and a Lucide icon', async () => {
 test('[ACC-04][D-70] a member takes one of the new colors, and the board shows it', async () => {
   await admin.goto('/admin/members');
   await admin.getByRole('link', { name: 'Edit Leo', exact: true }).click();
-  // [ACC-04-c] Avatars and colors as circles; Save changes in the form's bar (WP-135).
+  // [ACC-04-c] Avatars and colors as circles; Save in the form's bar (WP-135).
   await setChecked(admin.getByRole('radio', { name: 'Initials', exact: true }));
   await setChecked(admin.getByRole('radio', { name: 'Magenta', exact: true }));
   await saveOf(admin, 'member-form').click();

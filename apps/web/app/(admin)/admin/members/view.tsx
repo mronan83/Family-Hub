@@ -192,7 +192,7 @@ export function MemberView({
         title={member.displayName}
         sub={`${member.role === 'child' ? 'Child' : 'Adult'}${member.earnsRewards ? ` · earns rewards · ${pointsWord(points.balance)}` : ''}`}
         back={{ href: '/admin/members', label: 'Members' }}
-        save={{ label: 'Save changes' }}
+        save={{ label: 'Save' }}
         form={MEMBER_FORM}
       />
       {linked ? (

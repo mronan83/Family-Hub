@@ -276,7 +276,7 @@ export function MealLibraryView({
         <RouteSheet
           title={`Edit ${editingMeal.name}`}
           closeHref="/admin/meals/library"
-          action={{ label: 'Save changes', form: 'meal-form-edit' }}
+          action={{ label: 'Save', form: 'meal-form-edit' }}
         >
           <div className="fw-meal-sheet">
             <MealForm

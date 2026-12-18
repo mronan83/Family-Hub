@@ -156,6 +156,7 @@ export const ADMIN = [
   ['forms-icon', '/dev/forms', 'Icon'],
   ['forms-pick', '/dev/chores?page=item', 'Reminders'],
   ['goal-what', '/dev/goals?form=items', 'What counts'],
+  ['goal-page', '/dev/goals?form=repeating'],
   // [MEAL-27][MEAL-28] WP-112's Groceries on Home and the preferred store, as its mockup draws them
   // (D-142): Home busy, typing something had before, something new, something on the list already,
   // after Add, and with nothing on the list; New items go to; Groceries' add field with the

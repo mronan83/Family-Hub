@@ -184,9 +184,9 @@ Everyone in the family is a **member**: children and adults. Chores, tasks, poin
 6. Check the **Earns rewards** switch. It starts on for a child and off for an adult. Members who earn rewards collect points, go through approval, and can have goals and streaks. You can change it for anyone, any time.
 7. Choose **Add member**.
 
-A member's page is the same form, with **Save changes** in the bar, then rows: **Is this you?** (for an adult, see below), **Points** (with their penalties inside), and **Archive** last, which asks first.
+A member's page is the same form, with **Save** in the bar, then rows: **Is this you?** (for an adult, see below), **Points** (with their penalties inside), and **Archive** last, which asks first.
 
-![Maya's page on a phone: ‹ Members, Maya and Save changes on the bar; Name; Who they are with Child and Adult; Avatar circles with the fox chosen; Color circles with Color name Orange; Birth year 2016 and Earns rewards; Their sign-in, only for an adult; then the Points row, 142 points with the last change, and Archive Maya.](guide/img/admin-member-phone.jpg "A member's page, on a phone")
+![Maya's page on a phone: ‹ Members, Maya and Save on the bar; Name; Who they are with Child and Adult; Avatar circles with the fox chosen; Color circles with Color name Orange; Birth year 2016 and Earns rewards; Their sign-in, only for an adult; then the Points row, 142 points with the last change, and Archive Maya.](guide/img/admin-member-phone.jpg "A member's page, on a phone")
 
 #### Link your own sign-in
 
@@ -663,9 +663,9 @@ The page comes back with the **Points** sheet open, saying what changed, the cha
 4. Under **Picture**, optionally tap **Icon** to pick one, or choose a **Photo** (JPEG, PNG or WebP, up to 2 MB); the photo shows instead of the icon.
 5. Choose **Add reward**.
 
-To change a reward, tap it on **Rewards**: its page is the same form, with **Save changes** in the bar. A reward with a photo shows it with **Remove photo**; to swap it, choose **A new photo**.
+To change a reward, tap it on **Rewards**: its page is the same form, with **Save** in the bar. A reward with a photo shows it with **Remove photo**; to swap it, choose **A new photo**.
 
-![Movie night's page on a phone: ‹ Rewards, Movie night and Save changes on the bar; Name and its description; In the shop with Cost in points 300, How many there are Any, Times each child may ask in a week 1 and In the shop now; Picture with Icon clapperboard, the photo with Remove photo and A new photo; then Archive Movie night.](guide/img/admin-reward-form-phone.jpg "A reward's page, on a phone")
+![Movie night's page on a phone: ‹ Rewards, Movie night and Save on the bar; Name and its description; In the shop with Cost in points 300, How many there are Any, Times each child may ask in a week 1 and In the shop now; Picture with Icon clapperboard, the photo with Remove photo and A new photo; then Archive Movie night.](guide/img/admin-reward-form-phone.jpg "A reward's page, on a phone")
 
 A reward with none left shows "All gone for now" on the board. **Archive**, the last row on a reward's page, asks first, then takes it out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, below the shop, each with the month it left; **Put back** returns one to the shop.
 
@@ -1237,7 +1237,7 @@ A library meal can hold its recipe and what it needs to buy, so the week's meals
 2. Under **Recipe**, paste the recipe's web link and choose **Read ingredients**. Most recipe sites publish their recipe in a form FamilyWise can read: what it finds is filled in under **Ingredients** for you to check, and its steps are kept for the board. A page that doesn't publish its recipe says so, and nothing changes.
 3. **Add a photo or PDF** adds a photo of a recipe card or a PDF, up to 10 MB each, kept in your family's own storage. **Read ingredients** beside one reads its text on your own phone or laptop, with free open-source text reading, and fills in what it finds. × takes one away.
 4. Under **Ingredients**, each row is the **amount to buy** ("1 lb", "8", "2 cans", not the recipe's spoonfuls; leave it empty for "some") and the name. Tick **We usually have it** for things like salt and oil. The last row adds another as you type; × takes one away.
-5. Check what was read, then **Save changes** on the sheet's bar. Nothing read is ever saved until you save.
+5. Check what was read, then **Save** on the sheet's bar. Nothing read is ever saved until you save.
 
 ![A meal's sheet on a laptop: the Recipe link with Read ingredients, Grandma's card (a photo) and Taco night (a PDF) each with Read ingredients and ×, Add a photo or PDF, then Ingredients: 1 lb ground beef, 8 tortillas, 1 onion and the rest, Taco seasoning and Olive oil ticked We usually have it.](guide/img/admin-meal-recipe-laptop.jpg "A meal's recipe and ingredients")
 
@@ -1600,7 +1600,7 @@ If a device can no longer get notifications, it is removed and the page says so,
 | **Members** | The title and **Add a member** above the list. Everyone still here: avatar, name, and under it **Child** or **Adult**, "Earns rewards" with their points or "No rewards", and "Signs in as" for a linked adult. **Edit** opens them. **Add a member** adds one. |
 | **Archived** (folded) | Folded to how many and who ("1 archived: Grandpa Joe"); open, members archived, with **Restore**. Open after an archive. |
 
-**A member's page:** **‹ Members**, their name and **Save changes** in the bar, a line saying who they are, then:
+**A member's page:** **‹ Members**, their name and **Save** in the bar, a line saying who they are, then:
 
 | Part | What it shows or does |
 |---|---|
@@ -1624,7 +1624,7 @@ A member who doesn't earn rewards can't be given points; what they earned before
 | **Bonus points** (folded) | Folded to how many are on and off and the ones on, by name and points. Open: each bonus with when it counts from and how many times it has paid (**See them** opens the points register for it); **Turn off** / **Turn on**, **Archive**; **Pay bonuses now**; **Add a bonus** (folded to its button); **Archived bonuses** (folded to its count). Open after a bonus is added, turned on or off, archived or paid. |
 | **Lately** (folded) | Folded to the last settled request and how many ("Last: Movie night given to Maya, today · 10 settled"). Open: the last ten settled requests, given, not this time, or cancelled. |
 
-**The reward form**, as groups: **Name** (the name, up to 80, and **Description (optional)**, up to 300); **In the shop** (**Cost in points** 1 to 100,000, **How many there are (optional)**, blank for as many as are asked for, **Times each child may ask in a week (optional)** 1 to 100, and the **In the shop now** switch); **Picture** (**Icon**, a row that opens the icon picker, and **Photo (optional)**, JPEG, PNG or WebP, up to 2 MB). **Add reward** or **Save changes** in the bar. A reward's page also has **Remove photo** beside its photo, and **Archive** / **Put back** as its last row, asking first.
+**The reward form**, as groups: **Name** (the name, up to 80, and **Description (optional)**, up to 300); **In the shop** (**Cost in points** 1 to 100,000, **How many there are (optional)**, blank for as many as are asked for, **Times each child may ask in a week (optional)** 1 to 100, and the **In the shop now** switch); **Picture** (**Icon**, a row that opens the icon picker, and **Photo (optional)**, JPEG, PNG or WebP, up to 2 MB). **Add reward** or **Save** in the bar. A reward's page also has **Remove photo** beside its photo, and **Archive** / **Put back** as its last row, asking first.
 
 #### B1.8 Goals
 <!-- covers: US-401 US-405 US-406 US-409 -->
@@ -1726,7 +1726,7 @@ The jobs that matter most to the family: **Occurrence gen** plans the next two w
 | **School lunch** | **School menus**. The children's faces (a dot: a day still to pick), then one child's Monday to Friday, each day closed: weekday, date, **Buy** or **Bring**, a check once set, **Today**, **Waiting** for a child's change; **No school**, greyed, on a day without. Opened: **Buy** · **Bring**, **Changed from the usual** or **Changed on the board**, **Buy? waiting** (or **New picks waiting**) linking to **Today**. **Usual week**, closed at first with a line per child ("Maya: Mon Bring · …"); opened, Monday to Friday and **School menu**, **Save** (name)**'s usual lunches**. |
 | Picks | A Buy day opened: its menu a section each (**pick one** or **any**), the picks ticked and highlighted (**Menu changed: look again** if the menu no longer has one), **Save** (name)**'s picks**; **No menu yet**, or the menu as text when it has nothing to pick. |
 
-**The meal library:** **Add a meal**, folded to its button (open while the library is empty) (**Name** up to 80, **Description (optional)** up to 300, **Good for** (chips), **Recipe** (its link and **Read ingredients**; photos and PDFs once saved), **Ingredients** (an amount, a name and **We usually have it** a row), **Icon** (a row that opens the icon picker), **Add meal** on the sheet's bar); **Our meals**, a row each with what it's good for, how many ingredients and its **Recipe**, and **⋯**: **Edit** (the same form in a sheet, **Save changes** on its bar, with **Add a photo or PDF** and each file's **Read ingredients** and ×), **Duplicate** (**Add a meal** filled in, "(copy)", with its ingredients, recipe and, on **Add meal**, copies of its photos and PDFs) and **Archive**; **Archived**, folded to how many, with **Restore** (open after an archive).
+**The meal library:** **Add a meal**, folded to its button (open while the library is empty) (**Name** up to 80, **Description (optional)** up to 300, **Good for** (chips), **Recipe** (its link and **Read ingredients**; photos and PDFs once saved), **Ingredients** (an amount, a name and **We usually have it** a row), **Icon** (a row that opens the icon picker), **Add meal** on the sheet's bar); **Our meals**, a row each with what it's good for, how many ingredients and its **Recipe**, and **⋯**: **Edit** (the same form in a sheet, **Save** on its bar, with **Add a photo or PDF** and each file's **Read ingredients** and ×), **Duplicate** (**Add a meal** filled in, "(copy)", with its ingredients, recipe and, on **Add meal**, copies of its photos and PDFs) and **Archive**; **Archived**, folded to how many, with **Restore** (open after an archive).
 
 **School menus:** each menu folded at first to where it comes from, whose lunch it is ("nobody yet"), for Nutrislice **Fetched** (the time today, else the day), and how many days it has in the next four weeks, with **Can't fetch** on its line, folded or open; opened, each menu with where it comes from (**From Nutrislice**, **From a file**, **Typed in**), whose lunch it is, and for Nutrislice **Fetched**, **Not fetched yet** or **Can't fetch** (why, and when it last worked); its next four weeks, each day's menu a line a section, each day with **Change** (**What's for lunch**: a section a line, "or" between options, "with" before a side; **No lunch that day**, **Note (optional)**, **Save the day**; a day you wrote is **Yours**, with **Use Nutrislice's menu again**, or **Remove** for a file's); **Load a file into** (name) (**Menu file (CSV)**, **Look at the file**, **Load** N **days**); **Add a day to** (name), both folded; then **Menu**, set apart: **Fetch** (name) **now**, **Rename** (its name and **Rename**) and **Remove** (name), which asks first. A menu comes back open after a save in it. **Add a school menu**, folded to **Add a menu** (open while there is no menu): **Name**, **Where the menu comes from**, and for Nutrislice **Your district on Nutrislice**, **Find the schools**, **School and menu**; **Add the menu**.
 

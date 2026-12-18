@@ -13,7 +13,7 @@ import { RecipeField } from './recipe-field';
 /**
  * [MEAL-02][MEAL-07] Add a meal to the library, or change one: its name, a description, what it's good
  * for (offered first for those meals of the day), a recipe link, its ingredients (WP-105) and an icon.
- * [MEAL-02-a][D-167] As groups in its sheet (WP-135); Add meal or Save changes on the sheet's bar.
+ * [MEAL-02-a][D-167] As groups in its sheet (WP-135); Add meal or Save on the sheet's bar.
  */
 export function MealForm({
   id,

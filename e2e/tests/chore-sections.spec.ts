@@ -236,8 +236,8 @@ test('[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, 
     const edit = page.getByRole('dialog', { name: 'Edit Spaghetti', exact: true });
     const form = edit.getByRole('form', { name: 'Edit Spaghetti' });
     await form.getByLabel('Description (optional)').fill(`Edited e2e ${RUN}`);
-    // [MEAL-02-a] Save changes on the sheet's bar sends the form (WP-135).
-    await edit.getByRole('button', { name: 'Save changes' }).click();
+    // [MEAL-02-a] Save on the sheet's bar sends the form (WP-135).
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Saved Spaghetti.');
     // Saved, the page is the library again, without the edit sheet.
     await expect(page.getByRole('dialog', { name: 'Edit Spaghetti', exact: true })).toHaveCount(0);

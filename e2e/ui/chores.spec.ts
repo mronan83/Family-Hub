@@ -595,7 +595,7 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
     await expect(
       page
         .getByRole('dialog', { name: 'Edit Tacos' })
-        .getByRole('button', { name: 'Save changes' }),
+        .getByRole('button', { name: 'Save', exact: true }),
     ).toHaveAttribute('form', 'meal-form-edit');
     await fits(page);
     await contrastOk(page);

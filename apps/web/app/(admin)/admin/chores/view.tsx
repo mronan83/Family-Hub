@@ -167,6 +167,11 @@ export function ChoresView({
             section={p.section}
             back={here}
             againHref={withQuery({ again: c.id })}
+            line={
+              <>
+                <span className="fw-kindpill">{KIND_LABELS[c.kind]}</span> <Parts parts={parts} />
+              </>
+            }
           />
         }
       >
@@ -527,11 +532,14 @@ function RowMenu({
   section,
   back,
   againHref,
+  line,
 }: {
   item: ChoreRow;
   section: string;
   back: string;
   againHref: string;
+  /** [CHR-23-d] The row's own line (kind, when, who, points), under the sheet's title. */
+  line: ReactNode;
 }) {
   const archive = (on: boolean) => (
     <li className={`fw-cell fw-cell--icon${on ? ' fw-cell--danger' : ''}`}>
@@ -586,16 +594,21 @@ function RowMenu({
     `Duplicate ${item.title}`,
     'A copy to change; its history stays here',
   );
+  const head = <p className="fw-sheetline fw-menuline">{line}</p>;
   if (section === 'archived') {
     return (
-      <FormGroup>
-        {archive(false)}
-        {duplicate}
-      </FormGroup>
+      <>
+        {head}
+        <FormGroup>
+          {archive(false)}
+          {duplicate}
+        </FormGroup>
+      </>
     );
   }
   return (
     <>
+      {head}
       <FormGroup>
         {section === 'completed'
           ? link(
@@ -603,7 +616,7 @@ function RowMenu({
               'repeat',
               'Do again…',
               `Do again: ${item.title}`,
-              'A new one-time item on the day you pick',
+              `A new one-time ${KIND_LABELS[item.kind].toLowerCase()} on the day you pick`,
             )
           : null}
         {link(`/admin/chores/${item.id}`, 'edit', 'Edit', `Edit ${item.title}`)}
