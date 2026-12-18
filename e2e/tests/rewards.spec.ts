@@ -2,8 +2,17 @@ import { expect, test, type Page } from '../support/test';
 import { addBoardForm, pairingCode, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { foldOf } from '../support/fold';
+import { saveOf, sheetOf, sheetRow } from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
+
+/** [PTS-03-d] A reward's Archive: the last row on its page, asking first in its sheet (WP-135). */
+async function archiveReward(page: Page, title: string) {
+  await sheetRow(page, `Archive ${title}`).click();
+  const sheet = sheetOf(page, 'Archive');
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: `Archive ${title}`, exact: true }).click();
+}
 
 // [PTS-03][PTS-04] The rewards shop on the preview (WP-18, D-53), as Alex of the demo family with a
 // paired board: a reward added with a photo; the board asks for it for Maya (asking twice is one
@@ -106,7 +115,8 @@ test('[PTS-03][PTS-03-c][PTS-04][US-1103][US-1104][US-1105] a reward with a phot
       mimeType: 'image/png',
       buffer: PNG,
     });
-    await form.getByRole('button', { name: 'Add reward', exact: true }).click();
+    // [PTS-03-d] Add reward in the form's bar (WP-135).
+    await saveOf(admin, 'reward-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${title}.`);
     await expect(admin.getByRole('list', { name: 'The shop', exact: true })).toContainText(title);
 
@@ -193,7 +203,7 @@ test('[PTS-03][PTS-03-c][PTS-04][US-1103][US-1104][US-1105] a reward with a phot
     expect(
       sql(`select count(*) from storage.objects where bucket_id = 'rewards' and name = '${path}'`),
     ).toBe('0');
-    await admin.getByRole('button', { name: `Archive ${title}`, exact: true }).click();
+    await archiveReward(admin, title);
     await expect(admin.getByRole('status')).toHaveText('Archived. It’s out of the shop.');
     await expect(admin.getByRole('list', { name: 'The shop', exact: true })).not.toContainText(
       title,
@@ -216,7 +226,7 @@ test('[PTS-03][PTS-03-c][PTS-04][US-1103][US-1104][US-1105] a reward with a phot
     ).toBe('t');
     // Archived again, as the story left it before Put back, so the board's shop is as it was.
     await admin.goto(`/admin/rewards/${itemId}`);
-    await admin.getByRole('button', { name: `Archive ${title}`, exact: true }).click();
+    await archiveReward(admin, title);
     await expect(admin.getByRole('status')).toHaveText('Archived. It’s out of the shop.');
   });
 });

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './test';
 
-// [NFR-16][D-127] The admin app's form controls as the approved mockups draw them (WP-100), on the
+// [NFR-16][D-127] The admin app's form controls as the approved mockups draw them (WP-100), and as
+// WP-135's grouped forms draw them (D-167): fields in a group's rows, still filled with their edge. On the
 // made-up family's /dev pages, no database. It runs as a desktop Chrome and as an iPhone in WebKit
 // (Safari's engine, the `iphone` project): iPhone Safari draws its own field, list, date, radio, check
 // box and file picker unless the app draws them, which Chrome never showed. Every page in Day and
@@ -102,7 +103,7 @@ for (const theme of ['day', 'evening'] as const) {
   });
 }
 
-test('[NFR-16-a] a field is filled, 10 px round, with a 3:1 edge and the focus ring', async ({
+test('[NFR-16-a][NFR-13-z] a field is filled, 10 px round, with a 3:1 edge and the focus ring', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=new');
@@ -124,67 +125,65 @@ test('[NFR-16-a] a field is filled, 10 px round, with a 3:1 edge and the focus r
   await expect(name).toHaveCSS('outline-width', '3px');
 });
 
-test('[NFR-16-d] the goal form: Repeats as chips, Who it’s for as choices, its parts in boxes', async ({
+test('[NFR-16-d][RWD-01-a] the goal form as groups: Who it’s for as faces, Repeats and What it pays as rows with a check', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=new');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   const form = page.getByRole('form', { name: 'Set a goal' });
-  await test.step('Repeats is chips: the chosen one tinted, no radio dot', async () => {
-    const repeats = form.getByRole('group', { name: 'Repeats' });
-    await repeats.getByText('Each week').click();
-    const chip = repeats.locator('.fw-seg__item', { hasText: 'Each week' });
-    const tint = await page.evaluate(() => {
-      const p = document.createElement('span');
-      p.style.color = 'var(--primary-tint)';
-      document.querySelector('.admin')!.append(p);
-      return getComputedStyle(p).color;
-    });
-    await expect(chip).toHaveCSS('background-color', tint);
-    // Its radio covers the chip, unseen: a tap on the chip is a tap on the radio.
-    await expect(repeats.getByRole('radio', { name: 'Each week' })).toHaveCSS('opacity', '0');
+  await test.step('Repeats: rows with a check, the chosen one bold and checked', async () => {
+    const repeats = form.getByRole('radio', { name: 'Each week' });
+    await form.locator('label.fw-checkrow', { hasText: 'Each week' }).click();
+    await expect(repeats).toBeChecked();
+    await expect(
+      form.locator('label.fw-checkrow', { hasText: 'Each week' }).locator('.fw-checkrow__mark'),
+    ).toBeVisible();
+    // The radio is unseen: a tap on the row is a tap on the radio.
+    await expect(repeats).toHaveClass(/fw-visually-hidden/);
   });
-  await test.step('Who it’s for is choices, not chips with a ring', async () => {
+  await test.step('Who it’s for: faces, one chosen, the whole family as one more', async () => {
     const who = form.getByRole('group', { name: 'Who it’s for' });
-    const maya = who.locator('label', { has: page.getByRole('radio', { name: 'Maya' }) });
-    await expect(maya).toHaveCSS('box-shadow', 'none');
-    await expect(maya).toHaveCSS('border-top-style', 'none');
+    await expect(who.getByRole('radio')).toHaveCount(3);
+    await expect(who.getByRole('radio', { name: 'Maya' })).toBeChecked();
+    await who.locator('label', { hasText: 'The whole family' }).click();
+    await expect(form.getByRole('switch', { name: /Every child meets it/ })).toBeVisible();
   });
-  await test.step('Repeats, Rule, Counts only when done and what it pays are boxes', async () => {
-    for (const box of ['Repeats', 'Rule', 'Counts only when done', 'What each week pays']) {
-      await expect(form.getByRole('group', { name: box, exact: true })).toHaveClass(/fw-box/);
+  await test.step('the groups and their words: Points first, Something else; the bar’s Set the goal and Cancel', async () => {
+    for (const title of ['Name', 'Who it’s for', 'Repeats', 'Dates', 'Rule', 'Picture']) {
+      await expect(form.locator('.fw-group__title', { hasText: title }).first()).toBeVisible();
     }
-    await form.getByRole('radio', { name: 'The whole family' }).check();
-    await expect(form.getByRole('group', { name: 'For the whole family' })).toHaveClass(/fw-box/);
-  });
-  await test.step('the copy: Points first, Something else, Set the goal and Cancel', async () => {
-    const pays = form.getByRole('group', { name: 'What each week pays' });
-    await expect(pays.locator('label.fw-choice')).toHaveText([
-      'Points',
-      'A reward from the shop',
-      'Something else',
-    ]);
-    await expect(form.getByRole('button', { name: 'Set the goal' })).toBeVisible();
-    await expect(form.getByRole('link', { name: 'Cancel' })).toHaveAttribute(
+    await expect(
+      form.locator('label.fw-checkrow', { has: page.locator('input[name="payout"]') }),
+    ).toHaveText(['Points', /^A reward from the shop/, 'Something else']);
+    await expect(form.getByRole('radio', { name: 'Something else' })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Set the goal' })).toHaveAttribute(
+      'form',
+      'goal-form',
+    );
+    await expect(page.getByRole('link', { name: 'Cancel' })).toHaveAttribute(
       'href',
       '/admin/goals',
     );
   });
 });
 
-test('[NFR-16-e] a goal’s page: Goals to go back to, its name and state, then its form', async ({
+test('[NFR-16-e][RWD-01-a] a goal’s page: ‹ Goals in the bar, its name and state, then its form; what is fixed is locked', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=repeating');
   const main = page.getByRole('main');
-  await expect(main.locator('a.fw-crumb')).toHaveText('Goals');
-  await expect(main.locator('a.fw-crumb')).toHaveAttribute('href', '/admin/goals');
+  await expect(main.locator('a.fw-pagebar__back').filter({ visible: true })).toHaveText('Goals');
+  await expect(main.locator('a.fw-pagebar__back').filter({ visible: true })).toHaveAttribute(
+    'href',
+    '/admin/goals',
+  );
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(
     'Homework home every school day',
   );
-  // Started: who it's for, how it repeats and its start are shown, not offered.
+  // Started: who it's for, how it repeats and its start are shown, locked, not offered.
   const form = page.getByRole('form');
-  await expect(form.getByText('Who it’s for', { exact: true })).toBeVisible();
-  await expect(form.getByText('Each week', { exact: true })).toBeVisible();
+  await expect(form.locator('.fw-fcell--read', { hasText: 'Who it’s for' })).toBeVisible();
+  await expect(form.locator('.fw-fcell--read', { hasText: 'Each week' })).toBeVisible();
   await expect(form.getByText('Sep 14, 2026')).toBeVisible();
   await expect(form.getByRole('radio', { name: 'Maya' })).toHaveCount(0);
   // Goals: the heading and Set a goal above the card of goals.
@@ -194,22 +193,38 @@ test('[NFR-16-e] a goal’s page: Goals to go back to, its name and state, then 
   await expect(head.locator('xpath=..')).not.toHaveClass(/fw-card/);
 });
 
-test('[NFR-16-g] the icon picker folds to the icon chosen; opened, the search and the icons', async ({
+test('[NFR-16-g][CHR-01-c] the icon is a row showing the chosen one; its sheet the search, the groups and the icons; Done keeps a choice, Cancel puts it back', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=new');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   const form = page.getByRole('form', { name: 'Set a goal' });
-  const fold = form.locator('details', { hasText: 'Icon, shown when there’s no photo' });
-  await expect(fold).not.toHaveAttribute('open');
-  await expect(fold.locator('summary')).toContainText('Chosen: trophy');
-  await expect(form.getByRole('searchbox', { name: 'Find an icon' })).toBeHidden();
-  await fold.locator('summary').click();
-  await form.getByRole('searchbox', { name: 'Find an icon' }).fill('fish');
-  await form
+  const row = form.getByRole('button', { name: /^Icon/ });
+  await expect(row).toContainText('trophy');
+  const sheet = page.getByRole('dialog', { name: 'Icon, shown when there’s no photo' });
+  await row.click();
+  await expect(sheet.getByText('Chosen: trophy')).toBeVisible();
+  await expect(
+    sheet.getByRole('group', { name: 'Icon groups' }).getByRole('button').first(),
+  ).toHaveText('All');
+  await sheet.getByRole('searchbox', { name: 'Find an icon' }).fill('fish');
+  await sheet
     .locator('label', { has: page.getByRole('radio', { name: 'fish', exact: true }) })
     .click();
-  await fold.locator('summary').click();
-  await expect(fold.locator('summary')).toContainText('Chosen: fish');
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(row).toContainText('fish');
+  // Cancel puts back what was chosen when it opened.
+  await row.click();
+  await sheet.getByRole('searchbox', { name: 'Find an icon' }).fill('dog');
+  await sheet
+    .locator('label', { has: page.getByRole('radio', { name: 'dog', exact: true }) })
+    .click();
+  await sheet.getByRole('button', { name: 'Cancel' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(row).toContainText('fish');
+  // The choice is the form's own radio, in the closed sheet.
+  await expect(form.locator('input[name="icon"][value="fish"]')).toBeChecked();
 });
 
 test('[NFR-16-c] a photo is chosen with the app’s button, and its name shows', async ({ page }) => {

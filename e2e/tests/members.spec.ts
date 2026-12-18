@@ -1,7 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
-import { foldOf, unfold } from '../support/fold';
+import { foldOf } from '../support/fold';
+import {
+  openRow,
+  pick,
+  saveOf,
+  segment,
+  setChecked,
+  setSwitch,
+  sheetOf,
+  sheetRow,
+  switchOf,
+} from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -52,7 +63,8 @@ async function addMember(page: Page, name: string, role: 'Child' | 'Adult') {
   await page.getByRole('link', { name: 'Add a member' }).click();
   const form = page.getByRole('form', { name: 'Add a member' });
   await form.getByLabel('Name').fill(name);
-  await form.getByLabel(role, { exact: true }).check();
+  // [ACC-04-c] Child and Adult segmented (WP-135).
+  await segment(form, role);
   return form;
 }
 
@@ -81,19 +93,18 @@ test('[ACC-04][PTS-07] a new child earns rewards by default; a new adult does no
 }) => {
   await asAlex(page);
   let form = await addMember(page, AVA, 'Child');
-  await expect(form.getByRole('switch', { name: 'Earns rewards' })).toBeChecked();
+  await expect(switchOf(form, 'Earns rewards')).toBeChecked();
   await expectContrastOk(page);
   // The pickers show the avatar or swatch; the radio inside each is visually hidden.
-  for (const name of ['Cat', 'Green']) {
-    await form.locator('label', { has: page.getByRole('radio', { name, exact: true }) }).click();
-    await expect(form.getByRole('radio', { name, exact: true })).toBeChecked();
-  }
-  await form.getByRole('button', { name: 'Add member' }).click();
+  for (const name of ['Cat', 'Green'])
+    await setChecked(form.getByRole('radio', { name, exact: true }));
+  // [NFR-13-z] Add member in the form's bar (WP-135).
+  await saveOf(page, 'member-form').click();
   await expect(page.getByRole('status')).toHaveText(`Saved ${AVA}.`);
 
   form = await addMember(page, PAT, 'Adult');
-  await expect(form.getByRole('switch', { name: 'Earns rewards' })).not.toBeChecked();
-  await form.getByRole('button', { name: 'Add member' }).click();
+  await expect(switchOf(form, 'Earns rewards')).not.toBeChecked();
+  await saveOf(page, 'member-form').click();
   await expect(page.getByRole('status')).toHaveText(`Saved ${PAT}.`);
 
   expect(
@@ -109,8 +120,8 @@ test('[PTS-07] the switch can be changed for anyone', async ({ page }) => {
   await asAlex(page);
   await page.getByRole('link', { name: `Edit ${ROBIN}` }).click();
   const form = page.getByRole('form', { name: 'Edit member' });
-  await form.getByRole('switch', { name: 'Earns rewards' }).check();
-  await form.getByRole('button', { name: 'Save changes' }).click();
+  await setSwitch(form, 'Earns rewards', true);
+  await saveOf(page, 'member-form').click();
   // Each row: the name, then what they are under it (WP-95).
   await expect(
     page
@@ -132,8 +143,9 @@ test('[ACC-04] an adult is linked to an admin, and only to one member', async ({
   try {
     await page.getByRole('link', { name: 'Edit Sam' }).click();
     let form = page.getByRole('form', { name: 'Edit member' });
-    await form.getByLabel('Their sign-in').selectOption('');
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    // [ACC-04-c] Their sign-in is a row that opens a sheet of choices (WP-135).
+    await pick(page, form, 'Their sign-in', 'Not linked');
+    await saveOf(page, 'member-form').click();
     await expect(page.getByRole('status')).toHaveText('Saved Sam.');
     expect(
       sql(
@@ -144,8 +156,8 @@ test('[ACC-04] an adult is linked to an admin, and only to one member', async ({
     // Now Kim could take Sam's sign-in; give it back to Sam instead.
     await page.getByRole('link', { name: 'Edit Sam' }).click();
     form = page.getByRole('form', { name: 'Edit member' });
-    await form.getByLabel('Their sign-in').selectOption({ label: family.email('sam') });
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    await pick(page, form, 'Their sign-in', family.email('sam'));
+    await saveOf(page, 'member-form').click();
     await expect(page.getByRole('list', { name: 'Members', exact: true })).toContainText(
       `Signs in as ${family.email('sam')}`,
     );
@@ -157,9 +169,15 @@ test('[ACC-04] an adult is linked to an admin, and only to one member', async ({
 
     // Alex's and Sam's sign-ins are taken by their own members, so Kim is not offered them.
     await page.getByRole('link', { name: `Edit ${KIM}` }).click();
-    // allTextContents does not wait, so wait for the edit page first.
-    await expect(page.getByRole('heading', { name: KIM, level: 1 })).toBeVisible();
-    const options = await page.getByLabel('Their sign-in').locator('option').allTextContents();
+    // Its sheet's choices, read once it is open.
+    const choices = await openRow(
+      page,
+      page.getByRole('form', { name: 'Edit member' }),
+      'Their sign-in',
+    );
+    const options = await choices.locator('label.fw-checkrow').allTextContents();
+    await choices.getByRole('button', { name: 'Cancel' }).click();
+    await expect(choices).toBeHidden();
     expect(options[0]).toBe('Not linked');
     expect(options).not.toContain(family.email('alex'));
     expect(options).not.toContain(family.email('sam'));
@@ -176,9 +194,12 @@ test('[ACC-04] archiving takes a member off the list and keeps them; restoring b
   const since = sql('select now()');
   await asAlex(page);
   await page.getByRole('link', { name: `Edit ${NOA}` }).click();
-  // Archive is set apart at the bottom of a member's page, folded (D-120, WP-95).
-  await unfold(foldOf(page, 'Archive'));
-  await page.getByRole('button', { name: `Archive ${NOA}` }).click();
+  // [ACC-04-c] Archive is set apart at the bottom of a member's page, a row that asks first in its
+  // sheet (D-120, WP-135).
+  await sheetRow(page, `Archive ${NOA}`).click();
+  const archive = sheetOf(page, 'Archive');
+  await expect(archive).toBeVisible();
+  await archive.getByRole('button', { name: `Archive ${NOA}` }).click();
   await expect(page.getByRole('list', { name: 'Members', exact: true })).not.toContainText(NOA);
   // Archived comes back open after the archive.
   await expect(foldOf(page, 'Archived')).toHaveAttribute('open', '');

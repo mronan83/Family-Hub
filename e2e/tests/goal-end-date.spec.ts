@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../support/test';
+import { saveOf, setChecked, switchOf } from '../support/forms';
 import { sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
 import { signIn } from '../support/session';
@@ -68,8 +69,9 @@ test('[RWD-14] done-when: on a phone, Alex takes the end date off a goal of Maya
   // measures), about 25 s at worst: three times that.
   test.setTimeout(75_000);
   const form = admin.getByRole('form', { name: `Edit ${TITLE}` });
-  const ends = form.getByRole('group', { name: 'Ends' });
-  const box = ends.getByRole('checkbox', { name: 'Ends on a date' });
+  // [RWD-01-a] Ends on a date is a switch, the date a row under it, in the goal's group (WP-135).
+  const ends = form;
+  const box = switchOf(form, 'Ends on a date');
 
   await test.step('the goal opens with its end date ticked and filled in', async () => {
     await admin.goto('/admin/goals');
@@ -80,9 +82,9 @@ test('[RWD-14] done-when: on a phone, Alex takes the end date off a goal of Maya
   });
 
   await test.step('unticking hides the date; saving stores no end date and the goal stays active', async () => {
-    await box.uncheck();
+    await setChecked(box, false);
     await expect(ends.getByLabel('End date')).toHaveCount(0);
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${TITLE}.`);
     await expect(inPlay()).toContainText('no end date');
     expect(stored()).toBe('active:none');
@@ -96,9 +98,9 @@ test('[RWD-14] done-when: on a phone, Alex takes the end date off a goal of Maya
 
   await test.step('a started goal with no end date is given one again', async () => {
     const back = addDays(today, 20);
-    await box.check();
+    await setChecked(box, true);
     await ends.getByLabel('End date').fill(back);
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${TITLE}.`);
     expect(stored()).toBe(`active:${back}`);
   });

@@ -20,13 +20,19 @@ async function contrastOk(page: Page) {
 
 const picker = (page: Page) => page.getByRole('group', { name: 'Icon', exact: true });
 const icon = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
-/** [NFR-16-g] The picker is folded to the icon chosen (WP-100): opened by its header. */
-const openIcons = (page: Page) =>
-  page
-    .locator('details', { has: page.locator('.fw-iconpick') })
-    .first()
-    .locator('summary')
-    .click();
+/**
+ * [NFR-16-g][CHR-01-a] The picker is folded to the icon chosen (WP-100); on the chore form it is a
+ * row that opens a sheet (WP-135). Opens whichever the form has.
+ */
+async function openIcons(page: Page) {
+  const row = page.getByRole('button', { name: /^Icon\b/ }).first();
+  const fold = page.locator('details', { has: page.locator('.fw-iconpick') }).first();
+  await expect(row.or(fold)).toBeVisible();
+  if (await row.isVisible()) {
+    await row.click();
+    await expect(page.getByRole('dialog', { name: 'Icon' })).toBeVisible();
+  } else await fold.locator('summary').click();
+}
 /** A radio hidden by a search or a group: out of the accessibility tree, still in the form. */
 const hiddenIcon = (page: Page, name: string) =>
   page.getByRole('radio', { name, exact: true, includeHidden: true });
@@ -80,7 +86,7 @@ test('[CHR-01] search finds an icon by its everyday words; Enter never sends the
   await expect(icon(page, 'laundry')).toBeVisible();
   await expect(hiddenIcon(page, 'pizza')).toBeHidden();
   await search.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Add a chore', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'New chore', level: 1 })).toBeVisible();
   await expect(page.locator('.fw-banner')).toHaveCount(0);
 
   await page.locator('label', { has: icon(page, 'washing machine') }).click();

@@ -1,20 +1,35 @@
-import { expect, test, type Page } from './test';
+import { expect, pickRow, test, type Page } from './test';
 
 // [RWD-21][D-146] A goal's Some items (WP-114), on the made-up family's /dev page with no database:
 // only Leo's items that repeat or are still to do, and every item the goal counts kept, flagged,
 // under Still counted. Today is Tuesday, Oct 27, 2026. It runs as a desktop Chrome, as an iPhone in
-// WebKit (`iphone`) and as Safari on a Mac (`mac`).
+// WebKit (`iphone`) and as Safari on a Mac (`mac`). [RWD-01-b][D-167] The items are in What counts'
+// sheet (WP-135).
 
 const hydrated = (page: Page) =>
   expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 
-/** Each line of the rule's Some items, in order: group names and items with their day or flags. */
-const lines = (page: Page) =>
-  page
-    .getByRole('group', { name: 'Items for rule 1' })
-    .locator(':scope > .fw-goal-items__head, :scope label')
+/** What counts' sheet, opened from its row. */
+async function whatCounts(page: Page) {
+  const sheet = page.getByRole('dialog', { name: 'What counts' });
+  if (!(await sheet.isVisible()))
+    await pickRow(page.locator('form.fw-form'), 'What counts').click();
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+/** Each line of the rule's Some items, in order: group names (drawn in capitals) and items with their
+ * day or flags. */
+const lines = async (page: Page) =>
+  (await whatCounts(page))
+    .getByRole('region', { name: 'Items for rule 1' })
+    .locator('.fw-goal-items__head, label')
     .allInnerTexts()
     .then((ts) => ts.map((t) => t.replace(/\s+/g, ' ').trim()));
+/** Back to the form: What counts' Done. */
+const done = (page: Page) =>
+  page.getByRole('dialog', { name: 'What counts' }).getByRole('button', { name: 'Done' }).click();
+const who = (page: Page, name: string) =>
+  page.locator('.fw-faces label', { hasText: name }).click();
 
 /** The item ids the form would send for its one rule. */
 const sent = (page: Page) =>
@@ -28,17 +43,17 @@ test('[RWD-21-f] a done and an archived item the goal counts stay ticked under S
   await page.goto('/dev/goals?form=items');
   await hydrated(page);
   expect(await lines(page)).toEqual([
-    'Repeats',
+    'REPEATS',
     'Brush teeth',
     'Feed the dog',
     'Homework',
     'Make bed',
-    'Once, still to do',
+    'ONCE, STILL TO DO',
     'Return library books Overdue, Mon, Oct 26',
     'Pack for the school trip Fri, Oct 30',
     'Carve the pumpkin Sat, Oct 31',
     'Write thank-you cards Thu, Nov 5',
-    'Still counted',
+    'STILL COUNTED',
     'Clean out the car done',
     'Water the plants archived',
   ]);
@@ -53,17 +68,19 @@ test('[RWD-21-g] changing Leo to Maya flags Feed the dog "not for Maya", still t
   await page.goto('/dev/goals?form=items-new');
   await hydrated(page);
   await test.step('Maya’s items, and Leo’s Feed the dog kept', async () => {
-    await page.getByRole('radio', { name: 'Maya' }).check();
+    await who(page, 'Maya');
+    await whatCounts(page);
     await expect(page.getByRole('checkbox', { name: 'Feed the dog not for Maya' })).toBeChecked();
+    await expect(page.locator('form.fw-form').getByRole('radio', { name: 'Maya' })).toBeChecked();
     expect(await lines(page)).toEqual([
-      'Repeats',
+      'REPEATS',
       'Brush teeth',
       'Homework',
       'Read 20 minutes',
       'Set the table',
-      'Once, still to do',
+      'ONCE, STILL TO DO',
       'Try on the costume Sat, Oct 31',
-      'Still counted',
+      'STILL COUNTED',
       'Feed the dog not for Maya',
     ]);
     await expect(page.getByRole('checkbox', { name: 'Homework' })).toBeChecked();
@@ -71,16 +88,19 @@ test('[RWD-21-g] changing Leo to Maya flags Feed the dog "not for Maya", still t
   });
   await test.step('unticked, it stays, so it can be ticked again', async () => {
     const dog = page.getByRole('checkbox', { name: 'Feed the dog not for Maya' });
-    await dog.uncheck();
+    const tap = () => page.locator('label.fw-checkrow', { has: dog }).click();
+    await tap();
     await expect(dog).not.toBeChecked();
     expect(await sent(page), 'Homework alone').toBe(1);
-    await dog.check();
+    await tap();
     await expect(dog).toBeChecked();
   });
   await test.step('back to Leo, it is listed again', async () => {
-    await page.getByRole('radio', { name: 'Leo' }).check();
+    await done(page);
+    await who(page, 'Leo');
+    await whatCounts(page);
     await expect(page.getByRole('checkbox', { name: 'Feed the dog', exact: true })).toBeChecked();
-    expect(await lines(page)).not.toContain('Still counted');
+    expect(await lines(page)).not.toContain('STILL COUNTED');
   });
 });
 
@@ -90,7 +110,7 @@ test('[RWD-21-i] the rule’s folded line names the items it counts that aren’
   await page.goto('/dev/goals?form=items');
   await hydrated(page);
   await page.getByRole('button', { name: 'Done with rule 1' }).click();
-  await expect(page.getByRole('button', { name: /^What counts/ })).toHaveText(
+  await expect(page.getByRole('button', { name: /^What counts/ })).toContainText(
     'Some items: Feed the dog, Clean out the car or Water the plants',
   );
 });

@@ -2,7 +2,17 @@ import { appendFileSync } from 'node:fs';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import {
+  checkRow,
+  confirmIn,
+  counts,
+  face,
+  ruleOf,
+  saveOf,
+  sideOrSheet,
+  switchOf,
+  whatCounts,
+} from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -80,9 +90,8 @@ test.afterAll(async () => {
       // Worked out once more (the bed undone takes back what it paid), then cancelled.
       await admin.goto('/admin/goals');
       await admin.getByRole('link', { name: `Change ${TITLE}` }).click();
-      // Cancel is set apart at the bottom, folded (D-120, WP-80).
-      await unfold(foldOf(admin, 'Cancel'));
-      await admin.getByRole('button', { name: `Cancel ${TITLE}`, exact: true }).click();
+      // [RWD-01-c] Cancel is set apart at the bottom, a row that asks first (D-120, WP-135).
+      await confirmIn(admin, `Cancel ${TITLE}`, 'Cancel');
       await expect(admin.getByRole('status')).toHaveText('Cancelled. It’s in the history.');
     }
   } finally {
@@ -118,14 +127,14 @@ test('[RWD-13][RWD-10][RWD-04][US-409][US-406] a goal that pays 10 points: set w
     await admin.goto('/admin/goals/new');
     const form = admin.getByRole('form', { name: 'Set a goal' });
     await form.getByLabel('Name', { exact: true }).fill(TITLE);
-    await form.getByRole('radio', { name: 'Maya', exact: true }).check();
-    await form.getByRole('combobox', { name: 'Counts' }).selectOption('COUNT');
-    await form.getByRole('spinbutton', { name: 'Target', exact: true }).fill('1');
-    await form.getByRole('radio', { name: 'Some items', exact: true }).check();
-    await form.getByRole('checkbox', { name: 'Make bed', exact: true }).check();
-    const pays = form.getByRole('group', { name: 'What reaching it pays' });
-    await pays.getByRole('radio', { name: 'Points', exact: true }).check();
-    await pays.getByRole('spinbutton', { name: 'Points paid' }).fill('10');
+    // [RWD-01-a][RWD-01-b] The goal form as groups, the rule's rows opening sheets (WP-135).
+    await face(form, 'Maya');
+    const rule = ruleOf(form);
+    await counts(admin, rule, 'COUNT');
+    await rule.getByRole('spinbutton', { name: 'Target', exact: true }).fill('1');
+    await whatCounts(admin, rule, 'Some items', { 'Make bed': true });
+    await checkRow(form, 'Points');
+    await form.getByRole('spinbutton', { name: 'Points paid' }).fill('10');
 
     await form.getByRole('button', { name: 'Preview' }).click();
     const preview = form.getByRole('region', { name: 'Preview' });
@@ -135,7 +144,7 @@ test('[RWD-13][RWD-10][RWD-04][US-409][US-406] a goal that pays 10 points: set w
     );
     expect(goalId()).toBe('');
 
-    await form.getByRole('button', { name: 'Set the goal' }).click();
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${TITLE}.`);
     await expect(goal()).toContainText('Maya · Started');
     await expect(goal()).toContainText('Pays 10 points');
@@ -190,8 +199,10 @@ test('[RWD-13][RWD-10][RWD-04][US-409][US-406] a goal that pays 10 points: set w
 
     // Its history says what it paid and took back.
     await admin.getByRole('link', { name: `Change ${TITLE}` }).click();
-    await unfold(foldOf(admin, 'What happened'));
-    const history = admin.getByRole('list', { name: 'What happened' });
+    // [RWD-01-c] What happened: a row that opens a sheet on a phone, a column on a laptop.
+    const history = (await sideOrSheet(admin, 'What happened')).getByRole('list', {
+      name: 'What happened',
+    });
     await expect(history).toContainText('Achieved again (2nd time): paid 10 points');
     await expect(history).toContainText('Payout undone: 10 points taken back');
   });
@@ -204,9 +215,9 @@ test('[RWD-13][RWD-10][RWD-04][US-409][US-406] a goal that pays 10 points: set w
       admin.getByText('It has been reached, so its rules and dates stay as they are.'),
     ).toBeVisible();
     const form = admin.getByRole('form', { name: `Edit ${TITLE}` });
-    await expect(form.getByLabel('Name')).toBeEditable();
+    await expect(form.getByRole('textbox', { name: 'Name', exact: true })).toBeEditable();
     await expect(form.getByRole('spinbutton', { name: 'Target', exact: true })).toHaveCount(0);
-    await expect(form.getByRole('group', { name: 'Ends' })).toHaveCount(0);
+    await expect(switchOf(form, 'Ends on a date')).toHaveCount(0);
     await expect(form.getByRole('button', { name: 'Preview' })).toHaveCount(0);
     expect(sql(`select rules_version from public.reward_goal where id = '${goalId()}'`)).toBe(
       version,

@@ -144,6 +144,11 @@ export const ADMIN = [
   ['chores-item-open', '/dev/chores?page=item&open=coming-up'],
   ['meals-library-menu', '/dev/meals?page=library&menu=Spaghetti'],
   ['tags-menu', '/dev/tags?menu=Kitchen'],
+  // [NFR-13-z][D-167] WP-135's forms as groups, next to its mockup: a chore being edited, the member
+  // and reward forms, a goal's What counts, and a started goal's page.
+  ['forms-edit', '/dev/forms?icon=washing-machine'],
+  ['forms-member', '/dev/forms?form=member'],
+  ['forms-reward', '/dev/forms?form=reward'],
   // [MEAL-27][MEAL-28] WP-112's Groceries on Home and the preferred store, as its mockup draws them
   // (D-142): Home busy, typing something had before, something new, something on the list already,
   // after Add, and with nothing on the list; New items go to; Groceries' add field with the

@@ -59,22 +59,31 @@ export function SheetRow({
   sheetTitle,
   open: openAtFirst = false,
   phoneOnly = false,
+  lapOnly = false,
   action,
   label,
   name,
   keepOpen = false,
+  danger = false,
   children,
 }: {
   icon: IconName;
   tone?: 'primary' | 'reward' | 'plain';
+  /** [CHR-01-b][D-167] In missed red: Archive, Cancel a goal (WP-135). */
+  danger?: boolean;
   title: ReactNode;
   sub?: ReactNode;
   end?: ReactNode;
   sheetTitle: string;
   open?: boolean;
   phoneOnly?: boolean;
-  /** The sheet's one action on its bar (Asked for's Add all), submitting a form by its id. */
-  action?: { label: string; form: string; ariaLabel?: string };
+  /** [NFR-13-y] Shown only on a laptop, so opened by the address only there (WP-135's column). */
+  lapOnly?: boolean;
+  /**
+   * The sheet's one action on its bar (Asked for's Add all), submitting a form by its id; or, with
+   * `href`, going there (Chores' Filters: Clear, WP-135).
+   */
+  action?: { label: string; form?: string; href?: string; ariaLabel?: string };
   /** The row's name for a screen reader, when its words alone are not enough. */
   label?: string;
   /** [NFR-13-v] A name an `OpenSheet` button elsewhere on the page opens it by (Meals' +). */
@@ -87,6 +96,7 @@ export function SheetRow({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     if (!name) return;
     const on = (e: Event) => {
@@ -97,12 +107,19 @@ export function SheetRow({
   }, [name]);
   useEffect(() => {
     // Opened by the address (?open=asked, a notice after Add it): only where the row is shown.
-    if (!openAtFirst || (phoneOnly && matchMedia(LAPTOP).matches)) return;
+    if (
+      !openAtFirst ||
+      (phoneOnly && matchMedia(LAPTOP).matches) ||
+      (lapOnly && !matchMedia(LAPTOP).matches)
+    )
+      return;
     const frame = requestAnimationFrame(() => setOpen(true));
     return () => cancelAnimationFrame(frame);
-  }, [openAtFirst, phoneOnly]);
+  }, [openAtFirst, phoneOnly, lapOnly]);
   return (
-    <li className={`fw-cell fw-cell--icon${phoneOnly ? ' fw-groc__phone' : ''}`}>
+    <li
+      className={`fw-cell fw-cell--icon${phoneOnly ? ' fw-groc__phone' : ''}${danger ? ' fw-cell--danger' : ''}`}
+    >
       <button
         type="button"
         className="fw-cell__hit fw-press"
@@ -128,7 +145,14 @@ export function SheetRow({
         cancelLabel="Close"
         action={
           action
-            ? { label: action.label, form: action.form, ariaLabel: action.ariaLabel }
+            ? {
+                label: action.label,
+                form: action.form,
+                ariaLabel: action.ariaLabel,
+                onAction: action.href
+                  ? () => router.push(action.href!, { scroll: false })
+                  : undefined,
+              }
             : undefined
         }
       >
@@ -305,11 +329,14 @@ export function NamedSheet({
   name,
   title,
   open: openAtFirst = false,
+  action,
   children,
 }: {
   name: string;
   title: string;
   open?: boolean;
+  /** [MEAL-02-a] Its action on the bar: submits the form with this id (Add meal, WP-135). */
+  action?: { label: string; form: string };
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(openAtFirst);
@@ -328,7 +355,7 @@ export function NamedSheet({
     return () => cancelAnimationFrame(frame);
   }, [openAtFirst]);
   return (
-    <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+    <Sheet open={open} onClose={() => setOpen(false)} title={title} action={action}>
       <div className="fw-meal-sheet">{children}</div>
     </Sheet>
   );

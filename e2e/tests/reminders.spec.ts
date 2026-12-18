@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '../support/test';
 import { foldOf, unfold } from '../support/fold';
+import { chosenIn, pick, pickRow, saveOf } from '../support/forms';
 import { sql as query } from '../support/db';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -147,10 +148,13 @@ test('[CHR-16][US-318][CHR-16-a] the bell on an item in My tasks: off for this i
 
 test('[CHR-16] an item’s reminder lead time, in the editor', async () => {
   await page.goto(`/admin/chores/${TRIP_FEE}`);
-  const select = page.getByRole('combobox', { name: /^Reminders/ });
-  await expect(select).toHaveValue('');
-  await select.selectOption('1440');
-  await page.getByRole('button', { name: 'Save changes' }).click();
+  // [CHR-01-a] Reminders is a row that opens a sheet of choices (WP-135).
+  const form = page.getByRole('form', { name: 'Edit item' });
+  await expect(chosenIn(form, 'remindLeadMinutes')).toHaveValue('');
+  await expect(pickRow(form, 'Reminders')).toContainText('As each person chose');
+  await pick(page, form, 'Reminders', '1 day before');
+  await expect(chosenIn(form, 'remindLeadMinutes')).toHaveValue('1440');
+  await saveOf(page, 'chore-form').click();
   await expect(page.getByRole('status')).toContainText('Pay the school trip fee');
   expect(sql(`select remind_lead_minutes from public.chore where id = '${TRIP_FEE}'`)).toBe('1440');
 });

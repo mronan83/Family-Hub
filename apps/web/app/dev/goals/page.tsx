@@ -1,12 +1,13 @@
-import { Button, Fold } from '@familywise/ui';
 import type { Metadata } from 'next';
 import { AdminHeader } from '../../(admin)/admin/header';
 import type { DayMark } from '@familywise/rules-engine';
 import type { GoalPeriod } from '@/lib/goal-periods';
 import type { GoalRow } from '../../(admin)/admin/goals/data';
-import { GoalForm } from '../../(admin)/admin/goals/goal-form';
+import { FormBar, FormGroup } from '../../(admin)/admin/form-parts';
+import { SheetRow } from '../../(admin)/admin/groceries/sheets';
+import { GOAL_FORM, GoalForm } from '../../(admin)/admin/goals/goal-form';
 import { WeeksFold } from '../../(admin)/admin/goals/repeating';
-import { GoalHead, GoalStatusPill, GoalsView } from '../../(admin)/admin/goals/view';
+import { GoalStatusPill, GoalsView } from '../../(admin)/admin/goals/view';
 import type { GoalDayProps } from '../../(admin)/admin/goals/goal-day';
 import { goalSteps } from '@/lib/goal-steps';
 import type { IconName } from '@familywise/ui';
@@ -649,15 +650,28 @@ export default async function DevGoalsPage({
         <main className="fw-page">
           <AdminHeader current="/admin/goals" />
           {params.form === 'family-weeks' ? (
-            <GoalHead
+            <FormBar
               title={family.title}
-              pill={<GoalStatusPill goal={family} today={TODAY} />}
-              line="The whole family · every child meets it · each week · 20 points each"
+              sub={
+                <>
+                  {<GoalStatusPill goal={family} today={TODAY} />} The whole family · every child
+                  meets it · each week · 20 points each
+                </>
+              }
+              back={{ href: '/admin/goals', label: 'Goals' }}
+              save={{ label: 'Save' }}
+              form={GOAL_FORM}
             />
           ) : (
-            <GoalHead title="Set a goal" />
+            <FormBar
+              title={'Set a goal'}
+              back={{ href: '/admin/goals', label: 'Goals' }}
+              cancel={{ href: '/admin/goals' }}
+              save={{ label: 'Set the goal' }}
+              form={GOAL_FORM}
+            />
           )}
-          <section className="fw-card">
+          <div className="fw-formcol">
             <GoalForm
               id={
                 counted
@@ -729,7 +743,7 @@ export default async function DevGoalsPage({
                     }
               }
             />
-          </section>
+          </div>
           {params.form === 'family-weeks' ? (
             <WeeksFold
               repeat="week"
@@ -859,8 +873,14 @@ export default async function DevGoalsPage({
       <div className={`admin ${theme}`}>
         <main className="fw-page">
           <AdminHeader current="/admin/goals" />
-          <GoalHead title={params.form === 'weighted' ? 'Set a goal' : initial.title} />
-          <section className="fw-card">
+          <FormBar
+            title={params.form === 'weighted' ? 'Set a goal' : initial.title}
+            back={{ href: '/admin/goals', label: 'Goals' }}
+            cancel={params.form === 'weighted' ? { href: '/admin/goals' } : undefined}
+            save={{ label: params.form === 'weighted' ? 'Set the goal' : 'Save' }}
+            form={GOAL_FORM}
+          />
+          <div className="fw-formcol">
             <GoalForm
               id="f2e00000-0000-4000-8000-000000000010"
               members={MEMBERS}
@@ -872,7 +892,7 @@ export default async function DevGoalsPage({
               lock={params.form === 'steps' ? 'started' : 'none'}
               initial={initial}
             />
-          </section>
+          </div>
           {params.form === 'steps' ? (
             <WeeksFold
               repeat="week"
@@ -906,8 +926,14 @@ export default async function DevGoalsPage({
       <div className={`admin ${theme}`}>
         <main className="fw-page">
           <AdminHeader current="/admin/goals" />
-          <GoalHead title="Set a goal" />
-          <section className="fw-card">
+          <FormBar
+            title={'Set a goal'}
+            back={{ href: '/admin/goals', label: 'Goals' }}
+            cancel={{ href: '/admin/goals' }}
+            save={{ label: 'Set the goal' }}
+            form={GOAL_FORM}
+          />
+          <div className="fw-formcol">
             <GoalForm
               id="f2e00000-0000-4000-8000-000000000040"
               members={MEMBERS}
@@ -937,7 +963,7 @@ export default async function DevGoalsPage({
                 ],
               }}
             />
-          </section>
+          </div>
         </main>
       </div>
     );
@@ -947,8 +973,14 @@ export default async function DevGoalsPage({
       <div className={`admin ${theme}`}>
         <main className="fw-page">
           <AdminHeader current="/admin/goals" />
-          <GoalHead title="Set a goal" />
-          <section className="fw-card">
+          <FormBar
+            title={'Set a goal'}
+            back={{ href: '/admin/goals', label: 'Goals' }}
+            cancel={{ href: '/admin/goals' }}
+            save={{ label: 'Set the goal' }}
+            form={GOAL_FORM}
+          />
+          <div className="fw-formcol">
             <GoalForm
               id="f2e00000-0000-4000-8000-000000000030"
               members={MEMBERS}
@@ -980,7 +1012,7 @@ export default async function DevGoalsPage({
                 ],
               }}
             />
-          </section>
+          </div>
         </main>
       </div>
     );
@@ -988,94 +1020,152 @@ export default async function DevGoalsPage({
   // [RWD-15] repeating: Maya's homework goal's page, its form and its weeks (WP-80).
   if (params.form === 'repeating') {
     const homework = GOALS.find((g) => g.id === 'g8')!;
+    const weeks = {
+      repeat: 'week' as const,
+      periods: homework.periods,
+      today: TODAY,
+      points: 10,
+    };
+    const happened = (
+      <FormGroup title="What happened" label="What happened">
+        <li className="fw-cell">
+          <div className="fw-cell__hit">
+            <span className="fw-cell__text">
+              <span className="fw-cell__title">Week of Oct 5 won: 10 points paid</span>
+              <span className="fw-cell__sub">Friday, Oct 9</span>
+            </span>
+          </div>
+        </li>
+      </FormGroup>
+    );
+    const ending = (
+      <FormGroup label="Stop or cancel">
+        <SheetRow
+          icon="calendar-check"
+          title="Stop after this week"
+          sub="It still counts and pays this week"
+          sheetTitle="Stop after this week"
+        >
+          <p className="fw-sheetline">
+            <b>Stop after this week</b> ends it on the last day of this week: it still counts and
+            pays.
+          </p>
+        </SheetRow>
+        <SheetRow
+          icon="minus-circle"
+          danger
+          title={`Cancel ${homework.title}`}
+          sub="Stops it now; nothing more is paid"
+          sheetTitle="Cancel"
+        >
+          <p className="fw-sheetline">Cancel stops it now; nothing more is paid.</p>
+        </SheetRow>
+      </FormGroup>
+    );
     return (
       <div className={`admin ${theme}`}>
         <main className="fw-page">
           <AdminHeader current="/admin/goals" />
-          <GoalHead
+          <FormBar
             title={homework.title}
-            pill={<GoalStatusPill goal={homework} today={TODAY} />}
-            line="Maya · each week · this week 3 of 4 days · Pays 10 points"
+            sub={
+              <>
+                {<GoalStatusPill goal={homework} today={TODAY} />} Maya · each week · this week 3 of
+                4 days · Pays 10 points
+              </>
+            }
+            back={{ href: '/admin/goals', label: 'Goals' }}
+            save={{ label: 'Save' }}
+            form={GOAL_FORM}
           />
-          <section className="fw-card">
-            <GoalForm
-              id="f2e00000-0000-4000-8000-000000000008"
-              members={MEMBERS}
-              tags={TAGS}
-              items={ITEMS}
-              prizes={PRIZES}
-              livePath="/dev/goals/summaries"
-              today={TODAY}
-              lock="started"
-              preview={{
-                period: 'This week Homework home is due 4 days, so this week needs 4.',
-                outcome: 'Its progress stays at 75%.',
-                before: '75% there',
-                after: '75% there',
-                rows: [
-                  {
-                    text: 'Every day it’s due, from Homework home (no misses allowed)',
-                    before: '3 of 4',
-                    after: '3 of 4',
-                    met: false,
-                  },
-                ],
-              }}
-              initial={{
-                title: homework.title,
-                description: null,
-                icon: 'backpack',
-                memberId: MAYA,
-                startDate: homework.startDate,
-                endDate: null,
-                logic: 'all',
-                repeat: 'week',
-                payout: { type: 'points', amount: 10 },
-                rules: [
-                  {
-                    type: 'DAYS_DUE',
-                    target: 1,
-                    scope: 'items',
-                    tagIds: [],
-                    itemIds: [HOMEWORK],
-                    grace: 1,
-                    misses: 0,
-                  },
-                ],
-              }}
-            />
-          </section>
-          <WeeksFold
-            repeat="week"
-            periods={homework.periods}
-            today={TODAY}
-            points={10}
-            open={params.open === 'weeks'}
-          />
-          <Fold
-            title="What happened"
-            summary={[
-              <span key="latest">
-                <b>Latest:</b> week of Oct 5 won, 10 points paid, Friday · 9 events
-              </span>,
-            ]}
-          >
-            <p className="fw-muted">Week of Oct 5 won: 10 points paid · Friday, Oct 9</p>
-          </Fold>
-          <Fold title="Stop or cancel" summary={['Stop it after this week, or cancel it now']}>
-            <p className="fw-muted">
-              <b>Stop after this week</b> ends it on the last day of this week: it still counts and
-              pays. <b>Cancel</b> stops it now; nothing more is paid.
-            </p>
-            <div className="fw-actions">
-              <Button variant="secondary" icon="calendar-check">
-                Stop after this week
-              </Button>
-              <Button variant="danger" icon="minus-circle">
-                {`Cancel ${homework.title}`}
-              </Button>
+          <div className="fw-formcols">
+            <div>
+              <GoalForm
+                id="f2e00000-0000-4000-8000-000000000008"
+                members={MEMBERS}
+                tags={TAGS}
+                items={ITEMS}
+                prizes={PRIZES}
+                livePath="/dev/goals/summaries"
+                today={TODAY}
+                lock="started"
+                preview={{
+                  period: 'This week Homework home is due 4 days, so this week needs 4.',
+                  outcome: 'Its progress stays at 75%.',
+                  before: '75% there',
+                  after: '75% there',
+                  rows: [
+                    {
+                      text: 'Every day it’s due, from Homework home (no misses allowed)',
+                      before: '3 of 4',
+                      after: '3 of 4',
+                      met: false,
+                    },
+                  ],
+                }}
+                initial={{
+                  title: homework.title,
+                  description: null,
+                  icon: 'backpack',
+                  memberId: MAYA,
+                  startDate: homework.startDate,
+                  endDate: null,
+                  logic: 'all',
+                  repeat: 'week',
+                  payout: { type: 'points', amount: 10 },
+                  rules: [
+                    {
+                      type: 'DAYS_DUE',
+                      target: 1,
+                      scope: 'items',
+                      tagIds: [],
+                      itemIds: [HOMEWORK],
+                      grace: 1,
+                      misses: 0,
+                    },
+                  ],
+                }}
+              />
+              <div className="fw-phone-only">
+                <FormGroup title="History">
+                  <SheetRow
+                    icon="repeat"
+                    tone="primary"
+                    title="Each week"
+                    sub={<WeeksFold {...weeks} part="line" />}
+                    sheetTitle="Each week"
+                    open={params.open === 'weeks'}
+                    phoneOnly
+                  >
+                    <div className="fw-sheetpad">
+                      <WeeksFold {...weeks} part="list" />
+                    </div>
+                  </SheetRow>
+                  <SheetRow
+                    icon="clock"
+                    tone="primary"
+                    title="What happened"
+                    sub="Latest: week of Oct 5 won, 10 points paid, Friday · 9 events"
+                    sheetTitle="What happened"
+                    phoneOnly
+                  >
+                    {happened}
+                  </SheetRow>
+                </FormGroup>
+                {ending}
+              </div>
             </div>
-          </Fold>
+            <div className="fw-formcols__side fw-lap-only">
+              <section className="fw-group">
+                <h2 className="fw-group__title" id="goal-weeks-heading">
+                  <span>Each week</span>
+                </h2>
+                <WeeksFold {...weeks} part="list" />
+              </section>
+              {happened}
+              {ending}
+            </div>
+          </div>
         </main>
       </div>
     );
@@ -1086,8 +1176,14 @@ export default async function DevGoalsPage({
       <div className={`admin ${theme}`}>
         <main className="fw-page">
           <AdminHeader current="/admin/goals" />
-          <GoalHead title={started ? 'Trip to the park' : 'Set a goal'} />
-          <section className="fw-card">
+          <FormBar
+            title={started ? 'Trip to the park' : 'Set a goal'}
+            back={{ href: '/admin/goals', label: 'Goals' }}
+            cancel={started ? undefined : { href: '/admin/goals' }}
+            save={{ label: started ? 'Save' : 'Set the goal' }}
+            form={GOAL_FORM}
+          />
+          <div className="fw-formcol">
             <GoalForm
               id="f2e00000-0000-4000-8000-000000000001"
               members={MEMBERS}
@@ -1154,7 +1250,7 @@ export default async function DevGoalsPage({
                   : undefined
               }
             />
-          </section>
+          </div>
         </main>
       </div>
     );

@@ -153,9 +153,15 @@ export function rewardsOpen(params: {
 
 /**
  * [PTS-01][ACC-04] A member's Points comes back open after a change of points, with Change points
- * open for the next one; Members' Archived after an archive.
+ * open for the next one; Members' Archived after an archive. [ACC-04-c] Penalties sit in Points'
+ * sheet (WP-135), so a penalty's notice (`penalty`) or `open=penalties` opens Points too.
  */
-export function memberOpen(params: { adjusted?: string }): { points: boolean } {
+export function memberOpen(params: { adjusted?: string; penalty?: string; open?: string }): {
+  points: boolean;
+} {
   const n = Number(params.adjusted);
-  return { points: Number.isInteger(n) && n !== 0 };
+  return {
+    points:
+      (Number.isInteger(n) && n !== 0) || Boolean(params.penalty) || params.open === 'penalties',
+  };
 }

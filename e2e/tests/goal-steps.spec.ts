@@ -1,7 +1,18 @@
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { addDays, householdToday, householdWeekStart, weekStartOf } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import {
+  checkRow,
+  confirmIn,
+  counts,
+  countsWhenDone,
+  face,
+  ruleOf,
+  saveOf,
+  setSwitch,
+  sideOrSheet,
+  whatCounts,
+} from '../support/forms';
 import { retireItems } from '../support/history';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -78,8 +89,8 @@ test.afterAll(async () => {
       await admin.goto('/admin/goals');
       await expect.poll(paid, { timeout: 30_000 }).toBe('bonus 10, reversal -10');
       await admin.getByRole('link', { name: `Change ${TITLE}` }).click();
-      await unfold(foldOf(admin, 'Stop or cancel'));
-      await admin.getByRole('button', { name: `Cancel ${TITLE}`, exact: true }).click();
+      // [RWD-01-c] Cancel is a row that asks first (WP-135).
+      await confirmIn(admin, `Cancel ${TITLE}`, 'Cancel');
       await expect(admin.getByRole('status')).toHaveText('Cancelled. It’s in the history.');
     }
   } finally {
@@ -97,26 +108,23 @@ test('[RWD-18-m][RWD-17-e][NFR-14-e][US-412][US-413] done-when: Maya’s homewor
   await test.step('Alex sets the goal: each week, by 6:00 pm, 20, 10 or 5 points', async () => {
     await admin.goto('/admin/goals/new');
     const form = admin.getByRole('form', { name: 'Set a goal' });
-    await form.getByLabel('Name').fill(TITLE);
-    await form.getByRole('radio', { name: 'Maya' }).check();
-    await form
-      .getByRole('group', { name: 'Repeats' })
-      .getByRole('radio', { name: 'Each week' })
-      .check();
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill(TITLE);
+    // [RWD-01-a][RWD-01-b] The goal form as groups, the rule's rows opening sheets (WP-135).
+    await face(form, 'Maya');
+    await checkRow(form, 'Each week');
     await form.getByLabel('Starts').fill(lastWeek);
-    await form.getByRole('combobox', { name: 'Counts' }).selectOption('DAYS_DUE');
-    await form.getByRole('radio', { name: 'Some items' }).check();
-    await form.getByRole('checkbox', { name: ITEM }).check();
-    await form.getByRole('radio', { name: 'By', exact: true }).check();
-    await form.getByRole('textbox', { name: 'Time' }).fill('18:00');
-    const pays = form.getByRole('group', { name: 'What each week pays' });
-    await pays.getByRole('radio', { name: 'Points' }).check();
-    await pays.getByLabel('Points paid').fill('20');
-    const steps = form.getByRole('group', { name: 'Pay in steps' });
-    await steps.getByRole('checkbox', { name: 'Pay less for a week with misses' }).check();
+    const rule = ruleOf(form);
+    await counts(admin, rule, 'DAYS_DUE');
+    await whatCounts(admin, rule, 'Some items', { [ITEM]: true });
+    await countsWhenDone(admin, rule, 'By a time', '18:00');
+    await checkRow(form, 'Points');
+    await form.getByLabel('Points paid').fill('20');
+    // Pay in steps: a switch, then a field for each step.
+    const steps = form.getByRole('region', { name: 'Pay in steps' });
+    await setSwitch(steps, 'Pay less for a week with misses', true);
     await steps.getByLabel('1 missed').fill('10');
     await steps.getByLabel('2 missed').fill('5');
-    await form.getByRole('button', { name: 'Set the goal' }).click();
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${TITLE}.`);
   });
 
@@ -140,14 +148,16 @@ test('[RWD-18-m][RWD-17-e][NFR-14-e][US-412][US-413] done-when: Maya’s homewor
 
   await test.step('the goal’s weeks say it was won at 1 missed, and why', async () => {
     await admin.getByRole('link', { name: `Change ${TITLE}` }).click();
-    await unfold(foldOf(admin, 'Weeks'));
-    const rows = admin.getByRole('list', { name: 'Weeks' }).locator(':scope > li');
+    // [RWD-01-c] Each week and What happened: rows that open sheets on a phone, a column on a
+    // laptop (WP-135).
+    const rows = (await sideOrSheet(admin, 'Each week'))
+      .getByRole('list', { name: 'Each week' })
+      .locator(':scope > li');
     const won = rows.filter({ hasText: 'Won at 1 missed: 10 points' });
     await expect(won).toContainText('+10');
     await expect(won).toContainText('4 of 5 days');
-    await unfold(foldOf(admin, 'What happened'));
-    await expect(admin.getByRole('list', { name: 'What happened' })).toContainText(
-      'paid 10 points',
-    );
+    await expect(
+      (await sideOrSheet(admin, 'What happened')).getByRole('list', { name: 'What happened' }),
+    ).toContainText('paid 10 points');
   });
 });

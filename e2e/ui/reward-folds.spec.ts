@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, sheetsSettled, test, type Page } from './test';
 import { foldOf } from '../support/fold';
 
 // [NFR-18][D-120] Rewards, Members and a member's page folded (WP-95), on their /dev pages: made-up
@@ -22,6 +22,9 @@ async function contrastOk(page: Page) {
   );
 }
 
+/** [ACC-04-c] A member's Points row, and the sheet it opens (WP-135). */
+const pointsRow = (page: Page) => page.getByRole('button', { name: /^Points · / });
+const pointsSheet = (page: Page) => page.getByRole('dialog', { name: 'Points' });
 const head = (page: Page, title: string) => foldOf(page, title).locator(':scope > summary');
 async function folded(page: Page, titles: string[]) {
   for (const t of titles) await expect(foldOf(page, t)).not.toHaveAttribute('open');
@@ -38,7 +41,8 @@ async function openAll(page: Page) {
     await closed.first().click();
     await expect(page.locator(`details[data-tapped="${i}"]`)).toHaveAttribute('open', '');
   }
-  await expect(page.locator('main details:not([open])')).toHaveCount(0);
+  // A fold in a closed sheet waits for its sheet (WP-135).
+  await expect(page.locator('main details:not([open]):visible')).toHaveCount(0);
 }
 
 /** Buttons, fields and fold headers shorter than 44 px. */
@@ -78,6 +82,15 @@ for (const [width, height, name] of [
             expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
             expect(await small(page)).toEqual([]);
             await contrastOk(page);
+            if (what === 'a member’s page') {
+              // [ACC-04-c] Points is a row that opens a sheet: measured open, Change points too.
+              await pointsRow(page).click();
+              await expect(pointsSheet(page)).toBeVisible();
+              await sheetsSettled(page);
+              await openAll(page);
+              expect(await small(page)).toEqual([]);
+              await contrastOk(page);
+            }
           });
         }
       });
@@ -140,7 +153,7 @@ test.describe('folded', () => {
     await expect(page.getByRole('button', { name: 'Put Old prize back' })).toBeVisible();
   });
 
-  test('[ACC-04-b][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points folded to the balance and the last change, Archive set apart', async ({
+  test('[ACC-04-b][ACC-04-c][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points a row with the balance and the last change, Archive set apart', async ({
     page,
   }) => {
     await open(page, '/dev/members');
@@ -160,22 +173,23 @@ test.describe('folded', () => {
     await expect(page.getByRole('button', { name: 'Restore Grandpa Joe' })).toBeVisible();
 
     await open(page, '/dev/members?page=member');
-    // The way back to Members and the name above the form's card.
-    await expect(page.locator('main > a.fw-crumb')).toHaveAttribute('href', '/admin/members');
-    await expect(page.locator('main > h1')).toHaveText('Maya');
+    // [ACC-04-c] The way back to Members and the name in the form's bar (WP-135).
+    await expect(page.locator('main a[href="/admin/members"]:visible').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Maya', exact: true })).toBeAttached();
     await expect(page.getByRole('form', { name: 'Edit member' })).toBeVisible();
-    await folded(page, ['Points', 'Archive']);
-    await expect(head(page, 'Points')).toContainText(
-      '142 points · last: +5 Make bed, today 7:10 am',
-    );
-    await expect(head(page, 'Archive')).toContainText(
+    // Points and Archive are rows, each a sheet: the balance and the last change on the row.
+    await expect(pointsRow(page)).toContainText('Points · 142');
+    await expect(pointsRow(page)).toContainText('last: +5 Make bed, today 7:10 am');
+    const archiveRow = page.getByRole('button', { name: /^Archive Maya/ });
+    await expect(archiveRow).toContainText(
       'Off the board; chores and goals stop showing; history kept',
     );
     // Archive is the last thing on the page.
-    await expect(page.locator('main > :last-child')).toHaveAttribute('id', 'archive');
-    await head(page, 'Points').click();
+    await expect(page.locator('main > :last-child')).toContainText('Archive Maya');
+    await pointsRow(page).click();
+    const sheet = pointsSheet(page);
     await expect(
-      page.getByRole('list', { name: 'Maya’s points' }).getByRole('listitem'),
+      sheet.getByRole('list', { name: 'Maya’s points' }).getByRole('listitem'),
     ).toHaveCount(5);
     // Change points folds to its button inside Points.
     await expect(foldOf(page, 'Change points')).not.toHaveAttribute('open');
@@ -184,8 +198,11 @@ test.describe('folded', () => {
     );
     await head(page, 'Change points').click();
     await expect(page.getByRole('form', { name: 'Change Maya’s points' })).toBeVisible();
-    await head(page, 'Archive').click();
-    await expect(page.getByRole('button', { name: 'Archive Maya' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await archiveRow.click();
+    const archive = page.getByRole('dialog', { name: 'Archive' });
+    await expect(archive.getByRole('button', { name: 'Archive Maya' })).toBeVisible();
   });
 });
 
@@ -196,7 +213,8 @@ test.describe('take away points', () => {
     page,
   }) => {
     await open(page, '/dev/members?page=member');
-    await head(page, 'Points').click();
+    await pointsRow(page).click();
+    await expect(pointsSheet(page)).toBeVisible();
     await head(page, 'Change points').click();
     const form = page.getByRole('form', { name: 'Change Maya’s points' });
     await form.getByLabel('Take away', { exact: true }).check();
@@ -239,10 +257,11 @@ test.describe('open again', () => {
     });
     await test.step('points changed: Points and Change points', async () => {
       await open(page, '/dev/members?page=member&adjusted=5');
-      await expect(foldOf(page, 'Points')).toHaveAttribute('open', '');
+      // [ACC-04-c] Points' sheet comes back open (WP-135), Change points open in it.
+      await expect(pointsSheet(page)).toBeVisible();
       await expect(foldOf(page, 'Change points')).toHaveAttribute('open', '');
-      await expect(page.getByRole('region', { name: 'Points' })).toContainText('Added 5 points.');
-      await folded(page, ['Archive']);
+      await expect(pointsSheet(page)).toContainText('Added 5 points.');
+      await expect(page.getByRole('dialog', { name: 'Archive' })).toBeHidden();
     });
     await test.step('a member archived: Members’ Archived', async () => {
       await open(page, '/dev/members?archived=1');

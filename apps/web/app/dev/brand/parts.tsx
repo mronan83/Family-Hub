@@ -71,7 +71,9 @@ export function Parts({ surface, sheetOpen }: { surface: 'admin' | 'board'; shee
       </header>
 
       <div className="parts-head">
-        <p className="fw-type-eyebrow">Redesign foundation · {surface === 'board' ? 'Board' : 'Admin app'}</p>
+        <p className="fw-type-eyebrow">
+          Redesign foundation · {surface === 'board' ? 'Board' : 'Admin app'}
+        </p>
         <h1 className="fw-type-large">The Rivera family</h1>
       </div>
 
@@ -88,10 +90,27 @@ export function Parts({ surface, sheetOpen }: { surface: 'admin' | 'board'; shee
         ))}
       </Group>
 
-      <Group title="Quick actions" headingId="parts-press" footer="Press and hold: each answers on pointer-down.">
-        <Cell icon="chore-bed" title="Add a chore" subtitle="Maya, Leo or everyone" onClick={() => setOpen(true)} chevron />
+      <Group
+        title="Quick actions"
+        headingId="parts-press"
+        footer="Press and hold: each answers on pointer-down."
+      >
+        <Cell
+          icon="chore-bed"
+          title="Add a chore"
+          subtitle="Maya, Leo or everyone"
+          onClick={() => setOpen(true)}
+          chevron
+        />
         <Cell icon="minus-circle" tone="missed" title="Give a penalty" href="#parts-press" />
-        <Cell icon="shopping-cart" tone="reward" title="Groceries" subtitle="12 on the list · 2 asked for" trailing="Kroger" href="#parts-press" />
+        <Cell
+          icon="shopping-cart"
+          tone="reward"
+          title="Groceries"
+          subtitle="12 on the list · 2 asked for"
+          trailing="Kroger"
+          href="#parts-press"
+        />
       </Group>
 
       <Group title="Repeats" headingId="parts-seg" footer="Segmented: two to four choices.">
@@ -114,7 +133,12 @@ export function Parts({ surface, sheetOpen }: { surface: 'admin' | 'board'; shee
 
       <Group title="Settings" headingId="parts-switch">
         <li className="fw-cell">
-          <Switch label="Private" hint="Only grown-ups see it" checked={privateOn} onChange={setPrivate} />
+          <Switch
+            label="Private"
+            hint="Only grown-ups see it"
+            checked={privateOn}
+            onChange={setPrivate}
+          />
         </li>
         <li className="fw-cell">
           <Switch label="Asks need a grown-up’s OK" checked={okOn} onChange={setOk} />
@@ -135,7 +159,15 @@ export function Parts({ surface, sheetOpen }: { surface: 'admin' | 'board'; shee
         ))}
       </Group>
 
-      <Group title="Materials" headingId="parts-mat" footer={surface === 'board' ? 'The board stays solid: no blur.' : 'The bar above is translucent over what scrolls under it.'}>
+      <Group
+        title="Materials"
+        headingId="parts-mat"
+        footer={
+          surface === 'board'
+            ? 'The board stays solid: no blur.'
+            : 'The bar above is translucent over what scrolls under it.'
+        }
+      >
         <li className="fw-cell">
           <div className="fw-cell__hit parts-mats">
             <span className="parts-mat parts-mat--bar">Bar</span>
@@ -145,14 +177,24 @@ export function Parts({ surface, sheetOpen }: { surface: 'admin' | 'board'; shee
         </li>
       </Group>
 
-      <Group title="Motion" headingId="parts-motion" footer={saved ?? 'Drag the sheet down, or flick it; grab it again while it moves.'}>
+      <Group
+        title="Motion"
+        headingId="parts-motion"
+        footer={saved ?? 'Drag the sheet down, or flick it; grab it again while it moves.'}
+      >
         <li className="fw-cell">
           <div className="fw-cell__hit parts-curves">
             <Curve label="Sheet opens" shape={SHEET_OPEN} />
             <Curve label="Sheet closes" shape={SHEET_CLOSE} />
           </div>
         </li>
-        <Cell icon="clipboard-list" title="Open a sheet" subtitle="New chore, with Cancel and Save on top" onClick={() => setOpen(true)} chevron />
+        <Cell
+          icon="clipboard-list"
+          title="Open a sheet"
+          subtitle="New chore, with Cancel and Save on top"
+          onClick={() => setOpen(true)}
+          chevron
+        />
       </Group>
 
       <div className="parts-tail" />

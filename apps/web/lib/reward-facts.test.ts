@@ -168,6 +168,13 @@ describe('Members', () => {
     expect(memberOpen({})).toEqual({ points: false });
   });
 
+  it('[ACC-04-c] Points’ sheet opens for a penalty’s notice or open=penalties, as penalties are in it', () => {
+    expect(memberOpen({ penalty: 'given' })).toEqual({ points: true });
+    expect(memberOpen({ open: 'penalties' })).toEqual({ points: true });
+    expect(memberOpen({ open: 'points-register' })).toEqual({ points: false });
+    expect(memberOpen({ penalty: '' })).toEqual({ points: false });
+  });
+
   it('[ACC-04-a] Members’ Archived: how many and who', () => {
     expect(read(membersArchivedLine(['Grandpa Joe']))).toBe('**1 archived:** Grandpa Joe');
     expect(read(membersArchivedLine(['Grandpa Joe', 'Nana']))).toBe(

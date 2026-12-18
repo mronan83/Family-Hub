@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, pickRow, test, type Page } from './test';
 
 // [RWD-17][RWD-18] A goal done by a time, and goals that pay in steps (WP-81, the approved mockups),
 // with the made-up family and no database: on /dev/goals the form's time, steps and weights, Goals
@@ -66,32 +66,44 @@ test.describe('the admin app', () => {
   }) => {
     await page.goto('/dev/goals?form=steps');
     await hydrated(page);
-    await expect(page.getByRole('radio', { name: 'By', exact: true })).toBeChecked();
-    await expect(page.getByRole('textbox', { name: 'Time' })).toHaveValue('18:00');
-    await expect(page.getByText(/A tick after the time still completes the chore/)).toBeVisible();
-    const steps = page.getByRole('group', { name: 'Pay in steps' });
+    const rule = page.getByRole('region', { name: 'Rule' });
+    const when = page.getByRole('dialog', { name: 'Counts only when done' });
+    const choice = (words: string) =>
+      when.locator('label.fw-checkrow', { hasText: new RegExp(`^${words}$`) });
+    await expect(pickRow(rule, 'Counts only when done')).toContainText(/By 6/);
+    await pickRow(rule, 'Counts only when done').click();
+    await expect(when.getByRole('radio', { name: 'By a time', exact: true })).toBeChecked();
+    await expect(when.getByRole('textbox', { name: 'Time' })).toHaveValue('18:00');
+    await expect(when.getByText(/A tick after the time still completes the chore/)).toBeVisible();
+    await when.getByRole('button', { name: 'Done' }).click();
+    await expect(when).toBeHidden();
+    const steps = page.getByRole('region', { name: 'Pay in steps' });
     await expect(
-      steps.getByRole('checkbox', { name: 'Pay less for a week with misses' }),
+      steps.getByRole('switch', { name: 'Pay less for a week with misses' }),
     ).toBeChecked();
     await expect(steps.getByLabel('1 missed')).toHaveValue('10');
     await expect(steps.getByLabel('2 missed')).toHaveValue('5');
     await expect(steps.getByLabel('3 missed')).toHaveValue('');
-    await expect(page.getByText('Set by the steps: the lowest is 2 missed')).toBeVisible();
+    await expect(rule.getByText('2 (set by the steps)')).toBeVisible();
     // A third step lowers the misses allowed to 3.
     await steps.getByLabel('3 missed').fill('2');
-    await expect(page.getByText('Set by the steps: the lowest is 3 missed')).toBeVisible();
+    await expect(rule.getByText('3 (set by the steps)')).toBeVisible();
     // By each chore's due time, then any time: the time field goes.
-    await page.getByRole('radio', { name: 'By each chore’s due time' }).check();
-    await expect(page.getByRole('textbox', { name: 'Time' })).toHaveCount(0);
+    await pickRow(rule, 'Counts only when done').click();
+    await choice('By each chore’s due time').click();
+    await expect(when.getByRole('textbox', { name: 'Time' })).toHaveCount(0);
     await expect(
-      page.getByText(/A chore without a due time counts any time that day/),
+      when.getByText(/A chore without a due time counts any time that day/),
     ).toBeVisible();
-    await page.getByRole('radio', { name: 'Any time that day' }).check();
-    await expect(page.getByText(/still completes the chore/)).toHaveCount(0);
+    await choice('Any time that day').click();
+    await expect(when.getByText(/still completes the chore/)).toHaveCount(0);
+    await when.getByRole('button', { name: 'Done' }).click();
+    await expect(when).toBeHidden();
+    await expect(pickRow(rule, 'Counts only when done')).toContainText('Any time that day');
     // Unticked, the steps go and the misses allowed are chosen again.
-    await steps.getByRole('checkbox').uncheck();
+    await steps.locator('label.fw-toggle').click();
     await expect(steps.getByLabel('1 missed')).toHaveCount(0);
-    await expect(page.getByRole('combobox', { name: 'Misses allowed each week' })).toBeVisible();
+    await expect(pickRow(rule, 'Misses allowed each week')).toBeVisible();
   });
 
   test('[RWD-18-l] the form: two rules weighted 60% and 40%, steps by %, reached at 100%', async ({
@@ -107,11 +119,11 @@ test.describe('the admin app', () => {
     await expect(page.getByRole('group', { name: 'It’s reached when' })).toHaveCount(0);
     await weights.nth(1).fill('30');
     await expect(page.getByTestId('weights-total')).toContainText('Weights total 90%');
-    const steps = page.getByRole('group', { name: 'Pay in steps' });
+    const steps = page.getByRole('region', { name: 'Pay in steps' });
     await expect(steps.getByText('100%', { exact: true })).toBeVisible();
     await expect(steps.getByLabel('At %').first()).toHaveValue('75');
     // Without steps, the weights go and all or any is back.
-    await steps.getByRole('checkbox').uncheck();
+    await steps.locator('label.fw-toggle').click();
     await expect(weights).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'It’s reached when' })).toBeVisible();
   });
@@ -121,7 +133,7 @@ test.describe('the admin app', () => {
   }) => {
     await page.goto('/dev/goals?form=count-steps');
     await hydrated(page);
-    const steps = page.getByRole('group', { name: 'Pay in steps' });
+    const steps = page.getByRole('region', { name: 'Pay in steps' });
     await expect(steps.getByText('20 (the target)')).toBeVisible();
     await expect(steps.getByLabel('At').first()).toHaveValue('15');
     await expect(steps.getByLabel('Pays').first()).toHaveValue('10');

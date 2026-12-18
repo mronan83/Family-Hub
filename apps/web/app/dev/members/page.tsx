@@ -214,7 +214,7 @@ export default async function DevMembersPage({
           timezone="America/New_York"
           today="2026-10-15"
           adjusted={Number(p.adjusted)}
-          pointsOpen={memberOpen(p).points}
+          pointsOpen={memberOpen({ ...p, open: p.penalties ? 'penalties' : undefined }).points}
           requestId="d0000000-0000-4000-8000-000000000001"
           late={p.late ? lateFixture(maya.id, p.late) : null}
           penalties={

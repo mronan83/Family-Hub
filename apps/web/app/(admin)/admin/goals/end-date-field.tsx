@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, DatePick } from '@familywise/ui';
+import { Button, DatePick, Switch } from '@familywise/ui';
 import { useEffect, useRef, useState } from 'react';
 import { END_CHOICE_FIELD, ENDS_ON_DATE_FIELD } from '@/lib/goals';
 
@@ -19,11 +19,14 @@ export function EndDateField({
   initial,
   min,
   onEnd,
+  onWords,
 }: {
   initial: string | null;
   min?: string;
   /** [RWD-21] The end date as it stands (null for none), for the items the goal lists. */
   onEnd?: (end: string | null) => void;
+  /** The Dates group's footnote as it stands (WP-135). */
+  onWords?: (words: string) => void;
 }) {
   const [ends, setEnds] = useState(Boolean(initial));
   const [date, setDate] = useState(initial ?? '');
@@ -32,28 +35,29 @@ export function EndDateField({
   const input = useRef<HTMLInputElement | null>(null);
   const end = ends && date ? date : null;
   useEffect(() => onEnd?.(end), [end, onEnd]);
+  useEffect(() => onWords?.(endDateWords(ends, date || null)), [ends, date, onWords]);
 
+  // [RWD-01-a][D-167] As rows of the goal's Dates group (WP-135): a switch, then the date's row.
   return (
-    <fieldset className="fw-field fw-fieldset fw-end-date">
-      <legend className="fw-field__label">Ends</legend>
-      <input type="hidden" name={END_CHOICE_FIELD} value="1" />
-      <label className="fw-choice">
-        <input
-          type="checkbox"
+    <>
+      <li className="fw-cell">
+        <input type="hidden" name={END_CHOICE_FIELD} value="1" />
+        <Switch
+          label="Ends on a date"
           name={ENDS_ON_DATE_FIELD}
           checked={ends}
-          onChange={(e) => {
-            setEnds(e.target.checked);
-            if (!e.target.checked) {
+          onChange={(on) => {
+            setEnds(on);
+            if (!on) {
               setDate('');
               setSeed('');
             }
           }}
         />
-        Ends on a date
-      </label>
+      </li>
       {ends ? (
-        <div className="fw-end-date__row">
+        <li className="fw-cell fw-fcell fw-end-date__row">
+          <span className="fw-fcell__label">End date</span>
           <DatePick
             type="date"
             name="endDate"
@@ -77,15 +81,17 @@ export function EndDateField({
               Clear
             </Button>
           ) : null}
-        </div>
+        </li>
       ) : null}
-      <span className="fw-field__help">
-        {!ends
-          ? 'No end date. It keeps going until it’s reached or you end it.'
-          : date
-            ? 'It stops counting after this day. Tap the date to change it.'
-            : 'Choose the day it ends. Left empty, it saves with no end date.'}
-      </span>
-    </fieldset>
+    </>
   );
+}
+
+/** The Dates group's footnote, as the end date stands. */
+export function endDateWords(ends: boolean, date: string | null): string {
+  return !ends
+    ? 'No end date. It keeps going until it’s reached or you end it.'
+    : date
+      ? 'It stops counting after this day. Tap the date to change it.'
+      : 'Choose the day it ends. Left empty, it saves with no end date.';
 }
