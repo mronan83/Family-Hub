@@ -34,11 +34,15 @@ export function MenuRow({
   useEffect(() => {
     // Opened by the address (the dev page's picture): after a sheet it sits in has opened.
     if (!openAtFirst) return;
-    // Only the copy that is shown: Completed's rows are drawn for a phone and for a laptop.
-    const t = setTimeout(() => {
+    // Only the copy that is shown: Completed's rows are drawn for a phone and for a laptop. The
+    // sheet it sits in opens on a later frame, and later in Safari than in Chrome, so each frame
+    // checks whether the row is shown yet, for up to about a second; the hidden copy never is.
+    let frames = 0;
+    let frame = requestAnimationFrame(function check() {
       if (row.current && row.current.getClientRects().length > 0) setOpen(true);
-    }, 60);
-    return () => clearTimeout(t);
+      else if (++frames < 60) frame = requestAnimationFrame(check);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [openAtFirst]);
   const row = useRef<HTMLLIElement>(null);
   const timer = useRef<number | null>(null);

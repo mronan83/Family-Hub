@@ -172,11 +172,12 @@ test('[NFR-16-e][RWD-01-a] a goal’s page: ‹ Goals in the bar, its name and s
 }) => {
   await page.goto('/dev/goals?form=repeating');
   const main = page.getByRole('main');
-  await expect(main.locator('a.fw-pagebar__back').filter({ visible: true })).toHaveText('Goals');
-  await expect(main.locator('a.fw-pagebar__back').filter({ visible: true })).toHaveAttribute(
-    'href',
-    '/admin/goals',
-  );
+  // [NFR-13-z] ‹ Goals: the phone's bar or the laptop's, whichever is shown.
+  const back = main
+    .locator('.fw-formbar > a:first-child, .fw-formlap > a.fw-pagebar__back')
+    .filter({ visible: true });
+  await expect(back).toHaveText('Goals');
+  await expect(back).toHaveAttribute('href', '/admin/goals');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(
     'Homework home every school day',
   );

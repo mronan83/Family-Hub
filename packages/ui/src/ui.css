@@ -11201,3 +11201,17 @@ a.fw-segmented__opt {
   flex: 1 1 180px;
   min-width: 0;
 }
+/* On a phone the label takes its own line, so the date and Clear always share the next one: Clear
+   beside the date, never under or over it (an iPhone's date field is wider than Chrome's). */
+@media (max-width: 599px) {
+  .fw-end-date__row > .fw-fcell__label {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .fw-end-date__row .fw-pick {
+    flex: 1 1 0;
+  }
+  .fw-end-date__row > .fw-btn {
+    flex: none;
+  }
+}
