@@ -33,7 +33,13 @@ const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: ti
 async function settled(page: Page) {
   await expect
     .poll(() =>
-      page.evaluate(() => document.getAnimations().every((a) => a.playState !== 'running')),
+      page.evaluate(
+        () =>
+          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
+          [...document.querySelectorAll('dialog[open]')].every(
+            (d) => d.getAttribute('data-state') !== 'closed',
+          ) && document.getAnimations().every((a) => a.playState !== 'running'),
+      ),
     )
     .toBe(true);
 }

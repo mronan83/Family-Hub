@@ -27,7 +27,13 @@ async function fits(page: Page, part: string | Locator) {
   // A sheet that is still opening is measured once it has settled.
   await expect
     .poll(() =>
-      page.evaluate(() => document.getAnimations().every((a) => a.playState !== 'running')),
+      page.evaluate(
+        () =>
+          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
+          [...document.querySelectorAll('dialog[open]')].every(
+            (d) => d.getAttribute('data-state') !== 'closed',
+          ) && document.getAnimations().every((a) => a.playState !== 'running'),
+      ),
     )
     .toBe(true);
   const width = page.viewportSize()!.width;
