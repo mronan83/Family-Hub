@@ -106,15 +106,19 @@ export function ItemWords({
   );
 }
 
-/** A category's heading over its rows: its icon, name and count, and what goes on its right. */
-export function SectionHead({ section, children }: { section: Section; children?: ReactNode }) {
+/**
+ * [NFR-13-n] A category's heading over its group (WP-134): its icon, name and count, and what goes
+ * at its end (+ to add to it). The rows sit in the group under it.
+ */
+export function CategoryHead({ section, children }: { section: Section; children?: ReactNode }) {
   return (
-    <div className="fw-groc__sech">
-      <Icon name={section.category.icon as IconName} size={18} />
-      <h3 id={`cat-${section.category.id}`}>{section.category.name}</h3>
-      <span className="fw-groc__n">{section.items.length}</span>
-      <span className="fw-groc__grow" />
-      {children}
+    <div className="fw-group__title fw-groc__cathead">
+      <span>
+        <Icon name={section.category.icon as IconName} size={18} />
+        <h3 id={`cat-${section.category.id}`}>{section.category.name}</h3>
+        <span className="fw-groc__n">{section.items.length}</span>
+      </span>
+      {children ? <span className="fw-group__aside">{children}</span> : null}
     </div>
   );
 }

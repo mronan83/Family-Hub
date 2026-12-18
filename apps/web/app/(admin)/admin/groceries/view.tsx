@@ -1,5 +1,6 @@
-import { Banner, Button, Fold, Icon, type IconName } from '@familywise/ui';
+import { Banner, Button, Icon, type IconName } from '@familywise/ui';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { time } from '@/lib/format';
 import { gotByWords } from '@/lib/grocery-asks';
 import { brandOf, brandUse, mergeTarget, withBrand } from '@/lib/grocery-brands';
@@ -19,7 +20,7 @@ import {
 } from '@/lib/groceries';
 import { isoDay } from '@/lib/format';
 import { itemKey } from '@/lib/grocery-merge';
-import { monthDay, staples as staplesOf } from '@/lib/grocery-staples';
+import { monthDay, staples as staplesOf, staplesSummary } from '@/lib/grocery-staples';
 import type { GroceriesData } from './data';
 import { AdminHeader } from '../header';
 import {
@@ -38,13 +39,14 @@ import {
 } from './actions';
 import { AddForm } from './add-form';
 import { BoughtBefore } from './bought-before';
-import { boughtBefore, untickChoice } from '@/lib/grocery-bought';
+import { boughtBefore, boughtSummary, untickChoice } from '@/lib/grocery-bought';
 import { BrandForm, EditForm, PlaceForm, PreferredStoreForm } from './forms';
-import { AskedFor } from './asked-for';
+import { AskList, AskOkSwitches } from './asked-for';
 import { RunningLow, Staples } from './staples';
-import { ItemWords, SectionHead } from './rows';
+import { CategoryHead, ItemWords } from './rows';
 import { MoreMenu } from './more-menu';
 import { SelectList } from './select-list';
+import { ItemMenu, RouteSheet, type SettingsPage, SettingsSheet, SheetRow } from './sheets';
 
 /** What the page was opened with: the store chip, a row's open panel, Select, a notice. */
 export interface GroceriesQuery {
@@ -257,8 +259,6 @@ export function GroceriesView({
       <input type="hidden" name="store" value={store} />
     </>
   );
-  const placesOpen =
-    query.open === 'places' || /^(category|store|preferred|brand)-/.test(query.did ?? '');
   const placeAsk = query.ask ?? null;
   const onList = (catId: string) => open.filter((i) => i.categoryId === catId).length;
   const atStore = (storeId: string) => open.filter((i) => i.storeId === storeId).length;
@@ -295,6 +295,547 @@ export function GroceriesView({
     query.did === 'staple-not-now' && /^\d{4}-\d{2}-\d{2}$/.test(query.until ?? '')
       ? `${query.name ?? 'It'} won’t be suggested until ${monthDay(query.until!)}.`
       : null;
+
+  const asks = data.asks ?? [];
+  // A sheet opens by the address alone (?open=asked, Home's links); after a change the notice, and
+  // its Undo, are what shows.
+  const asksOpen = query.open === 'asked' && !query.did;
+  const lowOpen = query.open === 'low' && !query.did;
+  const preferredName = stores.find((x) => x.id === data.preferredStoreId)?.name ?? null;
+  // [NFR-13-s] List settings opens on the page a change was made in, or that the address names.
+  const placeOf = (id: string | undefined) =>
+    !id
+      ? null
+      : categories.some((c) => c.id === id)
+        ? ('categories' as const)
+        : stores.some((x) => x.id === id)
+          ? ('stores' as const)
+          : brands.some((b) => b.id === id)
+            ? ('brands' as const)
+            : null;
+  const settingsPage: SettingsPage | null =
+    /^category-/.test(query.did ?? '') || placeAsk
+      ? 'categories'
+      : /^(store|preferred)-/.test(query.did ?? '')
+        ? 'stores'
+        : /^brand-/.test(query.did ?? '') || query.merge
+          ? 'brands'
+          : query.rename
+            ? placeOf(query.rename)
+            : /^ask-ok/.test(query.did ?? '') || query.open === 'settings'
+              ? 'settings'
+              : query.open === 'places' || query.open === 'categories'
+                ? 'categories'
+                : query.open === 'stores' || query.open === 'brands'
+                  ? query.open
+                  : null;
+  const editing = items.find((i) => i.id === query.edit && i.status === 'open');
+  const moving = items.find((i) => i.id === query.move && i.status === 'open');
+  const storing = items.find((i) => i.id === query.storeOf && i.status === 'open');
+  const branding = items.find((i) => i.id === query.brandOf && i.status === 'open');
+  const withAmount = (item: GroceryItem) => {
+    const a = itemAmount(item);
+    return a ? `${item.name} ${a}` : item.name;
+  };
+  /** A row of an item's ⋯ that goes to a sheet of its own: its icon, words and its current choice. */
+  const menuLink = (href: string, icon: IconName, words: string, now?: string) => (
+    <li className="fw-cell fw-cell--icon">
+      <Link className="fw-cell__hit fw-press" href={href} scroll={false}>
+        <span className="fw-cell__icon" data-tone="primary">
+          <Icon name={icon} size={20} />
+        </span>
+        <span className="fw-cell__text">
+          <span className="fw-cell__title">{words}</span>
+        </span>
+        {now ? <span className="fw-cell__end">{now}</span> : null}
+        <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+      </Link>
+    </li>
+  );
+  /** [NFR-13-s] One place's row: its icon tile, name and line, and what can be done with it. */
+  const placeRow = (
+    key: string,
+    icon: IconName,
+    title: ReactNode,
+    sub: string,
+    acts: ReactNode,
+    below?: ReactNode,
+  ) => (
+    <li key={key} className="fw-cell fw-cell--icon fw-groc__place">
+      <div className="fw-cell__hit">
+        <span className="fw-cell__icon" data-tone="primary">
+          <Icon name={icon} size={20} />
+        </span>
+        <span className="fw-cell__text">
+          <span className="fw-cell__title">{title}</span>
+          <span className="fw-cell__sub">{sub}</span>
+        </span>
+        {acts ? <span className="fw-groc__placeacts">{acts}</span> : null}
+      </div>
+      {below}
+    </li>
+  );
+
+  // [MEAL-31][NFR-13-t] For later (WP-127, D-160), in its sheet.
+  const laterBody =
+    later.length === 0 ? (
+      <p className="fw-groc__none">
+        Nothing for later. An item’s ⋯ has <b>Not this week</b>: it comes here instead of being
+        removed, ready to add back.
+      </p>
+    ) : (
+      <section className="fw-group">
+        <ul className="fw-group__list fw-day__list" role="list" aria-label="For later">
+          {later.map((item) => (
+            <li key={item.id} id={`item-${item.id}`} className="fw-day__row fw-groc__item">
+              <span className="fw-day__main fw-groc__nocircle">
+                <ItemWords item={item} stores={stores} brands={brands} people={people}>
+                  <span className="fw-groc__l2">{parkedLine(item, people, timezone, now)}</span>
+                </ItemWords>
+              </span>
+              <span className="fw-groc__acts">
+                <form action={unparkGroceries}>
+                  {hidden(item.id)}
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    icon="plus"
+                    aria-label={`Add back ${item.name}`}
+                  >
+                    Add back
+                  </Button>
+                </form>
+              </span>
+              <ItemMenu title={withAmount(item)} label={`More for ${item.name}`}>
+                <section className="fw-group">
+                  <div className="fw-group__list fw-groc__whybox">
+                    <b>Why it was on the list</b>
+                    {whyDetail(item, people).map((l, i) => (
+                      <span key={i}>{l}</span>
+                    ))}
+                  </div>
+                </section>
+                <section className="fw-group">
+                  <ul className="fw-group__list" role="list">
+                    <li className="fw-cell fw-cell--icon fw-groc__rm">
+                      <form action={clearGroceries}>
+                        {hidden(item.id)}
+                        <input type="hidden" name="name" value={item.name} />
+                        <button type="submit" className="fw-cell__hit fw-press">
+                          <span className="fw-cell__icon" data-tone="missed">
+                            <Icon name="close" size={20} />
+                          </span>
+                          <span className="fw-cell__text">
+                            <span className="fw-cell__title">Clear {item.name}</span>
+                          </span>
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </section>
+              </ItemMenu>
+            </li>
+          ))}
+        </ul>
+        <p className="fw-group__foot">
+          Off this week’s list, not bought. <b>Add back</b> puts it on the list as it was. ⋯ holds
+          why it was on the list, and Clear.
+        </p>
+      </section>
+    );
+
+  // [MEAL-33][NFR-13-o] Got recently: today's tick unticks with its green circle; one from an
+  // earlier day keeps Add again (WP-131 Q8, D-166 (1)).
+  const gotBody =
+    got.length === 0 ? (
+      <p className="fw-groc__none">Nothing got in the last 7 days.</p>
+    ) : (
+      <section className="fw-group">
+        <ul className="fw-group__list fw-day__list" role="list" aria-label="Got recently">
+          {got.map((item) => {
+            const by = item.tickedMemberId
+              ? people.find((p) => p.id === item.tickedMemberId)
+              : people.find((p) => p.userId !== null && p.userId === item.tickedBy);
+            const amount = itemAmount(item);
+            const again =
+              untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) === 'add-again';
+            const words = (
+              <span className="fw-day__main">
+                <span className="fw-groc__words">
+                  <span className="fw-groc__l1">
+                    <strong>{withBrand(item.name, brandOf(item.brandId, brands))}</strong>
+                    {amount ? <span className="fw-groc__amt">{amount}</span> : null}
+                  </span>
+                  <span className="fw-groc__l2">
+                    Got {weekdayTime(item.tickedAt!, timezone)}
+                    {gotByWords(by?.name ?? null, item.tickedBoard ?? null)}
+                  </span>
+                </span>
+              </span>
+            );
+            return (
+              <li key={item.id} className="fw-day__row fw-groc__item" data-status="completed">
+                <form action={tickGrocery} className="fw-groc__gotform">
+                  <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="ticked" value="false" />
+                  <input type="hidden" name="store" value={store} />
+                  {again ? <input type="hidden" name="again" value="true" /> : null}
+                  {again ? (
+                    <span className="fw-day__circle">
+                      <span className="fw-done" data-look="done" aria-hidden="true">
+                        <i>
+                          <Icon name="check" size={16} />
+                        </i>
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="fw-day__circle">
+                      <button
+                        type="submit"
+                        className="fw-done fw-press"
+                        data-look="done"
+                        aria-label={`Untick ${item.name}`}
+                      >
+                        <i>
+                          <Icon name="check" size={16} />
+                        </i>
+                      </button>
+                    </span>
+                  )}
+                  {words}
+                  {again ? (
+                    <span className="fw-groc__acts">
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        icon="plus"
+                        aria-label={`Add ${item.name} again`}
+                      >
+                        Add again
+                      </Button>
+                    </span>
+                  ) : null}
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="fw-group__foot">
+          Today’s tick unticks with its circle. An earlier one stays bought; <b>Add again</b> puts
+          it back on the list.
+        </p>
+      </section>
+    );
+
+  const categoriesPage = (
+    <section className="fw-group" id="places">
+      <ul className="fw-group__list" role="list" aria-label="Categories">
+        {ordered.map((c, i) =>
+          placeRow(
+            c.id,
+            c.icon as IconName,
+            c.name,
+            `${countWords(onList(c.id))}${c.isOther ? ' · always last' : ''}`,
+            c.isOther ? null : (
+              <>
+                <form action={movePlace}>
+                  <input type="hidden" name="kind" value="category" />
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="step" value="-1" />
+                  <button
+                    type="submit"
+                    className="fw-groc__iconbtn fw-press"
+                    aria-label={`Move ${c.name} up`}
+                    disabled={i === 0}
+                  >
+                    <Icon name="chevron-up" />
+                  </button>
+                </form>
+                <form action={movePlace}>
+                  <input type="hidden" name="kind" value="category" />
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="step" value="1" />
+                  <button
+                    type="submit"
+                    className="fw-groc__iconbtn fw-press"
+                    aria-label={`Move ${c.name} down`}
+                    disabled={i >= ordered.length - 2}
+                  >
+                    <Icon name="chevron-down" />
+                  </button>
+                </form>
+                <MoreMenu label={`More for ${c.name}`}>
+                  <Link
+                    className="fw-groc__mi"
+                    href={`/admin/groceries?rename=${c.id}`}
+                    scroll={false}
+                  >
+                    <Icon name="edit" size={20} />
+                    Rename
+                  </Link>
+                  {onList(c.id) > 0 ? (
+                    <Link
+                      className="fw-groc__mi fw-groc__mi--rm"
+                      href={`/admin/groceries?ask=${c.id}`}
+                      scroll={false}
+                    >
+                      <Icon name="trash" size={20} />
+                      Remove {c.name}
+                    </Link>
+                  ) : (
+                    <form action={removePlace}>
+                      <input type="hidden" name="kind" value="category" />
+                      <input type="hidden" name="id" value={c.id} />
+                      <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
+                        <Icon name="trash" size={20} />
+                        Remove {c.name}
+                      </button>
+                    </form>
+                  )}
+                </MoreMenu>
+              </>
+            ),
+            <>
+              {query.rename === c.id ? <PlaceForm kind="category" id={c.id} name={c.name} /> : null}
+              {placeAsk === c.id ? (
+                <form
+                  action={removePlace}
+                  className="fw-groc__panel"
+                  aria-label={`Remove ${c.name}`}
+                >
+                  <input type="hidden" name="kind" value="category" />
+                  <input type="hidden" name="id" value={c.id} />
+                  <p className="fw-groc__panel-h">
+                    Remove {c.name}? Its {onList(c.id)} item{onList(c.id) === 1 ? '' : 's'} go to
+                    Other.
+                  </p>
+                  <div className="fw-actions">
+                    <Button type="submit" variant="danger" icon="trash">
+                      Remove {c.name}
+                    </Button>
+                    <Link
+                      className="fw-btn fw-btn--ghost"
+                      href="/admin/groceries?open=places"
+                      scroll={false}
+                    >
+                      Keep it
+                    </Link>
+                  </div>
+                </form>
+              ) : null}
+            </>,
+          ),
+        )}
+        <li className="fw-cell fw-groc__addplace">
+          <PlaceForm kind="category" placeholder="New category, like Baby" />
+        </li>
+      </ul>
+      <p className="fw-group__foot">
+        In this order on the list and the board. ⋯ holds Rename and Remove; removing one moves its
+        items to Other, and asks first.
+      </p>
+    </section>
+  );
+
+  const sortedStores = [...stores].sort((a, b) => a.sortOrder - b.sortOrder);
+  const storesPage = (
+    <>
+      <section className="fw-group">
+        <ul className="fw-group__list" role="list">
+          <li className="fw-cell fw-cell--icon fw-groc__prefrow">
+            <PreferredStoreForm
+              key={data.preferredStoreId ?? 'any'}
+              stores={sortedStores}
+              preferredStoreId={data.preferredStoreId}
+            />
+          </li>
+        </ul>
+      </section>
+      <section className="fw-group">
+        <ul className="fw-group__list" role="list" aria-label="Stores">
+          {sortedStores.map((st, i, all) =>
+            placeRow(
+              st.id,
+              'store',
+              <>
+                {st.name}
+                {st.id === data.preferredStoreId ? (
+                  <span className="fw-groc__preferred">Preferred</span>
+                ) : null}
+              </>,
+              atStore(st.id) === 0 ? 'None on the list' : `${atStore(st.id)} on the list`,
+              <MoreMenu label={`More for ${st.name}`}>
+                <Link
+                  className="fw-groc__mi"
+                  href={`/admin/groceries?rename=${st.id}`}
+                  scroll={false}
+                >
+                  <Icon name="edit" size={20} />
+                  Rename
+                </Link>
+                {(
+                  [
+                    [-1, 'up', 'chevron-up', i === 0],
+                    [1, 'down', 'chevron-down', i === all.length - 1],
+                  ] as const
+                ).map(([step, word, icon, off]) =>
+                  off ? null : (
+                    <form key={word} action={movePlace}>
+                      <input type="hidden" name="kind" value="store" />
+                      <input type="hidden" name="id" value={st.id} />
+                      <input type="hidden" name="step" value={String(step)} />
+                      <button type="submit" className="fw-groc__mi">
+                        <Icon name={icon} size={20} />
+                        Move {word}
+                      </button>
+                    </form>
+                  ),
+                )}
+                <form action={removePlace}>
+                  <input type="hidden" name="kind" value="store" />
+                  <input type="hidden" name="id" value={st.id} />
+                  <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
+                    <Icon name="trash" size={20} />
+                    Remove {st.name}
+                  </button>
+                </form>
+              </MoreMenu>,
+              query.rename === st.id ? <PlaceForm kind="store" id={st.id} name={st.name} /> : null,
+            ),
+          )}
+          <li className="fw-cell fw-groc__addplace">
+            <PlaceForm kind="store" placeholder="New store, like Trader Joe’s" />
+          </li>
+        </ul>
+        <p className="fw-group__foot">
+          A new item gets this store. One you’ve had before keeps the store it had last time.
+        </p>
+      </section>
+    </>
+  );
+
+  // [MEAL-29] The household's brands (WP-116, D-148): offered as a brand is typed, A to Z.
+  const brandsPage = (
+    <>
+      <section className="fw-group" id="brands">
+        {liveBrands.length === 0 ? (
+          <p className="fw-groc__none">No brands yet. Type one when you add an item.</p>
+        ) : null}
+        <ul className="fw-group__list" role="list" aria-label="Brands">
+          {liveBrands.map((b) =>
+            placeRow(
+              b.id,
+              'tag',
+              b.name,
+              brandUse(withBrandOf(b.id)),
+              <MoreMenu label={`More for ${b.name}`}>
+                <Link
+                  className="fw-groc__mi"
+                  href={`/admin/groceries?rename=${b.id}`}
+                  scroll={false}
+                >
+                  <Icon name="edit" size={20} />
+                  Rename
+                </Link>
+                {liveBrands.length > 1 ? (
+                  <Link
+                    className="fw-groc__mi"
+                    href={`/admin/groceries?merge=${b.id}`}
+                    scroll={false}
+                  >
+                    <Icon name="chevron-right" size={20} />
+                    Merge into…
+                  </Link>
+                ) : null}
+                <form action={archiveBrand}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <input type="hidden" name="archived" value="true" />
+                  <button type="submit" className="fw-groc__mi">
+                    <Icon name="archive" size={20} />
+                    Archive {b.name}
+                  </button>
+                </form>
+              </MoreMenu>,
+              <>
+                {query.rename === b.id ? <PlaceForm kind="brand" id={b.id} name={b.name} /> : null}
+                {query.merge === b.id ? (
+                  <form
+                    action={mergeBrands}
+                    className="fw-groc__panel"
+                    aria-label={`Merge ${b.name} into`}
+                  >
+                    <input type="hidden" name="from" value={b.id} />
+                    <p className="fw-groc__panel-h">Merge {b.name} into</p>
+                    {liveBrands
+                      .filter((x) => x.id !== b.id)
+                      .map((x) => (
+                        <label key={x.id} className="fw-choice fw-groc__mergeopt">
+                          <input
+                            type="radio"
+                            name="into"
+                            value={x.id}
+                            required
+                            defaultChecked={x.id === mergeTarget(b, brands)}
+                          />
+                          {x.name}
+                        </label>
+                      ))}
+                    <p className="fw-muted">
+                      Every item with {b.name}, on the list or had before, gets the brand you pick,
+                      so adding it again fills that one. {b.name} is then removed.
+                    </p>
+                    <div className="fw-actions">
+                      <Button type="submit" icon="check">
+                        Merge
+                      </Button>
+                      <Link
+                        className="fw-btn fw-btn--ghost"
+                        href="/admin/groceries?open=brands"
+                        scroll={false}
+                      >
+                        Keep both
+                      </Link>
+                    </div>
+                  </form>
+                ) : null}
+              </>,
+            ),
+          )}
+          <li className="fw-cell fw-groc__addplace">
+            <PlaceForm kind="brand" placeholder="New brand, like Kirkland" />
+          </li>
+        </ul>
+        <p className="fw-group__foot">
+          Offered as you type a brand. A brand typed that isn’t here is added when the item is. ⋯
+          holds Rename, Merge into and Archive.
+        </p>
+      </section>
+      {archivedBrands.length > 0 ? (
+        <section className="fw-group" aria-labelledby="brands-archived">
+          <h2 className="fw-group__title" id="brands-archived">
+            <span>Archived</span>
+          </h2>
+          <ul className="fw-group__list" role="list" aria-label="Archived brands">
+            {archivedBrands.map((b) =>
+              placeRow(
+                b.id,
+                'archive',
+                b.name,
+                brandUse(withBrandOf(b.id)),
+                <form action={archiveBrand}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <input type="hidden" name="archived" value="false" />
+                  <Button type="submit" variant="ghost" icon="undo">
+                    Restore
+                  </Button>
+                </form>,
+              ),
+            )}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
 
   return (
     <main className="fw-page fw-page--wide fw-groc">
@@ -340,785 +881,529 @@ export function GroceriesView({
         <Banner kind="info">{notice}</Banner>
       ) : null}
 
-      <section className="fw-card fw-groc__head" aria-labelledby="groceries-heading">
-        <div className="fw-bar">
-          <h1 id="groceries-heading">Groceries</h1>
-          <span className="fw-muted">{toGet(open.length)}</span>
-        </div>
-        <p className="fw-groc__state">
-          <Icon name="info" size={16} />
-          FamilyWise’s own list. Apple Reminders sync is off.
-        </p>
-        <AddForm
-          key={query.t ?? 'add'}
-          categories={categories}
-          stores={stores}
-          brands={brands}
-          open={open}
-          people={people}
-          ctx={{
-            categories,
-            past: data.past,
-            learned: data.learned,
-            preferredStoreId: data.preferredStoreId,
-            brands,
-          }}
-          fixedCategory={query.cat ?? null}
-          storeFilter={store}
-          bought={bought}
-          today={today}
-          initial={dev?.typed}
-          initialBrand={dev?.brand}
-          later={later}
-        />
-      </section>
-
-      <AskedFor
-        asks={data.asks ?? []}
-        people={people}
-        brands={brands}
-        timezone={timezone}
-        open={query.open === 'asked' || /^(asks-|ask-ok)/.test(query.did ?? '')}
-      />
-
-      <RunningLow
-        view={staples}
-        ctx={suggestCtx}
-        stores={stores}
-        brands={brands}
-        today={today}
-        open={query.open === 'low' || /^staple-(added|not-now)/.test(query.did ?? '')}
-      />
-
-      <section className="fw-card fw-groc__list" aria-labelledby="list-heading">
-        <div className="fw-groc__listhead">
-          <h2 id="list-heading">On the list</h2>
-          <span className="fw-groc__count">{open.length}</span>
-          <span className="fw-groc__grow" />
-          {open.length > 0 ? (
-            selecting ? (
-              <Link className="fw-btn fw-btn--ghost" href={q({})}>
-                Done
-              </Link>
-            ) : (
-              <Link className="fw-btn fw-btn--ghost" href={q({ select: '1' })}>
-                <Icon name="select-multiple" className="fw-btn__icon" />
-                Select
-              </Link>
-            )
-          ) : null}
-        </div>
-        {chips.length > 2 ? (
-          <nav className="fw-groc__chips" aria-label="Stores">
-            {chips.map((c) => (
-              <Link
-                key={c.filter}
-                className="fw-groc__chip"
-                aria-current={c.filter === store ? 'true' : undefined}
-                href={
-                  c.filter === 'all'
-                    ? `/admin/groceries${selecting ? '?select=1' : ''}`
-                    : `/admin/groceries?store=${c.filter}${selecting ? '&select=1' : ''}`
-                }
-              >
-                {c.filter !== 'all' && c.filter !== 'any' ? <Icon name="store" size={18} /> : null}
-                {c.label} <b>{c.count}</b>
-              </Link>
-            ))}
+      <div className="fw-groc__cols">
+        <div className="fw-groc__main">
+          <nav className="fw-pagebar" aria-label="Groceries">
+            <span className="fw-pagebar__grow" />
+            {open.length > 0 ? (
+              selecting ? (
+                <Link className="fw-pagebar__btn fw-press" href={q({})}>
+                  Done
+                </Link>
+              ) : (
+                <Link className="fw-pagebar__btn fw-press" href={q({ select: '1' })}>
+                  Select
+                </Link>
+              )
+            ) : null}
+            {selecting ? null : (
+              <SettingsSheet
+                open={settingsPage}
+                rows={{
+                  categories: {
+                    title: 'Categories',
+                    icon: 'list-check',
+                    sub: `${categories.length} · in your store’s order`,
+                  },
+                  stores: {
+                    title: 'Stores',
+                    icon: 'store',
+                    sub: `${stores.length}${preferredName ? ` · ${preferredName} preferred` : ''}`,
+                  },
+                  brands: {
+                    title: 'Brands',
+                    icon: 'tag',
+                    sub: `${liveBrands.length}${archivedBrands.length ? ` · ${archivedBrands.length} archived` : ''}`,
+                  },
+                }}
+                pages={{
+                  settings: (
+                    <>
+                      <AskOkSwitches people={people} />
+                      <section className="fw-group">
+                        <ul className="fw-group__list" role="list">
+                          <li className="fw-cell fw-cell--icon fw-groc__prefrow">
+                            <PreferredStoreForm
+                              key={data.preferredStoreId ?? 'any'}
+                              stores={[...stores].sort((a, b) => a.sortOrder - b.sortOrder)}
+                              preferredStoreId={data.preferredStoreId}
+                            />
+                          </li>
+                        </ul>
+                        <p className="fw-group__foot">
+                          A new item gets this store. One you’ve had before keeps the store it had
+                          last time.
+                        </p>
+                      </section>
+                    </>
+                  ),
+                  categories: categoriesPage,
+                  stores: storesPage,
+                  brands: brandsPage,
+                }}
+              />
+            )}
           </nav>
-        ) : null}
-        {open.length === 0 ? (
-          <p className="fw-groc__empty">Nothing on the list right now.</p>
-        ) : selecting ? (
-          <SelectList
-            sections={list}
-            categories={ordered}
+          <header className="fw-groc__head">
+            <h1 id="groceries-heading" className="fw-type-large">
+              Groceries
+            </h1>
+            <p className="fw-type-subhead">{toGet(open.length)} · FamilyWise’s own list</p>
+          </header>
+          <AddForm
+            key={query.t ?? 'add'}
+            categories={categories}
             stores={stores}
             brands={brands}
+            open={open}
             people={people}
-            initial={query.sel ? query.sel.split(',') : []}
+            ctx={suggestCtx}
+            fixedCategory={query.cat ?? null}
             storeFilter={store}
-            initialPanel={dev?.panel === 'move' || dev?.panel === 'brand' ? dev.panel : null}
+            bought={bought}
+            today={today}
+            initial={dev?.typed}
+            initialBrand={dev?.brand}
+            later={later}
           />
-        ) : (
-          list.map((s) => (
-            <section key={s.category.id} aria-labelledby={`cat-${s.category.id}`}>
-              <SectionHead section={s}>
-                <Link
-                  className="fw-groc__secadd"
-                  href={`${q({ cat: s.category.id })}#add`}
-                  aria-label={`Add to ${s.category.name}`}
+
+          {/* [NFR-13-n][NFR-13-p] On a phone, what waits is counted on a row each and opens as a
+              sheet (D-166 (2)); on a laptop the same rows sit in the column beside the list. */}
+          {!selecting && (asks.length > 0 || staples.runningLow.length > 0) ? (
+            <section className="fw-group fw-groc__phone" aria-label="Waiting for you">
+              <ul className="fw-group__list" role="list">
+                {asks.length > 0 ? (
+                  <SheetRow
+                    phoneOnly
+                    icon="family"
+                    tone="reward"
+                    title={`${asks.length} asked for`}
+                    sub={asks.map((a) => a.name).join(', ')}
+                    end={<span className="fw-groc__wait">Waiting</span>}
+                    sheetTitle="Asked for"
+                    open={asksOpen}
+                    keepOpen
+                    action={
+                      asks.length > 1
+                        ? { label: 'Add all', form: 'asks-sheet', ariaLabel: 'Add all the asks' }
+                        : undefined
+                    }
+                  >
+                    <AskList
+                      asks={asks}
+                      people={people}
+                      brands={brands}
+                      timezone={timezone}
+                      formId="asks-sheet"
+                    />
+                  </SheetRow>
+                ) : null}
+                {staples.runningLow.length > 0 ? (
+                  <SheetRow
+                    phoneOnly
+                    icon="sparkles"
+                    tone="primary"
+                    title={`${staples.runningLow.length} running low?`}
+                    sub={staples.runningLow.map((x) => x.name).join(', ')}
+                    sheetTitle="Running low?"
+                    open={lowOpen}
+                  >
+                    <RunningLow
+                      view={staples}
+                      ctx={suggestCtx}
+                      stores={stores}
+                      brands={brands}
+                      today={today}
+                    />
+                  </SheetRow>
+                ) : null}
+              </ul>
+            </section>
+          ) : null}
+
+          <section className="fw-groc__list" aria-labelledby="list-heading">
+            <h2 id="list-heading" className="fw-visually-hidden">
+              On the list
+            </h2>
+            {chips.length > 2 ? (
+              <nav className="fw-groc__chips" aria-label="Stores">
+                {chips.map((c) => (
+                  <Link
+                    key={c.filter}
+                    className="fw-groc__chip fw-press"
+                    aria-current={c.filter === store ? 'true' : undefined}
+                    href={
+                      c.filter === 'all'
+                        ? `/admin/groceries${selecting ? '?select=1' : ''}`
+                        : `/admin/groceries?store=${c.filter}${selecting ? '&select=1' : ''}`
+                    }
+                  >
+                    {c.filter !== 'all' && c.filter !== 'any' ? (
+                      <Icon name="store" size={16} />
+                    ) : null}
+                    {c.label} <b>{c.count}</b>
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+
+            {open.length === 0 ? (
+              <p className="fw-groc__empty">Nothing on the list right now.</p>
+            ) : selecting ? (
+              <SelectList
+                sections={list}
+                categories={ordered}
+                stores={stores}
+                brands={brands}
+                people={people}
+                initial={query.sel ? query.sel.split(',') : []}
+                storeFilter={store}
+                initialPanel={dev?.panel === 'move' || dev?.panel === 'brand' ? dev.panel : null}
+              />
+            ) : (
+              list.map((s) => (
+                <section
+                  key={s.category.id}
+                  className="fw-group fw-groc__cat"
+                  aria-labelledby={`cat-${s.category.id}`}
                 >
-                  <Icon name="plus" size={18} />
-                </Link>
-              </SectionHead>
-              <ul className="fw-groc__rows">
-                {s.items.map((item) => (
-                  <li key={item.id} id={`item-${item.id}`} className="fw-groc__row">
-                    <form action={tickGrocery} className="fw-groc__tick">
-                      <input type="hidden" name="id" value={item.id} />
-                      <input type="hidden" name="ticked" value="true" />
-                      <input type="hidden" name="store" value={store} />
-                      <button
-                        type="submit"
-                        className="fw-groc__box"
-                        aria-label={`Got ${item.name}`}
-                      />
-                    </form>
-                    <ItemWords item={item} stores={stores} brands={brands} people={people} />
-                    <MoreMenu
-                      label={`More for ${item.name}`}
-                      open={dev?.menu === item.id || query.item === item.id}
+                  <CategoryHead section={s}>
+                    <Link
+                      className="fw-pagebar__btn fw-pagebar__icon fw-press"
+                      href={`${q({ cat: s.category.id })}#add`}
+                      aria-label={`Add to ${s.category.name}`}
                     >
-                      <div className="fw-groc__mh">
-                        <b>Why it’s on the list</b>
-                        {whyDetail(item, people).map((l, i) => (
-                          <span key={i}>{l}</span>
-                        ))}
-                      </div>
-                      <Link
-                        className="fw-groc__mi"
-                        href={`${q({ edit: item.id })}#item-${item.id}`}
+                      <Icon name="plus" size={20} />
+                    </Link>
+                  </CategoryHead>
+                  <ul className="fw-group__list fw-day__list" role="list">
+                    {s.items.map((item) => (
+                      <li
+                        key={item.id}
+                        id={`item-${item.id}`}
+                        className="fw-day__row fw-groc__item"
                       >
-                        <Icon name="edit" size={20} />
-                        Edit
-                      </Link>
-                      <Link
-                        className="fw-groc__mi"
-                        href={`${q({ move: item.id })}#item-${item.id}`}
-                      >
-                        <Icon name="chevron-right" size={20} />
-                        <span className="fw-groc__grow">Move to…</span>
-                        <span className="fw-muted">{s.category.name}</span>
-                      </Link>
-                      <Link
-                        className="fw-groc__mi"
-                        href={`${q({ storeOf: item.id })}#item-${item.id}`}
-                      >
-                        <Icon name="store" size={20} />
-                        <span className="fw-groc__grow">Store…</span>
-                        <span className="fw-muted">
-                          {stores.find((x) => x.id === item.storeId)?.name ?? 'Any store'}
+                        {/* [NFR-13-o] The circle: got in one tap (D-166 (1)). */}
+                        <form action={tickGrocery} className="fw-day__circle">
+                          <input type="hidden" name="id" value={item.id} />
+                          <input type="hidden" name="ticked" value="true" />
+                          <input type="hidden" name="store" value={store} />
+                          <button
+                            type="submit"
+                            className="fw-done fw-press"
+                            data-look="open"
+                            aria-label={`Got ${item.name}`}
+                          >
+                            <i />
+                          </button>
+                        </form>
+                        <span className="fw-day__main">
+                          <ItemWords item={item} stores={stores} brands={brands} people={people} />
                         </span>
-                      </Link>
-                      <Link
-                        className="fw-groc__mi"
-                        href={`${q({ brandOf: item.id })}#item-${item.id}`}
-                      >
-                        <Icon name="tag" size={20} />
-                        <span className="fw-groc__grow">Brand…</span>
-                        <span className="fw-muted">
-                          {brandOf(item.brandId, brands) ?? 'No brand'}
-                        </span>
-                      </Link>
-                      <Link className="fw-groc__mi" href={q({ select: '1', sel: item.id })}>
-                        <Icon name="select-multiple" size={20} />
-                        Select several
-                      </Link>
-                      <form action={parkGroceries}>
-                        {hidden(item.id)}
-                        <button type="submit" className="fw-groc__mi">
-                          <Icon name="clock" size={20} />
-                          <span className="fw-groc__grow">Not this week</span>
-                          <span className="fw-muted">For later</span>
-                        </button>
-                      </form>
-                      <form action={removeGroceries}>
-                        {hidden(item.id)}
-                        <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
-                          <Icon name="trash" size={20} />
-                          Remove {item.name}
-                        </button>
-                      </form>
-                    </MoreMenu>
-                    {query.edit === item.id ? (
-                      <EditForm
-                        id={item.id}
-                        name={item.name}
-                        amount={itemAmount(item)}
-                        storeFilter={store}
+                        {/* [NFR-13-q] ⋯: a sheet with why, and what can be done with it. */}
+                        <ItemMenu
+                          title={withAmount(item)}
+                          label={`More for ${item.name}`}
+                          open={dev?.menu === item.id || query.item === item.id}
+                        >
+                          <section className="fw-group">
+                            <div className="fw-group__list fw-groc__whybox">
+                              <b>Why it’s on the list</b>
+                              {whyDetail(item, people).map((l, i) => (
+                                <span key={i}>{l}</span>
+                              ))}
+                            </div>
+                          </section>
+                          <section className="fw-group" aria-label={`What to do with ${item.name}`}>
+                            <ul className="fw-group__list" role="list">
+                              {menuLink(q({ edit: item.id }), 'edit', 'Edit')}
+                              {menuLink(
+                                q({ move: item.id }),
+                                'list-check',
+                                'Move to…',
+                                s.category.name,
+                              )}
+                              {menuLink(
+                                q({ storeOf: item.id }),
+                                'store',
+                                'Store…',
+                                stores.find((x) => x.id === item.storeId)?.name ?? 'Any store',
+                              )}
+                              {menuLink(
+                                q({ brandOf: item.id }),
+                                'tag',
+                                'Brand…',
+                                brandOf(item.brandId, brands) ?? 'No brand',
+                              )}
+                              {menuLink(
+                                q({ select: '1', sel: item.id }),
+                                'select-multiple',
+                                'Select several',
+                              )}
+                              <li className="fw-cell fw-cell--icon">
+                                <form action={parkGroceries}>
+                                  {hidden(item.id)}
+                                  <button type="submit" className="fw-cell__hit fw-press">
+                                    <span className="fw-cell__icon" data-tone="primary">
+                                      <Icon name="clock" size={20} />
+                                    </span>
+                                    <span className="fw-cell__text">
+                                      <span className="fw-cell__title">Not this week</span>
+                                      <span className="fw-cell__sub">
+                                        Off this week’s list, to For later
+                                      </span>
+                                    </span>
+                                  </button>
+                                </form>
+                              </li>
+                              <li className="fw-cell fw-cell--icon fw-groc__rm">
+                                <form action={removeGroceries}>
+                                  {hidden(item.id)}
+                                  <button type="submit" className="fw-cell__hit fw-press">
+                                    <span className="fw-cell__icon" data-tone="missed">
+                                      <Icon name="trash" size={20} />
+                                    </span>
+                                    <span className="fw-cell__text">
+                                      <span className="fw-cell__title">Remove {item.name}</span>
+                                    </span>
+                                  </button>
+                                </form>
+                              </li>
+                            </ul>
+                          </section>
+                        </ItemMenu>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            )}
+          </section>
+        </div>
+
+        <aside className="fw-groc__side" aria-label="Waiting and not on the list">
+          {selecting ? null : (
+            <>
+              <div className="fw-groc__laptop">
+                <AskList
+                  asks={asks}
+                  people={people}
+                  brands={brands}
+                  timezone={timezone}
+                  formId="asks-side"
+                  inline
+                />
+                <RunningLow
+                  view={staples}
+                  ctx={suggestCtx}
+                  stores={stores}
+                  brands={brands}
+                  today={today}
+                  inline
+                />
+              </div>
+              {/* [NFR-13-t] What's not on the list, each a row that opens its sheet (D-166 (5)). */}
+              <section className="fw-group" aria-labelledby="notlist-heading">
+                <h2 className="fw-group__title" id="notlist-heading">
+                  <span>Not on the list</span>
+                </h2>
+                <ul className="fw-group__list" role="list">
+                  <SheetRow
+                    icon="clock"
+                    title={`For later${later.length ? ` · ${later.length}` : ''}`}
+                    sub={
+                      laterSum
+                        ? `${laterSum.first}${laterSum.rest} · not on this week’s list`
+                        : 'Nothing for later'
+                    }
+                    sheetTitle="For later"
+                    label="For later"
+                    open={query.open === 'later' && !query.did}
+                  >
+                    {laterBody}
+                  </SheetRow>
+                  <SheetRow
+                    icon="check-circle"
+                    title={`Got recently${got.length ? ` · ${got.length}` : ''}`}
+                    sub={
+                      got.length > 0
+                        ? `${got[0]!.name}, ${weekdayTime(got[0]!.tickedAt!, timezone)}${got.length > 1 ? `, and ${got.length - 1} more this week` : ''}`
+                        : 'Nothing got this week'
+                    }
+                    sheetTitle="Got recently"
+                    label="Got recently"
+                    open={query.open === 'got' && !query.did}
+                  >
+                    {gotBody}
+                  </SheetRow>
+                  <SheetRow
+                    icon="undo"
+                    title={`Bought before${bought.length ? ` · ${bought.length}` : ''}`}
+                    sub={
+                      bought.length > 0
+                        ? `${boughtSummary(bought)} · anything you’ve ever got`
+                        : boughtSummary(bought)
+                    }
+                    sheetTitle="Bought before"
+                    label="Bought before"
+                    open={query.open === 'bought' && !query.did}
+                  >
+                    <BoughtBefore
+                      rows={bought}
+                      today={today}
+                      stores={stores}
+                      brands={brands}
+                      storeFilter={store}
+                      initialSearch={dev?.find}
+                    />
+                  </SheetRow>
+                  <SheetRow
+                    icon="sparkles"
+                    title="Staples"
+                    sub={staplesSummary(staples)}
+                    sheetTitle="Staples"
+                    label="Staples"
+                    open={query.open === 'staples' && !query.did}
+                  >
+                    <Staples view={staples} ctx={suggestCtx} timezone={timezone} />
+                  </SheetRow>
+                </ul>
+                <p className="fw-group__foot">
+                  Apple Reminders sync is off. <a href="?open=settings">List settings</a>
+                </p>
+              </section>
+            </>
+          )}
+        </aside>
+      </div>
+
+      {/* [NFR-13-q] An item's Edit, Move to…, Store… and Brand…: a sheet each, by the address. */}
+      {editing ? (
+        <RouteSheet
+          title={`Edit ${editing.name}`}
+          closeHref={q({})}
+          action={{ label: 'Save', form: 'item-edit' }}
+        >
+          <div className="fw-groc__pad">
+            <EditForm
+              id={editing.id}
+              name={editing.name}
+              amount={itemAmount(editing)}
+              storeFilter={store}
+              formId="item-edit"
+            />
+          </div>
+        </RouteSheet>
+      ) : null}
+      {moving ? (
+        <RouteSheet
+          title={`Move ${moving.name} to`}
+          closeHref={q({})}
+          action={{ label: 'Done', form: 'item-move' }}
+        >
+          <form
+            id="item-move"
+            action={moveGroceries}
+            className="fw-groc__pick"
+            aria-label={`Move ${moving.name} to`}
+          >
+            {hidden(moving.id)}
+            <section className="fw-group">
+              <ul className="fw-group__list" role="list">
+                {ordered.map((c) => (
+                  <li key={c.id} className="fw-cell fw-cell--icon">
+                    <label className="fw-cell__hit fw-press fw-groc__opt">
+                      <span className="fw-cell__icon" data-tone="primary">
+                        <Icon name={c.icon as IconName} size={20} />
+                      </span>
+                      <span className="fw-cell__text">
+                        <span className="fw-cell__title">{c.name}</span>
+                        <span className="fw-cell__sub">{countWords(onList(c.id))}</span>
+                      </span>
+                      <input
+                        type="radio"
+                        name="categoryId"
+                        value={c.id}
+                        defaultChecked={c.id === moving.categoryId}
                       />
-                    ) : null}
-                    {query.move === item.id ? (
-                      <form
-                        action={moveGroceries}
-                        className="fw-groc__panel"
-                        aria-label={`Move ${item.name} to`}
-                      >
-                        {hidden(item.id)}
-                        <p className="fw-groc__panel-h">Move {item.name} to</p>
-                        {ordered.map((c) => (
-                          <label key={c.id} className="fw-choice fw-groc__opt">
-                            <input
-                              type="radio"
-                              name="categoryId"
-                              value={c.id}
-                              defaultChecked={c.id === item.categoryId}
-                            />
-                            <Icon name={c.icon as IconName} size={18} />
-                            {c.name}
-                          </label>
-                        ))}
-                        <label className="fw-field">
-                          <span className="fw-field__label">Or a new category</span>
-                          <input
-                            className="fw-input"
-                            name="newCategory"
-                            maxLength={40}
-                            autoComplete="off"
-                          />
-                        </label>
-                        <Button type="submit" icon="check">
-                          Move
-                        </Button>
-                      </form>
-                    ) : null}
-                    {query.storeOf === item.id ? (
-                      <form
-                        action={setGroceriesStore}
-                        className="fw-groc__panel"
-                        aria-label={`Store for ${item.name}`}
-                      >
-                        {hidden(item.id)}
-                        <p className="fw-groc__panel-h">Where to get {item.name}</p>
-                        {[{ id: '', name: 'Any store' }, ...stores].map((x) => (
-                          <label key={x.id || 'any'} className="fw-choice fw-groc__opt">
-                            <input
-                              type="radio"
-                              name="storeId"
-                              value={x.id}
-                              defaultChecked={(item.storeId ?? '') === x.id}
-                            />
-                            {x.name}
-                          </label>
-                        ))}
-                        <Button type="submit" icon="check">
-                          Set the store
-                        </Button>
-                      </form>
-                    ) : null}
-                    {query.brandOf === item.id ? (
-                      <BrandForm
-                        id={item.id}
-                        name={item.name}
-                        brand={brandOf(item.brandId, brands)}
-                        brands={brands}
-                        storeFilter={store}
-                      />
-                    ) : null}
+                      <Icon name="check" size={20} className="fw-groc__picked" />
+                    </label>
                   </li>
                 ))}
               </ul>
             </section>
-          ))
-        )}
-      </section>
-
-      <Fold
-        id="later"
-        title={
-          <>
-            For later
-            {later.length > 0 ? (
-              <>
-                {' '}
-                <span className="fw-groc__count">{later.length}</span>
-              </>
-            ) : null}
-          </>
-        }
-        headingId="later-heading"
-        open={query.open === 'later'}
-        summary={
-          laterSum
-            ? [
-                <span key="s">
-                  <b>{laterSum.first}</b>
-                  {laterSum.rest} · not on this week’s list
-                </span>,
-              ]
-            : [<span key="s">Nothing for later</span>]
-        }
-      >
-        {later.length === 0 ? (
-          <p className="fw-muted">
-            Nothing for later. An item’s ⋯ has <b>Not this week</b>: it comes here instead of being
-            removed, ready to add back.
-          </p>
-        ) : (
-          <>
-            <p className="fw-muted fw-groc__laterhelp">
-              Off this week’s list, not bought. <b>Add back</b> puts it on the list as it was.
-            </p>
-            <ul className="fw-groc__rows" aria-label="For later">
-              {later.map((item) => (
-                <li
-                  key={item.id}
-                  id={`item-${item.id}`}
-                  className="fw-groc__row fw-groc__row--later"
-                >
-                  <ItemWords item={item} stores={stores} brands={brands} people={people}>
-                    <span className="fw-groc__l2">{parkedLine(item, people, timezone, now)}</span>
-                  </ItemWords>
-                  <form action={unparkGroceries}>
-                    {hidden(item.id)}
-                    <Button
-                      type="submit"
-                      variant="secondary"
-                      icon="plus"
-                      aria-label={`Add back ${item.name}`}
-                    >
-                      Add back
-                    </Button>
-                  </form>
-                  <MoreMenu label={`More for ${item.name}`}>
-                    <div className="fw-groc__mh">
-                      <b>Why it was on the list</b>
-                      {whyDetail(item, people).map((l, i) => (
-                        <span key={i}>{l}</span>
-                      ))}
-                    </div>
-                    <form action={clearGroceries}>
-                      {hidden(item.id)}
-                      <input type="hidden" name="name" value={item.name} />
-                      <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
-                        <Icon name="close" size={20} />
-                        Clear {item.name}
-                      </button>
-                    </form>
-                  </MoreMenu>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Fold>
-
-      <Fold
-        id="got"
-        title={
-          <>
-            Got recently
-            {got.length > 0 ? (
-              <>
-                {' '}
-                <span className="fw-groc__count">{got.length}</span>
-              </>
-            ) : null}
-          </>
-        }
-        headingId="got-heading"
-        open={query.open === 'got' || query.did === 'unticked'}
-        summary={
-          got.length > 0
-            ? [
-                <span key="s">
-                  <b>{got[0]!.name}</b>, {weekdayTime(got[0]!.tickedAt!, timezone)}
-                  {got.length > 1 ? `, and ${got.length - 1} more this week` : ''}
-                </span>,
-              ]
-            : [<span key="s">Nothing got this week</span>]
-        }
-      >
-        {got.length === 0 ? (
-          <p className="fw-muted">Nothing got in the last 7 days.</p>
-        ) : (
-          <ul className="fw-groc__rows" aria-label="Got recently">
-            {got.map((item) => {
-              // [MEAL-30] Ticked at a board: the member picked there, and the board (WP-107).
-              const by = item.tickedMemberId
-                ? people.find((p) => p.id === item.tickedMemberId)
-                : people.find((p) => p.userId !== null && p.userId === item.tickedBy);
-              const amount = itemAmount(item);
-              return (
-                <li key={item.id} className="fw-groc__row fw-groc__row--got">
-                  <span className="fw-groc__words">
-                    <span className="fw-groc__l1">
-                      <strong>{withBrand(item.name, brandOf(item.brandId, brands))}</strong>
-                      {amount ? <span className="fw-groc__amt">{amount}</span> : null}
-                    </span>
-                    <span className="fw-groc__l2">
-                      Got {weekdayTime(item.tickedAt!, timezone)}
-                      {gotByWords(by?.name ?? null, item.tickedBoard ?? null)}
-                    </span>
-                  </span>
-                  <form action={tickGrocery}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <input type="hidden" name="ticked" value="false" />
-                    <input type="hidden" name="store" value={store} />
-                    {untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) ===
-                    'add-again' ? (
-                      <input type="hidden" name="again" value="true" />
-                    ) : null}
-                    {/* [MEAL-33] Untick on its own day (an undo); Add again after (needed again,
-                        the buy kept: the owner's Q7 and Q8, D-163). */}
-                    {untickChoice(isoDay(timezone, new Date(item.tickedAt!)), today) ===
-                    'add-again' ? (
-                      <Button
-                        type="submit"
-                        variant="ghost"
-                        icon="plus"
-                        aria-label={`Add ${item.name} again`}
-                      >
-                        Add again
-                      </Button>
-                    ) : (
-                      <Button
-                        type="submit"
-                        variant="ghost"
-                        icon="undo"
-                        aria-label={`Untick ${item.name}`}
-                      >
-                        Untick
-                      </Button>
-                    )}
-                  </form>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Fold>
-
-      <BoughtBefore
-        rows={bought}
-        today={today}
-        stores={stores}
-        brands={brands}
-        storeFilter={store}
-        open={query.open === 'bought' || asLastTime}
-        initialSearch={dev?.find}
-      />
-
-      <Staples
-        view={staples}
-        ctx={suggestCtx}
-        timezone={timezone}
-        open={query.open === 'staples' || /^staple-(off|on)$/.test(query.did ?? '')}
-      />
-
-      <Fold
-        id="places"
-        title="Categories and stores"
-        headingId="places-heading"
-        open={placesOpen || !!query.rename || !!placeAsk || !!query.merge}
-        summary={[
-          <span key="s">
-            <b>{categories.length} categories</b> · {stores.length} stores ·{' '}
-            {liveBrands.length === 1 ? '1 brand' : `${liveBrands.length} brands`}
-          </span>,
-        ]}
-      >
-        <div className="fw-groc__sech">
-          <Icon name="list-check" size={18} />
-          <h3>Categories</h3>
-          <span className="fw-groc__n">{categories.length}</span>
-        </div>
-        <p className="fw-muted">
-          In this order on the list and the board. ⋯ holds Rename and Remove; removing one moves its
-          items to Other, and asks first.
-        </p>
-        <ul className="fw-groc__rows" aria-label="Categories">
-          {ordered.map((c, i) => (
-            <li key={c.id} className="fw-groc__row fw-groc__place">
-              <span className="fw-groc__tile" aria-hidden>
-                <Icon name={c.icon as IconName} size={20} />
-              </span>
-              <span className="fw-groc__words">
-                <strong>{c.name}</strong>
-                <span className="fw-groc__l2">
-                  {countWords(onList(c.id))}
-                  {c.isOther ? ' · always last' : ''}
-                </span>
-              </span>
-              {c.isOther ? null : (
-                <span className="fw-groc__placeacts">
-                  <form action={movePlace}>
-                    <input type="hidden" name="kind" value="category" />
-                    <input type="hidden" name="id" value={c.id} />
-                    <input type="hidden" name="step" value="-1" />
-                    <button
-                      type="submit"
-                      className="fw-groc__iconbtn"
-                      aria-label={`Move ${c.name} up`}
-                      disabled={i === 0}
-                    >
-                      <Icon name="chevron-up" />
-                    </button>
-                  </form>
-                  <form action={movePlace}>
-                    <input type="hidden" name="kind" value="category" />
-                    <input type="hidden" name="id" value={c.id} />
-                    <input type="hidden" name="step" value="1" />
-                    <button
-                      type="submit"
-                      className="fw-groc__iconbtn"
-                      aria-label={`Move ${c.name} down`}
-                      disabled={i >= ordered.length - 2}
-                    >
-                      <Icon name="chevron-down" />
-                    </button>
-                  </form>
-                  <details className="fw-groc__more">
-                    <summary className="fw-groc__morebtn" aria-label={`More for ${c.name}`}>
-                      <Icon name="more" />
-                    </summary>
-                    <div className="fw-groc__menu">
-                      <Link className="fw-groc__mi" href={`/admin/groceries?rename=${c.id}#places`}>
-                        <Icon name="edit" size={20} />
-                        Rename
-                      </Link>
-                      {onList(c.id) > 0 ? (
-                        <Link
-                          className="fw-groc__mi fw-groc__mi--rm"
-                          href={`/admin/groceries?ask=${c.id}#places`}
-                        >
-                          <Icon name="trash" size={20} />
-                          Remove {c.name}
-                        </Link>
-                      ) : (
-                        <form action={removePlace}>
-                          <input type="hidden" name="kind" value="category" />
-                          <input type="hidden" name="id" value={c.id} />
-                          <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
-                            <Icon name="trash" size={20} />
-                            Remove {c.name}
-                          </button>
-                        </form>
-                      )}
-                    </div>
-                  </details>
-                </span>
-              )}
-              {query.rename === c.id ? <PlaceForm kind="category" id={c.id} name={c.name} /> : null}
-              {placeAsk === c.id ? (
-                <form
-                  action={removePlace}
-                  className="fw-groc__panel"
-                  aria-label={`Remove ${c.name}`}
-                >
-                  <input type="hidden" name="kind" value="category" />
-                  <input type="hidden" name="id" value={c.id} />
-                  <p className="fw-groc__panel-h">
-                    Remove {c.name}? Its {onList(c.id)} item{onList(c.id) === 1 ? '' : 's'} go to
-                    Other.
-                  </p>
-                  <div className="fw-actions">
-                    <Button type="submit" variant="danger" icon="trash">
-                      Remove {c.name}
-                    </Button>
-                    <Link
-                      className="fw-btn fw-btn--ghost"
-                      href="/admin/groceries?open=places#places"
-                    >
-                      Keep it
-                    </Link>
-                  </div>
-                </form>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        <PlaceForm kind="category" placeholder="New category, like Baby" />
-
-        <div className="fw-groc__sech">
-          <Icon name="store" size={18} />
-          <h3>Stores</h3>
-          <span className="fw-groc__n">{stores.length}</span>
-        </div>
-        <PreferredStoreForm
-          key={data.preferredStoreId ?? 'any'}
-          stores={[...stores].sort((a, b) => a.sortOrder - b.sortOrder)}
-          preferredStoreId={data.preferredStoreId}
-        />
-        <ul className="fw-groc__rows" aria-label="Stores">
-          {[...stores]
-            .sort((a, b) => a.sortOrder - b.sortOrder)
-            .map((s, i, all) => (
-              <li key={s.id} className="fw-groc__row fw-groc__place">
-                <span className="fw-groc__tile" aria-hidden>
-                  <Icon name="store" size={20} />
-                </span>
-                <span className="fw-groc__words">
-                  <span className="fw-groc__l1">
-                    <strong>{s.name}</strong>
-                    {s.id === data.preferredStoreId ? (
-                      <span className="fw-groc__preferred">Preferred</span>
-                    ) : null}
-                  </span>
-                  <span className="fw-groc__l2">
-                    {atStore(s.id) === 0 ? 'None on the list' : `${atStore(s.id)} on the list`}
-                  </span>
-                </span>
-                <span className="fw-groc__placeacts">
-                  <details className="fw-groc__more">
-                    <summary className="fw-groc__morebtn" aria-label={`More for ${s.name}`}>
-                      <Icon name="more" />
-                    </summary>
-                    <div className="fw-groc__menu">
-                      <Link className="fw-groc__mi" href={`/admin/groceries?rename=${s.id}#places`}>
-                        <Icon name="edit" size={20} />
-                        Rename
-                      </Link>
-                      {(
-                        [
-                          [-1, 'up', 'chevron-up', i === 0],
-                          [1, 'down', 'chevron-down', i === all.length - 1],
-                        ] as const
-                      ).map(([step, word, icon, off]) =>
-                        off ? null : (
-                          <form key={word} action={movePlace}>
-                            <input type="hidden" name="kind" value="store" />
-                            <input type="hidden" name="id" value={s.id} />
-                            <input type="hidden" name="step" value={String(step)} />
-                            <button type="submit" className="fw-groc__mi">
-                              <Icon name={icon} size={20} />
-                              Move {word}
-                            </button>
-                          </form>
-                        ),
-                      )}
-                      <form action={removePlace}>
-                        <input type="hidden" name="kind" value="store" />
-                        <input type="hidden" name="id" value={s.id} />
-                        <button type="submit" className="fw-groc__mi fw-groc__mi--rm">
-                          <Icon name="trash" size={20} />
-                          Remove {s.name}
-                        </button>
-                      </form>
-                    </div>
-                  </details>
-                </span>
-                {query.rename === s.id ? <PlaceForm kind="store" id={s.id} name={s.name} /> : null}
-              </li>
-            ))}
-        </ul>
-        <PlaceForm kind="store" placeholder="New store, like Trader Joe’s" />
-
-        {/* [MEAL-29] The household's brands (WP-116, D-148): offered as a brand is typed, A to Z. */}
-        <div className="fw-groc__sech" id="brands">
-          <Icon name="tag" size={18} />
-          <h3>Brands</h3>
-          <span className="fw-groc__n">{liveBrands.length}</span>
-        </div>
-        <p className="fw-muted">
-          Offered as you type a brand. A brand typed that isn’t here is added when the item is. ⋯
-          holds Rename, Merge into and Archive.
-        </p>
-        {liveBrands.length === 0 ? (
-          <p className="fw-groc__empty">No brands yet. Type one when you add an item.</p>
-        ) : (
-          <ul className="fw-groc__rows" aria-label="Brands">
-            {liveBrands.map((b) => (
-              <li key={b.id} className="fw-groc__row fw-groc__place">
-                <span className="fw-groc__tile" aria-hidden>
-                  <Icon name="tag" size={20} />
-                </span>
-                <span className="fw-groc__words">
-                  <strong>{b.name}</strong>
-                  <span className="fw-groc__l2">{brandUse(withBrandOf(b.id))}</span>
-                </span>
-                <span className="fw-groc__placeacts">
-                  <details className="fw-groc__more">
-                    <summary className="fw-groc__morebtn" aria-label={`More for ${b.name}`}>
-                      <Icon name="more" />
-                    </summary>
-                    <div className="fw-groc__menu">
-                      <Link className="fw-groc__mi" href={`/admin/groceries?rename=${b.id}#brands`}>
-                        <Icon name="edit" size={20} />
-                        Rename
-                      </Link>
-                      {liveBrands.length > 1 ? (
-                        <Link
-                          className="fw-groc__mi"
-                          href={`/admin/groceries?merge=${b.id}#brands`}
-                        >
-                          <Icon name="chevron-right" size={20} />
-                          Merge into…
-                        </Link>
-                      ) : null}
-                      <form action={archiveBrand}>
-                        <input type="hidden" name="id" value={b.id} />
-                        <input type="hidden" name="archived" value="true" />
-                        <button type="submit" className="fw-groc__mi">
-                          <Icon name="archive" size={20} />
-                          Archive {b.name}
-                        </button>
-                      </form>
-                    </div>
-                  </details>
-                </span>
-                {query.rename === b.id ? <PlaceForm kind="brand" id={b.id} name={b.name} /> : null}
-                {query.merge === b.id ? (
-                  <form
-                    action={mergeBrands}
-                    className="fw-groc__panel"
-                    aria-label={`Merge ${b.name} into`}
-                  >
-                    <input type="hidden" name="from" value={b.id} />
-                    <p className="fw-groc__panel-h">Merge {b.name} into</p>
-                    {liveBrands
-                      .filter((x) => x.id !== b.id)
-                      .map((x) => (
-                        <label key={x.id} className="fw-choice fw-groc__opt">
-                          <input
-                            type="radio"
-                            name="into"
-                            value={x.id}
-                            required
-                            defaultChecked={x.id === mergeTarget(b, brands)}
-                          />
-                          {x.name}
-                        </label>
-                      ))}
-                    <p className="fw-muted">
-                      Every item with {b.name}, on the list or had before, gets the brand you pick,
-                      so adding it again fills that one. {b.name} is then removed.
-                    </p>
-                    <div className="fw-actions">
-                      <Button type="submit" icon="check">
-                        Merge
-                      </Button>
-                      <Link
-                        className="fw-btn fw-btn--ghost"
-                        href="/admin/groceries?open=places#brands"
-                      >
-                        Keep both
-                      </Link>
-                    </div>
-                  </form>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        <PlaceForm kind="brand" placeholder="New brand, like Kirkland" />
-        {archivedBrands.length > 0 ? (
-          <>
-            <p className="fw-groc__panel-h">Archived</p>
-            <ul className="fw-groc__rows" aria-label="Archived brands">
-              {archivedBrands.map((b) => (
-                <li key={b.id} className="fw-groc__row fw-groc__place">
-                  <span className="fw-groc__tile" aria-hidden>
-                    <Icon name="archive" size={20} />
-                  </span>
-                  <span className="fw-groc__words">
-                    <strong>{b.name}</strong>
-                    <span className="fw-groc__l2">{brandUse(withBrandOf(b.id))}</span>
-                  </span>
-                  <form action={archiveBrand}>
-                    <input type="hidden" name="id" value={b.id} />
-                    <input type="hidden" name="archived" value="false" />
-                    <Button type="submit" variant="ghost" icon="undo">
-                      Restore
-                    </Button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-      </Fold>
+            <section className="fw-group">
+              <label className="fw-groc__newcat">
+                <span className="fw-visually-hidden">Or a new category</span>
+                <input
+                  className="fw-input"
+                  name="newCategory"
+                  maxLength={40}
+                  autoComplete="off"
+                  placeholder="Or a new category"
+                />
+              </label>
+            </section>
+          </form>
+        </RouteSheet>
+      ) : null}
+      {storing ? (
+        <RouteSheet
+          title={`Where to get ${storing.name}`}
+          closeHref={q({})}
+          action={{ label: 'Done', form: 'item-store' }}
+        >
+          <form
+            id="item-store"
+            action={setGroceriesStore}
+            className="fw-groc__pick"
+            aria-label={`Store for ${storing.name}`}
+          >
+            {hidden(storing.id)}
+            <section className="fw-group">
+              <ul className="fw-group__list" role="list">
+                {[{ id: '', name: 'Any store' }, ...stores].map((x) => (
+                  <li key={x.id || 'any'} className="fw-cell fw-cell--icon">
+                    <label className="fw-cell__hit fw-press fw-groc__opt">
+                      <span className="fw-cell__icon" data-tone={x.id ? 'primary' : 'plain'}>
+                        <Icon name="store" size={20} />
+                      </span>
+                      <span className="fw-cell__text">
+                        <span className="fw-cell__title">{x.name}</span>
+                      </span>
+                      <input
+                        type="radio"
+                        name="storeId"
+                        value={x.id}
+                        defaultChecked={(storing.storeId ?? '') === x.id}
+                      />
+                      <Icon name="check" size={20} className="fw-groc__picked" />
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </form>
+        </RouteSheet>
+      ) : null}
+      {branding ? (
+        <RouteSheet
+          title={`Brand of ${branding.name}`}
+          closeHref={q({})}
+          action={{ label: 'Done', form: 'item-brand' }}
+        >
+          <div className="fw-groc__pad">
+            <BrandForm
+              id={branding.id}
+              name={branding.name}
+              brand={brandOf(branding.brandId, brands)}
+              brands={brands}
+              storeFilter={store}
+              formId="item-brand"
+            />
+          </div>
+        </RouteSheet>
+      ) : null}
     </main>
   );
 }

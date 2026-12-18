@@ -38,6 +38,11 @@ export interface SheetProps {
   };
   /** The board drags on the same curve as it opens, with no script spring after the finger. */
   surface?: 'admin' | 'board';
+  /**
+   * [NFR-13-s] A page inside the sheet (WP-134: List settings' Categories): its top start reads
+   * "‹ Back" and goes back a page instead of closing.
+   */
+  back?: { label: string; onBack: () => void };
   children: ReactNode;
 }
 
@@ -59,6 +64,7 @@ export function Sheet({
   cancelLabel = 'Cancel',
   action,
   surface = 'admin',
+  back,
   children,
 }: SheetProps) {
   const titleId = useId();
@@ -251,9 +257,33 @@ export function Sheet({
           <i />
         </div>
         <header className="fw-bsheet__head" {...dragProps}>
-          <button type="button" className="fw-bsheet__cancel fw-press" onClick={() => close()}>
-            {cancelLabel}
-          </button>
+          {back ? (
+            <button
+              type="button"
+              className="fw-bsheet__cancel fw-bsheet__back fw-press"
+              onClick={back.onBack}
+            >
+              <svg
+                className="fw-icon"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+              {back.label}
+            </button>
+          ) : (
+            <button type="button" className="fw-bsheet__cancel fw-press" onClick={() => close()}>
+              {cancelLabel}
+            </button>
+          )}
           <h2 id={titleId}>{title}</h2>
           {action ? (
             <button

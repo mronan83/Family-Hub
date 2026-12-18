@@ -105,7 +105,7 @@ export function homeAlerts(f: AlertFacts): HomeAlert[] {
       key: 'grocery-asks',
       icon: 'shopping-cart',
       text: `${plural(n, 'grocery ask')} ${n === 1 ? 'waits' : 'wait'} for you`,
-      href: '/admin/groceries#asked',
+      href: '/admin/groceries?open=asked',
       cta: 'Review',
     });
   }

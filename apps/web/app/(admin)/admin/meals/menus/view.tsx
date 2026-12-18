@@ -1,4 +1,5 @@
 import { Banner, Button, Fold, Icon, type IconName } from '@familywise/ui';
+import { NamedSheet, OpenSheet, SheetRow } from '../../groceries/sheets';
 import Link from 'next/link';
 import { dayName } from '@/lib/board-calendar';
 import type { School } from '@/lib/menu/nutrislice';
@@ -60,7 +61,7 @@ export function MenusView({
   fileState,
 }: MenusViewProps) {
   return (
-    <main className="fw-page">
+    <main className="fw-page fw-mealpage">
       <AdminHeader current="/admin/meals" />
       {error ? (
         <Banner kind="notice">{error}</Banner>
@@ -68,168 +69,187 @@ export function MenusView({
         <Banner kind="info">{notice}</Banner>
       ) : null}
 
-      <section className="fw-card" aria-labelledby="menus-heading">
-        <div className="fw-goals__head">
-          <h1 id="menus-heading">School menus</h1>
-          <Link href="/admin/meals#lunch" className="fw-btn fw-btn--ghost">
-            <Icon name="chevron-left" className="fw-btn__icon" />
-            <span>Meals</span>
+      <div className="fw-meals__narrow">
+        <nav className="fw-pagebar" aria-label="School menus">
+          <Link href="/admin/meals#lunch" className="fw-pagebar__btn fw-press fw-pagebar__back">
+            <Icon name="chevron-left" size={22} />
+            Meals
           </Link>
-        </div>
-        <p className="fw-muted">
-          What the school serves for lunch, shown on the days a child buys. Choose each child’s menu
-          with their usual lunches on Meals.
-        </p>
-        {menus.length === 0 ? (
-          <p className="fw-muted">No school menus yet. Add one below.</p>
-        ) : (
-          <ul className="fw-list fw-fold-list" aria-label="School menus">
-            {menus.map((m) => {
-              const status = fetchStatus(m, timezone);
-              const facts = menuFacts(m, names, now, timezone);
-              const feed = m.adapter === 'nutrislice';
-              return (
-                <li key={m.id}>
-                  <Fold
-                    variant="row"
-                    id={`menu-${m.id}`}
+          <span className="fw-pagebar__grow" />
+          <OpenSheet name="add-menu" label="Add a school menu" icon="plus" />
+        </nav>
+        <header className="fw-groc__head">
+          <h1 id="menus-heading" className="fw-type-large">
+            School menus
+          </h1>
+          <p className="fw-type-subhead">What the school serves, shown on the days a child buys</p>
+        </header>
+        {/* [NFR-13-x] Each menu a row that opens its sheet (D-166). */}
+        <section className="fw-group" aria-labelledby="menus-list-heading">
+          <h2 className="fw-group__title" id="menus-list-heading">
+            <span>Menus</span>
+            <span className="fw-group__aside">{menus.length}</span>
+          </h2>
+          {menus.length === 0 ? (
+            <p className="fw-groc__none">No school menus yet. Add one with +.</p>
+          ) : (
+            <ul className="fw-group__list" role="list" aria-label="School menus">
+              {menus.map((m) => {
+                const status = fetchStatus(m, timezone);
+                const facts = menuFacts(m, names, now, timezone);
+                const feed = m.adapter === 'nutrislice';
+                return (
+                  <SheetRow
+                    key={m.id}
+                    icon="lunch"
+                    tone={facts.warning ? 'reward' : 'primary'}
                     title={m.name}
-                    meta={facts.meta}
-                    warning={facts.warning}
+                    sub={facts.meta}
+                    end={
+                      facts.warning ? (
+                        <span className="fw-groc__wait">{facts.warning}</span>
+                      ) : undefined
+                    }
+                    sheetTitle={m.name}
+                    label={m.name}
                     open={open === m.id || (fileState !== undefined && m.adapter === 'csv')}
                   >
-                    <p className="fw-muted">
-                      {sourceWords(m)}
-                      {' · '}
-                      {m.childIds.length > 0
-                        ? `Lunch for ${andList(m.childIds.map((id) => names.get(id)).filter((n): n is string => Boolean(n)))}`
-                        : 'No child has this menu yet: choose it on Meals.'}
-                    </p>
-                    {status ? (
-                      <p className="fw-calendar__sync" data-state={status.kind}>
-                        <span className="fw-health__state">
-                          <Icon name={STATE_ICONS[status.kind]} size={20} />
-                          {status.label}
-                        </span>
-                        <span className="fw-health__message">{status.detail}</span>
-                      </p>
-                    ) : null}
-                    {m.days.length > 0 ? (
-                      <ul className="fw-menu-days" aria-label={`Lunch at ${m.name}`}>
-                        {m.days.map((d) => (
-                          <li key={d.date} data-today={d.date === today ? '' : undefined}>
-                            <span className="fw-menu-days__date">{dayWords(d.date)}</span>{' '}
-                            <MenuText day={d} />
-                            {feed && d.own ? (
-                              <span className="fw-pill fw-pill--tag">Yours</span>
-                            ) : null}
-                            <details className="fw-menu-days__change">
-                              <summary aria-label={`Change ${dayWords(d.date)}`}>Change</summary>
-                              <MenuDayForm id={m.id} label={`Change ${dayWords(d.date)}`} day={d} />
-                              {!feed || d.own ? (
-                                <form action={clearMenuDay}>
-                                  <input type="hidden" name="id" value={m.id} />
-                                  <input type="hidden" name="date" value={d.date} />
-                                  <input type="hidden" name="feed" value={String(feed)} />
-                                  <Button
-                                    type="submit"
-                                    variant="ghost"
-                                    icon={feed ? 'undo' : 'trash'}
-                                  >
-                                    {feed
-                                      ? 'Use Nutrislice’s menu again'
-                                      : `Remove ${dayWords(d.date)}`}
-                                  </Button>
-                                </form>
-                              ) : null}
-                            </details>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
+                    <div className="fw-meal-sheet" id={`menu-${m.id}`}>
                       <p className="fw-muted">
-                        {feed
-                          ? 'No menus in the next four weeks yet.'
-                          : 'No days in the next four weeks.'}
+                        {sourceWords(m)}
+                        {' · '}
+                        {m.childIds.length > 0
+                          ? `Lunch for ${andList(m.childIds.map((id) => names.get(id)).filter((n): n is string => Boolean(n)))}`
+                          : 'No child has this menu yet: choose it on Meals.'}
                       </p>
-                    )}
-                    {m.adapter === 'csv' ? (
-                      <Fold
-                        variant="inner"
-                        title={`Load a file into ${m.name}`}
-                        open={fileState ? true : undefined}
-                      >
-                        <MenuFileForm id={m.id} name={m.name} initial={fileState} />
-                      </Fold>
-                    ) : null}
-                    <Fold variant="inner" title={`Add a day to ${m.name}`}>
-                      <MenuDayForm id={m.id} label={`Add a day to ${m.name}`} />
-                    </Fold>
-                    <div className="fw-fold__group fw-fold__apart">
-                      <h3>Menu</h3>
-                      {feed ? (
-                        <form action={fetchMenuNow}>
-                          <input type="hidden" name="id" value={m.id} />
-                          <Button type="submit" variant="secondary" icon="sync">
-                            Fetch {m.name} now
-                          </Button>
-                        </form>
-                      ) : null}
-                      <form
-                        action={renameMenu}
-                        className="fw-actions"
-                        aria-label={`Rename ${m.name}`}
-                      >
-                        <input type="hidden" name="id" value={m.id} />
-                        <label className="fw-visually-hidden" htmlFor={`name-${m.id}`}>
-                          New name for {m.name}
-                        </label>
-                        <input
-                          id={`name-${m.id}`}
-                          className="fw-input"
-                          name="name"
-                          maxLength={40}
-                          required
-                          defaultValue={m.name}
-                        />
-                        <Button type="submit" variant="secondary">
-                          Rename
-                        </Button>
-                      </form>
-                      {/* Removing takes its menus, so it asks first (06 §6). */}
-                      <details className="fw-more">
-                        <summary>Remove {m.name}</summary>
-                        <p className="fw-muted">
-                          Its menus go, and the children who had it have no menu until you choose
-                          another.
+                      {status ? (
+                        <p className="fw-calendar__sync" data-state={status.kind}>
+                          <span className="fw-health__state">
+                            <Icon name={STATE_ICONS[status.kind]} size={20} />
+                            {status.label}
+                          </span>
+                          <span className="fw-health__message">{status.detail}</span>
                         </p>
-                        <form action={removeMenu}>
+                      ) : null}
+                      {m.days.length > 0 ? (
+                        <ul className="fw-menu-days" aria-label={`Lunch at ${m.name}`}>
+                          {m.days.map((d) => (
+                            <li key={d.date} data-today={d.date === today ? '' : undefined}>
+                              <span className="fw-menu-days__date">{dayWords(d.date)}</span>{' '}
+                              <MenuText day={d} />
+                              {feed && d.own ? (
+                                <span className="fw-pill fw-pill--tag">Yours</span>
+                              ) : null}
+                              <details className="fw-menu-days__change">
+                                <summary aria-label={`Change ${dayWords(d.date)}`}>Change</summary>
+                                <MenuDayForm
+                                  id={m.id}
+                                  label={`Change ${dayWords(d.date)}`}
+                                  day={d}
+                                />
+                                {!feed || d.own ? (
+                                  <form action={clearMenuDay}>
+                                    <input type="hidden" name="id" value={m.id} />
+                                    <input type="hidden" name="date" value={d.date} />
+                                    <input type="hidden" name="feed" value={String(feed)} />
+                                    <Button
+                                      type="submit"
+                                      variant="ghost"
+                                      icon={feed ? 'undo' : 'trash'}
+                                    >
+                                      {feed
+                                        ? 'Use Nutrislice’s menu again'
+                                        : `Remove ${dayWords(d.date)}`}
+                                    </Button>
+                                  </form>
+                                ) : null}
+                              </details>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="fw-muted">
+                          {feed
+                            ? 'No menus in the next four weeks yet.'
+                            : 'No days in the next four weeks.'}
+                        </p>
+                      )}
+                      {m.adapter === 'csv' ? (
+                        <Fold
+                          variant="inner"
+                          title={`Load a file into ${m.name}`}
+                          open={fileState ? true : undefined}
+                        >
+                          <MenuFileForm id={m.id} name={m.name} initial={fileState} />
+                        </Fold>
+                      ) : null}
+                      <Fold variant="inner" title={`Add a day to ${m.name}`}>
+                        <MenuDayForm id={m.id} label={`Add a day to ${m.name}`} />
+                      </Fold>
+                      <div className="fw-fold__group fw-fold__apart">
+                        <h3>Menu</h3>
+                        {feed ? (
+                          <form action={fetchMenuNow}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <Button type="submit" variant="secondary" icon="sync">
+                              Fetch {m.name} now
+                            </Button>
+                          </form>
+                        ) : null}
+                        <form
+                          action={renameMenu}
+                          className="fw-actions"
+                          aria-label={`Rename ${m.name}`}
+                        >
                           <input type="hidden" name="id" value={m.id} />
-                          <input type="hidden" name="name" value={m.name} />
-                          <Button type="submit" variant="ghost" icon="trash">
-                            Remove {m.name}
+                          <label className="fw-visually-hidden" htmlFor={`name-${m.id}`}>
+                            New name for {m.name}
+                          </label>
+                          <input
+                            id={`name-${m.id}`}
+                            className="fw-input"
+                            name="name"
+                            maxLength={40}
+                            required
+                            defaultValue={m.name}
+                          />
+                          <Button type="submit" variant="secondary">
+                            Rename
                           </Button>
                         </form>
-                      </details>
+                        {/* Removing takes its menus, so it asks first (06 §6). */}
+                        <details className="fw-more">
+                          <summary>Remove {m.name}</summary>
+                          <p className="fw-muted">
+                            Its menus go, and the children who had it have no menu until you choose
+                            another.
+                          </p>
+                          <form action={removeMenu}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <input type="hidden" name="name" value={m.name} />
+                            <Button type="submit" variant="ghost" icon="trash">
+                              Remove {m.name}
+                            </Button>
+                          </form>
+                        </details>
+                      </div>
                     </div>
-                  </Fold>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+                  </SheetRow>
+                );
+              })}
+            </ul>
+          )}
+          <p className="fw-group__foot">Choose each child’s menu with their usual week on Meals.</p>
+        </section>
+      </div>
 
-      {/* With no menu yet, adding one is all there is to do here. */}
-      <Fold
-        id="add-menu"
+      <NamedSheet
+        name="add-menu"
         title="Add a school menu"
-        headingId="add-menu-heading"
-        button={{ label: 'Add a menu', icon: 'plus' }}
         open={menus.length === 0 || found !== undefined}
       >
         <AddMenuForm found={found} />
-      </Fold>
+      </NamedSheet>
     </main>
   );
 }

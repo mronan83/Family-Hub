@@ -111,8 +111,11 @@ async function asAlexOnMenus(page: Page) {
   await page.goto('/admin/meals/menus');
   await expect(page.getByRole('heading', { name: 'School menus', level: 1 })).toBeVisible();
 }
+/** [NFR-13-x] A menu's row on School menus: a button named by the menu's name (WP-134, D-166). */
 const row = (page: Page, name: string) =>
-  page.getByRole('list', { name: 'School menus' }).locator('> li').filter({ hasText: name });
+  page.getByRole('list', { name: 'School menus' }).getByRole('button', { name, exact: true });
+/** A sheet, named by its title: a menu's, or Add a school menu's. */
+const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: title, exact: true });
 
 test.beforeAll(() => {
   cleanUp();
@@ -120,22 +123,29 @@ test.beforeAll(() => {
 });
 test.afterAll(() => cleanUp());
 
-test('[MENU-01][MENU-03][US-802] done-when: four weeks load from a file, looked at first', async ({
+test('[MENU-01][MENU-03][US-802][NFR-13-x] done-when: four weeks load from a file, looked at first', async ({
   page,
 }) => {
   await asAlexOnMenus(page);
-  // [NFR-18] Add a school menu folds to its button while the family has menus (WP-93).
-  await unfold(foldOf(page, 'Add a school menu'));
-  const add = page.getByRole('form', { name: 'Add a school menu' });
+  // [NFR-13-x] While the family has menus, Add a school menu is a sheet that + in the bar opens.
+  await expect(sheet(page, 'Add a school menu')).toBeHidden();
+  await page
+    .getByRole('navigation', { name: 'School menus' })
+    .getByRole('button', { name: 'Add a school menu' })
+    .click();
+  await expect(sheet(page, 'Add a school menu')).toBeVisible();
+  const add = sheet(page, 'Add a school menu').getByRole('form', { name: 'Add a school menu' });
   await add.getByRole('textbox', { name: 'Name', exact: true }).fill(FILE);
   await add.getByRole('radio', { name: /A file/ }).check();
   await add.getByRole('button', { name: 'Add the menu' }).click();
   await expect(page.getByText(`Added ${FILE}.`)).toBeVisible();
 
-  // The menu just added comes back open (WP-93); its Load a file into is a fold.
-  await expect(foldOf(page, FILE)).toHaveAttribute('open', '');
+  // The menu just added comes back with its sheet open (WP-93, WP-134); its Load a file into is a
+  // fold inside it.
+  const menu = sheet(page, FILE);
+  await expect(menu).toBeVisible();
   await unfold(foldOf(page, `Load a file into ${FILE}`));
-  const load = page.getByRole('form', { name: `Load a file into ${FILE}` });
+  const load = menu.getByRole('form', { name: `Load a file into ${FILE}` });
   await load.getByLabel('Menu file (CSV)').setInputFiles({
     name: 'oak-e2e.csv',
     mimeType: 'text/csv',
@@ -157,7 +167,9 @@ test('[MENU-01][MENU-03][US-802] done-when: four weeks load from a file, looked 
   ).toBe('20 true');
   const first = [0, 1, 2, 3].map(day).find((d) => weekday(d) > 0 && weekday(d) < 6)!;
   // [MENU-06] A line a section: Main Line's item, then Beverages' (WP-64).
-  const firstDay = page
+  // The load comes back to the menu's sheet, still open, with its days.
+  await expect(menu).toBeVisible();
+  const firstDay = menu
     .getByRole('list', { name: `Lunch at ${FILE}` })
     .getByRole('listitem')
     .filter({ hasText: `Oak lunch ${first}` });
@@ -192,21 +204,23 @@ test('[MENU-02][MENU-04][MENU-05][US-803] done-when: a feed that fails keeps its
   ).toBe(`error ${stored}`);
 
   await asAlexOnMenus(page);
-  const cedar = row(page, FEED);
-  await expect(cedar).toContainText('Can’t fetch');
+  // Its row says it can't fetch; its sheet, opened by a tap on the row (WP-134), says why.
+  await expect(row(page, FEED)).toContainText('Can’t fetch');
+  await row(page, FEED).click();
+  const cedar = sheet(page, FEED);
+  await expect(cedar).toBeVisible();
   await expect(cedar).toContainText('Nutrislice answered 503. FamilyWise tries again tomorrow.');
   await expect(cedar).toContainText('the menus below are kept until it works again');
-  // [NFR-18] Each menu is folded at first (WP-93): its weeks are inside.
-  await unfold(foldOf(page, FEED));
+  // Its weeks are inside its sheet.
   const first = [0, 1, 2, 3].map(day).find((d) => weekday(d) > 0 && weekday(d) < 6)!;
-  await expect(page.getByRole('list', { name: `Lunch at ${FEED}` })).toContainText(
+  await expect(cedar.getByRole('list', { name: `Lunch at ${FEED}` })).toContainText(
     `Cedar lunch ${first}`,
   );
 
   // A day of the parent's own is kept through the next good fetch: a weekday two or more days on, so
   // the next run (two days on, its four weeks from that day) fetches that day again.
   const own = [2, 3, 4].map(day).find((d) => weekday(d) > 0 && weekday(d) < 6)!;
-  const ownDay = page
+  const ownDay = cedar
     .getByRole('list', { name: `Lunch at ${FEED}` })
     .locator('li', { has: page.locator(`summary[aria-label="Change ${dayName(own)}"]`) });
   await expect(ownDay).toContainText(`Cedar lunch ${own}`);
@@ -215,13 +229,19 @@ test('[MENU-02][MENU-04][MENU-05][US-803] done-when: a feed that fails keeps its
   await change.getByLabel('What’s for lunch').fill('Field trip: bring a packed lunch');
   await change.getByRole('button', { name: 'Save the day' }).click();
   await expect(page.getByText('Saved the day.')).toBeVisible();
+  // The save comes back to the menu's sheet, still open.
+  await expect(cedar).toBeVisible();
   expect(await runJob(48, answering(200))).toEqual({ due: 1, fetched: 1, unchanged: 0, failed: 0 });
+  // Reloaded, the address still names the menu (?open=), so its sheet opens at load.
   await page.reload();
   await expect(row(page, FEED)).toContainText('Fetched');
+  await expect(cedar).toBeVisible();
   await expect(ownDay).toContainText('Field trip: bring a packed lunch');
 });
 
-test('[MEAL-05][US-704] Maya’s buy day shows the menu her lunch comes from', async ({ page }) => {
+test('[MEAL-05][US-704][NFR-13-w] Maya’s buy day shows the menu her lunch comes from', async ({
+  page,
+}) => {
   // [D-110] Next week, a school week of the test's own (summer and winter break have no school day in
   // the demo family's year), with a file's menu of its own for it.
   const next = weekStartOf(day(7), householdWeekStart(db!));
@@ -243,13 +263,29 @@ test('[MEAL-05][US-704] Maya’s buy day shows the menu her lunch comes from', a
     const words = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][weekday(school)]!;
     await asAlexOnMenus(page);
     await page.goto(`/admin/meals?week=${next}`);
-    // [MEAL-04][D-98] The usual week is folded at first (WP-75).
-    await unfold(page.getByRole('region', { name: 'School lunch' }).locator('details.fw-fold'));
-    const usual = page.getByRole('form', { name: 'Maya’s usual lunches' });
-    await usual.getByRole('combobox', { name: words }).selectOption('buy');
+    // [MEAL-04][NFR-13-w] Usual week is the shown child's last row, opening a sheet (WP-134, D-166):
+    // Maya chosen first, as only the shown child's sheet exists.
+    const lunch = page.getByRole('region', { name: 'School lunch' });
+    await lunch
+      .getByRole('group', { name: 'Whose lunches' })
+      .getByRole('button', { name: /^Maya/ })
+      .click();
+    await page
+      .getByRole('list', { name: 'Maya’s lunch week' })
+      .getByRole('button', { name: /^Usual week/ })
+      .click();
+    const usualSheet = page.getByRole('dialog', { name: 'Maya’s usual week', exact: true });
+    await expect(usualSheet).toBeVisible();
+    const usual = usualSheet.getByRole('form', { name: 'Maya’s usual lunches' });
+    const pair = usual.getByRole('group', { name: `Maya, ${words}: buy or bring` });
+    // Buy | Bring: the radio sits inside its label, which takes the tap.
+    await pair.getByText('Buy', { exact: true }).click();
+    await expect(pair.getByRole('radio', { name: 'Buy', exact: true })).toBeChecked();
     await usual.getByRole('combobox', { name: 'School menu' }).selectOption({ label: BIRCH });
-    await usual.getByRole('button', { name: 'Save Maya’s usual lunches' }).click();
+    // One Save, on the sheet's bar; the sheet closes as the form is sent.
+    await usualSheet.getByRole('button', { name: 'Save Maya’s usual lunches' }).click();
     await expect(page.getByRole('status')).toHaveText('Usual lunches saved.');
+    await expect(usualSheet).toBeHidden();
     // [MEAL-13] Her Buy day on the list of days (WP-74), opened: the menu a section each, to pick from.
     await page
       .getByRole('group', { name: 'Whose lunches' })

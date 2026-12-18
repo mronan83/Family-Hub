@@ -108,7 +108,7 @@ export function GroceriesQuick({
             tone="reward"
             title={<span className="fw-quick__low">{low}</span>}
             trailing={<span className="fw-cell__go">Review</span>}
-            href="/admin/groceries?open=low#low"
+            href="/admin/groceries?open=low"
           />
         ) : null}
         <li className="fw-cell fw-groc-quick__add">

@@ -25,37 +25,61 @@ const week = (page: Page, name: string) => page.getByRole('list', { name: `${nam
 const day = (page: Page, name: string, date: string) =>
   week(page, name).locator(`.fw-lunchday[data-date="${date}"]`);
 const WED = '2026-10-14';
+const usualRow = (page: Page, name: string) =>
+  week(page, name).getByRole('button', { name: /^Usual week/ });
+const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: title });
+
+/** Waits for a sheet that is opening to settle before anything is measured (WP-134). */
+async function settled(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.getAnimations().every((a) => a.playState !== 'running')),
+    )
+    .toBe(true);
+}
 
 for (const width of [390, 768, 1280]) {
   for (const theme of ['day', 'evening'] as const) {
-    test(`[MEAL-13][NFR-11] the lunch week at ${width} px, ${theme}: closed, then today opened; outlined, nothing sideways, 44 px targets, AA contrast`, async ({
+    test(`[MEAL-13][NFR-11][NFR-16-y] the lunch week at ${width} px, ${theme}: closed, then today opened, then Usual week's sheet; today tagged, nothing sideways, 44 px targets, AA contrast`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, `/dev/meals?theme=${theme}`);
       const leo = week(page, 'Leo');
-      await expect(leo.getByRole('listitem')).toHaveCount(5);
+      // Five days, then Usual week as the list's last row.
+      await expect(leo.locator('li.fw-lunchday')).toHaveCount(5);
+      await expect(leo.getByRole('listitem').last()).toContainText('Usual week');
       // Every day starts closed.
       await expect(leo.locator('details[open]')).toHaveCount(0);
       const today = day(page, 'Leo', WED);
-      const outlined = () =>
-        today.evaluate((el) => {
+      // Today is marked by its tag on its row, closed and open (the approved mockup, D-166 (9)).
+      const tag = today.locator('.fw-lunchday__today');
+      const marked = () =>
+        tag.evaluate((el) => {
           const s = getComputedStyle(el);
-          return `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`;
+          return `${s.backgroundColor} ${s.color}`;
         });
       await expect(today).toHaveAttribute('data-today', 'true');
-      await expect(today).toContainText('Today');
-      const closed = await outlined();
-      expect(closed, 'today outlined, closed').toMatch(/^2px solid /);
+      await expect(tag).toHaveText('Today');
+      await expect(tag).toBeVisible();
+      await expect(leo.locator('.fw-lunchday__today')).toHaveCount(1);
+      const closed = await marked();
+      expect(closed, 'today’s tag filled, closed').not.toMatch(/^rgba\(0, 0, 0, 0\)/);
       const check = async () => {
+        await settled(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        // The section's controls, its sheet's included; a radio's target is its label.
         const small = await section(page).evaluate((s) =>
-          [...s.querySelectorAll('button, a.fw-btn, summary, select')]
+          [
+            ...s.querySelectorAll(
+              'button, a.fw-btn, a.fw-pagebar__btn, summary, select, label.fw-segmented__opt',
+            ),
+          ]
             .filter((b) => {
               const r = b.getBoundingClientRect();
-              return r.height > 0 && r.height < 44;
+              return b.checkVisibility() && r.height > 0 && r.height < 44;
             })
-            .map((b) => b.textContent),
+            .map((b) => b.getAttribute('aria-label') ?? b.textContent),
         );
         expect(small).toEqual([]);
         await contrastOk(page);
@@ -65,19 +89,39 @@ for (const width of [390, 768, 1280]) {
       await expect(
         today.getByRole('group', { name: 'Leo, Wednesday: buy or bring' }),
       ).toBeVisible();
-      expect(await outlined(), 'today outlined, open').toBe(closed);
+      await expect(tag).toBeVisible();
+      expect(await marked(), 'today’s tag the same, open').toBe(closed);
+      await check();
+      // Usual week's sheet: it fits too.
+      await usualRow(page, 'Leo').click();
+      await expect(sheet(page, 'Leo’s usual week')).toBeVisible();
       await check();
     });
   }
 }
 
-test('[MEAL-13][US-710] one child’s Monday to Friday: Buy or Bring, a check when complete, a day off greyed', async ({
+test('[MEAL-13][US-710][NFR-13-w] one child’s Monday to Friday: Buy or Bring, a check when complete, a day off greyed', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/dev/meals');
+  // School menus a link at the section's heading's end.
+  await expect(
+    section(page)
+      .getByRole('heading', { name: /School lunch/ })
+      .getByRole('link', {
+        name: 'School menus',
+      }),
+  ).toHaveAttribute('href', '/admin/meals/menus');
   const kids = section(page).getByRole('group', { name: 'Whose lunches' });
+  // Whose lunches: a segmented control, names only, no faces.
+  await expect(kids).toHaveClass(/fw-segmented/);
+  await expect(kids.locator('img, svg, .fw-avatar')).toHaveCount(0);
   // Leo still has today to pick: a dot on him, none on Maya.
+  await expect(kids.locator('.fw-lunchkids__dot')).toHaveCount(1);
+  await expect(
+    kids.getByRole('button', { name: 'Leo, has days to pick' }).locator('.fw-lunchkids__dot'),
+  ).toBeVisible();
   await expect(kids.getByRole('button', { name: 'Leo, has days to pick' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -121,9 +165,10 @@ test('[MEAL-13][US-710] one child’s Monday to Friday: Buy or Bring, a check wh
   await expect(off).toHaveClass(/fw-lunchday--off/);
   await expect(off.locator('summary, details')).toHaveCount(0);
 
-  // Wednesday opened: Buy at the top, the day's menu a section each.
+  // Wednesday opened in place: Buy at the top, the day's menu a section each.
   const wed = day(page, 'Leo', WED);
   await wed.locator('summary').click();
+  await expect(wed.locator('details')).toHaveAttribute('open', '');
   const mode = wed.getByRole('group', { name: 'Leo, Wednesday: buy or bring' });
   await expect(mode.getByRole('button', { name: 'Buy' })).toHaveAttribute('aria-pressed', 'true');
   await expect(mode.getByRole('button', { name: 'Bring' })).toHaveAttribute(
@@ -166,6 +211,58 @@ test('[MEAL-13][US-710] one child’s Monday to Friday: Buy or Bring, a check wh
     'true',
   );
   await expect(week(page, 'Maya')).toBeVisible();
+});
+
+test('[MEAL-04][NFR-13-w] Usual week is the list’s last row: a sheet with Buy or Bring for each weekday and the school menu, one Save', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/dev/meals');
+  const row = usualRow(page, 'Leo');
+  await expect(row).toContainText('Usual week');
+  await expect(row).toContainText('Leo: Mon Bring · Tue Bring · Wed Buy · Thu Bring · Fri Bring');
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+  // Only the shown child's sheet exists.
+  await expect(page.getByRole('form', { name: 'Maya’s usual lunches' })).toHaveCount(0);
+  await row.click();
+  const usual = sheet(page, 'Leo’s usual week');
+  await expect(usual).toBeVisible();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+  const form = usual.getByRole('form', { name: 'Leo’s usual lunches' });
+  for (const [weekday, mode] of [
+    ['Monday', 'Bring'],
+    ['Tuesday', 'Bring'],
+    ['Wednesday', 'Buy'],
+    ['Thursday', 'Bring'],
+    ['Friday', 'Bring'],
+  ] as const) {
+    const pair = form.getByRole('group', { name: `Leo, ${weekday}: buy or bring` });
+    await expect(pair.getByRole('radio')).toHaveCount(2);
+    await expect(pair.getByRole('radio', { name: mode, exact: true })).toBeChecked();
+  }
+  await expect(form.locator('input[type=radio][name="usual-mon"]')).toHaveCount(2);
+  await expect(form.getByRole('combobox', { name: 'School menu' })).toHaveValue(
+    'f2f00000-0000-4000-8000-000000000001',
+  );
+  // A tap on a label picks it.
+  await form
+    .getByRole('group', { name: 'Leo, Monday: buy or bring' })
+    .getByText('Buy', { exact: true })
+    .click();
+  await expect(
+    form
+      .getByRole('group', { name: 'Leo, Monday: buy or bring' })
+      .getByRole('radio', { name: 'Buy', exact: true }),
+  ).toBeChecked();
+  // One Save, on the sheet's bar, sends the form.
+  const save = usual.getByRole('button', { name: 'Save Leo’s usual lunches' });
+  await expect(save).toHaveText('Save');
+  await expect(save).toHaveAttribute('form', (await form.getAttribute('id'))!);
+  await expect(usual.getByRole('button', { name: /^Save/ })).toHaveCount(1);
+  // Cancel closes it with nothing sent.
+  await usual.getByRole('button', { name: 'Cancel' }).click();
+  await expect(usual).toBeHidden();
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('[MEAL-13][MEAL-09] picks made, a change on the board, and a child’s change waiting', async ({

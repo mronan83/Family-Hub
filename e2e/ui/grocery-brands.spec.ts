@@ -104,7 +104,7 @@ test('[MEAL-29-i] up, down and Enter pick an offer; a tap picks one; Escape clos
 test('[MEAL-29-i] rows say their brand, and those with none their name alone', async ({ page }) => {
   await open(page, '/dev/groceries');
   const row = (name: string) =>
-    page.locator('.fw-groc__row').filter({ hasText: name }).first().locator('.fw-groc__l1');
+    page.locator('.fw-groc__item').filter({ hasText: name }).first().locator('.fw-groc__l1');
   await expect(row('Milk')).toHaveText('Milk · Kirkland×2');
   await expect(row('Onions')).toHaveText('Onions×3');
 });
@@ -119,26 +119,30 @@ for (const [item, says] of [
   });
 }
 
-test('[MEAL-29-i] Brand… opens in place, filled with the item’s brand', async ({ page }) => {
+test('[MEAL-29-i][NFR-13-q] Brand… opens its sheet, filled with the item’s brand', async ({
+  page,
+}) => {
   await open(page, '/dev/groceries?brandOf=Milk');
-  const form = page.getByRole('form', { name: 'Brand of Milk' });
+  const sheet = page.getByRole('dialog', { name: 'Brand of Milk' });
+  const form = sheet.getByRole('form', { name: 'Brand of Milk' });
   await expect(form.getByRole('combobox', { name: 'Brand' })).toHaveValue('Kirkland');
-  await expect(form.getByRole('button', { name: 'Set the brand' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Done' })).toBeVisible();
   await fits(page);
   await contrastOk(page);
 });
 
-test('[MEAL-29-i] Select: Brand… for all the items selected at once', async ({ page }) => {
+test('[MEAL-29-i][NFR-13-r] Select: Brand for all the items selected at once', async ({ page }) => {
   await open(page, '/dev/groceries?select=1');
   for (const name of ['Apples', 'Bananas'])
     await page.getByRole('checkbox', { name: `Select ${name}` }).check();
   await page
     .getByRole('region', { name: 'Selected' })
-    .getByRole('button', { name: 'Brand…' })
+    .getByRole('button', { name: 'Brand' })
     .click();
-  const form = page.getByRole('form', { name: 'Brand of 2 items' });
+  const sheet = page.getByRole('dialog', { name: 'Brand of 2 items' });
+  const form = sheet.getByRole('form', { name: 'Brand of 2 items' });
   await expect(form.getByRole('combobox', { name: 'Brand' })).toHaveValue('');
-  await expect(form.getByRole('button', { name: 'Set the brand' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Done' })).toBeVisible();
   await fits(page);
 });
 
@@ -146,9 +150,11 @@ for (const theme of ['day', 'evening'] as const) {
   test(`[MEAL-29-j] Brands: A to Z with their use, ⋯ Rename, Merge into… and Archive, Archived with Restore, in ${theme}`, async ({
     page,
   }) => {
-    await open(page, `/dev/groceries?open=places&theme=${theme}`);
-    const list = page.getByRole('list', { name: 'Brands', exact: true });
-    await expect(list.locator('strong')).toHaveText([
+    await open(page, `/dev/groceries?open=brands&theme=${theme}`);
+    const list = page
+      .getByRole('dialog', { name: 'Brands' })
+      .getByRole('list', { name: 'Brands', exact: true });
+    await expect(list.locator('.fw-groc__place .fw-cell__title')).toHaveText([
       'Chobani',
       "Dave's Killer Bread",
       'Fairlife',
@@ -178,9 +184,14 @@ for (const theme of ['day', 'evening'] as const) {
   });
 }
 
-test('[MEAL-29-j] folded, Categories and stores counts the brands too', async ({ page }) => {
-  await open(page, '/dev/groceries');
-  await expect(page.locator('#places')).toContainText('9 categories · 6 stores · 8 brands');
+test('[MEAL-29-j][NFR-13-s] List settings counts the categories, stores and brands', async ({
+  page,
+}) => {
+  await open(page, '/dev/groceries?open=settings');
+  const settings = page.getByRole('dialog', { name: 'List settings' });
+  await expect(settings.getByRole('button', { name: /^Categories/ })).toContainText('9 ·');
+  await expect(settings.getByRole('button', { name: /^Stores/ })).toContainText('6');
+  await expect(settings.getByRole('button', { name: /^Brands/ })).toContainText('8 · 1 archived');
 });
 
 test('[MEAL-29-j] Merge into… picks the closest name and says what it does', async ({ page }) => {

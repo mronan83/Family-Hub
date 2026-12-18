@@ -4,7 +4,8 @@ import { expect, test, type Page } from './test';
 // [MEAL-18][MEAL-23][MEAL-24] Groceries in the admin app (WP-104, D-138) on /dev/groceries: the made-up
 // demo family's list, no database. The page on a phone and a laptop in Day and Evening (it runs as an
 // iPhone in WebKit too); the add field and its suggestion; an item's ⋯; Select and Move to; the
-// store chips; Got recently; Categories and stores. The same page runs signed in against the
+// store chips; Got recently; Categories and stores. [NFR-13] On the redesign (WP-134, D-166): the
+// sheets, Select's bar at the foot and List settings. The same page runs signed in against the
 // database in e2e/tests/groceries.spec.ts. Taps wait for React to take the page over (D-110).
 
 async function open(page: Page, url: string) {
@@ -20,12 +21,18 @@ async function contrastOk(page: Page) {
 }
 
 async function fits(page: Page) {
+  // A sheet that is still opening is measured once it has settled (WP-134).
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.getAnimations().every((a) => a.playState !== 'running')),
+    )
+    .toBe(true);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
-        'main button, main a.fw-btn, main a.fw-groc__chip, main a.fw-groc__secadd, main summary, main input:not([type=hidden]):not(.fw-visually-hidden), main label.fw-groc__chip',
+        'main button, main a.fw-btn, main a.fw-groc__chip, main a.fw-pagebar__btn, main a.fw-cell__hit, main summary, main input:not([type=hidden]):not(.fw-visually-hidden), main label.fw-groc__chip',
       ),
     ]
       .filter((b) => {
@@ -38,12 +45,15 @@ async function fits(page: Page) {
   expect(small).toEqual([]);
 }
 
-const list = (page: Page) => page.getByRole('region', { name: 'On the list' });
+const list = (page: Page) => page.getByRole('region', { name: 'On the list', exact: true });
+/** [NFR-13] A sheet on the redesign (WP-134): the foundation's modal dialog, by its title. */
+const sheet = (page: Page, name: string) => page.getByRole('dialog', { name });
+const phone = (page: Page) => page.viewportSize()!.width < 900;
 const section = (page: Page, name: string) => list(page).getByRole('region', { name, exact: true });
 
 test.describe('the admin app’s Groceries', () => {
   for (const theme of ['day', 'evening'] as const) {
-    test(`[MEAL-18-d][US-714] the list by category, A to Z, with amount, store and why; fits in ${theme}`, async ({
+    test(`[MEAL-18-d][US-714][NFR-13-n][NFR-16-y] the list by category, A to Z, with amount, store and why; fits in ${theme}`, async ({
       page,
     }) => {
       await open(page, `/dev/groceries?theme=${theme}`);
@@ -78,6 +88,39 @@ test.describe('the admin app’s Groceries', () => {
         'Leo asked',
       );
       await expect(page.getByRole('button', { name: 'Got Onions' })).toBeVisible();
+      // [NFR-13-n] Select and ⋯ above the title; the title's line.
+      const bar = page.getByRole('navigation', { name: 'Groceries' });
+      await expect(bar.getByRole('link', { name: 'Select' })).toBeVisible();
+      await expect(bar.getByRole('button', { name: 'List settings' })).toBeVisible();
+      await expect(page.getByText('19 to get · FamilyWise’s own list')).toBeVisible();
+      // On a phone what waits is counted on two rows above the list; on a laptop it sits beside
+      // it, open (D-166 (2)).
+      const waiting = page.getByRole('region', { name: 'Waiting for you' });
+      if (phone(page)) {
+        await expect(waiting.getByRole('button', { name: /2 asked for/ })).toContainText(
+          'Popcorn, Orange juice',
+        );
+        await expect(waiting.getByRole('button', { name: /3 running low\?/ })).toContainText(
+          'Butter, Trash bags, Cereal',
+        );
+      } else {
+        await expect(waiting).toBeHidden();
+        await expect(
+          page.getByRole('list', { name: 'Asks waiting' }).getByRole('listitem'),
+        ).toHaveCount(2);
+        await expect(
+          page.getByRole('list', { name: 'Running low' }).getByRole('listitem'),
+        ).toHaveCount(3);
+      }
+      // What's not on the list: four rows at its end, each saying what's inside.
+      const notList = page.getByRole('region', { name: 'Not on the list' });
+      await expect(notList.getByRole('button', { name: 'For later' })).toContainText(
+        'Coconut water',
+      );
+      await expect(notList.getByRole('button', { name: 'Bought before' })).toContainText(
+        'anything you’ve ever got',
+      );
+      await expect(notList.getByRole('button', { name: 'Staples' })).toContainText('learned');
       await fits(page);
       await contrastOk(page);
     });
@@ -88,51 +131,48 @@ test.describe('the admin app’s Groceries', () => {
     // them to the test: the choice's page couldn't be held here.
     test.use({ serviceWorkers: 'block' });
 
-    test('[MEAL-18-d] an item’s ⋯ fits inside the screen and closes once a choice is made', async ({
+    test('[MEAL-18-d][NFR-13-q] an item’s ⋯ is a sheet that fits the screen and closes once a choice is made', async ({
       page,
     }) => {
       await open(page, '/dev/groceries');
-      const more = page.locator('#item-' + (await idOf(page, 'Onions')) + ' .fw-groc__more');
-      const menu = more.locator('.fw-groc__menu');
-      await page.getByLabel('More for Onions').click();
+      const more = page.getByRole('button', { name: 'More for Onions' });
+      await more.click();
+      const menu = sheet(page, 'Onions ×3');
       await expect(menu).toBeVisible();
-      // Every row and its words sit inside the menu, and the menu inside the screen.
-      const outside = await menu.evaluate((m) => {
-        const box = m.getBoundingClientRect();
-        const out = [...m.querySelectorAll('.fw-groc__mi, .fw-groc__mi > *')]
+      // Every row sits inside the screen.
+      const outside = await menu.evaluate((d) =>
+        [...d.querySelectorAll('.fw-cell__hit')]
           .filter((el) => {
             const r = el.getBoundingClientRect();
-            return r.right > box.right + 0.5 || r.left < box.left - 0.5;
+            return r.left < -0.5 || r.right > document.documentElement.clientWidth + 0.5;
           })
-          .map((el) => el.textContent?.trim());
-        if (box.left < 0 || box.right > document.documentElement.clientWidth) out.push('the menu');
-        return out;
-      });
+          .map((el) => el.textContent?.trim()),
+      );
       expect(outside).toEqual([]);
       // A choice closes it at once. Its page (the signed-in /admin/groceries) is held, so this
       // page stays to be looked at.
       const held: unknown[] = [];
       await page.route('**/admin/groceries**', (route) => void held.push(route));
       await menu.getByRole('link', { name: 'Edit' }).click();
-      await expect(more).not.toHaveAttribute('open');
-      // So do Escape and a tap anywhere else.
-      await page.getByLabel('More for Onions').click();
+      await expect(menu).toBeHidden();
+      // So do Escape and Close, Close giving the focus back to ⋯.
+      await more.click();
       await expect(menu).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(more).not.toHaveAttribute('open');
-      await page.getByLabel('More for Onions').click();
-      await expect(menu).toBeVisible();
-      await page.getByRole('heading', { name: 'Groceries', level: 1 }).click();
-      await expect(more).not.toHaveAttribute('open');
+      await expect(menu).toBeHidden();
+      await more.click();
+      await menu.getByRole('button', { name: 'Close' }).click();
+      await expect(menu).toBeHidden();
+      await expect(more).toBeFocused();
     });
   });
 
-  test('[MEAL-18-d] an item’s ⋯ says why it is on the list and holds the rest', async ({
+  test('[MEAL-18-d][NFR-13-q] an item’s ⋯ says why it is on the list and holds the rest', async ({
     page,
   }) => {
     await open(page, '/dev/groceries');
-    await page.getByLabel('More for Onions').click();
-    const menu = page.locator('#item-' + (await idOf(page, 'Onions')) + ' .fw-groc__menu');
+    await page.getByRole('button', { name: 'More for Onions' }).click();
+    const menu = sheet(page, 'Onions ×3');
     await expect(menu).toContainText('Why it’s on the list');
     await expect(menu).toContainText('Tacos, Tue: 1');
     await expect(menu).toContainText('Chili, Wed: 2');
@@ -140,14 +180,19 @@ test.describe('the admin app’s Groceries', () => {
     await expect(menu.getByRole('link', { name: 'Edit' })).toBeVisible();
     await expect(menu.getByRole('link', { name: /Move to…/ })).toContainText('Produce');
     await expect(menu.getByRole('link', { name: /Store…/ })).toContainText('Any store');
+    await expect(menu.getByRole('link', { name: /Brand…/ })).toContainText('No brand');
     await expect(menu.getByRole('link', { name: 'Select several' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: /Not this week/ })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Remove Onions' })).toBeVisible();
     await contrastOk(page);
-    // Edit, Move to and Store open in place, under the row.
+    // Edit, Move to… and Store… open their own sheet, the current choice checked, the action on
+    // its bar.
     await open(page, '/dev/groceries?edit=Onions');
-    const edit = page.getByRole('form', { name: 'Edit Onions' });
+    const editSheet = sheet(page, 'Edit Onions');
+    const edit = editSheet.getByRole('form', { name: 'Edit Onions' });
     await expect(edit.getByLabel('Amount')).toHaveValue('×3');
     await expect(edit.getByLabel('Name')).toHaveValue('Onions');
+    await expect(editSheet.getByRole('button', { name: 'Save' })).toBeVisible();
     // On a phone both fields fit inside the form.
     await page.setViewportSize({ width: 390, height: 844 });
     const spill = await edit.evaluate((f) => {
@@ -158,12 +203,12 @@ test.describe('the admin app’s Groceries', () => {
     });
     expect(spill).toEqual([]);
     await open(page, '/dev/groceries?move=Onions');
-    await expect(
-      page.getByRole('form', { name: 'Move Onions to' }).getByRole('radio', { name: 'Produce' }),
-    ).toBeChecked();
+    const move = sheet(page, 'Move Onions to');
+    await expect(move.getByRole('radio', { name: /^Produce/ })).toBeChecked();
+    await expect(move.getByRole('button', { name: 'Done' })).toBeVisible();
     await open(page, '/dev/groceries?storeOf=Avocados');
     await expect(
-      page.getByRole('form', { name: 'Store for Avocados' }).getByRole('radio', { name: 'Aldi' }),
+      sheet(page, 'Where to get Avocados').getByRole('radio', { name: 'Aldi' }),
     ).toBeChecked();
   });
 
@@ -210,38 +255,52 @@ test.describe('the admin app’s Groceries', () => {
     await contrastOk(page);
   });
 
-  test('[MEAL-23-d][US-718] Select: tick several, then Move to…, Store… or Remove for all at once', async ({
+  test('[MEAL-23-d][US-718][NFR-13-r] Select: squares, and the bar’s Move to, Store, Brand, Not this week and Remove for all at once', async ({
     page,
   }) => {
     await open(page, '/dev/groceries');
-    await expect(list(page).getByRole('link', { name: 'Select' })).toHaveAttribute(
+    const pagebar = page.getByRole('navigation', { name: 'Groceries' });
+    await expect(pagebar.getByRole('link', { name: 'Select' })).toHaveAttribute(
       'href',
       '/admin/groceries?select=1',
     );
     await open(page, '/dev/groceries?select=1');
+    // A square on each row; no circle, ⋯ or +.
+    await expect(page.getByRole('button', { name: /^Got / })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^More for / })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Add to / })).toHaveCount(0);
+    const bar = page.getByRole('region', { name: 'Selected' });
+    // With none ticked, the tools are off.
+    await expect(bar.getByRole('button', { name: 'Move to' })).toBeDisabled();
     for (const name of ['Apples', 'Avocados', 'Bananas'])
       await page.getByRole('checkbox', { name: `Select ${name}` }).check();
-    const bar = page.getByRole('region', { name: 'Selected' });
     await expect(bar).toContainText('3 selected');
-    await bar.getByRole('button', { name: 'Move to…' }).click();
-    const move = page.getByRole('form', { name: 'Move 3 items to' });
+    for (const tool of ['Move to', 'Store', 'Brand', 'Not this week', 'Remove'])
+      await expect(bar.getByRole('button', { name: tool })).toBeEnabled();
+    await bar.getByRole('button', { name: 'Move to' }).click();
+    const moveSheet = sheet(page, 'Move 3 items to');
+    const move = moveSheet.getByRole('form', { name: 'Move 3 items to' });
     await expect(move.getByRole('radio')).toHaveCount(9);
     await expect(move.getByLabel('New category…')).toBeVisible();
-    await expect(move.getByRole('button', { name: 'Move 3 items' })).toBeVisible();
-    await bar.getByRole('button', { name: 'Store…' }).click();
+    await expect(moveSheet.getByRole('button', { name: 'Move' })).toBeVisible();
+    await moveSheet.getByRole('button', { name: 'Cancel' }).click();
+    await expect(moveSheet).toBeHidden();
+    await bar.getByRole('button', { name: 'Store' }).click();
+    const storeSheet = sheet(page, 'Where to get 3 items');
     await expect(
-      page.getByRole('form', { name: 'Store for 3 items' }).getByRole('radio'),
+      storeSheet.getByRole('form', { name: 'Store for 3 items' }).getByRole('radio'),
     ).toHaveCount(7);
-    await bar.getByRole('button', { name: 'Remove' }).click();
+    await storeSheet.getByRole('button', { name: 'Cancel' }).click();
+    await expect(storeSheet).toBeHidden();
     // Remove asks first.
-    await expect(page.getByRole('form', { name: 'Remove 3 items' })).toContainText(
-      'Take 3 items off the list?',
-    );
-    await page.getByRole('button', { name: 'Keep them' }).click();
-    await expect(page.getByRole('form', { name: 'Remove 3 items' })).toHaveCount(0);
+    await bar.getByRole('button', { name: 'Remove' }).click();
+    const rm = sheet(page, 'Remove 3 items?');
+    await expect(rm).toContainText('Take 3 items off the list?');
+    await rm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(rm).toBeHidden();
     await page.getByRole('checkbox', { name: 'Select Apples' }).uncheck();
     await expect(bar).toContainText('2 selected');
-    await expect(list(page).getByRole('link', { name: 'Done' })).toHaveAttribute(
+    await expect(pagebar.getByRole('link', { name: 'Done' })).toHaveAttribute(
       'href',
       '/admin/groceries',
     );
@@ -277,14 +336,17 @@ test.describe('the admin app’s Groceries', () => {
     ]);
   });
 
-  test('[MEAL-18-d] Got recently: what was got this week, with Untick, or Add again after its day', async ({
+  test('[MEAL-18-d][NFR-13-o][NFR-13-t] Got recently: a row that opens its sheet; an earlier day’s tick keeps Add again', async ({
     page,
   }) => {
     await open(page, '/dev/groceries');
-    const got = page.locator('#got');
-    await expect(got).toContainText('Coffee, Sat 4:42 pm, and 3 more this week');
-    await expect(got.locator('.fw-groc__count')).toHaveText('4');
-    await got.locator('summary').click();
+    const row = page
+      .getByRole('region', { name: 'Not on the list' })
+      .getByRole('button', { name: 'Got recently' });
+    await expect(row).toContainText('Got recently · 4');
+    await expect(row).toContainText('Coffee, Sat 4:42 pm, and 3 more this week');
+    await row.click();
+    const got = sheet(page, 'Got recently');
     const rows = got.getByRole('list', { name: 'Got recently' }).getByRole('listitem');
     await expect(rows.locator('strong')).toHaveText([
       "Coffee · Peet's",
@@ -293,19 +355,21 @@ test.describe('the admin app’s Groceries', () => {
       'Foil',
     ]);
     await expect(rows.first()).toContainText('Got Sat 4:42 pm by Sam');
-    // Got on Friday, two days ago: Add again, the buy kept (WP-131, D-163).
+    // Got on Friday, two days ago: Add again, the buy kept (WP-131, D-163); its circle is no button.
     await expect(got.getByRole('button', { name: 'Add Foil again' })).toBeVisible();
+    await expect(got.getByRole('button', { name: 'Untick Foil' })).toHaveCount(0);
     await fits(page);
     await contrastOk(page);
   });
 
-  test('[MEAL-23-d] Categories and stores: in order, each to rename, move or remove; removing one with items asks', async ({
+  test('[MEAL-23-d][NFR-13-s] Categories and stores in List settings: in order, each to rename, move or remove; removing one with items asks', async ({
     page,
   }) => {
     await open(page, '/dev/groceries?open=places');
-    const places = page.locator('#places');
-    const cats = places.getByRole('list', { name: 'Categories' }).getByRole('listitem');
-    await expect(cats.locator('strong')).toHaveText([
+    const settings = sheet(page, 'Categories');
+    const places = settings.locator('#places');
+    const cats = places.getByRole('list', { name: 'Categories' }).locator('.fw-groc__place');
+    await expect(cats.locator('.fw-cell__title')).toHaveText([
       'Produce',
       'Dairy & Eggs',
       'Bakery',
@@ -323,10 +387,21 @@ test.describe('the admin app’s Groceries', () => {
     // Other stays last and stays.
     await expect(places.getByLabel('More for Other')).toHaveCount(0);
     await expect(places.getByRole('form', { name: 'New category' })).toBeVisible();
-    await expect(places.getByRole('form', { name: 'New store' })).toBeVisible();
-    await expect(places.getByRole('list', { name: 'Stores' }).getByRole('listitem')).toHaveCount(6);
+    // Back goes to List settings; Stores is its own page.
+    await settings.getByRole('button', { name: 'Back' }).click();
+    const list = sheet(page, 'List settings');
+    await expect(
+      list.getByRole('switch', { name: 'Maya’s asks wait for a grown-up’s OK' }),
+    ).toBeVisible();
+    await list.getByRole('button', { name: /^Stores/ }).click();
+    const stores = sheet(page, 'Stores');
+    await expect(stores.getByRole('form', { name: 'New store' })).toBeVisible();
+    await expect(
+      stores.getByRole('list', { name: 'Stores' }).locator('.fw-groc__place'),
+    ).toHaveCount(6);
     await fits(page);
     await contrastOk(page);
+    await open(page, '/dev/groceries?open=places');
     const produce = await page.evaluate(() =>
       document
         .querySelector('#places [aria-label="More for Produce"]')
@@ -335,9 +410,9 @@ test.describe('the admin app’s Groceries', () => {
         ?.getAttribute('href'),
     );
     await open(page, produce!.replace('/admin/groceries', '/dev/groceries'));
-    await expect(page.getByRole('form', { name: 'Remove Produce' })).toContainText(
-      'Remove Produce? Its 6 items go to Other.',
-    );
+    await expect(
+      sheet(page, 'Categories').getByRole('form', { name: 'Remove Produce' }),
+    ).toContainText('Remove Produce? Its 6 items go to Other.');
   });
 
   test('[MEAL-18-d] an empty list says so', async ({ page }) => {
@@ -355,8 +430,8 @@ test.describe('the preferred store', () => {
     test(`[MEAL-28-e] New items go to, its help line and Preferred on the chosen store, in ${theme}`, async ({
       page,
     }) => {
-      await open(page, `/dev/groceries?preferred=Costco&open=places&theme=${theme}`);
-      const places = page.locator('#places');
+      await open(page, `/dev/groceries?preferred=Costco&open=stores&theme=${theme}`);
+      const places = sheet(page, 'Stores');
       const choose = places.getByRole('combobox', { name: 'New items go to' });
       await expect(choose).toHaveValue(
         (await choose.locator('option', { hasText: 'Costco' }).getAttribute('value')) ?? '',
@@ -375,7 +450,9 @@ test.describe('the preferred store', () => {
       );
       const stores = places.getByRole('list', { name: 'Stores' }).getByRole('listitem');
       await expect(stores.filter({ hasText: 'Preferred' })).toHaveCount(1);
-      await expect(stores.filter({ hasText: 'Preferred' }).locator('strong')).toHaveText('Costco');
+      await expect(stores.filter({ hasText: 'Preferred' }).locator('.fw-cell__title')).toHaveText(
+        'CostcoPreferred',
+      );
       expect((await choose.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await fits(page);
       await contrastOk(page);
@@ -385,9 +462,9 @@ test.describe('the preferred store', () => {
   test('[MEAL-28-e] with no preferred store, New items go to says Any store and nothing is Preferred', async ({
     page,
   }) => {
-    await open(page, '/dev/groceries?open=places');
+    await open(page, '/dev/groceries?open=stores');
     await expect(page.getByRole('combobox', { name: 'New items go to' })).toHaveValue('');
-    await expect(page.locator('#places')).not.toContainText('Preferred');
+    await expect(sheet(page, 'Stores')).not.toContainText('Preferred');
   });
 
   test('[MEAL-28-e] the add field picks the preferred store’s chip for a new item and says so', async ({
@@ -420,7 +497,7 @@ test.describe('the preferred store', () => {
 
   test('[MEAL-28-e] the new-store hint shows in full on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, '/dev/groceries?open=places');
+    await open(page, '/dev/groceries?open=stores');
     const field = page.getByRole('form', { name: 'New store' }).getByRole('textbox');
     await expect(field).toHaveAttribute('placeholder', 'New store, like Trader Joe’s');
     // The hint itself typed in: it fits the field, with nothing cut off or scrolled.

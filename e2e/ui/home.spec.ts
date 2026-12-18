@@ -268,13 +268,15 @@ test.describe('what Home says', () => {
   test('[NFR-17-c][MEAL-01][MEAL-02] Plan this week and New meal open their Add, nothing chosen yet', async ({
     page,
   }) => {
+    // [NFR-13-v][NFR-13-x] Each opens its sheet on Meals and the Meal library (WP-134, D-166).
     await page.goto('/dev/meals?add=open');
-    await expect(foldOf(page, 'Add to the plan')).toHaveAttribute('open', '');
+    await expect(page.getByRole('dialog', { name: 'Add to the plan' })).toBeVisible();
     await page.goto('/dev/meals?page=library&add=open');
-    await expect(foldOf(page, 'Add a meal')).toHaveAttribute('open', '');
-    // Without it, both stay folded (the library has meals).
+    await expect(page.getByRole('dialog', { name: 'Add a meal' })).toBeVisible();
+    // Without it, the sheet stays closed (the library has meals).
     await page.goto('/dev/meals?page=library');
-    await expect(foldOf(page, 'Add a meal')).not.toHaveAttribute('open', '');
+    await expect(page.getByRole('heading', { name: 'Meal library', level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add a meal' })).toBeHidden();
   });
 
   test('[NFR-17-f][NFR-13-l][NFR-16] by keyboard: a sheet keeps the focus, closes on Escape, the scrim, Close or Cancel, and gives it back', async ({

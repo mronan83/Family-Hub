@@ -6367,6 +6367,7 @@ textarea.fw-groc__addinput {
   font-weight: 700;
 }
 .fw-groc__recallrow {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--s-2);
@@ -8829,14 +8830,19 @@ dialog.fw-bsheet::backdrop {
 }
 .fw-bsheet__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* [NFR-13] The sides keep their words whole; a long title wraps between them (WP-134: an entry's
+     "Fish fingers · Wed, Oct 14, dinner" on a phone squeezed Cancel and Save to a letter a line). */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: var(--s-2);
   padding: 0 var(--s-2) var(--s-2);
   touch-action: none;
 }
 .fw-bsheet__head h2 {
+  min-width: 0;
   margin: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   font: var(--type-headline);
   letter-spacing: var(--track-headline);
   text-align: center;
@@ -8844,6 +8850,7 @@ dialog.fw-bsheet::backdrop {
 .fw-bsheet__cancel,
 .fw-bsheet__action {
   min-height: var(--touch);
+  white-space: nowrap;
   padding: 0 var(--s-2);
   border: 0;
   border-radius: 12px;
@@ -9447,4 +9454,882 @@ dialog.fw-bsheet::backdrop {
 }
 .fw-home .fw-bsheet__body .fw-group:first-child {
   margin-top: var(--s-2);
+}
+
+/* ============================================================================================
+   [NFR-13][D-166] Groceries on the redesign (WP-134): the list first; the page's bar above the title;
+   the add field sticky on a phone; each category a group of rows (WP-133's circle and ⋯); asks and
+   running low counted on rows that open sheets on a phone, a column beside the list on a laptop;
+   what's not on the list as rows that open sheets; Select's tools at the foot; List settings.
+   ============================================================================================ */
+.fw-sheet-back,
+.fw-bsheet__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+/* The page's bar: Select, Done, ⋯, ‹ ›, above the title. */
+.fw-pagebar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--touch);
+  margin: 0 -8px;
+}
+.fw-pagebar__grow {
+  flex: 1;
+}
+.fw-pagebar__btn,
+.admin a.fw-pagebar__btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--primary-text);
+  font: var(--type-headline);
+  font-weight: 600;
+  letter-spacing: var(--track-headline);
+  text-decoration: none;
+  cursor: pointer;
+}
+.fw-pagebar__icon,
+.admin a.fw-pagebar__icon {
+  padding: 0;
+}
+.fw-pagebar__btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fw-groc__head {
+  margin: 0 0 var(--s-3);
+}
+.fw-groc__head h1,
+.fw-groc__head p {
+  margin: 0;
+}
+.fw-groc__head p {
+  margin-top: 2px;
+  color: var(--text-soft);
+}
+.fw-groc .fw-group {
+  margin-inline: 0;
+}
+.fw-groc__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.fw-groc__main,
+.fw-groc__side {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-groc__cols {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .fw-groc__side {
+    position: sticky;
+    top: var(--s-4);
+    margin-top: var(--s-12);
+  }
+  .fw-groc__phone {
+    display: none !important;
+  }
+  .fw-pagebar {
+    margin: 0;
+  }
+}
+@media (max-width: 899px) {
+  .fw-groc__laptop {
+    display: none;
+  }
+}
+.fw-groc__side > .fw-group:first-child,
+.fw-groc__laptop > .fw-group:first-child {
+  margin-top: 0;
+}
+
+/* The add field: on a phone it sticks under the title on the bar's material. */
+.fw-groc .fw-groc__add {
+  gap: var(--s-2);
+}
+@media (max-width: 899px) {
+  .fw-groc .fw-groc__add {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 8px var(--gutter);
+    background: var(--mat-bar);
+    -webkit-backdrop-filter: var(--mat-blur);
+    backdrop-filter: var(--mat-blur);
+    border-bottom: 0.5px solid var(--sep);
+  }
+}
+
+/* The store filter: one row that scrolls on a phone, wrapping on a laptop. */
+.fw-groc > .fw-groc__cols nav.fw-groc__chips {
+  flex-wrap: nowrap;
+  margin: var(--s-3) calc(-1 * var(--gutter)) 0;
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@media (min-width: 900px) {
+  .fw-groc > .fw-groc__cols nav.fw-groc__chips {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+.admin .fw-groc__cols a.fw-groc__chip {
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.admin .fw-groc__cols a.fw-groc__chip[aria-current='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+.admin .fw-groc__cols a.fw-groc__chip[aria-current='true'] b,
+.admin .fw-groc__cols a.fw-groc__chip[aria-current='true'] .fw-icon {
+  color: inherit;
+}
+
+/* A category: its heading with its icon and count, + at the end; its rows in a group. */
+.fw-groc__cathead {
+  align-items: center;
+}
+.fw-groc__cathead > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fw-groc__cathead .fw-group__aside {
+  display: inline-flex;
+  margin: -10px -8px -10px 0;
+}
+.fw-groc__cathead .fw-groc__n {
+  font-weight: 500;
+}
+.fw-groc__item .fw-day__main {
+  gap: 2px;
+}
+.fw-groc__item .fw-groc__l1 strong {
+  font: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--track-body);
+}
+.fw-groc__item .fw-groc__l2 {
+  font: var(--type-subhead);
+  letter-spacing: var(--track-subhead);
+}
+.fw-groc__item .fw-groc__store {
+  border: 0;
+  background: var(--primary-tint);
+  color: var(--primary-text);
+}
+.fw-groc__item .fw-groc__store .fw-icon {
+  color: inherit;
+}
+.fw-groc__item[data-status='completed'] .fw-groc__l1 strong {
+  color: var(--text-soft);
+}
+.fw-groc__nocircle {
+  padding-left: 10px !important;
+}
+.fw-groc__gotform {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.fw-groc__acts {
+  display: flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.fw-groc__acts .fw-btn {
+  min-height: var(--touch);
+}
+/* A row with buttons at its end (asks, running low, staples, bought before): on a narrow screen
+   or in the laptop's column the buttons go under the words. */
+.fw-groc__act > .fw-cell__hit {
+  flex-wrap: wrap;
+}
+.fw-groc__act .fw-cell__text {
+  flex: 1 1 160px;
+}
+.fw-groc__side .fw-groc__act .fw-groc__acts,
+.fw-bsheet .fw-groc__act.fw-cell--icon .fw-groc__acts {
+  flex-basis: 100%;
+  padding-left: calc(var(--cell-icon) + var(--row-gap));
+}
+.fw-groc__wait {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--reward-tint);
+  color: var(--reward-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+}
+.fw-group__title .fw-groc__wait {
+  margin-left: 6px;
+}
+.fw-groc__none {
+  margin: 0;
+  padding: 0 4px;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-groc__onlist {
+  padding: 0 8px;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-groc__showall {
+  margin: var(--s-2) var(--gutter) 0;
+}
+.fw-groc__low {
+  color: var(--reward-text);
+}
+
+/* An item's ⋯: why it's on the list, then its rows; Remove in missed red. */
+.fw-groc__whybox {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-groc__whybox b {
+  color: var(--text);
+  font: var(--type-headline);
+}
+.fw-groc__rm .fw-cell__title {
+  color: var(--missed-text);
+}
+.fw-cell form {
+  margin: 0;
+}
+
+/* A picker in a sheet: a radio per row, the chosen one with a check. */
+.fw-groc__opt input[type='radio'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.fw-groc__picked {
+  flex: none;
+  visibility: hidden;
+  color: var(--primary-text);
+}
+.fw-groc__opt:has(input:checked) .fw-groc__picked {
+  visibility: visible;
+}
+.fw-groc__opt:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fw-groc__newcat {
+  display: block;
+}
+.fw-groc__newcat .fw-input {
+  width: 100%;
+  min-height: var(--touch);
+}
+.fw-groc__pad {
+  padding: 4px var(--gutter) 0;
+}
+.fw-groc__pad .fw-groc__panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* In a sheet the bar's action sends the form: its own Save goes. */
+.fw-bsheet .fw-groc__pad .fw-groc__panel > .fw-actions {
+  display: none;
+}
+.fw-groc__boughtfind {
+  display: block;
+  margin: var(--s-2) var(--gutter) 0;
+}
+.fw-groc__boughtfind .fw-input {
+  width: 100%;
+  min-height: var(--touch);
+}
+
+/* Select: a square on each row; the bar of tools at the foot (D-166 (6)). */
+.fw-groc__square {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--on-primary);
+  cursor: pointer;
+}
+.fw-groc__square input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.fw-groc__square i {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--field-edge);
+  border-radius: 8px;
+}
+.fw-groc__square .fw-icon {
+  visibility: hidden;
+  stroke-width: 3;
+}
+.fw-groc__square:has(input:checked) i {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.fw-groc__square:has(input:checked) .fw-icon {
+  visibility: visible;
+}
+.fw-groc__square:has(input:focus-visible) i {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fw-groc__select {
+  padding-bottom: 120px;
+}
+.fw-toolbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  padding: 8px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--mat-bar);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  border-top: 0.5px solid var(--sep);
+}
+.fw-toolbar p {
+  margin: 0 0 4px;
+  text-align: center;
+  font: var(--type-footnote);
+  color: var(--text-soft);
+}
+.fw-toolbar p b {
+  color: var(--text);
+}
+.fw-toolbar ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-toolbar form {
+  margin: 0;
+}
+.fw-toolbar__tool {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--primary-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.fw-toolbar__tool--rm {
+  color: var(--missed-text);
+}
+.fw-toolbar__tool:disabled {
+  color: var(--text-soft);
+  cursor: default;
+}
+.fw-toolbar__tool:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+@media (min-width: 900px) {
+  .fw-toolbar {
+    left: 264px;
+  }
+  .fw-toolbar ul {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+/* List settings: the OK switches as rows; New items go to; Categories, Stores, Brands. */
+.fw-groc__okrow {
+  width: 100%;
+  cursor: pointer;
+}
+.fw-groc__okrow[aria-checked='true'] .fw-toggle__track {
+  background: var(--switch-on);
+}
+.fw-groc__okrow[aria-checked='true'] .fw-toggle__knob {
+  transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+}
+.fw-groc__prefrow .fw-groc__pref {
+  padding: 8px 14px 10px;
+}
+.fw-groc__prefrow .fw-field__help {
+  display: none;
+}
+.fw-groc__prefrow select {
+  width: 100%;
+  max-width: none;
+}
+.fw-groc__place > .fw-cell__hit {
+  flex-wrap: wrap;
+}
+.fw-groc__placeacts {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.fw-groc__place .fw-cell__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.fw-groc__preferred {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+}
+.fw-groc__place .fw-groc__panel,
+.fw-groc__place > .fw-groc__placeform {
+  margin: 0 14px 10px;
+}
+.fw-groc__addplace {
+  padding: 8px 14px 10px;
+}
+.fw-groc__mergeopt {
+  min-height: var(--touch);
+}
+.fw-groc__sync {
+  margin: var(--s-3) calc(var(--gutter) + 14px) 0;
+}
+/* A sheet keeps its own gutter, wherever its opener sits on the page. */
+.fw-groc .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-groc .fw-bsheet__body > div > .fw-groc__none {
+  padding: 0 calc(var(--gutter) + 4px);
+}
+
+/* ============================================================================================
+   [NFR-13][D-166] Meals on the redesign (WP-134): the week as one grouped list, each day's meals as
+   its line and today open; Plan's sheets; School lunch beside the week on a laptop; the Meal library
+   and School menus as grouped lists with sheets.
+   ============================================================================================ */
+.fw-mealpage .fw-group {
+  margin-inline: 0;
+}
+.fw-mealpage .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-meals__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.fw-meals__main,
+.fw-meals__side {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-meals__cols {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .fw-meals__side {
+    margin-top: calc(var(--touch) + 64px);
+  }
+  .fw-meals__side > .fw-group:first-child {
+    margin-top: var(--section-gap);
+  }
+}
+.fw-meals__narrow {
+  max-width: 760px;
+}
+.fw-pagebar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 2px;
+}
+.admin a.fw-pagebar__pill {
+  min-height: 36px;
+  margin-left: 4px;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  font: var(--type-subhead);
+  font-weight: 600;
+}
+.fw-week__groc,
+.admin a.fw-week__groc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -10px -8px -10px 0;
+  font: var(--type-subhead);
+  font-weight: 600;
+}
+
+/* A day: its row (summary), opened in place by meal of the day. */
+.fw-mealpage .fw-meal-week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-meal-day > details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.fw-meal-day > details > summary::-webkit-details-marker {
+  display: none;
+}
+.fw-meal-day .fw-cell__title b {
+  font-weight: 600;
+}
+.fw-meal-day__date {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+.fw-meal-day__today {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+}
+.fw-mealpage .fw-meal-day__count {
+  color: var(--text-soft);
+  font: var(--type-subhead);
+}
+.fw-meal-day__check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--on-primary);
+}
+.fw-meal-day__check .fw-icon {
+  stroke-width: 3;
+}
+.fw-meal-day__chev {
+  flex: none;
+  color: var(--tert);
+  transition: transform var(--press-dur) ease-out;
+}
+.fw-meal-day > details[open] > summary .fw-meal-day__chev {
+  transform: rotate(90deg);
+}
+.fw-meal-day > details[open] > summary {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.fw-mealpage .fw-meal-day__body {
+  display: block;
+  padding: 0 14px 6px 28px;
+  border: 0;
+}
+.fw-mealpage .fw-meal-slot {
+  padding: 6px 0;
+  border: 0;
+  border-top: 0.5px solid var(--sep);
+  background: transparent;
+}
+.fw-mealpage .fw-meal-slot__head {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin: -6px 0 0;
+}
+.fw-mealpage .fw-meal-slot__name {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-footnote);
+  font-weight: 600;
+  letter-spacing: var(--track-footnote);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.fw-mealpage .fw-meal-slot__head .fw-pagebar__btn {
+  margin-right: -10px;
+}
+.fw-mealpage .fw-meal-slot__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-mealpage .fw-meal-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+}
+.fw-meal-entry__words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.fw-mealpage .fw-meal-entry__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+}
+.fw-meal-entry__note {
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-mealpage .fw-meal-entry .fw-rowmore {
+  margin-right: -10px;
+}
+
+/* Inside a sheet: the form's own padding; the bar's action sends it, so its own buttons go. */
+.fw-meal-sheet {
+  padding: 4px var(--gutter) 0;
+}
+.fw-meal-sheet .fw-form,
+.fw-meal-sheet .fw-meal-entry__edit {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.fw-bsheet .fw-meal-entry__edit > .fw-actions:last-child,
+.fw-bsheet .fw-meal-add > .fw-actions:last-child,
+.fw-bsheet #copy-week > .fw-actions:last-child {
+  display: none;
+}
+
+/* School lunch: whose lunches as a segmented control; each day a row of one group. */
+.fw-lunch .fw-lunchkids {
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 0 0 var(--s-2);
+}
+.fw-lunch .fw-lunchkids__kid {
+  position: relative;
+  min-height: calc(var(--seg-h) - 4px);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: calc(var(--seg-r) - 2px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-soft);
+  font: var(--type-headline);
+  font-size: 15px;
+  font-weight: 600;
+}
+.fw-lunch .fw-lunchkids__kid[aria-pressed='true'] {
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-seg);
+}
+.fw-lunch .fw-lunchkids__dot {
+  position: static;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
+  border: 0;
+  vertical-align: 2px;
+}
+.fw-lunch .fw-lunchkids__kid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fw-lunch .fw-lunchdays {
+  display: block;
+  gap: 0;
+}
+.fw-lunch .fw-lunchdays[hidden] {
+  display: none;
+}
+.fw-lunch .fw-lunchday {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.fw-lunch .fw-lunchday + .fw-lunchday::before,
+.fw-lunch .fw-lunch__usualrow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 14px;
+  border-top: 0.5px solid var(--sep);
+}
+.fw-lunch .fw-lunchday[data-today] {
+  border: 0;
+}
+.fw-lunch .fw-lunchday--off {
+  background: transparent;
+}
+.fw-lunch .fw-lunchday__head {
+  min-height: var(--row-min);
+  padding: var(--row-pad);
+  gap: var(--s-2);
+}
+.fw-lunch .fw-lunchday__chev {
+  order: 3;
+  width: 16px;
+  height: 16px;
+  color: var(--tert);
+}
+.fw-lunch .fw-lunchday__name {
+  font-weight: 600;
+}
+.fw-lunch .fw-lunchday__mode,
+.fw-lunch .fw-lunchday__waiting {
+  border-radius: var(--r-pill);
+  font: var(--type-footnote);
+  font-weight: 700;
+}
+.fw-lunch .fw-lunchday__check,
+.fw-lunch .fw-lunchday__todo {
+  width: 26px;
+  height: 26px;
+}
+.fw-lunch .fw-lunchday__check .fw-icon {
+  width: 16px;
+  height: 16px;
+}
+.fw-lunch details[open] > .fw-lunchday__head {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.fw-lunch .fw-lunchday__body {
+  border-top: 0;
+  padding: 0 14px 14px;
+}
+.fw-lunch .fw-lunchday__toggle > div {
+  display: flex;
+  padding: 2px;
+  border: var(--group-edge) solid var(--sep);
+  border-radius: var(--seg-r);
+  background: var(--field);
+}
+.fw-lunch .fw-lunchday__opt-mode {
+  flex: 1;
+  min-height: calc(var(--seg-h) - 4px);
+  border-radius: calc(var(--seg-r) - 2px);
+  color: var(--text-soft);
+  font: var(--type-headline);
+  font-size: 15px;
+  font-weight: 600;
+}
+.fw-lunch .fw-lunchday__opt-mode[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-seg);
+}
+.fw-lunch__usualrow {
+  position: relative;
+}
+.fw-lunch__usualday .fw-segmented {
+  flex: 0 0 176px;
+}
+.fw-lunch__usualday .fw-cell__hit {
+  padding-block: 6px;
+}
+.fw-lunch__menu {
+  max-width: 55%;
+  min-height: var(--touch);
+}
+
+/* Add this week to groceries, on the foundation's sheet. */
+.fw-wg__help {
+  margin: var(--s-2) calc(var(--gutter) + 14px) 0;
+}
+.fw-wg .fw-wg__meal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fw-wg .fw-wg__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  cursor: pointer;
+}
+.fw-wg .fw-wg__row input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.fw-wg .fw-wg__note {
+  flex: none;
+  max-width: 45%;
+  text-align: right;
+  font: var(--type-subhead);
+}
+
+/* The Meal library's rows. */
+.fw-meal-libro__name,
+.admin a.fw-meal-libro__name {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.fw-meal-libro .fw-cell__sub a {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.fw-groc__cathead h3 {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }

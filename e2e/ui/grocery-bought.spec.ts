@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, type Locator, test, type Page } from './test';
 
 // [MEAL-32][US-725][MEAL-33][US-726] Bought before, and staples by rhythm (WP-131, D-163), on the
-// made-up demo family on Sun, Oct 18, no database: Bought before folded under Got recently and open,
+// made-up demo family on Sun, Oct 18, no database: Bought before a row under Got recently that opens
+// its sheet (WP-134, D-166 (5)),
 // most bought first with On the list, Add and Add back; searched; after its Add, the notice with Undo;
 // the add field's recall on Groceries and on Home's card; and Staples' words by rhythm. On a phone and
 // a laptop, Day and Evening; in Chrome, as an iPhone in WebKit and as Safari on a Mac
@@ -22,11 +23,16 @@ async function contrastOk(page: Page) {
 }
 
 /** Nothing wider than the screen, and the part's buttons and inputs 44 px tall at least. */
-async function fits(page: Page, part: string) {
+async function fits(page: Page, part: string | Locator) {
+  // A sheet that is still opening is measured once it has settled.
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.getAnimations().every((a) => a.playState !== 'running')),
+    )
+    .toBe(true);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page
-    .locator(part)
+  const small = await (typeof part === 'string' ? page.locator(part) : part)
     .first()
     .evaluate((c) =>
       [...c.querySelectorAll('button, summary, input:not([type=hidden])')]
@@ -38,7 +44,9 @@ async function fits(page: Page, part: string) {
   expect(small).toEqual([]);
 }
 
-const bought = (page: Page) => page.locator('#bought');
+/** [NFR-13-t] The sheets behind Not on the list's rows (D-166 (5)). */
+const sheet = (page: Page, name: string) => page.getByRole('dialog', { name });
+const bought = (page: Page) => sheet(page, 'Bought before');
 const rows = (page: Page) =>
   bought(page).getByRole('list', { name: 'Bought before' }).getByRole('listitem');
 
@@ -50,20 +58,25 @@ for (const [width, height, device] of [
     test.use({ viewport: { width, height } });
 
     for (const theme of ['day', 'evening'] as const) {
-      test(`[MEAL-32-f][US-725] Bought before folded under Got recently, in ${theme}`, async ({
+      test(`[MEAL-32-f][US-725][NFR-13-t] Bought before a row under Got recently, in ${theme}`, async ({
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}`);
-        await expect(bought(page).getByRole('heading', { name: /Bought before/ })).toBeVisible();
-        await expect(bought(page)).toContainText(
+        const notList = page.getByRole('region', { name: 'Not on the list' });
+        const row = notList.getByRole('button', { name: 'Bought before' });
+        await expect(row).toContainText('Bought before · 16');
+        await expect(row).toContainText(
           'Milk, Sourdough, Bananas and 13 more · anything you’ve ever got',
         );
-        const order = await page.evaluate(() =>
-          [...document.querySelectorAll('main > section')].map((s) => s.id).filter(Boolean),
-        );
-        expect(order.indexOf('bought')).toBe(order.indexOf('got') + 1);
-        expect(order.indexOf('staples')).toBe(order.indexOf('bought') + 1);
-        await fits(page, '#bought');
+        await expect(notList.getByRole('button')).toHaveText([
+          /^For later/,
+          /^Got recently/,
+          /^Bought before/,
+          /^Staples/,
+        ]);
+        await fits(page, notList);
+        await row.click();
+        await expect(bought(page)).toBeVisible();
       });
 
       test(`[MEAL-32-f][US-725] Bought before open: most bought first, Add, On the list and Add back, in ${theme}`, async ({
@@ -82,7 +95,7 @@ for (const [width, height, device] of [
         const coconut = rows(page).filter({ hasText: 'Coconut water' });
         await expect(coconut).toContainText('For later · 3 times · Costco');
         await expect(coconut.getByRole('button', { name: 'Add back Coconut water' })).toBeVisible();
-        await fits(page, '#bought');
+        await fits(page, bought(page));
         await contrastOk(page);
       });
 
@@ -106,7 +119,12 @@ for (const [width, height, device] of [
         await expect(
           banner.getByRole('button', { name: 'Undo: take Paprika off the list' }),
         ).toBeVisible();
-        await expect(bought(page).locator('details')).toHaveAttribute('open', '');
+        // The notice and its Undo are in view; the sheet opens again from its row.
+        await expect(bought(page)).toBeHidden();
+        await page
+          .getByRole('region', { name: 'Not on the list' })
+          .getByRole('button', { name: 'Bought before' })
+          .click();
         await bought(page).getByRole('searchbox').fill('paprika');
         await expect(rows(page)).toHaveCount(1);
         await expect(rows(page)).toContainText('On the list');
@@ -147,12 +165,13 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}&open=got`);
-        const got = page.locator('#got');
+        const got = sheet(page, 'Got recently');
         await expect(got.getByRole('button', { name: 'Add Foil again' })).toBeVisible();
         await expect(got.getByRole('button', { name: /^Untick / })).toHaveCount(0);
         await open(page, `/dev/groceries?theme=${theme}&did=added-again`);
         await expect(page.getByText('Back on the list. It still counts as bought.')).toBeVisible();
-        await fits(page, '#got');
+        await open(page, `/dev/groceries?theme=${theme}&open=got`);
+        await fits(page, sheet(page, 'Got recently'));
         await contrastOk(page);
       });
 
@@ -160,7 +179,7 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}&open=staples`);
-        const staples = page.locator('#staples');
+        const staples = sheet(page, 'Staples');
         await expect(staples).toContainText(
           'A staple has 3 buys in 90 days at a steady rhythm, seen at least twice, with up to 2 skipped rhythms.',
         );
@@ -170,7 +189,7 @@ for (const [width, height, device] of [
           }),
         ).toContainText('Every 9 days · Running low');
         await expect(staples).toContainText('Strawberries (no steady rhythm yet)');
-        await fits(page, '#staples');
+        await fits(page, staples);
         await contrastOk(page);
       });
     }

@@ -1,10 +1,10 @@
-import { Banner, Button, Fold, Icon, type IconName } from '@familywise/ui';
+import { Banner, Button, Icon, type IconName } from '@familywise/ui';
 import { mealCopy } from '@/lib/meal-copy';
 import type { MealFormValue } from '@/lib/meals';
 import Link from 'next/link';
 import { type MealRow, SLOT_WORDS } from '@/lib/meals';
 import { AdminHeader } from '../../header';
-import { HoldRow } from '../../hold-row';
+import { ItemMenu, NamedSheet, OpenSheet, RouteSheet, SheetRow } from '../../groceries/sheets';
 import { setMealArchived } from '../actions';
 import { MealForm } from '../meal-form';
 
@@ -66,28 +66,194 @@ export function MealLibraryView({
   const original = copy ? meals.find((m) => m.id === copy) : undefined;
   const active = meals.filter((m) => !m.archivedAt);
   const archived = meals.filter((m) => m.archivedAt);
+  const editingMeal = editing ? active.find((m) => m.id === editing) : undefined;
   return (
-    <main className="fw-page">
+    <main className="fw-page fw-mealpage">
       <AdminHeader current="/admin/meals" />
       {error ? (
         <Banner kind="notice">{error}</Banner>
       ) : notice ? (
         <Banner kind="info">{notice}</Banner>
       ) : null}
-      <section className="fw-card" aria-labelledby="library-heading">
-        <h1 id="library-heading">Meal library</h1>
-        <p className="fw-muted">
-          The meals your family makes again, to choose from when you plan. Back to{' '}
-          <Link href="/admin/meals">the week’s meals</Link>.
-        </p>
-      </section>
 
-      {/* With no meal yet, adding one is all there is to do here. */}
-      <Fold
-        id="add-meal"
+      <div className="fw-meals__narrow">
+        <nav className="fw-pagebar" aria-label="Meal library">
+          <Link href="/admin/meals" className="fw-pagebar__btn fw-press fw-pagebar__back">
+            <Icon name="chevron-left" size={22} />
+            Meals
+          </Link>
+          <span className="fw-pagebar__grow" />
+          <OpenSheet name="add-meal" label="Add a meal" icon="plus" />
+        </nav>
+        <header className="fw-groc__head">
+          <h1 id="library-heading" className="fw-type-large">
+            Meal library
+          </h1>
+          <p className="fw-type-subhead">
+            The meals your family makes again, to choose from when you plan
+          </p>
+        </header>
+
+        {/* [NFR-13-x] Our meals: one grouped list, ⋯ on each (Edit, Duplicate, Archive). */}
+        <section className="fw-group" aria-labelledby="our-meals-heading">
+          <h2 className="fw-group__title" id="our-meals-heading">
+            <span>Our meals</span>
+            <span className="fw-group__aside">{active.length}</span>
+          </h2>
+          {active.length === 0 ? (
+            <p className="fw-groc__none">No meals yet. Add the ones you make most.</p>
+          ) : (
+            <ul className="fw-group__list" role="list" aria-label="Meals">
+              {active.map((m) => (
+                <li key={m.id} id={`meal-${m.id}`} className="fw-cell fw-cell--icon fw-meal-libro">
+                  <div className="fw-cell__hit">
+                    <span className="fw-cell__icon" data-tone="primary" aria-hidden>
+                      <Icon name={m.icon as IconName} size={20} />
+                    </span>
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">
+                        <Link
+                          className="fw-meal-libro__name"
+                          href={`/admin/meals/library?edit=${m.id}`}
+                          scroll={false}
+                        >
+                          {m.name}
+                        </Link>
+                      </span>
+                      <span className="fw-cell__sub">
+                        {goodFor(m)}
+                        {m.ingredients?.length
+                          ? ` · ${m.ingredients.length} ingredient${m.ingredients.length === 1 ? '' : 's'}`
+                          : ''}
+                        {m.description ? ` · ${m.description}` : ''}
+                        {m.recipeUrl ? (
+                          <>
+                            {' · '}
+                            <a
+                              href={m.recipeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Recipe for ${m.name}`}
+                            >
+                              Recipe
+                            </a>
+                          </>
+                        ) : null}
+                      </span>
+                    </span>
+                    <ItemMenu title={m.name} label={`More for ${m.name}`} open={menu === m.id}>
+                      <section className="fw-group" aria-label={`What to do with ${m.name}`}>
+                        <ul className="fw-group__list" role="list">
+                          <li className="fw-cell fw-cell--icon">
+                            <Link
+                              className="fw-cell__hit fw-press"
+                              href={`/admin/meals/library?edit=${m.id}`}
+                              scroll={false}
+                              aria-label={`Edit ${m.name}`}
+                            >
+                              <span className="fw-cell__icon" data-tone="primary">
+                                <Icon name="edit" size={20} />
+                              </span>
+                              <span className="fw-cell__text">
+                                <span className="fw-cell__title">Edit</span>
+                              </span>
+                              <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+                            </Link>
+                          </li>
+                          <li className="fw-cell fw-cell--icon">
+                            <Link
+                              className="fw-cell__hit fw-press"
+                              href={`/admin/meals/library?copy=${m.id}`}
+                              scroll={false}
+                              aria-label={`Duplicate ${m.name}`}
+                            >
+                              <span className="fw-cell__icon" data-tone="primary">
+                                <Icon name="copy" size={20} />
+                              </span>
+                              <span className="fw-cell__text">
+                                <span className="fw-cell__title">Duplicate</span>
+                                <span className="fw-cell__sub">A copy to change</span>
+                              </span>
+                              <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+                            </Link>
+                          </li>
+                          <li className="fw-cell fw-cell--icon">
+                            <form action={setMealArchived}>
+                              <input type="hidden" name="id" value={m.id} />
+                              <input type="hidden" name="archive" value="true" />
+                              <button
+                                type="submit"
+                                className="fw-cell__hit fw-press"
+                                aria-label={`Archive ${m.name}`}
+                              >
+                                <span className="fw-cell__icon" data-tone="plain">
+                                  <Icon name="archive" size={20} />
+                                </span>
+                                <span className="fw-cell__text">
+                                  <span className="fw-cell__title">Archive</span>
+                                  <span className="fw-cell__sub">
+                                    Not offered when you plan; plans that used it keep it
+                                  </span>
+                                </span>
+                              </button>
+                            </form>
+                          </li>
+                        </ul>
+                      </section>
+                    </ItemMenu>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {archived.length > 0 ? (
+          <section className="fw-group">
+            <ul className="fw-group__list" role="list">
+              <SheetRow
+                icon="archive"
+                title={`Archived · ${archived.length}`}
+                sub={archived.map((m) => m.name).join(', ')}
+                sheetTitle="Archived"
+                label="Archived"
+                open={openArchived}
+              >
+                <section className="fw-group">
+                  <ul className="fw-group__list" role="list" aria-label="Archived meals">
+                    {archived.map((m) => (
+                      <li key={m.id} className="fw-cell fw-groc__act">
+                        <div className="fw-cell__hit">
+                          <span className="fw-cell__text">
+                            <span className="fw-cell__title">{m.name}</span>
+                          </span>
+                          <span className="fw-groc__acts">
+                            <form action={setMealArchived}>
+                              <input type="hidden" name="id" value={m.id} />
+                              <input type="hidden" name="archive" value="false" />
+                              <Button type="submit" variant="ghost" icon="undo">
+                                Restore {m.name}
+                              </Button>
+                            </form>
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="fw-group__foot">
+                    Not offered when you plan; plans that used them keep them.
+                  </p>
+                </section>
+              </SheetRow>
+            </ul>
+          </section>
+        ) : null}
+      </div>
+
+      {/* [NFR-13-x] Add a meal: a sheet from + (and Home's New meal, Duplicate's copy). */}
+      <NamedSheet
+        name="add-meal"
         title="Add a meal"
-        headingId="add-meal-heading"
-        button={{ label: 'Add a meal', icon: 'plus' }}
         open={meals.length === 0 || Boolean(original) || addOpen}
       >
         {original ? (
@@ -101,126 +267,17 @@ export function MealLibraryView({
           copy={original ? mealCopy(original) : undefined}
           copyFrom={original?.id}
         />
-      </Fold>
-
-      <section className="fw-card" aria-labelledby="our-meals-heading">
-        <h2 id="our-meals-heading">Our meals</h2>
-        {active.length === 0 ? (
-          <p className="fw-muted">No meals yet. Add the ones you make most.</p>
-        ) : (
-          <ul className="fw-rows" aria-label="Meals">
-            {active.map((m) => (
-              <HoldRow
-                key={m.id}
-                id={`meal-${m.id}`}
-                className="fw-row--tile"
-                menuLabel={`More for ${m.name}`}
-                open={menu === m.id}
-                menu={
-                  <>
-                    <Link
-                      className="fw-row__mi"
-                      href={`/admin/meals/library?edit=${m.id}#meal-${m.id}`}
-                      aria-label={`Edit ${m.name}`}
-                    >
-                      <Icon name="edit" size={20} />
-                      Edit
-                    </Link>
-                    <Link
-                      className="fw-row__mi"
-                      href={`/admin/meals/library?copy=${m.id}#add-meal`}
-                      aria-label={`Duplicate ${m.name}`}
-                    >
-                      <Icon name="copy" size={20} />
-                      Duplicate
-                    </Link>
-                    <span className="fw-row__sep" aria-hidden />
-                    <form action={setMealArchived}>
-                      <input type="hidden" name="id" value={m.id} />
-                      <input type="hidden" name="archive" value="true" />
-                      <button
-                        type="submit"
-                        className="fw-row__mi fw-row__mi--arch"
-                        aria-label={`Archive ${m.name}`}
-                      >
-                        <Icon name="archive" size={20} />
-                        Archive
-                      </button>
-                    </form>
-                  </>
-                }
-                after={
-                  editing === m.id ? (
-                    <div className="fw-form">
-                      <MealForm householdId={householdId} id={m.id} initial={formValue(m)} />
-                      <Link href="/admin/meals/library">Cancel</Link>
-                    </div>
-                  ) : null
-                }
-              >
-                <span className="fw-row__icon">
-                  <span className="fw-row__tile" aria-hidden>
-                    <Icon name={m.icon as IconName} size={22} />
-                  </span>
-                </span>
-                <span className="fw-row__l1">
-                  <Link
-                    className="fw-row__name"
-                    href={`/admin/meals/library?edit=${m.id}#meal-${m.id}`}
-                  >
-                    {m.name}
-                  </Link>
-                </span>
-                <span className="fw-row__l2">
-                  {goodFor(m)}
-                  {m.ingredients?.length
-                    ? ` · ${m.ingredients.length} ingredient${m.ingredients.length === 1 ? '' : 's'}`
-                    : ''}
-                  {m.description ? ` · ${m.description}` : ''}
-                  {m.recipeUrl ? (
-                    <>
-                      {' · '}
-                      <a
-                        href={m.recipeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Recipe for ${m.name}`}
-                      >
-                        Recipe
-                      </a>
-                    </>
-                  ) : null}
-                </span>
-              </HoldRow>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {archived.length > 0 ? (
-        <Fold
-          id="archived-meals"
-          title="Archived"
-          headingId="archived-meals-heading"
-          summary={[<b key="n">{archived.length} archived</b>]}
-          open={openArchived}
-        >
-          <p className="fw-muted">Not offered when you plan; plans that used them keep them.</p>
-          <ul className="fw-list" aria-label="Archived meals">
-            {archived.map((m) => (
-              <li key={m.id} className="fw-list__row">
-                <span>{m.name}</span>
-                <form action={setMealArchived}>
-                  <input type="hidden" name="id" value={m.id} />
-                  <input type="hidden" name="archive" value="false" />
-                  <Button type="submit" variant="ghost" icon="undo">
-                    Restore {m.name}
-                  </Button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </Fold>
+      </NamedSheet>
+      {editingMeal ? (
+        <RouteSheet title={`Edit ${editingMeal.name}`} closeHref="/admin/meals/library">
+          <div className="fw-meal-sheet">
+            <MealForm
+              householdId={householdId}
+              id={editingMeal.id}
+              initial={formValue(editingMeal)}
+            />
+          </div>
+        </RouteSheet>
       ) : null}
     </main>
   );

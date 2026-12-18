@@ -169,3 +169,12 @@ describe('Got recently’s Untick and Add again', () => {
     expect(untickChoice('2026-12-31', '2027-01-01')).toBe('add-again');
   });
 });
+
+// [NFR-13-o] Got recently's circle on the redesign (WP-134, D-166 (1)): a thing got today unticks with
+// its green circle; one got on an earlier household day keeps Add again, its circle no button.
+describe('[NFR-13-o] Got recently’s circle', () => {
+  it('[NFR-13-o] today’s tick unticks; an earlier day’s is Add again', () => {
+    expect(untickChoice('2026-12-18', '2026-12-18')).toBe('untick');
+    expect(untickChoice('2026-12-17', '2026-12-18')).toBe('add-again');
+  });
+});

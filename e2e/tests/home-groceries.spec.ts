@@ -107,16 +107,18 @@ test('[MEAL-27-e] done-when: an admin adds from Home, finds it on the list, and 
   await test.step('Change opens it on Groceries', async () => {
     await card().getByRole('link', { name: 'Change' }).click();
     await expect(admin.getByRole('heading', { name: 'Groceries', level: 1 })).toBeVisible();
-    const row = admin.getByRole('listitem').filter({ hasText: names.quince });
-    await expect(row.getByRole('link', { name: /Store…/ })).toBeVisible();
+    // [NFR-13-q] The item's ⋯ opens as a sheet (WP-134, D-166).
+    const menu = admin.getByRole('dialog', { name: new RegExp(`^${names.quince}`) });
+    await expect(menu.getByRole('link', { name: /Store…/ })).toBeVisible();
   });
   report(`home-groceries: added and merged ${names.quince} from Home in ${HOUSEHOLD}`);
 });
 
 test('[MEAL-28-f] done-when: New items go to a store, a new item goes there, and removing it says Any store', async () => {
   test.setTimeout(90_000);
-  await admin.goto('/admin/groceries?open=places');
-  const places = admin.locator('#places');
+  // [NFR-13-s] Stores is a page of List settings (WP-134, D-166 (4)).
+  await admin.goto('/admin/groceries?open=stores');
+  const places = admin.getByRole('dialog', { name: 'Stores' });
 
   await test.step('add a store of the spec’s own and choose it under New items go to', async () => {
     const form = places.getByRole('form', { name: 'New store' });
@@ -130,6 +132,8 @@ test('[MEAL-28-f] done-when: New items go to a store, a new item goes there, and
     await expect.poll(preferred).toBe(names.store);
     const row = places.getByRole('listitem').filter({ hasText: names.store });
     await expect(row).toContainText('Preferred');
+    await places.getByRole('button', { name: 'Close' }).click();
+    await expect(places).toBeHidden();
   });
 
   await test.step('something new goes to the preferred store', async () => {
@@ -143,7 +147,7 @@ test('[MEAL-28-f] done-when: New items go to a store, a new item goes there, and
   });
 
   await test.step('removing that store sets New items go to back to Any store', async () => {
-    await admin.goto('/admin/groceries?open=places');
+    await admin.goto('/admin/groceries?open=stores');
     const row = places.getByRole('listitem').filter({ hasText: names.store });
     await row.getByLabel(`More for ${names.store}`).click();
     await row.getByRole('button', { name: `Remove ${names.store}` }).click();

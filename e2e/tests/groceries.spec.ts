@@ -75,8 +75,12 @@ test('[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at 
     await expect(admin.getByText('Got it. It’s under Got recently for a week.')).toBeVisible();
     await expect(admin.getByRole('button', { name: `Got ${names.quince}` })).toHaveCount(0);
     await expect.poll(() => stored(names.quince)).toBe('ticked Produce');
-    const got = admin.locator('#got');
-    await got.locator('summary').click();
+    // [NFR-13-t] Got recently: a row at the list's end that opens its sheet (WP-134, D-166 (5)).
+    await admin
+      .getByRole('region', { name: 'Not on the list' })
+      .getByRole('button', { name: 'Got recently' })
+      .click();
+    const got = admin.getByRole('dialog', { name: 'Got recently' });
     // Untick on the tick's own household day; Add again if the run has just crossed midnight there.
     await got
       .getByRole('button', {
@@ -84,16 +88,19 @@ test('[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at 
       })
       .click();
     await expect(admin.getByText('Back on the list.')).toBeVisible();
-    await expect(admin.getByRole('button', { name: `Got ${names.quince}` })).toBeVisible();
     await expect.poll(() => stored(names.quince)).toBe('open Produce');
+    await got.getByRole('button', { name: 'Close' }).click();
+    await expect(got).toBeHidden();
+    await expect(admin.getByRole('button', { name: `Got ${names.quince}` })).toBeVisible();
   });
 
   await test.step('[MEAL-23-e] select several and move them to another category at once', async () => {
     await add(names.kale, names.kale, 'Snacks');
     await add(names.leek, names.leek, 'Snacks');
     await expect.poll(() => stored(names.leek)).toBe('open Snacks');
+    // [NFR-13-r] Select sits above the title; its tools in the bar at the foot (D-166 (6)).
     await admin
-      .getByRole('region', { name: 'On the list' })
+      .getByRole('navigation', { name: 'Groceries' })
       .getByRole('link', { name: 'Select' })
       .click();
     await expect(admin.getByRole('region', { name: 'Selected' })).toBeVisible();
@@ -101,10 +108,12 @@ test('[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at 
       await admin.getByRole('checkbox', { name: `Select ${n}` }).check();
     const bar = admin.getByRole('region', { name: 'Selected' });
     await expect(bar).toContainText('3 selected');
-    await bar.getByRole('button', { name: 'Move to…' }).click();
-    const move = admin.getByRole('form', { name: 'Move 3 items to' });
+    await bar.getByRole('button', { name: 'Move to' }).click();
+    const sheet = admin.getByRole('dialog', { name: 'Move 3 items to' });
+    const move = sheet.getByRole('form', { name: 'Move 3 items to' });
     await move.getByText('Pantry', { exact: true }).click();
-    await move.getByRole('button', { name: 'Move 3 items' }).click();
+    await expect(move.getByRole('radio', { name: /^Pantry/ })).toBeChecked();
+    await sheet.getByRole('button', { name: 'Move', exact: true }).click();
     await expect(admin.getByText('Done: 3 items moved.')).toBeVisible();
     for (const n of Object.values(names)) await expect.poll(() => stored(n)).toBe('open Pantry');
     const pantry = admin.getByRole('region', { name: 'Pantry', exact: true });

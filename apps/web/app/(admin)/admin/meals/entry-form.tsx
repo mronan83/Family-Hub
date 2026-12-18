@@ -41,6 +41,7 @@ export function EntryForm({
   entry,
   name,
   cancelHref,
+  formId,
 }: {
   id: string;
   week: string;
@@ -54,6 +55,8 @@ export function EntryForm({
   entry?: PlanEntry;
   name?: string;
   cancelHref?: string;
+  /** [NFR-13-u][NFR-13-v] In a sheet (WP-134): the sheet's Save or Add sends it by this id. */
+  formId?: string;
 }) {
   const [state, onSubmit, pending] = useFormAction(
     entry ? updateMealEntry : addMealEntry,
@@ -84,8 +87,9 @@ export function EntryForm({
 
   return (
     <form
+      id={formId}
       onSubmit={onSubmit}
-      className={entry ? 'fw-form fw-meal-entry__edit' : 'fw-form'}
+      className={entry ? 'fw-form fw-meal-entry__edit' : 'fw-form fw-meal-add'}
       aria-label={entry ? `Edit ${name ?? 'this meal'}` : 'Add to the plan'}
     >
       <input type="hidden" name="id" value={id} />

@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.61: Groceries and Meals on the redesign (WP-134, D-166): **Groceries** opens on the list, a row's circle gets a thing; on a phone **Asked for** and **Running low?** are rows above the list that open sheets, beside the list on a laptop; an item's **⋯**, **Edit**, **Move to…**, **Store…** and **Brand…** as sheets; **Select**'s tools in the bar at the foot; **For later**, **Got recently**, **Bought before** and **Staples** as rows at the end; **List settings** (the **⋯** above the title) with **Wait for a grown-up's OK**, **New items go to**, **Categories**, **Stores** and **Brands**. **Meals**: each day's meals on its row, today open, **+** and **⋯** on a day's meals, **Plan**'s **Add a meal** and **Copy last week** as sheets; **School lunch**'s **Usual week** a sheet; the **Meal library** and **School menus** as lists with sheets (A15, A16, A17).
 > v0.60: Home and Today on the redesign (WP-133, D-165): on **Today** a row's circle marks it done (a shared item asks **Who did it?**), unchecks it or puts it back; **⋯** holds **Skip**, **Uncheck**, **Put back** and **Done on time…**; **Approve** and **Send back** only in **Waiting for you**; **Select** for **Not actually done**; ‹ › and **Today** above the day's name, with its count and a ring; **My tasks** has the same rows. **Home**'s alerts and **Groceries** as grouped rows, the tiles three to a row, its sheets with **Close** or **Cancel** and **Give** on top (A2, A6, B1.1 to B1.3).
 > v0.59: Bought before, and staples by rhythm (WP-131, D-163): **Bought before** under **Got recently**, with **Add**, a search and **Show all**; the add field on **Groceries** and Home recalls things bought before; **Running low?** and **Staples** learn by rhythm, 3 buys in 90 days with up to 2 skips; **Got recently**'s **Add again** after the day something was got (A17).
 > v0.58: Home's quick actions as tiles (WP-129, D-162): **Groceries** above **Quick actions**; **Give a penalty**, **Add a meal** and **School today** open a sheet; **School lunches** and **School menu** are tiles; **Set up school** with no school year; **Refresh school menu** is gone from Home (A2).
@@ -1120,14 +1121,14 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). The credi
 
 #### Build the library
 
-1. On **Meals**, choose **Meal library**, then tap **Add a meal** to open it (it is open already while the library is empty).
+1. On **Meals**, choose **Meal library**, then **+** above the title: **Add a meal** opens as a sheet (it is open already while the library is empty).
 2. Enter a **Name** and, if you like, a **Description**.
 3. Tick what it's **Good for**: **Breakfast**, **Snack**, **Lunch**, **Dinner**. These meals are offered first when you plan that meal of the day; none ticked means any.
 4. Optionally add its **Recipe** (a link) and **Ingredients**, and pick an **Icon**, then choose **Add meal**. Photos and PDFs of the recipe are added once it is saved (see [Recipes and ingredients](#recipes-and-ingredients)).
 
-Each meal is one row with what it's good for and its **Recipe**. Tap its name, or **⋯** then **Edit**, to change it: its form opens under the row. **⋯** then **Duplicate** opens **Add a meal** filled in from it, named "(copy)", with its ingredients, recipe link and steps; its photos and PDFs are copied as the copy's own when you tap **Add meal**, so removing one from the copy never touches the original. Nothing is added until **Add meal**. **⋯** then **Archive** takes a meal out of the library: it isn't offered any more, and plans that used it keep its name. Archived meals are folded under **Archived**, which says how many; open it and **Restore** puts one back.
+Each meal is one row with what it's good for and its **Recipe**. Tap its name, or **⋯** then **Edit**, to change it: its form opens in a sheet. **⋯** then **Duplicate** opens **Add a meal** filled in from it, named "(copy)", with its ingredients, recipe link and steps; its photos and PDFs are copied as the copy's own when you tap **Add meal**, so removing one from the copy never touches the original. Nothing is added until **Add meal**. **⋯** then **Archive** takes a meal out of the library: it isn't offered any more, and plans that used it keep its name. Archived meals are under **Archived**, a row at the end that says how many; tap it and **Restore** puts one back.
 
-![The meal library on a phone: Add a meal folded to its button, then Our meals, a row each with what it's good for, its ingredients and Recipe, and ⋯, then Archived folded to 1 archived.](guide/img/admin-meal-library-phone.jpg "The meal library, on a phone")
+![The meal library on a phone: ‹ Meals and + in the bar, then Our meals, 7, a row each with what it's good for, its ingredients and Recipe, and ⋯; then Archived · 1, Old casserole, a row that opens its sheet.](guide/img/admin-meal-library-phone.jpg "The meal library, on a phone")
 
 #### Plan the week
 <!-- covers: US-711 -->
@@ -1135,65 +1136,65 @@ Each meal is one row with what it's good for and its **Recipe**. Tap its name, o
 **Meals** shows the week, a day under the other. **Last week** and **Next week** move between weeks; **This week** comes back.
 
 - **Each day, closed:** the weekday, the date and how many of its four meals (**Breakfast**, **Snack**, **Lunch**, **Dinner**) have something planned, like "2 of 4 set", or a check once all four have. Today is outlined, open or closed.
-- **Open a day:** tap it to see its meals, each with what's planned, **Add** and **Change**. Tap it again to close it. After you add, edit, move or remove one of its meals, the day stays open.
-- Under the days come **Add to the plan**, **Copy last week** and **School lunch**. **Add to the plan**, **Copy last week** and the lunch **Usual week** are closed until you tap them.
+- **Open a day:** each day's row says its meals in one line, and "N of 4" or a check. Today's is open when the page opens; tap another to see its breakfast, snack, lunch and dinner, each with **+**, and each planned meal with **⋯**. Tap it again to close it. After you add, edit, move or remove one of its meals, that day is the one open.
+- Under the days, **Plan** has **Add a meal** and **Copy last week**, each opening a sheet; **+** above the title opens **Add a meal** too. On a laptop **School lunch** is beside the week; on a phone it comes after it.
 
-1. Open a day and choose **Add** beside one of its meals: **Add to the plan** opens with the **Day** and **Meal** filled in. (Or tap **Add to the plan** and choose them.)
+1. Open a day and choose **+** beside one of its meals: **Add to the plan** opens with the **Day** and **Meal** filled in. (Or tap **Add a meal** and choose them.)
 2. Under **What**, choose **From the library** and pick a meal (those good for that meal of the day come first), or **Something else** and write it in ("Leftovers", "Out for Grandma's birthday").
 3. Under **For**, leave **Everyone** ticked, or tick each person it's for: one (a snack after school) or any mix (fish fingers for the children, sandwiches for Maya and Sam). Ticking a person unticks **Everyone**; ticking everyone, or nobody, is **Everyone**.
-4. Add a **Note** if you like ("Make extra for lunch"), then choose **Add to the plan**.
+4. Add a **Note** if you like ("Make extra for lunch"), then choose **Add** at the sheet's top.
 
 Each thing planned names who it's for, unless it's for everyone. A meal of the day can hold several things, like two snacks. They show in the order you added them.
 
-![The week's meals on a laptop: Sunday to Saturday a row each with "1 of 4 set" or a check, Wednesday, today, outlined and open with its breakfast, snack, lunch and dinner and two snacks; then Add to the plan, Copy last week and School lunch, closed.](guide/img/admin-meals-laptop.jpg "The week's meals, on a laptop")
+![The week's meals on a laptop: ‹ › and Meal library and + in the bar, This week · 14 of 28 set, then Sunday to Saturday a row each with its meals on one line and 1 of 4 or a check; Wednesday, Today, open with breakfast, snack, lunch and dinner, a + on each and ⋯ on each meal; then Plan with Add a meal and Copy last week, and School lunch beside it with Leo's days and Usual week.](guide/img/admin-meals-laptop.jpg "The week's meals, on a laptop")
 
 #### Change a planned meal
 
-Choose **Change** on a planned meal:
+Choose **⋯** on a planned meal: a sheet opens with its form, and under it **More**.
 
-- **Edit** opens it in place, filled in with what you saved: the **Day**, the **Meal**, the library meal or what you wrote, who it's for and the note. Change what you like, then choose **Save changes**; **Cancel** leaves it as it was. It keeps its place among that meal's other things; moved to another day or meal, it goes last there.
+- Its form is filled in with what you saved: the **Day**, the **Meal**, the library meal or what you wrote, who it's for and the note. Change what you like, then choose **Save** at the sheet's top; **Cancel** leaves it as it was. It keeps its place among that meal's other things; moved to another day or meal, it goes last there.
 - **Earlier** and **Later** reorder it, when that meal of the day has more than one thing.
 - **Remove** takes it off the plan.
 
-![A planned dinner opened with Edit on a phone: the day, the meal, what it is, who it's for and the note, with Save changes and Cancel.](guide/img/admin-meal-edit-phone.jpg "Edit on a planned meal, on a phone")
+![A planned dinner's ⋯ on a phone: a sheet named Fish fingers · Wed, Oct 14, dinner with Cancel and Save on its bar, the day, the meal, what it is, who it's for and the note, then More with Move earlier and Remove.](guide/img/admin-meal-edit-phone.jpg "Edit on a planned meal, on a phone")
 
 #### Copy last week
 
-Tap **Copy last week** to open it, then choose what happens where this week already has something planned for a meal of a day: **Keep it**, or **Replace it with last week's**. Then choose **Copy last week here**. Everything planned last week is copied to the same days this week; meals last week left empty stay as they are this week. Each copy is for the same people, and is its own, so changing one doesn't change last week.
+Tap **Copy last week** to open its sheet, then choose what happens where this week already has something planned for a meal of a day: **Keep it**, or **Replace it with last week's**. Then choose **Copy** at the sheet's top. Everything planned last week is copied to the same days this week; meals last week left empty stay as they are this week. Each copy is for the same people, and is its own, so changing one doesn't change last week.
 
 > **Tip:** Plan a good week once, then copy it forward and change only what's different.
 
 #### School lunch: buy or bring
 <!-- covers: US-710 -->
 
-**School lunch** on **Meals** shows one child's school week, Monday to Friday, a day under the other. With more than one child, their faces are in a row at the top: tap one to see their week. It opens on the child you chose last on that phone or computer, and a dot on a face means that child still has a day to pick, today or later. Each child follows their own school year (see [A10](#a10-school-year-and-day-types)), so a child at another school can have lunch on a day the others are off.
+**School lunch** on **Meals** shows one child's school week, Monday to Friday, a day under the other. With more than one child, their names are a switch at the top: tap one to see their week. It opens on the child you chose last on that phone or computer, and a dot by a name means that child still has a day to pick, today or later. Each child follows their own school year (see [A10](#a10-school-year-and-day-types)), so a child at another school can have lunch on a day the others are off.
 
 - **Each day, closed:** the weekday, the date, **Buy** (school lunch) or **Bring** (a packed lunch), and a check once the day is set. A Bring day is set as it is; a Buy day once there is a pick in every "Choice of" section of the day's menu (the entree, the milk). Today is outlined. A day without school is greyed and says **No school**; it doesn't open.
 - **Change one day:** tap it to open it, then tap **Buy** or **Bring** at its top. A day not as the usual says **Changed from the usual**; tap the other one to put it back.
 - **Pick a Buy day's lunch:** open the day. Its menu is listed a section at a time: one in a section that says **pick one**, any number in one that says **any**. What is picked is ticked and highlighted. Tap **Save** (their name)**'s picks**.
-- **The usual week:** closed, **Usual week** shows a line per child ("Maya: Mon Bring · Tue Bring · Wed Bring · Thu Bring · Fri Buy"). Tap it, choose **Buy** or **Bring** for each weekday for a child, then **Save** (their name)**'s usual lunches**. A day you had changed to what is now the usual stops being a change.
+- **The usual week:** the last row, **Usual week**, shows the child's line ("Maya: Mon Bring · Tue Bring · Wed Bring · Thu Bring · Fri Buy"). Tap it, choose **Buy** or **Bring** for each weekday and their **School menu**, then **Save** at the sheet's top. A day you had changed to what is now the usual stops being a change.
 
 A chore can follow these days, like "Pack lunch" only when a child brings: see [Chores on lunch days](#chores-on-lunch-days).
 
-![School lunch on a phone: Leo and Maya's faces, a dot on Leo; Leo's Monday to Friday, Monday and Friday Bring with a check, Tuesday Buy with a check, Wednesday (today, outlined) open with Buy and Bring at its top and the Entree, Fruits & Vegetables and Milk to pick from, Thursday greyed, No school.](guide/img/admin-lunch-phone.jpg "School lunch, on a phone")
+![School lunch on a phone: Leo and Maya side by side, a dot on Leo; Leo's Monday to Friday, Monday and Friday Bring with a check, Tuesday Buy with a check, Wednesday (Today) open with Buy and Bring at its top and the Entree, Fruits & Vegetables and Milk to pick from, Thursday No school; then Usual week, Leo: Mon Bring, Tue Bring, Wed Buy, Thu Bring, Fri Bring.](guide/img/admin-lunch-phone.jpg "School lunch, on a phone")
 
 #### School menus: what the school serves
 
-A day a child buys can show what the school serves that day. Open **School menus** (the button beside **School lunch** on **Meals**), tap **Add a school menu** (open already while you have none) and add the school's menu once:
+A day a child buys can show what the school serves that day. Open **School menus** (at the end of **School lunch**'s heading on **Meals**), tap **+** to open **Add a school menu** (open already while you have none) and add the school's menu once:
 
 - **From the school's Nutrislice menus**, if your school's lunch menu is on Nutrislice (its address ends in nutrislice.com). Type the name at the start of that address (for menus at example.nutrislice.com, type example) or paste the whole address, then **Find the schools**. Choose the school and its lunch menu, then **Add the menu**: FamilyWise fetches the next four weeks straight away, and again every morning.
 - **From a file**, for a school whose menu comes another way: a spreadsheet saved as CSV with a row for each item, and the columns **date** (like 2027-02-01, or 2/1/2027), **item** and, if you like, **section** (Choice of Entree, Choice of Milk). An item can hold choices: "Beef tacos or Chicken wrap with tortilla chips" is two options, the wrap with its chips. A date with no item means no lunch that day, and its section says why (Presidents' Day). **Look at the file** shows how many days it holds and the first few; **Load** stores them.
 - **Typed in**, a day at a time with **Add a day**.
 
-Then, under **Usual week** on **Meals** (tap it to open it), choose each child's **School menu**. A day they buy shows what's served, a line a section (**Entree**: Beef tacos or Chicken wrap with tortilla chips; **Fruits & Vegetables**: Corn, Orange; **Milk**: 1% milk or Chocolate milk), or **No menu yet**.
+Then, in **Usual week** on **Meals** (tap it to open it), choose each child's **School menu**. A day they buy shows what's served, a line a section (**Entree**: Beef tacos or Chicken wrap with tortilla chips; **Fruits & Vegetables**: Corn, Orange; **Milk**: 1% milk or Chocolate milk), or **No menu yet**.
 
 FamilyWise reads a menu as the school writes it: each section's options, "or" between them, and "with" (or "and" after it) for what comes with one: "Fish sticks with Fries and Coleslaw" is one option with two sides. A section's name is shortened to show it ("Choice of Entree" shows as **Entree**, "Fruits & Vegetables offered" as **Fruits & Vegetables**), and the **Entree** is the section whose name says entree or main (else the first). A menu with no sections lists what's served with commas, as before.
 
 - **Change a day:** each day's **Change** lets you write it yourself: a section a line, its name and a colon first, "or" between options and "with" before a side, "and" before another (Choice of Milk: 1% milk or Chocolate milk; Choice of Entree: Pizza or Fish sticks with Fries and Coleslaw), or **No lunch that day** with a note. A day you change is **Yours**: the morning's fetch never replaces it. **Use Nutrislice's menu again** hands it back.
-- **Each menu is folded** to one line: where it comes from, whose lunch it is, when it was fetched and how many days it has in the next four weeks. Tap it to open its days, then **Load a file into** (a file's), **Add a day to**, and set apart under **Menu**: **Fetch now**, **Rename** and **Remove** (which asks first). After you save, the menu comes back open.
-- **When Nutrislice can't be reached:** the menu's line says **Can't fetch**, even while it is folded; opened, it says why and when it last worked. The menus you have stay, and it tries again the next morning; **Fetch now** tries at once.
+- **Each menu is a row**: where it comes from, whose lunch it is, when it was fetched and how many days it has in the next four weeks. Tap it to open its sheet: its days, then **Load a file into** (a file's), **Add a day to**, and set apart under **Menu**: **Fetch now**, **Rename** and **Remove** (which asks first). After you save, the menu's sheet comes back open.
+- **When Nutrislice can't be reached:** the menu's row says **Can't fetch**; opened, it says why and when it last worked. The menus you have stay, and it tries again the next morning; **Fetch now** tries at once.
 
-![School menus on a laptop: Maple Elementary opened, from Nutrislice, fetched, its days with one marked Yours and a day with no lunch, then Add a day to and the Menu group with Fetch now, Rename and Remove; Oak Middle from a file and Cedar High with Can't fetch on its line, both folded.](guide/img/admin-menus-laptop.jpg "School menus, on a laptop")
+![Maple Elementary's sheet on a laptop: from Nutrislice, Fetched, when it last fetched, then its days, each with Change, Thursday's field trip marked Yours and Friday's no lunch.](guide/img/admin-menus-laptop.jpg "School menus, on a laptop")
 
 ![Adding a school menu on a phone: the district typed, then the school and its menu to choose.](guide/img/admin-menu-add-phone.jpg "Adding a school menu, on a phone")
 
@@ -1208,7 +1209,7 @@ A library meal can hold its recipe and what it needs to buy, so the week's meals
 4. Under **Ingredients**, each row is the **amount to buy** ("1 lb", "8", "2 cans", not the recipe's spoonfuls; leave it empty for "some") and the name. Tick **We usually have it** for things like salt and oil. The last row adds another as you type; × takes one away.
 5. Check what was read, then **Save changes**. Nothing read is ever saved until you save.
 
-![A meal's form on a laptop: the Recipe link with Read ingredients, Grandma's card (a photo) and Taco night (a PDF) each with Read ingredients and ×, Add a photo or PDF, then Ingredients: 1 lb ground beef, 8 tortillas, 1 onion and the rest, Taco seasoning and Olive oil ticked We usually have it.](guide/img/admin-meal-recipe-laptop.jpg "A meal's recipe and ingredients")
+![A meal's sheet on a laptop: the Recipe link with Read ingredients, Grandma's card (a photo) and Taco night (a PDF) each with Read ingredients and ×, Add a photo or PDF, then Ingredients: 1 lb ground beef, 8 tortillas, 1 onion and the rest, Taco seasoning and Olive oil ticked We usually have it.](guide/img/admin-meal-recipe-laptop.jpg "A meal's recipe and ingredients")
 
 #### This week's meals onto the grocery list
 <!-- covers: US-715 -->
@@ -1220,7 +1221,7 @@ A library meal can hold its recipe and what it needs to buy, so the week's meals
 
 The same thing is only ever on the list once: "Onions" from two meals is one item, its amounts added and both meals its reasons. If you take a meal off the plan, or change it to another, it takes its share off the list: an item only it needed and not yet got goes, and an item it shared loses its amount and the meal.
 
-![Add this week to groceries over Meals on a laptop: Tacos Mon, Spaghetti Tue and Pancakes Sat, each with its ingredients; Taco seasoning and Olive oil unticked as We usually have it, Pancakes' eggs and milk unticked as Added Sun, Spaghetti's ground beef "With Tacos: 2 lb", and Add 9 to groceries.](guide/img/admin-meals-groceries-laptop.jpg "This week's meals onto the grocery list")
+![Add this week to groceries, a sheet on a laptop, with Cancel and Add 9 on its bar: Tacos · Mon with its ingredients, Cheddar On the list already, Taco seasoning and Olive oil unticked as We usually have it; then Spaghetti · Tue, its ground beef "With Tacos: 2 lb".](guide/img/admin-meals-groceries-laptop.jpg "This week's meals onto the grocery list")
 
 #### Meals on the board
 
@@ -1300,7 +1301,7 @@ Once you type something, a **Brand** field shows under **Store**, on **Groceries
 2. Not one of yours yet? The last offer is **Add "La Croix"**. It is saved to your brands when you add the item.
 3. Something you've had before fills in the brand it had last time ("its brand last time"). Change or clear it before **Add**.
 
-The list, Home and the board show the brand after the name: "Milk · Kirkland ×2". Adding something already on the list with another brand changes its brand; adding it with no brand keeps the one it has. An item's **⋯** has **Brand…**, and **Select** has **Brand…** for several at once.
+The list, Home and the board show the brand after the name: "Milk · Kirkland ×2". Adding something already on the list with another brand changes its brand; adding it with no brand keeps the one it has. An item's **⋯** has **Brand…**, and **Select** has **Brand** for several at once.
 
 ![Groceries on a phone, adding milk with "kirk" typed under Brand: Kirkland, Kirkland Signature and Add "kirk" offered.](guide/img/admin-groceries-brand-phone.jpg "Picking a brand as you type")
 
@@ -1321,25 +1322,25 @@ The **Groceries** card, on Home above the quick actions, says how many things ar
 
 #### Your preferred store
 
-In **Categories and stores**, **New items go to** sets the store something new goes to, or **Any store** (how you start). Something you've had before keeps the store it had last time. Either way, one tap on another store chip changes it before **Add**. The store chosen shows **Preferred** in your list of stores; removing that store sets **New items go to** back to **Any store**. It applies wherever something is added: on Home, on **Groceries**, and from the week's meals.
+In **List settings** (the **⋯** above **Groceries**' title), **New items go to** sets the store something new goes to, or **Any store** (how you start). Something you've had before keeps the store it had last time. Either way, one tap on another store chip changes it before **Add**. The store chosen shows **Preferred** in your list of stores; removing that store sets **New items go to** back to **Any store**. It applies wherever something is added: on Home, on **Groceries**, and from the week's meals.
 
 ![Groceries on a phone with "olive oil" typed and Costco preferred: Goes in Pantry, from the starter list; the Store chips Any store, Costco (chosen), Kroger, Aldi and More…, and "Costco is your preferred store."](guide/img/admin-groceries-preferred-phone.jpg "The preferred store, picked for something new")
 
 #### Asked for
 <!-- covers: US-717 -->
 
-What the children ask for at the board waits under **Asked for**, at the top of **Groceries**, with a count on **Groceries** in the menu, a line on Home's **Needs you** ("2 grocery asks wait for you", **Review**), and an alert if you have approval alerts on ("Maya: 1 grocery ask waiting"). Each ask says who asked, at which board and when.
+What the children ask for at the board waits under **Asked for**: on a phone, a row above the list ("2 asked for", **Waiting**) that opens it as a sheet; on a laptop, open beside the list. There is also a count on **Groceries** in the menu, a line on Home's **Needs you** ("2 grocery asks wait for you", **Review**), and an alert if you have approval alerts on ("Maya: 1 grocery ask waiting"). Each ask says who asked, at which board and when.
 
 - **Add it** puts it on the list, with the brand they picked, marked "Maya asked". **Add all** adds every one waiting.
 - **Not this time** turns it down; their card on the board says so until the day ends. No reason is given.
-- **Wait for a grown-up's OK**, at the foot of **Asked for**, has a switch for each child, on to start. Off, their asks go straight on the list. A grown-up's ask never waits.
+- **Wait for a grown-up's OK**, in **List settings** (the **⋯** above the title), has a switch for each child, on to start; **Asked for** says whose asks wait. Off, their asks go straight on the list. A grown-up's ask never waits.
 
-![Groceries on a phone with Asked for open: Popcorn, Maya asked at the Kitchen board, and Orange juice · Kirkland, Leo asked, each with Add it and Not this time, Add all, then Wait for a grown-up's OK with Maya and Leo both on.](guide/img/admin-groceries-asked-phone.jpg "Asked for")
+![Asked for, a sheet on a phone, with Close and Add all on its bar: Popcorn, Maya asked at the Kitchen board, and Orange juice · Kirkland, Leo asked, each with Add it and Not this time; then "Maya's and Leo's asks wait for your OK. Change it in List settings."](guide/img/admin-groceries-asked-phone.jpg "Asked for")
 
 #### Running low?
 <!-- covers: US-716 US-726 -->
 
-FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on **Groceries** and at the board. Once something has been bought at least 3 times in 90 days, its rhythm seen at least twice, with no more than 2 skipped rhythms (a fortnight's gap in a weekly thing is one skip), and it isn't on the list, it shows under **Running low?** a day before it's usually needed (two days for things bought less often than weekly). **Running low?** sits under **Asked for** on **Groceries**, and Home's Groceries card says how many ("3 running low", **Review**). Nothing goes on the list by itself.
+FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on **Groceries** and at the board. Once something has been bought at least 3 times in 90 days, its rhythm seen at least twice, with no more than 2 skipped rhythms (a fortnight's gap in a weekly thing is one skip), and it isn't on the list, it shows under **Running low?** a day before it's usually needed (two days for things bought less often than weekly). **Running low?** is a row above the list on a phone ("3 running low?") that opens as a sheet, and sits open under **Asked for** beside the list on a laptop; and Home's Groceries card says how many ("3 running low", **Review**). Nothing goes on the list by itself.
 
 - **Add** puts it on the list, with the store and brand it had last time, marked as a staple. **Undo**, in the line that says what was added, takes it off again.
 - **Not now** hides it until another usual gap has passed.
@@ -1348,18 +1349,18 @@ FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on
 - An extra trip (milk again 3 days after the last, on a weekly rhythm) doesn't count for or against it.
 - Putting something back on the list from **Got recently** with **Add again** keeps its buy; only **Untick** on the same day takes a buy back.
 
-![Running low? on a phone: Butter · Kirkland, usually every 9 days, last got Fri, Oct 9, Costco; Trash bags · Kirkland Signature, usually every 3 weeks; Cereal, usually every week, at Kroger; each with Add and Not now.](guide/img/admin-groceries-low-phone.jpg "Running low?")
+![Running low?, a sheet on a phone: Butter · Kirkland, usually every 9 days, last got Fri, Oct 9, Costco; Trash bags · Kirkland Signature, usually every 3 weeks; Cereal, usually every week, at Kroger; each with Add and Not now.](guide/img/admin-groceries-low-phone.jpg "Running low?")
 
 #### Staples
 
-**Staples**, folded under **Got recently**, shows what FamilyWise has learned: each thing, how often you buy it, and where it stands ("On the list", "For later", "Running low", "Due Oct 29"). Each learned thing says its rhythm and any skips ("Every 2 weeks · 1 skip in 90 days"). **Still learning** says why each isn't a staple yet: "2 buys in 90 days", "every week, seen once: one more on time makes it a staple", "every week, but 4 skips in 90 days; 2 at most", or "no steady rhythm yet". **Don't suggest** stops one being suggested; it moves to **Not suggested**, where **Suggest again** brings it back.
+**Staples**, a row at the end of **Groceries** under **Not on the list**, opens as a sheet and shows what FamilyWise has learned: each thing, how often you buy it, and where it stands ("On the list", "For later", "Running low", "Due Oct 29"). Each learned thing says its rhythm and any skips ("Every 2 weeks · 1 skip in 90 days"). **Still learning** says why each isn't a staple yet: "2 buys in 90 days", "every week, seen once: one more on time makes it a staple", "every week, but 4 skips in 90 days; 2 at most", or "no steady rhythm yet". **Don't suggest** stops one being suggested; it moves to **Not suggested**, where **Suggest again** brings it back.
 
-![Staples open on a laptop: 8 learned A to Z, each with how often and where it stands, and Don't suggest; Still learning, and Birthday candles under Not suggested with Suggest again.](guide/img/admin-groceries-staples-laptop.jpg "Staples")
+![Staples, a sheet on a laptop: 8 learned A to Z, each with how often and where it stands, and Don't suggest; Still learning, and Birthday candles under Not suggested with Suggest again.](guide/img/admin-groceries-staples-laptop.jpg "Staples")
 
 #### Bought before
 <!-- covers: US-725 -->
 
-**Bought before**, folded under **Got recently**, keeps everything ever ticked as got, on **Groceries** or at the board, for good: **Got recently** clears after a week, **Bought before** never does. The most bought come first, each with when it was last got, how many times, and last time's store.
+**Bought before**, a row under **Got recently** at the end of **Groceries**, opens as a sheet (its search on top) and keeps everything ever ticked as got, on **Groceries** or at the board, for good: **Got recently** clears after a week, **Bought before** never does. The most bought come first, each with when it was last got, how many times, and last time's store.
 
 - **Add** puts it on this week's list as last time: its amount, aisle, store and brand. The line at the top says so, with **Undo**.
 - Something already on the list says **On the list**; something under [For later](#not-this-week-and-for-later) has **Add back**.
@@ -1367,7 +1368,7 @@ FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on
 - **The add field** on **Groceries** and on Home's Groceries card offers things bought before as you type ("pap" offers Paprika). Tap one to add it as last time; **Add** still adds exactly what you typed.
 - Only the admin app has it; the board doesn't change.
 
-![Bought before open on a phone: Milk · Kirkland ×2, Sourdough and Bananas on the list; Cereal, Butter · Kirkland and Trash bags · Kirkland Signature, each with when it was last got, how many times and its store, and Add.](guide/img/admin-groceries-bought-phone.jpg "Bought before")
+![Bought before, a sheet on a phone: Milk · Kirkland ×2, Sourdough and Bananas on the list; Cereal, Butter · Kirkland and Trash bags · Kirkland Signature, each with when it was last got, how many times and its store, and Add.](guide/img/admin-groceries-bought-phone.jpg "Bought before")
 
 ![The add field on a phone with "pap" typed: Bought before offers Paper towels · Kirkland Signature (on the list) and Paprika, last got 6 weeks ago at Kroger, to add as last time.](guide/img/admin-groceries-recall-phone.jpg "The add field recalls things bought before")
 
@@ -1375,15 +1376,15 @@ FamilyWise learns the rhythm you buy each thing at from what's ticked as got, on
 
 - **By category**, in your order, then A to Z. Each thing has its amount, its store, and why it's on the list: a meal ("Tacos, Tue"), a child's ask, or who added it.
 - **The store chips** over it show one store's things (still by category), or **Any store** for things with no store.
-- **The box** gets it: it leaves the list at once and goes under **Got recently** for a week. **Untick** there puts it back the same day, as not bought after all; from the next day it reads **Add again**, which puts it back on the list and still counts it as bought.
-- **⋯** says why it's on the list (each meal and amount), and holds **Edit** (its name and amount), **Move to…** (another category, or a new one), **Store…**, **Select several**, **Not this week** (to [For later](#not-this-week-and-for-later)) and **Remove** (off the list for good, not counted as bought).
-- **Select** turns the boxes into selection: tick several, then **Move to…**, **Store…**, **Not this week** or **Remove** acts on them all at once. **Done** goes back.
+- **The circle** gets it: it leaves the list at once and goes under **Got recently** for a week. There, the same day, its green circle unticks it, as not bought after all; from the next day it has **Add again**, which puts it back on the list and still counts it as bought.
+- **⋯** opens a sheet that says why it's on the list (each meal and amount), and holds **Edit** (its name and amount), **Move to…** (another category, or a new one), **Store…**, **Brand…** (each opening its own sheet, with **Save** or **Done** at the top), **Select several**, **Not this week** (to [For later](#not-this-week-and-for-later)) and **Remove** (off the list for good, not counted as bought).
+- **Select**, above the title, gives each row a square: tick several, then the bar at the foot's **Move to**, **Store**, **Brand**, **Not this week** or **Remove** acts on them all at once. **Done** goes back.
 
 Each move teaches FamilyWise your words, so the next time it suggests the right category.
 
-![Groceries on a phone: On the list with Select and the store chips All 19, Costco 3, Kroger 3, Aldi 3, Walmart 1 and Any store 9, then Produce with Apples ×6 (Leo asked), Avocados ×2 at Aldi, Lettuce for Tacos, Tue, Onions ×3 for Tacos and Chili.](guide/img/admin-groceries-phone.jpg "The grocery list, on a phone")
+![The grocery list on a phone: the store chips All 19, Costco 3, Kroger 3, Aldi 3 in one row, then Produce 6 with its +, Apples ×6 (Leo asked), Avocados ×2 at Aldi, Lettuce for Tacos, Tue, Onions ×3 for Tacos and Chili, each with a circle to tick and ⋯; then Dairy & Eggs and Bakery.](guide/img/admin-groceries-phone.jpg "The grocery list, on a phone")
 
-![Select on a phone: Apples, Avocados and Bananas ticked, 3 selected, and Move 3 items to open with each category and New category….](guide/img/admin-groceries-select-phone.jpg "Moving several at once")
+![Select on a phone: Apples, Avocados and Bananas ticked, and Move 3 items to, a sheet with Cancel and Move on its bar, each category with how many are on the list and a field for a new one.](guide/img/admin-groceries-select-phone.jpg "Moving several at once")
 
 #### Not this week and For later
 <!-- covers: US-724 -->
@@ -1391,7 +1392,7 @@ Each move teaches FamilyWise your words, so the next time it suggests the right 
 Something on the list you don't need this week, but will another week? Don't tick it (that would count as a buy) and don't remove it: put it under **For later**.
 
 1. Choose its **⋯**, then **Not this week**. Or **Select** several, then **Not this week**.
-2. It leaves the list and goes under **For later**, between the list and **Got recently**, with its amount, store, brand and why it was on the list, and when and by whom ("Since Oct 11 · Alex"). The line at the top says so, with **Undo**.
+2. It leaves the list and goes under **For later**, the first row under **Not on the list** (a sheet when you tap it), with its amount, store, brand and why it was on the list, and when and by whom ("Since Oct 11 · Alex"). The line at the top says so, with **Undo**.
 3. Another week, choose **Add back**: it's on the list again as it was. **Clear**, in its **⋯**, takes it out for good (with **Undo** for 10 minutes).
 
 - It stays under **For later** until you add it back or clear it. It never comes back onto the list by itself.
@@ -1400,17 +1401,17 @@ Something on the list you don't need this week, but will another week? Don't tic
 - Something a meal put on the list keeps its meal; if the meal comes off the plan meanwhile, it stays under **For later** ("Tacos, Oct 6 · off the plan") and comes back as yours. A child's ask keeps "Leo asked", and their card on the board still says "On the list" that day.
 - The board doesn't show **For later**, and has no **Not this week**: **Take it off the list** there is still a plain removal.
 
-![Peanut butter's ⋯ on a phone: Why it's on the list, Added by Sam; then Edit, Move to…, Store…, Brand…, Select several, Not this week (For later) and Remove Peanut butter.](guide/img/admin-groceries-park-phone.jpg "Not this week, in an item's ⋯")
+![Peanut butter's ⋯ on a phone, a sheet: Why it's on the list, Added by Sam; then Edit, Move to… (Pantry), Store… (Any store), Brand… (Jif), Select several, Not this week (Off this week's list, to For later) and Remove Peanut butter.](guide/img/admin-groceries-park-phone.jpg "Not this week, in an item's ⋯")
 
-![For later open on a phone: Coconut water ×2 at Costco, since Oct 11 by Alex; Taco shells ×2 at Kroger, Tacos, Oct 6 off the plan, since Oct 4 by Sam; Fruit snacks, Leo asked; each with Add back and ⋯.](guide/img/admin-groceries-later-phone.jpg "For later")
+![For later, a sheet on a phone: Coconut water ×2 at Costco, since Oct 11 by Alex; Taco shells ×2 at Kroger, Tacos, Oct 6 off the plan, since Oct 4 by Sam; Fruit snacks, Leo asked; each with Add back and ⋯.](guide/img/admin-groceries-later-phone.jpg "For later")
 
 #### Your categories and stores
 
-Open **Categories and stores** at the foot of **Groceries**. Categories show in the order the list and the board use; the arrows move one up or down, and its **⋯** holds **Rename** and **Remove**. Removing a category with things in it asks first, then moves them to **Other**, which always stays, last. Stores have **Rename**, **Move up**, **Move down** and **Remove** (their things can then be got anywhere). Type a name and **Add** for a new one. **New items go to** is above the stores. You start with a made-up set of categories and six stores.
+Open **List settings** (the **⋯** above **Groceries**' title), then **Categories**, **Stores** or **Brands**; **Back** returns. Categories show in the order the list and the board use; the arrows move one up or down, and its **⋯** holds **Rename** and **Remove**. Removing a category with things in it asks first, then moves them to **Other**, which always stays, last. Stores have **Rename**, **Move up**, **Move down** and **Remove** (their things can then be got anywhere). Type a name and **Add** for a new one. **New items go to** is on **List settings** and above the stores. You start with a made-up set of categories and six stores.
 
-**Brands** come last, A to Z, each with how many are on the list. Its **⋯** holds **Rename**, **Merge into…** and **Archive**. **Merge into…** makes near-duplicates one ("Kirkland Signature" into "Kirkland"): every item with it, on the list or had before, takes the brand you keep, so it's filled in next time too. An archived brand stays on the things that have it but isn't offered; **Restore** brings it back, and so does typing its exact name when you add something.
+**Brands** are A to Z, each with how many are on the list. Its **⋯** holds **Rename**, **Merge into…** and **Archive**. **Merge into…** makes near-duplicates one ("Kirkland Signature" into "Kirkland"): every item with it, on the list or had before, takes the brand you keep, so it's filled in next time too. An archived brand stays on the things that have it but isn't offered; **Restore** brings it back, and so does typing its exact name when you add something.
 
-![Categories and stores open on a laptop: Produce, Dairy & Eggs, Bakery, Meat & Seafood, Pantry, Frozen, Snacks, Household and Other, each with how many are on the list; then Stores with New items go to set to Costco and its help line, Costco marked Preferred, Kroger, Aldi, Walmart, Meijer and Sam's Club, and a new store's field; then Brands A to Z, Chobani to Peet's, each with how many are on the list, a new brand's field, and Horizon under Archived with Restore.](guide/img/admin-groceries-places-laptop.jpg "Your own categories and stores")
+![Stores in List settings on a laptop, with Back on its bar: New items go to set to Costco, then Costco marked Preferred with 3 on the list, Kroger, Aldi, Walmart, Meijer and Sam's Club, each with ⋯, and a new store's field; "A new item gets this store. One you've had before keeps the store it had last time."](guide/img/admin-groceries-places-laptop.jpg "Your own categories and stores")
 
 #### Groceries on the board
 <!-- covers: US-717 US-723 -->

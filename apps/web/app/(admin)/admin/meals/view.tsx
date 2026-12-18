@@ -5,7 +5,6 @@ import {
   type AvatarKey,
   Banner,
   Button,
-  Fold,
   Icon,
   type IconName,
   type MemberColor,
@@ -15,6 +14,7 @@ import { addDays, dayName } from '@/lib/board-calendar';
 import {
   daySet,
   daySetWords,
+  daySummary,
   entryName,
   type MealRow,
   type PlanEntry,
@@ -24,10 +24,13 @@ import {
   SLOT_WORDS,
   SLOTS,
   weekLabel,
+  weekSet,
 } from '@/lib/meals';
 import { AdminHeader } from '../header';
 import { changeMealEntry, copyLastWeek } from './actions';
 import { EntryForm } from './entry-form';
+import { EntryMenu } from './entry-menu';
+import { OpenSheet, SheetRow } from '../groceries/sheets';
 import { LunchSection } from './lunch-section';
 import type { LunchChild } from '@/lib/lunch';
 
@@ -78,6 +81,8 @@ export interface MealsViewProps {
   error: string | null;
   /** [MEAL-19] The week's Add to groceries, opened (WP-105): its review and what is on the list. */
   groceries?: { review: WeekReview; open: GroceryItem[] } | null;
+  /** [NFR-13-w] Usual week's sheet open at first: the dev page's picture (WP-134). */
+  usualOpen?: boolean;
 }
 
 /**
@@ -111,6 +116,7 @@ export function MealsView({
   notice,
   error,
   groceries = null,
+  usualOpen = false,
 }: MealsViewProps) {
   const plan = planByDay(entries, days);
   const mealsById = new Map(meals.map((m) => [m.id, m]));
@@ -118,12 +124,21 @@ export function MealsView({
   const whose = (ids: string[]) =>
     members.filter((m) => ids.includes(m.id)).map((m) => ({ id: m.id, name: m.displayName }));
   const thisWeek = days.includes(today);
-  // [MEAL-14] The day opened by itself: the edited entry's, else the one just added to or changed.
+  // [MEAL-14] The day opened by itself: the edited entry's, else the one just added to or changed,
+  // else the one whose + was tapped (its day stays open behind the Add sheet).
   const editing = editId ? entries.find((e) => e.id === editId) : undefined;
-  const opened = editing?.planDate ?? (openDay && days.includes(openDay) ? openDay : null);
+  const opened =
+    editing?.planDate ??
+    (openDay && days.includes(openDay) ? openDay : null) ??
+    (addAt && days.includes(addAt.day) ? addAt.day : null);
+
+  const { set: weekSetN, of: weekOf } = weekSet(plan);
+  // [NFR-13-u] Today's day is open when the page loads (D-166 (7)); one being edited, added to or
+  // changed opens instead.
+  const shownOpen = opened ?? (thisWeek ? today : null);
 
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-mealpage">
       <AdminHeader current="/admin/meals" />
       {error ? (
         <Banner kind="notice">{error}</Banner>
@@ -131,253 +146,309 @@ export function MealsView({
         <Banner kind="info">{notice}</Banner>
       ) : null}
 
-      <section className="fw-card" aria-labelledby="meals-heading">
-        <div className="fw-goals__head">
-          <h1 id="meals-heading">Meals</h1>
-          <Link href="/admin/meals/library" className="fw-btn fw-btn--secondary">
-            <Icon name="book-open" className="fw-btn__icon" />
-            <span>Meal library</span>
-          </Link>
-        </div>
-        <p className="fw-muted">
-          Plan breakfast, snack, lunch and dinner for the week: a meal from the library or anything
-          you write in, for everyone or any mix of people.
-        </p>
-        <nav className="fw-actions" aria-label="Weeks">
-          <Link className="fw-btn fw-btn--ghost" href={`/admin/meals?week=${addDays(week, -7)}`}>
-            <Icon name="chevron-left" className="fw-btn__icon" />
-            <span>Last week</span>
-          </Link>
-          {thisWeek ? null : (
-            <Link className="fw-btn fw-btn--ghost" href="/admin/meals">
-              <span>This week</span>
-            </Link>
-          )}
-          <Link className="fw-btn fw-btn--ghost" href={`/admin/meals?week=${addDays(week, 7)}`}>
-            <span>Next week</span>
-            <Icon name="chevron-right" className="fw-btn__icon" />
-          </Link>
-        </nav>
-        <div className="fw-goals__head">
-          <h2 id="week-heading">{weekLabel(week)}</h2>
-          {/* [MEAL-19] What the week's meals need, onto the grocery list (WP-105). */}
-          {entries.length > 0 ? (
+      <div className="fw-meals__cols">
+        <div className="fw-meals__main">
+          <nav className="fw-pagebar" aria-label="Weeks">
             <Link
-              className="fw-btn fw-btn--secondary"
-              href={`/admin/meals?week=${week}&groceries=1`}
+              className="fw-pagebar__btn fw-pagebar__icon fw-press"
+              href={`/admin/meals?week=${addDays(week, -7)}`}
+              aria-label="Last week"
             >
-              <Icon name="shopping-cart" className="fw-btn__icon" />
-              <span>Add to groceries</span>
+              <Icon name="chevron-left" size={22} />
             </Link>
-          ) : null}
-        </div>
-        <ol className="fw-meal-week" aria-labelledby="week-heading">
-          {days.map((d) => {
-            const slots = plan.get(d)!;
-            const set = daySet(slots);
-            return (
-              <li
-                key={d}
-                className="fw-lunchday fw-meal-day"
-                data-date={d}
-                data-today={d === today ? true : undefined}
-              >
-                <details open={d === opened || undefined}>
-                  <summary className="fw-lunchday__head" aria-label={dayWords(d, set, d === today)}>
-                    <Icon name="chevron-right" className="fw-lunchday__chev" />
-                    <span className="fw-lunchday__when">
-                      <span className="fw-lunchday__name">{weekday.format(noon(d))}</span>
-                      <span className="fw-lunchday__date">{monthDay.format(noon(d))}</span>
-                      {d === today ? <span className="fw-lunchday__today">Today</span> : null}
-                    </span>
-                    <span className="fw-lunchday__end">
-                      {set.complete ? (
-                        <span className="fw-lunchday__check" role="img" aria-label="All set">
-                          <Icon name="check" />
+            <Link
+              className="fw-pagebar__btn fw-pagebar__icon fw-press"
+              href={`/admin/meals?week=${addDays(week, 7)}`}
+              aria-label="Next week"
+            >
+              <Icon name="chevron-right" size={22} />
+            </Link>
+            {thisWeek ? null : (
+              <Link className="fw-pagebar__btn fw-press fw-pagebar__pill" href="/admin/meals">
+                This week
+              </Link>
+            )}
+            <span className="fw-pagebar__grow" />
+            <Link href="/admin/meals/library" className="fw-pagebar__btn fw-press">
+              Meal library
+            </Link>
+            <OpenSheet name="add-meal" label="Add a meal" icon="plus" />
+          </nav>
+          <header className="fw-groc__head">
+            <h1 id="meals-heading" className="fw-type-large">
+              Meals
+            </h1>
+            <p className="fw-type-subhead">
+              {thisWeek ? 'This week' : weekLabel(week)} · {weekSetN} of {weekOf} set
+            </p>
+          </header>
+
+          <section className="fw-group fw-week" aria-labelledby="week-heading">
+            <h2 className="fw-group__title" id="week-heading">
+              <span>{weekLabel(week)}</span>
+              {/* [MEAL-19] What the week's meals need, onto the grocery list (WP-105). */}
+              {entries.length > 0 ? (
+                <span className="fw-group__aside">
+                  <Link
+                    className="fw-pagebar__btn fw-press fw-week__groc"
+                    href={`/admin/meals?week=${week}&groceries=1`}
+                  >
+                    <Icon name="shopping-cart" size={20} />
+                    Add to groceries
+                  </Link>
+                </span>
+              ) : null}
+            </h2>
+            <ol className="fw-group__list fw-meal-week" aria-labelledby="week-heading">
+              {days.map((d) => {
+                const slots = plan.get(d)!;
+                const set = daySet(slots);
+                return (
+                  <li
+                    key={d}
+                    className="fw-cell fw-meal-day"
+                    data-date={d}
+                    data-today={d === today ? true : undefined}
+                  >
+                    <details open={d === shownOpen || undefined}>
+                      <summary
+                        className="fw-cell__hit fw-press fw-meal-day__head"
+                        aria-label={dayWords(d, set, d === today)}
+                      >
+                        <span className="fw-cell__text">
+                          <span className="fw-cell__title">
+                            <b>{weekday.format(noon(d))}</b>{' '}
+                            <span className="fw-meal-day__date">{monthDay.format(noon(d))}</span>
+                            {d === today ? <span className="fw-meal-day__today">Today</span> : null}
+                          </span>
+                          <span className="fw-cell__sub">{daySummary(slots, mealsById)}</span>
                         </span>
-                      ) : (
-                        <span className="fw-meal-day__count">{daySetWords(set)}</span>
-                      )}
-                    </span>
-                  </summary>
-                  <div className="fw-meal-day__body">
-                    {SLOTS.map((s) => {
-                      const list = slots[s];
-                      const label = `${dayName(d)} ${SLOT_WORDS[s].toLowerCase()}`;
-                      return (
-                        <div
-                          key={s}
-                          id={`${d}-${s}`}
-                          className="fw-meal-slot"
-                          role="group"
-                          aria-label={label}
-                        >
-                          <div className="fw-meal-slot__head">
-                            <span className="fw-meal-slot__name">
-                              <Icon name={SLOT_ICONS[s]} size={20} />
-                              {SLOT_WORDS[s]}
+                        <span className="fw-cell__end">
+                          {set.complete ? (
+                            <span className="fw-meal-day__check" role="img" aria-label="All set">
+                              <Icon name="check" size={16} />
                             </span>
-                            <Link
-                              className="fw-meal-slot__add"
-                              href={`/admin/meals?week=${week}&day=${d}&slot=${s}#add`}
-                              aria-label={`Add to ${label}`}
+                          ) : (
+                            <span className="fw-meal-day__count">
+                              {set.set} of {set.of}
+                            </span>
+                          )}
+                        </span>
+                        <Icon name="chevron-right" size={16} className="fw-meal-day__chev" />
+                      </summary>
+                      <div className="fw-meal-day__body">
+                        {SLOTS.map((s) => {
+                          const list = slots[s];
+                          const label = `${dayName(d)} ${SLOT_WORDS[s].toLowerCase()}`;
+                          return (
+                            <div
+                              key={s}
+                              id={`${d}-${s}`}
+                              className="fw-meal-slot"
+                              role="group"
+                              aria-label={label}
                             >
-                              <Icon name="plus" size={20} />
-                              Add
-                            </Link>
-                          </div>
-                          {list.length ? (
-                            <ul className="fw-meal-slot__list">
-                              {list.map((e, i) => {
-                                const name = entryName(e, mealsById);
-                                const meal = e.mealId ? mealsById.get(e.mealId) : undefined;
-                                const people = whose(e.memberIds);
-                                const isEditing = e.id === editId;
-                                return (
-                                  <li key={e.id} className="fw-meal-entry" id={`entry-${e.id}`}>
-                                    <span className="fw-meal-entry__name">
-                                      {meal ? (
-                                        <Icon name={meal.icon as IconName} size={20} />
-                                      ) : null}
-                                      {name}
-                                      {people.map((p) => (
-                                        <span key={p.id} className="fw-pill">
-                                          {p.name}
+                              <div className="fw-meal-slot__head">
+                                <span className="fw-meal-slot__name">
+                                  <Icon name={SLOT_ICONS[s]} size={16} />
+                                  {SLOT_WORDS[s]}
+                                </span>
+                                <Link
+                                  className="fw-pagebar__btn fw-pagebar__icon fw-press"
+                                  href={`/admin/meals?week=${week}&day=${d}&slot=${s}`}
+                                  scroll={false}
+                                  aria-label={`Add to ${label}`}
+                                >
+                                  <Icon name="plus" size={20} />
+                                </Link>
+                              </div>
+                              {list.length ? (
+                                <ul className="fw-meal-slot__list">
+                                  {list.map((e, i) => {
+                                    const name = entryName(e, mealsById);
+                                    const meal = e.mealId ? mealsById.get(e.mealId) : undefined;
+                                    const people = whose(e.memberIds);
+                                    return (
+                                      <li key={e.id} className="fw-meal-entry" id={`entry-${e.id}`}>
+                                        <span className="fw-meal-entry__words">
+                                          <span className="fw-meal-entry__name">
+                                            {meal ? (
+                                              <Icon name={meal.icon as IconName} size={18} />
+                                            ) : null}
+                                            {name}
+                                            {people.map((p) => (
+                                              <span key={p.id} className="fw-pill">
+                                                {p.name}
+                                              </span>
+                                            ))}
+                                          </span>
+                                          {e.notes ? (
+                                            <span className="fw-meal-entry__note">{e.notes}</span>
+                                          ) : null}
                                         </span>
-                                      ))}
-                                    </span>
-                                    {e.notes ? <span className="fw-muted">{e.notes}</span> : null}
-                                    <details className="fw-meal-entry__change">
-                                      <summary aria-label={`Change ${name}, ${label}`}>
-                                        Change
-                                      </summary>
-                                      <form action={changeMealEntry} className="fw-actions">
-                                        <input type="hidden" name="week" value={week} />
-                                        <input type="hidden" name="at" value={`${d}-${s}`} />
-                                        {list.length > 1 && i > 0 ? (
-                                          <Button
-                                            type="submit"
-                                            name="act"
-                                            value={`earlier:${e.id}`}
-                                            variant="ghost"
-                                            icon="chevron-up"
-                                            aria-label={`Move ${name} earlier`}
-                                          >
-                                            Earlier
-                                          </Button>
-                                        ) : null}
-                                        {list.length > 1 && i < list.length - 1 ? (
-                                          <Button
-                                            type="submit"
-                                            name="act"
-                                            value={`later:${e.id}`}
-                                            variant="ghost"
-                                            icon="chevron-down"
-                                            aria-label={`Move ${name} later`}
-                                          >
-                                            Later
-                                          </Button>
-                                        ) : null}
-                                        <Link
-                                          className="fw-btn fw-btn--ghost"
-                                          href={`/admin/meals?week=${week}&edit=${e.id}#entry-${e.id}`}
-                                          aria-label={`Edit ${name}, ${label}`}
-                                        >
-                                          <Icon name="edit" className="fw-btn__icon" />
-                                          <span>Edit</span>
-                                        </Link>
-                                        <Button
-                                          type="submit"
-                                          name="act"
-                                          value={`remove:${e.id}`}
-                                          variant="ghost"
-                                          icon="trash"
-                                          aria-label={`Remove ${name} from ${label}`}
-                                        >
-                                          Remove
-                                        </Button>
-                                      </form>
-                                    </details>
-                                    {isEditing ? (
-                                      <EntryForm
-                                        id={e.id}
-                                        week={week}
-                                        days={days}
-                                        today={today}
-                                        members={members}
-                                        meals={meals}
-                                        initialDay={e.planDate}
-                                        initialSlot={e.slot}
-                                        entry={e}
-                                        name={name}
-                                        cancelHref={`/admin/meals?week=${week}&open=${d}#${d}-${s}`}
-                                      />
-                                    ) : null}
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          ) : null}
-                        </div>
-                      );
-                    })}
+                                        <EntryMenu
+                                          title={`${name} · ${dayName(d)}, ${SLOT_WORDS[s].toLowerCase()}`}
+                                          label={`Change ${name}, ${label}`}
+                                          formId={`entry-${e.id}-form`}
+                                          open={e.id === editId}
+                                          form={
+                                            <EntryForm
+                                              id={e.id}
+                                              week={week}
+                                              days={days}
+                                              today={today}
+                                              members={members}
+                                              meals={meals}
+                                              initialDay={e.planDate}
+                                              initialSlot={e.slot}
+                                              entry={e}
+                                              name={name}
+                                              formId={`entry-${e.id}-form`}
+                                            />
+                                          }
+                                          more={
+                                            <form action={changeMealEntry}>
+                                              <input type="hidden" name="week" value={week} />
+                                              <input type="hidden" name="at" value={`${d}-${s}`} />
+                                              <section
+                                                className="fw-group"
+                                                aria-labelledby={`more-${e.id}`}
+                                              >
+                                                <h2 className="fw-group__title" id={`more-${e.id}`}>
+                                                  <span>More</span>
+                                                </h2>
+                                                <ul className="fw-group__list" role="list">
+                                                  {list.length > 1 && i > 0
+                                                    ? moreRow(
+                                                        `earlier:${e.id}`,
+                                                        'chevron-up',
+                                                        'Move earlier',
+                                                        `Move ${name} earlier`,
+                                                      )
+                                                    : null}
+                                                  {list.length > 1 && i < list.length - 1
+                                                    ? moreRow(
+                                                        `later:${e.id}`,
+                                                        'chevron-down',
+                                                        'Move later',
+                                                        `Move ${name} later`,
+                                                      )
+                                                    : null}
+                                                  {moreRow(
+                                                    `remove:${e.id}`,
+                                                    'trash',
+                                                    `Remove from ${label}`,
+                                                    `Remove ${name} from ${label}`,
+                                                    true,
+                                                  )}
+                                                </ul>
+                                              </section>
+                                            </form>
+                                          }
+                                        />
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          {/* [NFR-13-v] Plan: Add a meal and Copy last week, each a sheet (D-166). */}
+          <section className="fw-group" id="add" aria-labelledby="plan-heading">
+            <h2 className="fw-group__title" id="plan-heading">
+              <span>Plan</span>
+            </h2>
+            <ul className="fw-group__list" role="list">
+              <SheetRow
+                name="add-meal"
+                icon="plus"
+                tone="primary"
+                title="Add a meal"
+                sub="From the library or anything you write in"
+                sheetTitle="Add to the plan"
+                open={addAt !== null || addOpen}
+                action={{ label: 'Add', form: 'entry-new' }}
+              >
+                <div className="fw-meal-sheet">
+                  <EntryForm
+                    key={`${newId}-${addAt?.day ?? ''}-${addAt?.slot ?? ''}`}
+                    id={newId}
+                    week={week}
+                    days={days}
+                    today={today}
+                    members={members}
+                    meals={meals}
+                    initialDay={addAt?.day ?? (days.includes(today) ? today : days[0]!)}
+                    initialSlot={addAt?.slot ?? 'dinner'}
+                    formId="entry-new"
+                  />
+                </div>
+              </SheetRow>
+              <SheetRow
+                icon="copy"
+                tone="primary"
+                title="Copy last week"
+                sub="Everything planned for last week, on the same days"
+                sheetTitle="Copy last week"
+                action={{ label: 'Copy', form: 'copy-week' }}
+              >
+                <form
+                  id="copy-week"
+                  action={copyLastWeek}
+                  className="fw-form fw-meal-sheet"
+                  aria-label="Copy last week"
+                >
+                  <input type="hidden" name="week" value={week} />
+                  <p className="fw-muted">
+                    Everything planned for last week, copied into this week on the same days. Each
+                    copy can be changed on its own.
+                  </p>
+                  <fieldset className="fw-field fw-fieldset">
+                    <legend className="fw-field__label">
+                      Where this week already has a meal planned
+                    </legend>
+                    <div className="fw-actions">
+                      <label className="fw-choice">
+                        <input type="radio" name="mode" value="skip" defaultChecked />
+                        Keep it
+                      </label>
+                      <label className="fw-choice">
+                        <input type="radio" name="mode" value="overwrite" />
+                        Replace it with last week’s
+                      </label>
+                    </div>
+                  </fieldset>
+                  <div className="fw-actions">
+                    <Button type="submit" variant="secondary" icon="copy">
+                      Copy last week here
+                    </Button>
                   </div>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+                </form>
+              </SheetRow>
+            </ul>
+          </section>
+        </div>
 
-      <Fold
-        id="add"
-        title="Add to the plan"
-        headingId="add-heading"
-        open={addAt !== null || addOpen}
-        button={{ label: 'Add a meal', icon: 'plus' }}
-      >
-        <EntryForm
-          key={`${newId}-${addAt?.day ?? ''}-${addAt?.slot ?? ''}`}
-          id={newId}
-          week={week}
-          days={days}
-          today={today}
-          members={members}
-          meals={meals}
-          initialDay={addAt?.day ?? (days.includes(today) ? today : days[0]!)}
-          initialSlot={addAt?.slot ?? 'dinner'}
-        />
-      </Fold>
-
-      <Fold title="Copy last week" headingId="copy-heading">
-        <p className="fw-muted">
-          Everything planned for last week, copied into this week on the same days. Each copy can be
-          changed on its own.
-        </p>
-        <form action={copyLastWeek} className="fw-form" aria-label="Copy last week">
-          <input type="hidden" name="week" value={week} />
-          <fieldset className="fw-field fw-fieldset">
-            <legend className="fw-field__label">Where this week already has a meal planned</legend>
-            <div className="fw-actions">
-              <label className="fw-choice">
-                <input type="radio" name="mode" value="skip" defaultChecked />
-                Keep it
-              </label>
-              <label className="fw-choice">
-                <input type="radio" name="mode" value="overwrite" />
-                Replace it with last week’s
-              </label>
-            </div>
-          </fieldset>
-          <div className="fw-actions">
-            <Button type="submit" variant="secondary" icon="copy">
-              Copy last week here
-            </Button>
-          </div>
-        </form>
-      </Fold>
-
-      <LunchSection week={week} today={today} lunch={lunch} menus={menus} members={members} />
+        <div className="fw-meals__side">
+          <LunchSection
+            week={week}
+            today={today}
+            lunch={lunch}
+            menus={menus}
+            members={members}
+            usualOpen={usualOpen}
+          />
+        </div>
+      </div>
       {groceries ? (
         <WeekGroceries
           review={groceries.review}
@@ -387,5 +458,27 @@ export function MealsView({
         />
       ) : null}
     </main>
+  );
+}
+
+/** [NFR-13-u] A row of an entry's More: a submit of the change form, as Earlier, Later and Remove were. */
+function moreRow(value: string, icon: IconName, words: string, aria: string, rm = false) {
+  return (
+    <li className={`fw-cell fw-cell--icon${rm ? ' fw-groc__rm' : ''}`}>
+      <button
+        type="submit"
+        name="act"
+        value={value}
+        className="fw-cell__hit fw-press"
+        aria-label={aria}
+      >
+        <span className="fw-cell__icon" data-tone={rm ? 'missed' : 'primary'}>
+          <Icon name={icon} size={20} />
+        </span>
+        <span className="fw-cell__text">
+          <span className="fw-cell__title">{words}</span>
+        </span>
+      </button>
+    </li>
   );
 }

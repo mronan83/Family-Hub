@@ -160,14 +160,14 @@ test('[MEAL-27-d] a line break pasted into Home’s field is a space', async ({ 
   await expect(field(page)).toHaveValue('olive oil');
 });
 
-test('[MEAL-27-d] Change opens the item’s ⋯ on Groceries', async ({ page }) => {
+test('[MEAL-27-d][NFR-13-q] Change opens the item’s ⋯ sheet on Groceries', async ({ page }) => {
   await open(page, '/dev/groceries');
   const id = await page
     .getByRole('button', { name: 'Got Onions' })
     .evaluate((b) => b.closest('li')!.id.replace('item-', ''));
   await open(page, `/dev/groceries?item=${id}#item-${id}`);
-  const row = page.locator(`#item-${id}`);
-  await expect(row.locator('details.fw-groc__more')).toHaveAttribute('open', '');
-  await expect(row.getByRole('link', { name: /Move to…/ })).toBeVisible();
-  await expect(row.getByRole('link', { name: /Store…/ })).toBeVisible();
+  const menu = page.getByRole('dialog', { name: 'Onions ×3' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', { name: /Move to…/ })).toBeVisible();
+  await expect(menu.getByRole('link', { name: /Store…/ })).toBeVisible();
 });
