@@ -1064,7 +1064,7 @@ export default async function DevGoalsPage({
     );
     return (
       <div className={`admin ${theme}`}>
-        <main className="fw-page">
+        <main className="fw-page fw-page--wide">
           <AdminHeader current="/admin/goals" />
           <FormBar
             title={homework.title}
