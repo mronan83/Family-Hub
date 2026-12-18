@@ -117,6 +117,8 @@ export function Sheet({
     if (open && !d.open) {
       opener.current = document.activeElement as HTMLElement | null;
       d.showModal();
+      // Where overflow: clip isn't known, undo the scroll showModal()'s focus made (see ui.css).
+      d.scrollTop = 0;
       if (first.current) {
         // Open from the start (a link to it): no animation.
         setState('open');

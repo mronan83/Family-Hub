@@ -342,7 +342,9 @@ async function shoot(context, url, file, person, whole = false, then = null) {
     });
     return atRest && document.getAnimations().every((a) => a.playState !== 'running');
   });
-  const sheet = !person && (await page.locator('dialog[open]').count()) > 0;
+  // A sheet, or Select's bar fixed to the screen's foot, is pictured as the screen shows it, as the
+  // mockup's frames are (a whole-page picture put the bar mid-page, WP-134).
+  const sheet = !person && (await page.locator('dialog[open], .fw-toolbar').count()) > 0;
   if (person && whole) {
     await page.screenshot({ path: file });
   } else if (person) {

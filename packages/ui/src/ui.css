@@ -8768,6 +8768,10 @@ dialog.fw-bsheet {
   background: transparent;
   color: var(--text);
   overflow: hidden;
+  /* [NFR-13] Not scrollable at all: showModal() focuses Close while the panel still waits below the
+     screen, and a dialog with overflow: hidden is still scrolled to show it, which left a tall sheet
+     (School menus, WP-134) cut off at the top once it had slid up. */
+  overflow: clip;
 }
 dialog.fw-bsheet:not([open]) {
   display: none;

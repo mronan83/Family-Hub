@@ -79,6 +79,19 @@ for (const [device, viewport] of [
         await expect(maple.getByRole('form', { name: 'Change Thu, Oct 15' })).toBeVisible();
         await fits(page, viewport.width);
         await contrastOk(page);
+        // [NFR-13-x] A tall sheet opened by the address sits whole on the screen: its top and Close
+        // in view, not scrolled up out of it (WP-134's iPhone screen shot).
+        await open(page, `/dev/menus?open=1&theme=${theme}`);
+        const opened = sheet(page, 'Maple Elementary');
+        await expect(opened).toBeVisible();
+        await sheetsSettled(page);
+        const placed = await opened.evaluate((d) => ({
+          scrolled: d.scrollTop,
+          top: d.querySelector('.fw-bsheet__panel')!.getBoundingClientRect().top,
+        }));
+        expect(placed.scrolled).toBe(0);
+        expect(placed.top).toBeGreaterThanOrEqual(0);
+        await expect(opened.getByRole('button', { name: 'Close' })).toBeInViewport();
         // A file looked at, in its menu's sheet.
         await open(page, `/dev/menus?file=1&theme=${theme}`);
         await expect(
