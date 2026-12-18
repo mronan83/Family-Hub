@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 import { foldOf } from '../support/fold';
 
 // [MENU-01..05][MEAL-05] School menus for a parent (WP-27) on /dev/menus: a made-up family, school
@@ -23,17 +23,7 @@ async function contrastOk(page: Page) {
 }
 async function fits(page: Page, width: number) {
   // A sheet that is still opening is measured once it has settled (WP-134).
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
-          [...document.querySelectorAll('dialog[open]')].every(
-            (d) => d.getAttribute('data-state') !== 'closed',
-          ) && document.getAnimations().every((a) => a.playState !== 'running'),
-      ),
-    )
-    .toBe(true);
+  await sheetsSettled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>
     [

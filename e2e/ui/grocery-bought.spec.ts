@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page } from './test';
+import { expect, type Locator, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-32][US-725][MEAL-33][US-726] Bought before, and staples by rhythm (WP-131, D-163), on the
 // made-up demo family on Sun, Oct 18, no database: Bought before a row under Got recently that opens
@@ -25,17 +25,7 @@ async function contrastOk(page: Page) {
 /** Nothing wider than the screen, and the part's buttons and inputs 44 px tall at least. */
 async function fits(page: Page, part: string | Locator) {
   // A sheet that is still opening is measured once it has settled.
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
-          [...document.querySelectorAll('dialog[open]')].every(
-            (d) => d.getAttribute('data-state') !== 'closed',
-          ) && document.getAnimations().every((a) => a.playState !== 'running'),
-      ),
-    )
-    .toBe(true);
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await (typeof part === 'string' ? page.locator(part) : part)

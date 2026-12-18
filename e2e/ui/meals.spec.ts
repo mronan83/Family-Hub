@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-01][MEAL-02][MEAL-03][MEAL-08] Meals for a parent (WP-25) on /dev/meals: a made-up family, no
 // database. The week (each day's four meals, entries in order, for everyone or one person), an
@@ -29,17 +29,7 @@ const sheet = (page: Page, name: string) => page.getByRole('dialog', { name, exa
 
 /** Waits until nothing is moving: a sheet that is opening or closing has settled (WP-134). */
 async function settled(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
-          [...document.querySelectorAll('dialog[open]')].every(
-            (d) => d.getAttribute('data-state') !== 'closed',
-          ) && document.getAnimations().every((a) => a.playState !== 'running'),
-      ),
-    )
-    .toBe(true);
+  await sheetsSettled(page);
 }
 async function contrastOk(page: Page) {
   await settled(page);

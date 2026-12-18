@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-13][US-710][D-98] The lunch week as a list of days (WP-74) on /dev/meals, with a made-up
 // family and menu, no database. Today there is Wednesday 14 October; Thursday is a day off. Leo's
@@ -31,17 +31,7 @@ const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: ti
 
 /** Waits for a sheet that is opening to settle before anything is measured (WP-134). */
 async function settled(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
-          [...document.querySelectorAll('dialog[open]')].every(
-            (d) => d.getAttribute('data-state') !== 'closed',
-          ) && document.getAnimations().every((a) => a.playState !== 'running'),
-      ),
-    )
-    .toBe(true);
+  await sheetsSettled(page);
 }
 
 for (const width of [390, 768, 1280]) {

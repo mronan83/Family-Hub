@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page } from './test';
+import { expect, type Locator, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-31][US-724] Not this week, and For later (WP-127, D-160), on the made-up demo family on Sun,
 // Oct 18, no database: an item's ⋯ with Not this week above Remove; For later folded under the list
@@ -23,17 +23,7 @@ async function contrastOk(page: Page) {
 /** Nothing wider than the screen, and the fold's buttons 44 px tall at least. */
 async function fits(page: Page, fold: Locator) {
   // A sheet that is still opening is measured once it has settled (WP-134).
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
-          [...document.querySelectorAll('dialog[open]')].every(
-            (d) => d.getAttribute('data-state') !== 'closed',
-          ) && document.getAnimations().every((a) => a.playState !== 'running'),
-      ),
-    )
-    .toBe(true);
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await fold.evaluate((c) =>

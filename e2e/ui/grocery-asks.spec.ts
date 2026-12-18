@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page } from './test';
+import { expect, type Locator, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-22][MEAL-30][US-717][US-723] The children's asks in the admin app (WP-107, D-149), on the made-up
 // demo family, no database: Groceries' Asked for (Maya's popcorn and Leo's orange juice wait, with
@@ -24,17 +24,7 @@ async function contrastOk(page: Page) {
 /** Nothing wider than the screen, and the buttons in `box` 44 px tall at least. */
 async function fits(page: Page, box: Locator) {
   // A sheet that is still opening is measured once it has settled.
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          // A sheet just shown is drawn closed for one frame before it opens (WP-134).
-          [...document.querySelectorAll('dialog[open]')].every(
-            (d) => d.getAttribute('data-state') !== 'closed',
-          ) && document.getAnimations().every((a) => a.playState !== 'running'),
-      ),
-    )
-    .toBe(true);
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await box.evaluate((c) =>
