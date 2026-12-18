@@ -197,3 +197,34 @@ describe.each([
     expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
   });
 });
+
+// [NFR-11-g] Groceries and Meals' new parts (WP-134, D-166): a row's store tag on its tint, the amber
+// Waiting tag, a day's Today tag, the Buy and Bring tags, the chosen store chip, and Select's tools on
+// the bar's material over the page and over a card.
+const GROCERY_PARTS: [string, string, number, string][] = [
+  ['--primary-text', '--primary-tint', 4.5, "a row's store tag, a day's Today tag, Bring"],
+  ['--reward-text', '--reward-tint', 4.5, 'the Waiting tag and Buy'],
+  ['--on-primary', '--primary', 4.5, 'the chosen store chip'],
+  ['--missed-text', '--surface', 4.5, 'Remove in an item’s ⋯'],
+];
+const TOOLS_ON_BAR: [string, string, number, string][] = [
+  ['--primary-text', '--bg', 4.5, "Select's tools over the page"],
+  ['--primary-text', '--surface', 4.5, "Select's tools over a card"],
+  ['--missed-text', '--bg', 4.5, "Select's Remove over the page"],
+  ['--missed-text', '--surface', 4.5, "Select's Remove over a card"],
+  ['--text-soft', '--surface', 4.5, "Select's tools while none is ticked"],
+];
+
+describe.each([
+  ['Day', day],
+  ['Evening', evening],
+])('%s: Groceries and Meals', (_name, tokens: Tokens) => {
+  it.each(GROCERY_PARTS)('[NFR-11-g] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it.each(TOOLS_ON_BAR)('[NFR-11-g] %s on the bar over %s meets %s:1 (%s)', (fg, under, min) => {
+    const ground = colorOf(tokens, '--mat-bar', hexOf(tokens, under)) as string;
+    expect(contrast(hexOf(tokens, fg), ground)).toBeGreaterThanOrEqual(min);
+  });
+});

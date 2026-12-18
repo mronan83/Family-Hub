@@ -6,9 +6,9 @@ import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
 // [MEAL-15][US-701] Edit on a planned meal (WP-76, D-111), as Alex of the demo family, on the preview.
-// The done-when: Alex taps Change on a planned dinner, chooses Edit, finds the form filled in, changes
-// the meal, the people and the note, saves, sees the change on the plan, and opens Edit again to find
-// the saved values. Its own week (five weeks ahead, clear of meals.spec.ts's two and three), its own
+// The done-when: Alex taps ⋯ on a planned dinner, finds its form filled in on its sheet (WP-134,
+// D-166), changes the meal, the people and the note, saves with the sheet's Save, sees the change on
+// the plan, and opens ⋯ again to find the saved values. Its own week (five weeks ahead, clear of meals.spec.ts's two and three), its own
 // meal and two dinners, made in SQL and removed afterwards.
 const family = ownHousehold('meal-edit');
 const db = process.env.SUPABASE_DB_URL;
@@ -59,22 +59,22 @@ test.afterAll(async () => {
   await admin?.close();
 });
 
-test('[MEAL-15][US-701][NFR-14-f] done-when: Alex edits a planned dinner in place, and Edit again shows what was saved', async () => {
+test('[MEAL-15][US-701][NFR-14-f][NFR-13-u] done-when: Alex edits a planned dinner in its ⋯ sheet, and ⋯ again shows what was saved', async () => {
   // [D-110] Three page loads and one save (a save is 3 to 8 s on a preview, as meals.spec.ts
   // measures), about 20 s at worst: three times that.
   test.setTimeout(60_000);
   const slot = admin.locator(`[id="${day}-dinner"]`);
-  // The second dinner's Change menu. It stays open across Edit and the save (the save's redirect is
-  // a client-side navigation, which keeps a <details> open), and a tap on an open one closes it.
-  const change = admin.locator(`[id="entry-${PASTA}"] > details.fw-meal-entry__change`);
-  const form = admin.getByRole('form', { name: 'Edit Pasta e2e-edit' });
+  // [NFR-13-u] The second dinner's ⋯ opens its sheet, titled with its name, holding its form. The
+  // sheet stays open across the save (the save's redirect is a client-side navigation, and the entry
+  // stays), so it is closed with Cancel before the plan is read.
+  const sheet = (name: string) => admin.getByRole('dialog', { name: new RegExp(`^${name} · `) });
+  const form = sheet('Pasta e2e-edit').getByRole('form', { name: 'Edit Pasta e2e-edit' });
 
-  await test.step('Change on the second dinner offers Edit, which opens the form filled in', async () => {
+  await test.step('⋯ on the second dinner opens its sheet with the form filled in', async () => {
     await admin.goto(`/admin/meals?week=${week}`);
-    // [MEAL-14] The day is folded at first (WP-75); after the save it comes back open.
+    // [MEAL-14] A day of another week is closed at first; after the save it comes back open.
     await unfold(mealDay(admin, day));
-    await unfold(change);
-    await slot.getByRole('link', { name: /^Edit Pasta e2e-edit/ }).click();
+    await slot.getByRole('button', { name: /^Change Pasta e2e-edit, / }).click();
     await expect(form.getByRole('textbox', { name: 'Something else' })).toHaveValue(
       'Pasta e2e-edit',
     );
@@ -93,19 +93,23 @@ test('[MEAL-15][US-701][NFR-14-f] done-when: Alex edits a planned dinner in plac
     await who.getByRole('checkbox', { name: 'Alex', exact: true }).check();
     await who.getByRole('checkbox', { name: 'Sam', exact: true }).check();
     await form.getByRole('textbox', { name: 'Note (optional)' }).fill('Edited');
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    // The sheet's bar's Save sends the form.
+    await sheet('Pasta e2e-edit').getByRole('button', { name: 'Save', exact: true }).click();
     await expect(admin.getByRole('status')).toHaveText('Saved.');
+    // The sheet now carries the saved name; the old one's form is gone.
     await expect(form).toHaveCount(0);
+    await sheet(MEAL).getByRole('button', { name: 'Cancel' }).click();
+    await expect(sheet(MEAL)).toBeHidden();
     await expect(slot.getByRole('listitem').nth(1)).toContainText(`${MEAL}AlexSam`);
     await expect(slot.getByRole('listitem').nth(1)).toContainText('Edited');
     // The same entry (its id), in its place after the soup.
     expect(dinners()).toBe(`1 Soup e2e-edit; 2 ${MEAL} (Alex, Sam) Edited`);
   });
 
-  await test.step('Edit again shows the saved values', async () => {
-    await unfold(change);
-    await slot.getByRole('link', { name: new RegExp(`^Edit ${MEAL}`) }).click();
-    const again = admin.getByRole('form', { name: `Edit ${MEAL}` });
+  await test.step('⋯ again shows the saved values', async () => {
+    await expect(mealDay(admin, day)).toHaveAttribute('open', '');
+    await slot.getByRole('button', { name: new RegExp(`^Change ${MEAL}, `) }).click();
+    const again = sheet(MEAL).getByRole('form', { name: `Edit ${MEAL}` });
     await expect(again.getByRole('radio', { name: 'From the library' })).toBeChecked();
     await expect(
       again.getByRole('combobox', { name: 'From the library' }).locator('option:checked'),

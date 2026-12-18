@@ -15,15 +15,23 @@ export function EditForm({
   name,
   amount,
   storeFilter,
+  formId,
 }: {
   id: string;
   name: string;
   amount: string | null;
   storeFilter: string;
+  /** [NFR-13-q] In its sheet (WP-134): the sheet's Save sends it by this id. */
+  formId?: string;
 }) {
   const [state, onSubmit, pending] = useFormAction(editGrocery, {} as FormState);
   return (
-    <form onSubmit={onSubmit} className="fw-form fw-groc__panel" aria-label={`Edit ${name}`}>
+    <form
+      id={formId}
+      onSubmit={onSubmit}
+      className="fw-form fw-groc__panel"
+      aria-label={`Edit ${name}`}
+    >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="store" value={storeFilter} />
       <div className="fw-groc__editrow">
@@ -175,20 +183,27 @@ export function BrandForm({
   brand,
   brands,
   storeFilter,
+  formId,
 }: {
   id: string;
   name: string;
   brand: string | null;
   brands: readonly GroceryBrand[];
   storeFilter: string;
+  /** [NFR-13-q] In its sheet (WP-134): the sheet's Done sends it by this id. */
+  formId?: string;
 }) {
   const [state, onSubmit, pending] = useFormAction(setGroceryBrand, {} as FormState);
   const [value, setValue] = useState(brand ?? '');
   return (
-    <form onSubmit={onSubmit} className="fw-form fw-groc__panel" aria-label={`Brand of ${name}`}>
+    <form
+      id={formId}
+      onSubmit={onSubmit}
+      className="fw-form fw-groc__panel"
+      aria-label={`Brand of ${name}`}
+    >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="store" value={storeFilter} />
-      <p className="fw-groc__panel-h">Brand of {name}</p>
       <BrandField brands={brands} value={value} onChange={setValue} hint="Empty is no brand." />
       {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
       <div className="fw-actions">

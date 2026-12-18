@@ -59,8 +59,15 @@ test('[MEAL-31-i][US-724] Not this week, Add back, and Clear with its Undo', asy
   const store = before.split(':')[2];
   await admin.goto('/admin/groceries');
 
+  // [NFR-13-q][NFR-13-t] An item's ⋯ and For later are sheets on the redesign (WP-134, D-166).
+  const laterSheet = admin.getByRole('dialog', { name: 'For later' });
+  const openLater = () =>
+    admin
+      .getByRole('region', { name: 'Not on the list' })
+      .getByRole('button', { name: 'For later' })
+      .click();
   await test.step('Not this week moves it under For later, as it was', async () => {
-    await admin.getByLabel(`More for ${NAME}`).click();
+    await admin.getByRole('button', { name: `More for ${NAME}` }).click();
     await admin.getByRole('button', { name: /^Not this week/ }).click();
     await expect(admin.getByText(`${NAME} is under For later.`)).toBeVisible();
     await expect.poll(state).toBe(`later:×2:${store}`);
@@ -68,20 +75,19 @@ test('[MEAL-31-i][US-724] Not this week, Add back, and Clear with its Undo', asy
   });
 
   await test.step('Add back puts it on the list again', async () => {
-    await admin
-      .locator('#later')
-      .getByRole('button', { name: `Add back ${NAME}` })
-      .click();
+    await openLater();
+    await laterSheet.getByRole('button', { name: `Add back ${NAME}` }).click();
     await expect(admin.getByText(`${NAME} is back on the list.`)).toBeVisible();
     await expect.poll(state).toBe(`open:×2:${store}`);
     await expect(admin.getByRole('button', { name: `Got ${NAME}` })).toBeVisible();
   });
 
   await test.step('Clear takes it out, and its Undo puts it back under For later', async () => {
-    await admin.getByLabel(`More for ${NAME}`).click();
+    await admin.getByRole('button', { name: `More for ${NAME}` }).click();
     await admin.getByRole('button', { name: /^Not this week/ }).click();
     await expect.poll(state).toBe(`later:×2:${store}`);
-    await admin.locator('#later').getByLabel(`More for ${NAME}`).click();
+    await openLater();
+    await laterSheet.getByRole('button', { name: `More for ${NAME}` }).click();
     await admin.getByRole('button', { name: `Clear ${NAME}` }).click();
     await expect(admin.getByText(`Cleared ${NAME} from For later.`)).toBeVisible();
     await expect.poll(state).toBe('');

@@ -87,6 +87,8 @@ export const ADMIN = [
   ['groceries-menu', '/dev/groceries?menu=Onions'],
   ['groceries-adding', '/dev/groceries?typed=greek%20yog'],
   ['groceries-select', '/dev/groceries?select=1&sel=Apples,Avocados,Bananas&panel=move'],
+  // [NFR-13-r] Select with three ticked and its bar of tools, before a tool is picked (WP-134).
+  ['groceries-select-bar', '/dev/groceries?select=1&sel=Apples,Avocados,Bananas'],
   ['groceries-places', '/dev/groceries?store=Costco&open=places'],
   ['groceries-got', '/dev/groceries?open=got'],
   // [MEAL-31] WP-127's Not this week and For later.
@@ -103,8 +105,23 @@ export const ADMIN = [
   ['home-recall', '/dev/home?typed=pap'],
   ['groceries-staples-rhythm', '/dev/groceries?open=staples'],
   ['groceries-empty', '/dev/groceries?state=empty'],
+  // [NFR-13] WP-134's Groceries on the redesign (D-166), as its mockup draws it: Asked for and
+  // Running low? (sheets on a phone, the column on a laptop), an item's Edit and Move to…, and List
+  // settings.
+  ['groceries-asked', '/dev/groceries?open=asked'],
+  ['groceries-low', '/dev/groceries?open=low'],
+  ['groceries-edit', '/dev/groceries?edit=Onions'],
+  ['groceries-move', '/dev/groceries?move=Onions'],
+  ['groceries-settings', '/dev/groceries?open=settings'],
+  ['groceries-categories', '/dev/groceries?open=categories'],
   // [MEAL-19] WP-105's week into groceries.
   ['meals-groceries', '/dev/meals?groceries=1'],
+  // [NFR-13] WP-134's Meals on the redesign (D-166): an entry's sheet, Add to the plan, a Wednesday
+  // lunch opened, Usual week, the library's Add a meal and a meal's ⋯, and Add a school menu.
+  ['meals-entry', '/dev/meals?edit=f2e10000-0000-4000-8000-000000000003'],
+  ['meals-add', '/dev/meals?add=open'],
+  ['meals-usual', '/dev/meals?usual=1'],
+  ['meals-library-add', '/dev/meals?page=library&add=open'],
   // [MEAL-07][MEAL-25] WP-105's meal form: its ingredients and recipe.
   ['meals-recipe', '/dev/meals?page=library&edit=Tacos'],
   // [CHR-21][CHR-22][CHR-23][NFR-18] WP-96's Chores in four sections, as its mockup draws them
@@ -307,6 +324,27 @@ async function shoot(context, url, file, person, whole = false, then = null) {
     }
   }
   await page.evaluate(() => document.fonts.ready);
+  // [NFR-13] A sheet the address opens (WP-134) opens a frame after hydration, then slides in: the
+  // picture waits for two frames and for every animation to end.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  // Safari doesn't always list a sheet's opening transition while it starts, so each open sheet's
+  // panel must also be at rest: open, with no transform and full opacity (as e2e/ui/test.ts's
+  // sheetsSettled waits; a picture taken mid-spring cut the School menus sheet in WP-134's run).
+  await page.waitForFunction(() => {
+    const atRest = [...document.querySelectorAll('dialog[open].fw-bsheet')].every((d) => {
+      if (d.getAttribute('data-state') !== 'open') return false;
+      const panel = d.querySelector(':scope > .fw-bsheet__panel');
+      if (!panel) return true;
+      const style = getComputedStyle(panel);
+      return style.transform === 'none' && style.opacity === '1';
+    });
+    return atRest && document.getAnimations().every((a) => a.playState !== 'running');
+  });
+  // A sheet, or Select's bar fixed to the screen's foot, is pictured as the screen shows it, as the
+  // mockup's frames are (a whole-page picture put the bar mid-page, WP-134).
+  const sheet = !person && (await page.locator('dialog[open], .fw-toolbar').count()) > 0;
   if (person && whole) {
     await page.screenshot({ path: file });
   } else if (person) {
@@ -322,7 +360,8 @@ async function shoot(context, url, file, person, whole = false, then = null) {
     });
     await goals.screenshot({ path: file });
   } else {
-    await page.screenshot({ path: file, fullPage: true });
+    // A sheet is drawn at the screen's size, as it is seen; a page, whole.
+    await page.screenshot({ path: file, fullPage: !sheet });
   }
   await page.close();
 }

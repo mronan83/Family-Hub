@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [CHR-21][CHR-22][CHR-23][NFR-16][NFR-18] Chores and tasks in four sections (WP-96, D-132) on
 // /dev/chores: the made-up demo family, no database, today Wed, Oct 14. The page at 390 and 1280 px
@@ -23,6 +23,8 @@ async function contrastOk(page: Page) {
 
 /** No sideways scroll, and every control at least 44 px tall (the admin's touch size). */
 async function fits(page: Page) {
+  // A sheet that is still springing open is measured once it is at rest (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>
@@ -313,7 +315,6 @@ test.describe('the ⋯ menus with no service worker', () => {
   for (const [url, title] of [
     ['/dev/chores', 'Feed the dog'],
     ['/dev/chores?open=completed', 'Clean out the garage'],
-    ['/dev/meals?page=library', 'Spaghetti'],
     ['/dev/tags', 'Kitchen'],
   ] as const) {
     test(`[NFR-16-t] ${title}’s ⋯ fits inside the screen and closes once a choice is made (${url})`, async ({
@@ -355,6 +356,30 @@ test.describe('the ⋯ menus with no service worker', () => {
       await expect(more).not.toHaveAttribute('open');
     });
   }
+
+  // [NFR-13-x] The Meal library's ⋯ is a sheet since WP-134: it fits the screen and closes once a
+  // choice is made.
+  test('[NFR-16-t][NFR-13-x] Spaghetti’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/meals?page=library)', async ({
+    page,
+  }) => {
+    await open(page, '/dev/meals?page=library');
+    const more = page.getByRole('dialog', { name: 'Spaghetti' });
+    await moreFor(page, 'Spaghetti').click();
+    await expect(more).toBeVisible();
+    await fits(page);
+    const held: unknown[] = [];
+    await page.route('**/admin/**', (route) => void held.push(route));
+    await page.route(
+      (u) => u.pathname.startsWith('/dev/'),
+      (route) => (route.request().method() === 'POST' ? void held.push(route) : route.fallback()),
+    );
+    await more.getByRole('link', { name: 'Edit Spaghetti' }).click();
+    await expect(more).toBeHidden();
+    await moreFor(page, 'Spaghetti').click();
+    await expect(more).toBeVisible();
+    await more.getByRole('link', { name: 'Duplicate Spaghetti' }).click();
+    await expect(more).toBeHidden();
+  });
 });
 
 test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
@@ -417,12 +442,16 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
   }) => {
     await open(page, '/dev/meals?page=library');
     const meals = rows(page, 'Meals');
-    await expect(meals.first().locator('.fw-row__name')).toHaveText('Tacos');
+    await expect(meals.first().locator('.fw-meal-libro__name')).toHaveText('Tacos');
     // One row per meal: no "Edit <meal>" line under it.
     await expect(page.getByText('Edit Tacos', { exact: true })).toHaveCount(0);
     await moreFor(page, 'Tacos').click();
-    const menu = menuOf(page, 'Tacos');
-    await expect(menu.getByRole('link')).toHaveText(['Edit', 'Duplicate']);
+    // [NFR-13-x] Its ⋯ is a sheet named for the meal (WP-134).
+    const menu = page.getByRole('dialog', { name: 'Tacos' });
+    await expect(menu.getByRole('link')).toHaveText([
+      'Edit',
+      'DuplicateA copy to change, like Tacos for two',
+    ]);
     await expect(menu.getByRole('button', { name: 'Archive Tacos' })).toBeVisible();
     await fits(page);
     await contrastOk(page);

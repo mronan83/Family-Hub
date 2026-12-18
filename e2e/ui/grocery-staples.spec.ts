@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, type Locator, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-21][US-716] Staples by how often they run out (WP-106, D-138 (7), D-150), on the made-up demo
 // family on Sun, Oct 18, no database: Groceries' Running low? (Butter, Trash bags and Cereal due,
@@ -21,21 +21,37 @@ async function contrastOk(page: Page) {
 }
 
 /** Nothing wider than the screen, and a fold's buttons 44 px tall at least. */
-async function fits(page: Page, fold: string) {
+async function fits(page: Page, fold: Locator) {
+  // A sheet that is still opening is measured once it has settled (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page
-    .locator(fold)
-    .evaluate((c) =>
-      [...c.querySelectorAll('button, summary')]
-        .filter((b) => b.getBoundingClientRect().height < 44)
-        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-    );
+  const small = await fold.evaluate((c) =>
+    [...c.querySelectorAll('button, summary')]
+      .filter((b) => b.getBoundingClientRect().height < 44)
+      .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+  );
   expect(small).toEqual([]);
 }
 
-const low = (page: Page) => page.locator('#low');
-const staples = (page: Page) => page.locator('#staples');
+/**
+ * [NFR-13-p] Running low?: on a phone the sheet behind "3 running low?" (opened here), on a laptop
+ * the group in the column beside the list (WP-134, D-166 (2)).
+ */
+async function openLow(page: Page) {
+  if (page.viewportSize()!.width < 900) {
+    await page
+      .getByRole('region', { name: 'Waiting for you' })
+      .getByRole('button', { name: /running low\?/ })
+      .click();
+    return page.getByRole('dialog', { name: 'Running low?' });
+  }
+  return page.getByRole('region', { name: /^Running low\?/ });
+}
+/** [NFR-13-t] Staples: a row at the list's end and the sheet behind it (D-166 (5)). */
+const staplesRow = (page: Page) =>
+  page.getByRole('region', { name: 'Not on the list' }).getByRole('button', { name: 'Staples' });
+const staples = (page: Page) => page.getByRole('dialog', { name: 'Staples' });
 
 for (const [width, height, device] of [
   [390, 844, 'a phone'],
@@ -45,12 +61,12 @@ for (const [width, height, device] of [
     test.use({ viewport: { width, height } });
 
     for (const theme of ['day', 'evening'] as const) {
-      test(`[MEAL-21-g][US-716] Running low? with Add and Not now, under Asked for, in ${theme}`, async ({
+      test(`[MEAL-21-g][US-716][NFR-13-p] Running low? with Add and Not now, after Asked for, in ${theme}`, async ({
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}`);
-        await expect(low(page).getByRole('heading', { name: /Running low\?/ })).toBeVisible();
-        const rows = low(page).getByRole('list', { name: 'Running low' }).getByRole('listitem');
+        const low = await openLow(page);
+        const rows = low.getByRole('list', { name: 'Running low' }).getByRole('listitem');
         await expect(rows).toHaveCount(3);
         await expect(rows.nth(0)).toContainText('Butter · Kirkland');
         await expect(rows.nth(0)).toContainText(
@@ -65,13 +81,8 @@ for (const [width, height, device] of [
           rows.nth(0).getByRole('button', { name: 'Add Butter to the list' }),
         ).toBeVisible();
         await expect(rows.nth(0).getByRole('button', { name: 'Not now: Butter' })).toBeVisible();
-        await expect(low(page)).toContainText('Nothing is added by itself.');
-        // Right after Asked for, before the list.
-        const order = await page.evaluate(() =>
-          [...document.querySelectorAll('main > section')].map((s) => s.id).filter(Boolean),
-        );
-        expect(order.indexOf('low')).toBe(order.indexOf('asked') + 1);
-        await fits(page, '#low');
+        await expect(low).toContainText('Nothing is added by itself.');
+        await fits(page, low);
         await contrastOk(page);
       });
 
@@ -79,7 +90,9 @@ for (const [width, height, device] of [
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}`);
-        await expect(staples(page)).toContainText('8 learned · 7 still learning · 1 not suggested');
+        await expect(staplesRow(page)).toContainText(
+          '8 learned · 7 still learning · 1 not suggested',
+        );
         await open(page, `/dev/groceries?theme=${theme}&open=staples`);
         const learned = staples(page).getByRole('list', { name: 'Learned' }).getByRole('listitem');
         await expect(learned).toHaveCount(8);
@@ -106,7 +119,7 @@ for (const [width, height, device] of [
         await expect(
           off.getByRole('button', { name: 'Suggest again: Birthday candles' }),
         ).toBeVisible();
-        await fits(page, '#staples');
+        await fits(page, staples(page));
         await contrastOk(page);
       });
 
@@ -117,9 +130,11 @@ for (const [width, height, device] of [
         await expect(
           banner.getByRole('button', { name: 'Undo: take Butter off the list' }),
         ).toBeVisible();
+        const low = await openLow(page);
         await expect(
-          low(page).getByRole('list', { name: 'Running low' }).getByRole('listitem'),
+          low.getByRole('list', { name: 'Running low' }).getByRole('listitem'),
         ).toHaveCount(2);
+        if (width < 900) await low.getByRole('button', { name: 'Close' }).click();
         await expect(page.locator('.fw-groc__list')).toContainText('Butter · Kirkland');
         await open(
           page,
@@ -129,13 +144,16 @@ for (const [width, height, device] of [
         await contrastOk(page);
       });
 
-      test(`[MEAL-21-g] nothing due folds Running low? to Nothing due, in ${theme}`, async ({
+      test(`[MEAL-21-g][NFR-13-n] with nothing due, Running low? isn't counted, in ${theme}`, async ({
         page,
       }) => {
         await open(page, `/dev/groceries?theme=${theme}&state=empty`);
-        await expect(low(page)).toContainText('Nothing due');
-        await expect(low(page).locator('details')).not.toHaveAttribute('open', '');
-        await expect(staples(page)).toContainText('0 learned · 0 still learning');
+        await expect(page.getByRole('button', { name: /running low\?/ })).toHaveCount(0);
+        if (width >= 900)
+          await expect(page.getByRole('region', { name: /^Running low\?/ })).toContainText(
+            'Nothing is due.',
+          );
+        await expect(staplesRow(page)).toContainText('0 learned · 0 still learning');
       });
 
       test(`[MEAL-21-g] Home’s Groceries card says 3 running low, with Review, in ${theme}`, async ({
@@ -146,7 +164,7 @@ for (const [width, height, device] of [
         const card = page.getByRole('list', { name: 'Groceries' });
         await expect(card.getByRole('link', { name: '3 running low Review' })).toHaveAttribute(
           'href',
-          '/admin/groceries?open=low#low',
+          '/admin/groceries?open=low',
         );
         await open(page, `/dev/home?theme=${theme}&groceries=empty`);
         await expect(page.getByRole('list', { name: 'Groceries' })).not.toContainText(

@@ -61,18 +61,17 @@ test.afterAll(async () => {
   await admin?.close();
 });
 
-test('[MEAL-19-f][MEAL-20] done-when: a week’s ingredients added once each, two meals merged', async () => {
+test('[MEAL-19-f][MEAL-20][NFR-13-v] done-when: a week’s ingredients added once each, two meals merged', async () => {
   test.setTimeout(120_000);
   await test.step('the review lists the two meals, nothing added yet', async () => {
     await admin.goto(`/admin/meals?week=${week}`);
     await admin.getByRole('link', { name: 'Add to groceries' }).click();
     const sheet = admin.getByRole('dialog', { name: 'Add this week to groceries' });
-    await expect(sheet.locator('legend b')).toHaveText(['Tacos', 'Spaghetti']);
+    // [NFR-13-v] The foundation's sheet (WP-134): a group per meal, in day order.
+    await expect(sheet.locator('.fw-wg__meal')).toHaveText([/^Tacos · /, /^Spaghetti · /]);
     // Spaghetti's onions merge with Tacos' (the household's list has Onions already, so Tacos' own
     // row says so too).
-    const spaghetti = sheet.locator('fieldset', {
-      has: admin.locator('legend', { hasText: 'Spaghetti' }),
-    });
+    const spaghetti = sheet.getByRole('region', { name: /^Spaghetti, / });
     await expect(spaghetti.locator('label').filter({ hasText: 'Onions' })).toContainText(
       'With Tacos',
     );
@@ -80,9 +79,12 @@ test('[MEAL-19-f][MEAL-20] done-when: a week’s ingredients added once each, tw
   });
   await test.step('Add: each thing once on the list, both meals its reasons', async () => {
     const sheet = admin.getByRole('dialog', { name: 'Add this week to groceries' });
+    // [NFR-13-v] Add n on the sheet's bar sends it; the sheet goes once the week is back.
     const add = sheet.getByRole('button', { name: /^Add \d+ to groceries$/ });
     await expect(add).toBeEnabled();
+    await expect(add).toHaveText(/^Add \d+$/);
     await add.click();
+    await expect(sheet).toHaveCount(0);
     await expect(admin.getByText(/^Added \d+ to groceries\./)).toBeVisible();
     await expect.poll(() => onList('onion')).toBe('1: Spaghetti, Tacos');
     await expect.poll(() => onList('ground beef')).toBe('1: Spaghetti, Tacos');

@@ -145,6 +145,33 @@ export function daySetWords(d: { set: number; of: number }): string {
   return `${d.set} of ${d.of} set`;
 }
 
+/**
+ * [NFR-13-u] A day's row on Meals (WP-134, D-166 (7)): its meals as one line, breakfast to dinner,
+ * a slot's entries joined by commas and the slots by dots ("Porridge · Apple slices, Crackers"), or
+ * "Nothing planned".
+ */
+export function daySummary(slots: Record<Slot, PlanEntry[]>, meals: Map<string, MealRow>): string {
+  const parts = SLOTS.map((s) =>
+    slots[s]
+      .map((e) => entryName(e, meals))
+      .filter(Boolean)
+      .join(', '),
+  ).filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Nothing planned';
+}
+
+/** [NFR-13-u] The week's line under Meals' title: "14 of 28 set", the meals of the day set. */
+export function weekSet(plan: Map<string, Record<Slot, PlanEntry[]>>): { set: number; of: number } {
+  let set = 0;
+  let of = 0;
+  for (const slots of plan.values()) {
+    const d = daySet(slots);
+    set += d.set;
+    of += d.of;
+  }
+  return { set, of };
+}
+
 /** What an entry says: the meal's name (a removed meal keeps it), or what was written in. */
 export function entryName(e: PlanEntry, meals: Map<string, MealRow>): string {
   return e.mealId ? (meals.get(e.mealId)?.name ?? 'A meal') : (e.freeText ?? '');

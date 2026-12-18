@@ -3,6 +3,7 @@ import {
   copyWords,
   daySet,
   daySetWords,
+  daySummary,
   entryName,
   type MealRow,
   mealRefusal,
@@ -15,6 +16,7 @@ import {
   weekDays,
   weekFrom,
   weekLabel,
+  weekSet,
 } from './meals';
 
 const ID = 'f2e10000-0000-4000-8000-000000000001';
@@ -354,5 +356,56 @@ describe('the forms', () => {
     expect(mealRefusal({ hint: 'meal_gone' })).toContain('isn’t in the library');
     expect(mealRefusal({ hint: 'same_week' })).toBe('That’s the same week.');
     expect(mealRefusal({})).toBe('That didn’t save. Try again in a moment.');
+  });
+});
+
+// [NFR-13-u] Meals on the redesign (WP-134, D-166 (7)): a day's row says its meals as one line,
+// breakfast to dinner, and the title's line counts the week's meals of the day that are set.
+describe('[NFR-13-u] a day’s line and the week’s count', () => {
+  const tacos = meal(TACOS, 'Tacos', ['dinner']);
+  const meals = new Map([[TACOS, tacos]]);
+  let n = 0;
+  const at = (date: string, slot: PlanEntry['slot'], what: string): PlanEntry => ({
+    id: `f2e10000-0000-4000-8000-0000000002${String((n += 1)).padStart(2, '0')}`,
+    planDate: date,
+    slot,
+    sortOrder: n,
+    memberIds: [],
+    mealId: what === 'Tacos' ? TACOS : null,
+    freeText: what === 'Tacos' ? null : what,
+    notes: null,
+  });
+  const days = ['2026-10-14', '2026-10-15'];
+
+  it('[NFR-13-u] lists the meals breakfast to dinner, a slot’s entries by commas', () => {
+    const plan = planByDay(
+      [
+        at('2026-10-14', 'dinner', 'Tacos'),
+        at('2026-10-14', 'breakfast', 'Porridge'),
+        at('2026-10-14', 'snack', 'Apple slices'),
+        at('2026-10-14', 'snack', 'Crackers'),
+      ],
+      days,
+    );
+    expect(daySummary(plan.get('2026-10-14')!, meals)).toBe(
+      'Porridge · Apple slices, Crackers · Tacos',
+    );
+  });
+
+  it('[NFR-13-u] an empty day says Nothing planned', () => {
+    const plan = planByDay([], days);
+    expect(daySummary(plan.get('2026-10-15')!, meals)).toBe('Nothing planned');
+  });
+
+  it('[NFR-13-u] the week’s count is the meals of the day set, of four a day', () => {
+    const plan = planByDay(
+      [
+        at('2026-10-14', 'dinner', 'Tacos'),
+        at('2026-10-14', 'dinner', 'Salad'),
+        at('2026-10-15', 'lunch', 'Soup'),
+      ],
+      days,
+    );
+    expect(weekSet(plan)).toEqual({ set: 2, of: 8 });
   });
 });

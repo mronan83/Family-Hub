@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-27][MEAL-28][US-721] Home's Groceries card (WP-112, D-142) on /dev/home: the made-up demo
 // family, no database; 8 on the list (Onions ×3 among them), Ground beef had before at Kroger, Costco
@@ -22,6 +22,8 @@ async function contrastOk(page: Page) {
 
 /** Nothing wider than the screen, and the card's buttons, links and field 44 px tall at least. */
 async function fits(page: Page) {
+  // A sheet that is still springing open is measured once it is at rest (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await card(page).evaluate((c) =>
@@ -160,14 +162,14 @@ test('[MEAL-27-d] a line break pasted into Home’s field is a space', async ({ 
   await expect(field(page)).toHaveValue('olive oil');
 });
 
-test('[MEAL-27-d] Change opens the item’s ⋯ on Groceries', async ({ page }) => {
+test('[MEAL-27-d][NFR-13-q] Change opens the item’s ⋯ sheet on Groceries', async ({ page }) => {
   await open(page, '/dev/groceries');
   const id = await page
     .getByRole('button', { name: 'Got Onions' })
     .evaluate((b) => b.closest('li')!.id.replace('item-', ''));
   await open(page, `/dev/groceries?item=${id}#item-${id}`);
-  const row = page.locator(`#item-${id}`);
-  await expect(row.locator('details.fw-groc__more')).toHaveAttribute('open', '');
-  await expect(row.getByRole('link', { name: /Move to…/ })).toBeVisible();
-  await expect(row.getByRole('link', { name: /Store…/ })).toBeVisible();
+  const menu = page.getByRole('dialog', { name: 'Onions ×3' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', { name: /Move to…/ })).toBeVisible();
+  await expect(menu.getByRole('link', { name: /Store…/ })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, sheetsSettled } from './test';
 
 // [MEAL-07][MEAL-19][MEAL-25] Meals → groceries in the admin app (WP-105, D-138) on /dev/meals: a
 // made-up family, no database. A library meal's Ingredients in its form; the week's Add to groceries
@@ -11,12 +11,15 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 async function contrastOk(page: Page) {
+  await sheetsSettled(page);
   const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
     [],
   );
 }
 async function fits(page: Page) {
+  // A sheet that is still opening is measured once it has settled (WP-134).
+  await sheetsSettled(page);
   const width = page.viewportSize()!.width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>
@@ -37,9 +40,9 @@ async function fits(page: Page) {
 
 /** The Tacos form in the library, opened. */
 async function tacos(page: Page) {
-  // [D-132] ⋯ → Edit opens the meal's form in place under its row (WP-96).
+  // [D-132][NFR-13-x] ⋯ → Edit opens the meal's form in its sheet (WP-96, WP-134).
   await open(page, '/dev/meals?page=library&edit=Tacos');
-  return page.getByRole('form', { name: 'Edit Tacos' });
+  return page.getByRole('dialog', { name: 'Edit Tacos' }).getByRole('form', { name: 'Edit Tacos' });
 }
 const sent = async (form: ReturnType<Page['getByRole']>) =>
   JSON.parse(await form.locator('input[name="ingredients"]').inputValue()) as unknown[];
@@ -76,11 +79,11 @@ for (const [device, viewport] of [
   ['laptop', { width: 1280, height: 800 }],
 ] as const) {
   for (const theme of ['day', 'evening'] as const) {
-    test(`[MEAL-07-b] a meal’s form with its ingredients fits a ${device} in ${theme}`, async ({
+    test(`[MEAL-07-b][NFR-16-y] a meal’s form with its ingredients fits a ${device} in ${theme}`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
-      // [D-132] Opened from ⋯ → Edit, under its row (WP-96).
+      // [D-132] Opened from ⋯ → Edit, in its sheet (WP-96, WP-134).
       await page.goto(`/dev/meals?page=library&edit=Tacos&theme=${theme}`);
       await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
       await expect(page.getByRole('group', { name: 'Ingredients' })).toBeVisible();
@@ -90,7 +93,7 @@ for (const [device, viewport] of [
   }
 }
 
-test('[MEAL-19-e][US-715] the week’s Add to groceries: by meal in day order, the notes, Add n to groceries and Cancel', async ({
+test('[MEAL-19-e][US-715][NFR-13-v] the week’s Add to groceries: a sheet by meal in day order, the notes, Add n on its bar and Cancel', async ({
   page,
 }) => {
   await open(page, '/dev/meals');
@@ -100,12 +103,14 @@ test('[MEAL-19-e][US-715] the week’s Add to groceries: by meal in day order, t
   );
   await open(page, '/dev/meals?groceries=1');
   const sheet = page.getByRole('dialog', { name: 'Add this week to groceries' });
-  await expect(sheet).toBeFocused();
-  await expect(sheet.locator('legend b')).toHaveText(['Tacos', 'Spaghetti', 'Pancakes']);
-  await expect(sheet.locator('legend')).toHaveText([
-    /Tacos\s+Mon/,
-    /Spaghetti\s+Tue/,
-    /Pancakes\s+Sat/,
+  // Open at load, it holds the focus.
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator(':focus')).toHaveCount(1);
+  // One group per meal, in day order.
+  await expect(sheet.locator('.fw-wg__meal')).toHaveText([
+    /^Tacos · Mon/,
+    /^Spaghetti · Tue/,
+    /^Pancakes · Sat/,
   ]);
   await expect(sheet).toContainText('have no ingredients yet');
   const row = (name: string, nth = 0) => sheet.locator('label').filter({ hasText: name }).nth(nth);
@@ -116,15 +121,34 @@ test('[MEAL-19-e][US-715] the week’s Add to groceries: by meal in day order, t
   await expect(row('Cheddar')).toContainText('On the list already');
   await expect(row('Ground beef', 1)).toContainText('With Tacos: 2 lb');
   await expect(row('Onions')).toContainText('With Tacos: ×3');
-  await expect(sheet.getByRole('button', { name: 'Add 9 to groceries' })).toBeEnabled();
+  // [NFR-13-v] Add n on the sheet's bar sends the form.
+  const add9 = sheet.getByRole('button', { name: 'Add 9 to groceries' });
+  await expect(add9).toBeEnabled();
+  await expect(add9).toHaveText('Add 9');
+  await expect(add9).toHaveAttribute('form', 'week-groceries');
   // Unticking changes the count and what merges with what.
   await row('Ground beef').getByRole('checkbox').uncheck();
   await expect(sheet.getByRole('button', { name: 'Add 8 to groceries' })).toBeVisible();
   await expect(row('Ground beef', 1)).not.toContainText('With Tacos');
-  await expect(sheet.getByRole('link', { name: 'Cancel' })).toHaveAttribute(
-    'href',
-    '/admin/meals?week=2026-10-11',
-  );
+  // Nothing ticked, nothing to add.
+  const boxes = sheet.getByRole('checkbox', { checked: true });
+  while ((await boxes.count()) > 0) await boxes.first().uncheck();
+  await expect(sheet.getByRole('button', { name: 'Add 0 to groceries' })).toBeDisabled();
+  // Cancel closes the sheet and goes back to the week. That page (the signed-in /admin/meals) is
+  // held, so this page stays to be looked at.
+  const held: string[] = [];
+  await page.route('**/admin/meals**', (route) => void held.push(route.request().url()));
+  await sheet.getByRole('button', { name: 'Cancel' }).click();
+  await expect(sheet).toBeHidden();
+  await expect
+    .poll(() =>
+      held.some(
+        (u) =>
+          new URL(u).pathname === '/admin/meals' &&
+          new URL(u).searchParams.get('week') === '2026-10-11',
+      ),
+    )
+    .toBe(true);
 });
 
 for (const [device, viewport] of [
@@ -132,7 +156,9 @@ for (const [device, viewport] of [
   ['laptop', { width: 1280, height: 800 }],
 ] as const) {
   for (const theme of ['day', 'evening'] as const) {
-    test(`[MEAL-19-e] the week’s review fits a ${device} in ${theme}`, async ({ page }) => {
+    test(`[MEAL-19-e][NFR-13-v][NFR-16-y] the week’s review fits a ${device} in ${theme}`, async ({
+      page,
+    }) => {
       await page.setViewportSize(viewport);
       await open(page, `/dev/meals?groceries=1&theme=${theme}`);
       await expect(page.getByRole('dialog', { name: 'Add this week to groceries' })).toBeVisible();
@@ -201,11 +227,11 @@ test.describe('with no service worker', () => {
     await recipe.getByRole('button', { name: 'Read ingredients', exact: true }).click();
     await expect(recipe.getByRole('status')).toContainText('doesn’t publish its recipe');
     expect(await sent(form)).toHaveLength(3);
-    // A new meal adds photos and PDFs once it is saved.
-    await page.getByText('Add a meal', { exact: true }).first().click();
-    await expect(page.getByRole('form', { name: 'Add a meal' })).toContainText(
-      'Add photos and PDFs of the recipe once the meal is saved.',
-    );
+    // A new meal adds photos and PDFs once it is saved: Add a meal's sheet, as + opens it.
+    await open(page, '/dev/meals?page=library&add=open');
+    await expect(
+      page.getByRole('dialog', { name: 'Add a meal' }).getByRole('form', { name: 'Add a meal' }),
+    ).toContainText('Add photos and PDFs of the recipe once the meal is saved.');
     await fits(page);
     await contrastOk(page);
   });

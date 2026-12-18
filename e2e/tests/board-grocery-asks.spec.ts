@@ -88,12 +88,13 @@ test('[MEAL-22-j][US-717] Maya asks at the board; it waits; Alex adds it; it is 
 
   await test.step('Alex adds it on Groceries', async () => {
     await admin.goto('/admin/groceries');
-    const asked = admin.locator('#asked');
+    // [NFR-13-p] On a laptop Asked for sits open beside the list (WP-134, D-166 (2)).
+    const asked = admin.getByRole('region', { name: /^Asked for/ });
     await expect(asked).toContainText(names.ask);
     await asked.getByRole('button', { name: `Add ${names.ask} to the list` }).click();
     await expect(admin.getByText('Added 1 ask to the list.')).toBeVisible();
     const row = admin
-      .getByRole('region', { name: 'On the list' })
+      .getByRole('region', { name: 'On the list', exact: true })
       .getByRole('listitem')
       .filter({ hasText: names.ask });
     await expect(row).toContainText('Maya asked');

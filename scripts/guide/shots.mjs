@@ -576,7 +576,7 @@ const SHOTS = [
     name: 'admin-meal-edit-phone',
     device: 'phone',
     url: '/dev/meals?edit=f2e10000-0000-4000-8000-000000000010',
-    element: '#entry-f2e10000-0000-4000-8000-000000000010',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // School lunch (WP-26) as a list of days (WP-74): on a phone, Leo's week with today opened.
   {
@@ -642,14 +642,14 @@ const SHOTS = [
     name: 'admin-menus-laptop',
     device: 'laptop',
     url: '/dev/menus?open=1',
-    maxHeight: 1500,
+    element: 'dialog[open] .fw-bsheet__panel',
     quality: 62,
   },
   {
     name: 'admin-menu-add-phone',
     device: 'phone',
     url: '/dev/menus?add=1',
-    element: 'section[aria-labelledby="add-menu-heading"]',
+    element: 'dialog[open] > .fw-bsheet__panel',
   },
   {
     name: 'admin-meal-library-phone',
@@ -662,10 +662,15 @@ const SHOTS = [
     name: 'admin-meal-recipe-laptop',
     device: 'laptop',
     url: '/dev/meals?page=library&edit=Tacos',
-    maxHeight: 1600,
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // [MEAL-19] The week's Add to groceries (WP-105).
-  { name: 'admin-meals-groceries-laptop', device: 'laptop', url: '/dev/meals?groceries=1' },
+  {
+    name: 'admin-meals-groceries-laptop',
+    device: 'laptop',
+    url: '/dev/meals?groceries=1',
+    element: 'dialog[open] .fw-bsheet__panel',
+  },
   // [MEAL-18][MEAL-23][MEAL-24] Groceries (WP-104): the list, adding with the suggestion, Select
   // and Move to, and the household's categories and stores.
   // [MEAL-22] Since WP-107, Asked for opens above the list while asks wait.
@@ -681,28 +686,28 @@ const SHOTS = [
   {
     name: 'admin-groceries-asked-phone',
     device: 'phone',
-    url: '/dev/groceries',
-    element: '#asked',
+    url: '/dev/groceries?open=asked',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // [MEAL-21] Groceries' Running low? and Staples (WP-106).
   {
     name: 'admin-groceries-low-phone',
     device: 'phone',
-    url: '/dev/groceries',
-    element: '#low',
+    url: '/dev/groceries?open=low',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-groceries-staples-laptop',
     device: 'laptop',
     url: '/dev/groceries?open=staples',
-    element: '#staples',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // [MEAL-32] Groceries' Bought before, open, and the add field's recall (WP-131).
   {
     name: 'admin-groceries-bought-phone',
     device: 'phone',
     url: '/dev/groceries?open=bought',
-    element: '#bought',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-groceries-recall-phone',
@@ -715,13 +720,13 @@ const SHOTS = [
     name: 'admin-groceries-later-phone',
     device: 'phone',
     url: '/dev/groceries?open=later',
-    element: '#later',
+    element: 'dialog[open] > .fw-bsheet__panel',
   },
   {
     name: 'admin-groceries-park-phone',
     device: 'phone',
     url: '/dev/groceries?menu=Peanut%20butter',
-    element: 'details.fw-groc__more[open] .fw-groc__menu',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-groceries-adding-phone',
@@ -739,8 +744,8 @@ const SHOTS = [
     name: 'admin-groceries-places-laptop',
     device: 'laptop',
     // [MEAL-28] With Costco under New items go to (WP-112).
-    url: '/dev/groceries?open=places&preferred=Costco',
-    element: '#places',
+    url: '/dev/groceries?open=stores&preferred=Costco',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // [MEAL-27][MEAL-28] Groceries on Home (WP-112): typing something new, and after Add; the add
   // field with the preferred store picked.

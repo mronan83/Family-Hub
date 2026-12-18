@@ -198,29 +198,52 @@ test('[CHR-23-c][US-325] Do again on a completed one-time item: a new one under 
   });
 });
 
-test('[NFR-18-z][MEAL-25-h] the Meal library from ⋯: a meal edited, duplicated and archived', async ({
+/** [NFR-13-x] A meal's ⋯ in the Meal library: its sheet, titled with its name (WP-134). */
+async function mealMenu(page: Page, name: string): Promise<Locator> {
+  await page.getByRole('button', { name: `More for ${name}`, exact: true }).click();
+  const sheet = page.getByRole('dialog', { name, exact: true });
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+/** A meal's row in Our meals, by its name's link. */
+const mealRow = (page: Page, name: string) =>
+  page
+    .getByRole('list', { name: 'Meals', exact: true })
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name, exact: true }) });
+
+test('[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, duplicated and archived', async ({
   page,
 }) => {
   await signIn(page, 'Alex');
   await page.goto('/admin/meals/library');
-  await test.step('Edit opens its form under its row', async () => {
-    await (await menuOf(page, 'Spaghetti')).getByRole('link', { name: 'Edit Spaghetti' }).click();
-    const form = page.getByRole('form', { name: 'Edit Spaghetti' });
+  await test.step('Edit opens its form in a sheet', async () => {
+    await (await mealMenu(page, 'Spaghetti')).getByRole('link', { name: 'Edit Spaghetti' }).click();
+    const form = page
+      .getByRole('dialog', { name: 'Edit Spaghetti', exact: true })
+      .getByRole('form', { name: 'Edit Spaghetti' });
     await form.getByLabel('Description (optional)').fill(`Edited e2e ${RUN}`);
     await form.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('status')).toHaveText('Saved Spaghetti.');
-    await expect(row(page, 'Spaghetti')).toContainText(`Edited e2e ${RUN}`);
+    // Saved, the page is the library again, without the edit sheet.
+    await expect(page.getByRole('dialog', { name: 'Edit Spaghetti', exact: true })).toHaveCount(0);
+    await expect(mealRow(page, 'Spaghetti')).toContainText(`Edited e2e ${RUN}`);
   });
+  const addSheet = page.getByRole('dialog', { name: 'Add a meal', exact: true });
   await test.step('Duplicate opens Add a meal filled in, "(copy)"', async () => {
     await (
-      await menuOf(page, 'Spaghetti')
+      await mealMenu(page, 'Spaghetti')
     )
       .getByRole('link', { name: 'Duplicate Spaghetti' })
       .click();
-    const add = page.getByRole('form', { name: 'Add a meal' });
+    await expect(addSheet).toBeVisible();
+    const add = addSheet.getByRole('form', { name: 'Add a meal' });
     await expect(add.getByRole('textbox', { name: 'Name' })).toHaveValue('Spaghetti (copy)');
     await add.getByRole('button', { name: 'Add meal' }).click();
     await expect(page.getByRole('status')).toHaveText('Saved Spaghetti (copy).');
+    // Add a meal stays open over the page after its save: closed before the page is tapped.
+    await addSheet.getByRole('button', { name: 'Cancel' }).click();
+    await expect(addSheet).toBeHidden();
     expect(
       sql(`select array_to_string(meal_types, ',') from public.meal where household_id = '${HOUSEHOLD}'
             and name = 'Spaghetti (copy)'`),
@@ -235,14 +258,17 @@ test('[NFR-18-z][MEAL-25-h] the Meal library from ⋯: a meal edited, duplicated
   });
   await test.step('Archive takes it to Archived', async () => {
     await (
-      await menuOf(page, 'Spaghetti (copy)')
+      await mealMenu(page, 'Spaghetti (copy)')
     )
       .getByRole('button', { name: 'Archive Spaghetti (copy)' })
       .click();
     await expect(page.getByRole('status')).toHaveText('Archived. Plans that used it keep it.');
-    await expect(page.getByRole('list', { name: 'Archived meals' })).toContainText(
-      'Spaghetti (copy)',
-    );
+    // [NFR-13-x] Archived comes back open, a sheet, after an archive.
+    await expect(
+      page.getByRole('dialog', { name: 'Archived', exact: true }).getByRole('list', {
+        name: 'Archived meals',
+      }),
+    ).toContainText('Spaghetti (copy)');
   });
 });
 

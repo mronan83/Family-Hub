@@ -227,7 +227,7 @@ describe('[MEAL-22] the brand row and the words', () => {
     expect(alerts.find((a) => a.key === 'grocery-asks')).toMatchObject({
       level: 'act',
       text: '2 grocery asks wait for you',
-      href: '/admin/groceries#asked',
+      href: '/admin/groceries?open=asked',
       cta: 'Review',
     });
   });

@@ -83,8 +83,9 @@ test.afterAll(async () => {
 test('[MEAL-21-h][US-716] Running low? offers what is due; Add puts it on the list, Not now hides it', async () => {
   test.setTimeout(90_000);
   await admin.goto('/admin/groceries');
-  const low = admin.locator('#low');
-  await expect(low.getByRole('heading', { name: /Running low\?/ })).toBeVisible();
+  // [NFR-13-p] On a laptop Running low? sits open beside the list (WP-134, D-166 (2)).
+  const low = admin.getByRole('region', { name: /^Running low\?/ });
+  await expect(low).toBeVisible();
   const rows = low.getByRole('list', { name: 'Running low' });
   await expect(rows).toContainText(names.ghee);
   await expect(rows).toContainText(names.oats);
@@ -99,16 +100,11 @@ test('[MEAL-21-h][US-716] Running low? offers what is due; Add puts it on the li
     ).toBeVisible();
     await expect.poll(() => reason(names.ghee)).toBe('staple');
     await expect(admin.getByRole('button', { name: `Got ${names.ghee}` })).toBeVisible();
-    await expect(
-      admin.locator('#low').getByRole('button', { name: `Add ${names.ghee} to the list` }),
-    ).toHaveCount(0);
+    await expect(low.getByRole('button', { name: `Add ${names.ghee} to the list` })).toHaveCount(0);
   });
 
   await test.step('Not now hides the other until one more gap has passed', async () => {
-    await admin
-      .locator('#low')
-      .getByRole('button', { name: `Not now: ${names.oats}` })
-      .click();
+    await low.getByRole('button', { name: `Not now: ${names.oats}` }).click();
     await expect(admin.getByText(`${names.oats} won’t be suggested until`)).toBeVisible();
     await expect.poll(() => notNow(names.oats)).toBe(addDays(today, 7));
     expect(reason(names.oats)).toBe('');

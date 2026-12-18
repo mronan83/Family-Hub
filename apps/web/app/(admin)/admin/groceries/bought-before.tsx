@@ -1,11 +1,10 @@
 'use client';
 
-import { Button, Fold, Icon } from '@familywise/ui';
+import { Button, Icon } from '@familywise/ui';
 import { useMemo, useState } from 'react';
 import { brandOf, type GroceryBrand, withBrand } from '@/lib/grocery-brands';
 import {
   boughtLine,
-  boughtSummary,
   type BoughtRow,
   FIRST_ROWS,
   lastGotWords,
@@ -26,7 +25,8 @@ export const pickValue = (r: BoughtRow) =>
   });
 
 /**
- * [MEAL-32][US-725] Bought before (WP-131, D-163), folded under Got recently: everything the
+ * [MEAL-32][US-725][NFR-13-t] Bought before (WP-131, D-163), a sheet from its row at the list's end
+ * (WP-134, D-166 (5)): everything the
  * household has ever bought, most bought first, each with when it was last got, how many times and
  * last time's store. Add puts it on the list as last time; On the list for one already open; Add
  * back for one under For later (the owner's Q1). A search over the whole history; ten rows, then
@@ -38,7 +38,6 @@ export function BoughtBefore({
   stores,
   brands,
   storeFilter,
-  open,
   initialSearch = '',
 }: {
   rows: readonly BoughtRow[];
@@ -46,7 +45,6 @@ export function BoughtBefore({
   stores: readonly GroceryStore[];
   brands: readonly GroceryBrand[];
   storeFilter: string;
-  open: boolean;
   /** For the dev page only: the search typed. */
   initialSearch?: string;
 }) {
@@ -55,117 +53,98 @@ export function BoughtBefore({
   const found = useMemo(() => searchBought(rows, q), [rows, q]);
   const shown = all || q.trim() ? found : found.slice(0, FIRST_ROWS);
   const storeName = (id: string | null) => stores.find((s) => s.id === id)?.name ?? null;
-  return (
-    <Fold
-      id="bought"
-      title={
-        <>
-          Bought before
-          {rows.length > 0 ? (
-            <>
-              {' '}
-              <span className="fw-groc__count">{rows.length}</span>
-            </>
-          ) : null}
-        </>
-      }
-      headingId="bought-heading"
-      open={open}
-      summary={[
-        <span key="s">
-          {rows.length > 0 ? (
-            <>
-              <b>{boughtSummary(rows)}</b> · anything you’ve ever got
-            </>
-          ) : (
-            boughtSummary(rows)
-          )}
-        </span>,
-      ]}
-    >
-      {rows.length === 0 ? (
-        <p className="fw-muted">
-          Nothing bought yet. Whatever is ticked as got, here or at the board, comes here for good,
-          ready to add again.
-        </p>
-      ) : (
-        <>
-          <p className="fw-muted">
-            Everything ticked as got, here or at the board, most bought first. <b>Add</b> puts it on
-            the list as last time: its amount, aisle, store and brand.
+  return rows.length === 0 ? (
+    <p className="fw-groc__none">
+      Nothing bought yet. Whatever is ticked as got, here or at the board, comes here for good,
+      ready to add again.
+    </p>
+  ) : (
+    <>
+      <label className="fw-groc__boughtfind">
+        <span className="fw-visually-hidden">Find something bought before</span>
+        <input
+          id="bought-search"
+          className="fw-input"
+          type="search"
+          autoComplete="off"
+          placeholder="Find something, like paprika"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </label>
+      <section className="fw-group">
+        {found.length === 0 ? (
+          <p className="fw-groc__none" role="status">
+            Nothing bought before matches “{q.trim()}”.
           </p>
-          <label className="fw-groc__boughtfind">
-            <span className="fw-visually-hidden">Find something bought before</span>
-            <input
-              id="bought-search"
-              className="fw-input"
-              type="search"
-              autoComplete="off"
-              placeholder="Find something, like paprika"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </label>
-          {found.length === 0 ? (
-            <p className="fw-muted" role="status">
-              Nothing bought before matches “{q.trim()}”.
-            </p>
-          ) : (
-            <ul className="fw-groc__rows" aria-label="Bought before">
-              {shown.map((r) => (
-                <li key={r.key} className="fw-groc__row fw-groc__row--got">
-                  <span className="fw-groc__words">
-                    <span className="fw-groc__l1">
-                      <strong>{withBrand(r.name, brandOf(r.brandId, brands))}</strong>
-                      {r.amount ? <span className="fw-groc__amt">{r.amount}</span> : null}
+        ) : (
+          <ul className="fw-group__list" role="list" aria-label="Bought before">
+            {shown.map((r) => (
+              <li key={r.key} className="fw-cell fw-groc__act">
+                <div className="fw-cell__hit">
+                  <span className="fw-cell__text">
+                    <span className="fw-cell__title">
+                      {withBrand(r.name, brandOf(r.brandId, brands))}
+                      {r.amount ? (
+                        <>
+                          {' '}
+                          <span className="fw-groc__amt">{r.amount}</span>
+                        </>
+                      ) : null}
                     </span>
-                    <span className="fw-groc__l2">
+                    <span className="fw-cell__sub">
                       {boughtLine(r, today, storeName(r.storeId))}
                     </span>
                   </span>
-                  {r.state.kind === 'on-list' ? (
-                    <span className="fw-muted fw-groc__onlist">On the list</span>
-                  ) : r.state.kind === 'for-later' ? (
-                    <form action={unparkGroceries}>
-                      <input type="hidden" name="ids" value={r.state.itemId} />
-                      <input type="hidden" name="store" value={storeFilter} />
-                      <Button
-                        type="submit"
-                        variant="secondary"
-                        icon="plus"
-                        aria-label={`Add back ${r.name}`}
-                      >
-                        Add back
-                      </Button>
-                    </form>
-                  ) : (
-                    <form action={addBought}>
-                      <input type="hidden" name="bought" value={pickValue(r)} />
-                      <input type="hidden" name="store" value={storeFilter} />
-                      <Button
-                        type="submit"
-                        variant="secondary"
-                        icon="plus"
-                        aria-label={`Add ${r.name} to the list`}
-                      >
-                        Add
-                      </Button>
-                    </form>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {!all && !q.trim() && found.length > FIRST_ROWS ? (
-            <p>
-              <Button type="button" variant="ghost" onClick={() => setAll(true)}>
-                Show all {found.length}
-              </Button>
-            </p>
-          ) : null}
-        </>
-      )}
-    </Fold>
+                  <span className="fw-groc__acts">
+                    {r.state.kind === 'on-list' ? (
+                      <span className="fw-groc__onlist">On the list</span>
+                    ) : r.state.kind === 'for-later' ? (
+                      <form action={unparkGroceries}>
+                        <input type="hidden" name="ids" value={r.state.itemId} />
+                        <input type="hidden" name="store" value={storeFilter} />
+                        <Button
+                          type="submit"
+                          variant="secondary"
+                          icon="plus"
+                          aria-label={`Add back ${r.name}`}
+                        >
+                          Add back
+                        </Button>
+                      </form>
+                    ) : (
+                      <form action={addBought}>
+                        <input type="hidden" name="bought" value={pickValue(r)} />
+                        <input type="hidden" name="store" value={storeFilter} />
+                        <Button
+                          type="submit"
+                          variant="secondary"
+                          icon="plus"
+                          aria-label={`Add ${r.name} to the list`}
+                        >
+                          Add
+                        </Button>
+                      </form>
+                    )}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="fw-group__foot">
+          Everything ticked as got, here or at the board, most bought first. <b>Add</b> puts it on
+          the list as last time: its amount, aisle, store and brand.
+        </p>
+      </section>
+      {!all && !q.trim() && found.length > FIRST_ROWS ? (
+        <p className="fw-groc__showall">
+          <Button type="button" variant="ghost" onClick={() => setAll(true)}>
+            Show all {found.length}
+          </Button>
+        </p>
+      ) : null}
+    </>
   );
 }
 

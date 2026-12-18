@@ -105,13 +105,16 @@ test('[MEAL-29-l] done-when: a new brand is saved with its item, filled in next 
     await add().getByRole('button', { name: 'Add', exact: true }).click();
     await expect(admin.getByText(`Added ${names.other}.`)).toBeVisible();
     await expect.poll(() => brandOf(names.other)).toBe(names.twin);
-    await admin.goto('/admin/groceries?open=places#brands');
+    // [NFR-13-s] Brands is a page of List settings (WP-134, D-166 (4)).
+    await admin.goto('/admin/groceries?open=brands');
     const row = admin
+      .getByRole('dialog', { name: 'Brands' })
       .getByRole('list', { name: 'Brands', exact: true })
       .getByRole('listitem')
       .filter({ hasText: names.twin });
     await row.getByLabel(`More for ${names.twin}`).click();
     await row.getByRole('link', { name: 'Merge into…' }).click();
+    await expect(admin).toHaveURL(/merge=/);
     const form = admin.getByRole('form', { name: `Merge ${names.twin} into` });
     await expect(form.getByRole('radio', { name: names.brand, exact: true })).toBeChecked();
     await form.getByRole('button', { name: 'Merge' }).click();

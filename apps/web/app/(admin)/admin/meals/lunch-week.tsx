@@ -1,10 +1,17 @@
 'use client';
 
-import { Avatar, type AvatarKey, Button, Icon, type MemberColor } from '@familywise/ui';
+import { type AvatarKey, Button, Icon, type MemberColor, Sheet } from '@familywise/ui';
 import Link from 'next/link';
-import { type ReactNode, useSyncExternalStore } from 'react';
+import { type ReactNode, useState, useSyncExternalStore } from 'react';
 import { useFormStatus } from 'react-dom';
-import { type LunchChild, type LunchDay, MODE_WORDS } from '@/lib/lunch';
+import {
+  type LunchChild,
+  type LunchDay,
+  MODE_WORDS,
+  usualLine,
+  WEEKDAY_WORDS,
+  WEEKDAYS,
+} from '@/lib/lunch';
 import {
   daySections,
   hasDaysToPick,
@@ -15,7 +22,7 @@ import {
 } from '@/lib/lunch-list';
 import { menuChanged, pickName, pickValue } from '@/lib/lunch-picks';
 import { optionWords, pickOne, sectionLabel } from '@/lib/menu/sections';
-import { setLunchDay, setLunchPicks } from './actions';
+import { setLunchDay, setLunchPicks, setUsualLunch } from './actions';
 import { MenuText } from './menu-text';
 
 /** A child of the list: their lunch week, their name and their face. */
@@ -92,11 +99,18 @@ export function LunchWeek({
   week,
   today,
   lunch,
+  menus = [],
+  usualOpen: usualAtFirst = false,
 }: {
   week: string;
   today: string;
   lunch: LunchListChild[];
+  /** The household's school menus, for Usual week's School menu (WP-27). */
+  menus?: { id: string; name: string }[];
+  /** [NFR-13-w] Usual week's sheet open at first (the dev page's picture). */
+  usualOpen?: boolean;
 }) {
+  const [usualOpen, setUsualOpen] = useState(usualAtFirst);
   const hydrated = useSyncExternalStore(
     noChange,
     () => true,
@@ -111,29 +125,21 @@ export function LunchWeek({
   return (
     <>
       {lunch.length > 1 ? (
-        <div className="fw-lunchkids" role="group" aria-label="Whose lunches">
+        // [NFR-13-w] Whose lunches: a segmented control (D-166 (9)), the dot kept for a day to pick.
+        <div className="fw-lunchkids fw-segmented" role="group" aria-label="Whose lunches">
           {lunch.map((c) => {
             const dot = hasDaysToPick(c, today);
             return (
               <button
                 key={c.memberId}
                 type="button"
-                className="fw-lunchkids__kid"
+                className="fw-lunchkids__kid fw-segmented__opt fw-press"
                 aria-pressed={c.memberId === shown}
                 aria-label={dot ? `${c.name}, has days to pick` : c.name}
                 onClick={() => choose(c.memberId)}
               >
-                <span className="fw-lunchkids__face">
-                  <Avatar
-                    name={c.name}
-                    avatarKey={c.avatarKey}
-                    color={c.color}
-                    size={44}
-                    decorative
-                  />
-                  {dot ? <span className="fw-lunchkids__dot" /> : null}
-                </span>
                 <span>{c.name}</span>
+                {dot ? <span className="fw-lunchkids__dot" /> : null}
               </button>
             );
           })}
@@ -142,7 +148,7 @@ export function LunchWeek({
       {lunch.map((c) => (
         <ol
           key={c.memberId}
-          className="fw-lunchdays"
+          className="fw-group__list fw-lunchdays"
           aria-label={`${c.name}’s lunch week`}
           hidden={c.memberId !== shown}
         >
@@ -156,8 +162,107 @@ export function LunchWeek({
               hydrated={hydrated}
             />
           ))}
+          {/* [NFR-13-w] Usual week: a sheet with Buy and Bring per weekday and the school menu. */}
+          <li className="fw-cell fw-cell--icon fw-lunch__usualrow">
+            <button
+              type="button"
+              className="fw-cell__hit fw-press"
+              aria-haspopup="dialog"
+              aria-expanded={usualOpen && c.memberId === shown}
+              onClick={() => setUsualOpen(true)}
+            >
+              <span className="fw-cell__icon" data-tone="plain">
+                <Icon name="calendar" size={20} />
+              </span>
+              <span className="fw-cell__text">
+                <span className="fw-cell__title">Usual week</span>
+                <span className="fw-cell__sub">{usualLine(c.name, c.usual)}</span>
+              </span>
+              <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+            </button>
+          </li>
         </ol>
       ))}
+      {lunch
+        .filter((c) => c.memberId === shown)
+        .map((c) => (
+          <Sheet
+            key={c.memberId}
+            open={usualOpen}
+            onClose={() => setUsualOpen(false)}
+            title={`${c.name}’s usual week`}
+            action={{
+              label: 'Save',
+              form: `usual-${c.memberId}`,
+              ariaLabel: `Save ${c.name}’s usual lunches`,
+            }}
+          >
+            <form
+              id={`usual-${c.memberId}`}
+              action={setUsualLunch}
+              className="fw-lunch__usual"
+              aria-label={`${c.name}’s usual lunches`}
+              onSubmit={() => setUsualOpen(false)}
+            >
+              <input type="hidden" name="week" value={week} />
+              <input type="hidden" name="member" value={c.memberId} />
+              <section className="fw-group">
+                <ul className="fw-group__list" role="list">
+                  {WEEKDAYS.map((w) => (
+                    <li key={w} className="fw-cell fw-lunch__usualday">
+                      <div className="fw-cell__hit">
+                        <span className="fw-cell__text">
+                          <span className="fw-cell__title">{WEEKDAY_WORDS[w]}</span>
+                        </span>
+                        <fieldset className="fw-segmented">
+                          <legend className="fw-visually-hidden">
+                            {`${c.name}, ${WEEKDAY_WORDS[w]}: buy or bring`}
+                          </legend>
+                          {(['buy', 'bring'] as const).map((m) => (
+                            <label key={m} className="fw-segmented__opt fw-press">
+                              <input
+                                className="fw-visually-hidden"
+                                type="radio"
+                                name={`usual-${w}`}
+                                value={m}
+                                defaultChecked={(c.usual[w] ?? 'bring') === m}
+                              />
+                              <span>{MODE_WORDS[m]}</span>
+                            </label>
+                          ))}
+                        </fieldset>
+                      </div>
+                    </li>
+                  ))}
+                  {menus.length > 0 ? (
+                    <li className="fw-cell fw-cell--icon">
+                      <label className="fw-cell__hit">
+                        <span className="fw-cell__icon" data-tone="primary">
+                          <Icon name="lunch" size={20} />
+                        </span>
+                        <span className="fw-cell__text">
+                          <span className="fw-cell__title">School menu</span>
+                        </span>
+                        <select
+                          className="fw-input fw-lunch__menu"
+                          name="menu"
+                          defaultValue={c.menuSourceId ?? ''}
+                        >
+                          <option value="">None</option>
+                          {menus.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </li>
+                  ) : null}
+                </ul>
+              </section>
+            </form>
+          </Sheet>
+        ))}
     </>
   );
 }

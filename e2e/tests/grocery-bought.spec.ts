@@ -76,16 +76,19 @@ test.afterAll(async () => {
 
 test('[MEAL-32-g][US-725] Bought before: found by its search and added back, and picked from the add field', async () => {
   test.setTimeout(90_000);
-  await admin.goto('/admin/groceries?open=bought#bought');
+  await admin.goto('/admin/groceries?open=bought');
 
   await test.step('Bought before finds it and Add puts it on the list as last time', async () => {
-    const bought = admin.locator('#bought');
+    // [NFR-13-t] Bought before opens as a sheet by its address (WP-134, D-166 (5)).
+    const bought = admin.getByRole('dialog', { name: 'Bought before' });
     await bought.getByRole('searchbox', { name: 'Find something bought before' }).fill(SUFFIX);
     await expect(bought.getByRole('listitem').filter({ hasText: PAPRIKA })).toContainText(
       /Last got [45] weeks ago · 1 time/,
     );
     await bought.getByRole('button', { name: `Add ${PAPRIKA} to the list` }).click();
     await expect(admin.getByRole('status').filter({ hasText: 'as last time' })).toBeVisible();
+    // The sheet closes as its Add goes, so the notice and its Undo are in view.
+    await expect(bought).toBeHidden();
     await expect.poll(() => onList(PAPRIKA)).toBe(`×2@${store}`);
   });
 
