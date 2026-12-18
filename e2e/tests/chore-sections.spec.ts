@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import { pickIcon, saveOf, sheetOf, sheetRow } from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -38,12 +38,22 @@ const memberId = (name: string) =>
     `select id from public.member where household_id = '${HOUSEHOLD}' and display_name = '${name}'`,
   );
 
-const rowsOf = (page: Page) => page.locator('li.fw-row');
-const row = (page: Page, title: string) => rowsOf(page).filter({ hasText: title });
-/** A row's ⋯, opened, and its menu. */
+// [CHR-21] Chores' rows (WP-135): each in a group, its two lines and ⋯. `rowsOf` holds every copy,
+// those in a closed sheet (Completed, Archived) and the laptop's and phone's too.
+const rowsOf = (page: Page) => page.locator('li.fw-chorerow');
+const row = (page: Page, title: string) =>
+  rowsOf(page).filter({ hasText: title }).filter({ visible: true });
+/** A row's ⋯, opened: its sheet, titled with the item's name. */
 async function menuOf(page: Page, title: string): Promise<Locator> {
+  await page.getByRole('button', { name: `More for ${title}`, exact: true }).click();
+  const menu = sheetOf(page, title);
+  await expect(menu).toBeVisible();
+  return menu;
+}
+/** A tag's ⋯ on Tags (unchanged by WP-135): its menu in the row. */
+async function tagMenuOf(page: Page, title: string): Promise<Locator> {
   await page.getByLabel(`More for ${title}`, { exact: true }).click();
-  return row(page, title).locator('.fw-row__menu');
+  return page.locator('li.fw-row').filter({ hasText: title }).locator('.fw-row__menu');
 }
 
 test.beforeAll(() => {
@@ -86,23 +96,28 @@ test('[CHR-21-i][US-323] Maya’s chip filters every section; Completed opens an
   await chips.getByRole('button', { name: 'Maya' }).click();
   await expect(chips.getByRole('button', { name: 'Maya' })).toHaveAttribute('aria-pressed', 'true');
   await expect(chips.getByRole('link', { name: 'Clear' })).toBeVisible();
-  // Every section, folded ones too, holds only Maya's.
-  const lines = rowsOf(page).locator('.fw-row__l2');
+  // Every section, those in a closed sheet too, holds only Maya's.
+  const lines = rowsOf(page).locator('.fw-cell__sub');
+  await expect(lines.filter({ visible: true }).first()).toBeVisible();
   await expect(lines.first()).toBeVisible();
   for (const line of await lines.all()) await expect(line).toContainText('Maya');
   await expect(row(page, 'Take out the bins')).toHaveCount(0);
 
-  await unfold(foldOf(page, 'Completed'));
-  const completed = page
+  // [CHR-23-d] Completed is a row that opens a sheet (WP-135).
+  await sheetRow(page, 'Completed').click();
+  const done = sheetOf(page, 'Completed');
+  await expect(done).toBeVisible();
+  const completed = done
     .getByRole('list', { name: 'Completed', exact: true })
     .getByRole('listitem');
   await expect(completed).toHaveCount(20);
-  await expect(page.getByText(/^Showing the newest 20 of \d+\.$/)).toBeVisible();
+  await expect(done.getByText(/^Showing the newest 20 of \d+\.$/)).toBeVisible();
   const total = Number(
-    (await page.getByText(/^Showing the newest 20 of/).textContent())!.match(/of (\d+)/)![1],
+    (await done.getByText(/^Showing the newest 20 of/).textContent())!.match(/of (\d+)/)![1],
   );
   expect(total).toBeGreaterThanOrEqual(21);
-  await page.getByRole('link', { name: 'Show older' }).click();
+  await done.getByRole('link', { name: 'Show older' }).click();
+  // Show older keeps the sheet open, with the next 20.
   await expect(completed).toHaveCount(Math.min(total, 40));
   await expect(
     page.getByRole('group', { name: 'Whose' }).getByRole('button', { name: 'Maya' }),
@@ -119,11 +134,11 @@ test('[CHR-22-b][US-324] an item duplicated from its ⋯ and the copy saved; the
   )
     .getByRole('link', { name: 'Duplicate Feed the dog' })
     .click();
-  await expect(page.getByRole('heading', { name: 'Add a chore', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'New chore', level: 1 })).toBeAttached();
   await expect(page.getByRole('status')).toContainText('A copy of Feed the dog.');
   const form = page.getByRole('form', { name: 'Add an item' });
   await expect(form.getByRole('textbox', { name: 'Name' })).toHaveValue(COPY);
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await saveOf(page, 'chore-form').click();
   await expect(page.getByRole('status')).toHaveText(`Saved ${COPY}.`);
   await expect(page.getByRole('list', { name: 'Recurring', exact: true })).toContainText(COPY);
   const shape = (title: string) =>
@@ -156,6 +171,8 @@ test('[CHR-23-c][US-325] Do again on a completed one-time item: a new one under 
 
   await test.step('Do again… opens the date step', async () => {
     await page.goto('/admin/chores?open=completed');
+    // Completed's sheet opens from the address: its rows are tapped once it is up.
+    await expect(sheetOf(page, 'Completed')).toBeVisible();
     await (await menuOf(page, AGAIN)).getByRole('link', { name: `Do again: ${AGAIN}` }).click();
   });
   const sheet = page.getByRole('dialog', { name: `Do again: ${AGAIN}` });
@@ -187,12 +204,9 @@ test('[CHR-23-c][US-325] Do again on a completed one-time item: a new one under 
                         and schedule ->> 'on_date' = '${inAWeek}'`);
     await page.goto(`/admin/chores/${again}`);
     const form = page.getByRole('form', { name: 'Edit item' });
-    await unfold(form.locator('details', { has: page.locator('.fw-iconpick') }));
-    await form.getByRole('searchbox', { name: 'Find an icon' }).fill('book');
-    await form
-      .locator('label', { has: page.getByRole('radio', { name: 'book', exact: true }) })
-      .click();
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    // [CHR-01-c] The icon is a row that opens a sheet (WP-135).
+    await pickIcon(page, form, 'book');
+    await saveOf(page, 'chore-form').click();
     await expect(page.getByRole('status')).toHaveText(`Saved ${AGAIN}.`);
     expect(sql(`select icon from public.chore where id = '${again}'`)).toBe('book');
   });
@@ -219,11 +233,11 @@ test('[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, 
   await page.goto('/admin/meals/library');
   await test.step('Edit opens its form in a sheet', async () => {
     await (await mealMenu(page, 'Spaghetti')).getByRole('link', { name: 'Edit Spaghetti' }).click();
-    const form = page
-      .getByRole('dialog', { name: 'Edit Spaghetti', exact: true })
-      .getByRole('form', { name: 'Edit Spaghetti' });
+    const edit = page.getByRole('dialog', { name: 'Edit Spaghetti', exact: true });
+    const form = edit.getByRole('form', { name: 'Edit Spaghetti' });
     await form.getByLabel('Description (optional)').fill(`Edited e2e ${RUN}`);
-    await form.getByRole('button', { name: 'Save changes' }).click();
+    // [MEAL-02-a] Save on the sheet's bar sends the form (WP-135).
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Saved Spaghetti.');
     // Saved, the page is the library again, without the edit sheet.
     await expect(page.getByRole('dialog', { name: 'Edit Spaghetti', exact: true })).toHaveCount(0);
@@ -239,7 +253,7 @@ test('[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, 
     await expect(addSheet).toBeVisible();
     const add = addSheet.getByRole('form', { name: 'Add a meal' });
     await expect(add.getByRole('textbox', { name: 'Name' })).toHaveValue('Spaghetti (copy)');
-    await add.getByRole('button', { name: 'Add meal' }).click();
+    await addSheet.getByRole('button', { name: 'Add meal' }).click();
     await expect(page.getByRole('status')).toHaveText('Saved Spaghetti (copy).');
     // Add a meal stays open over the page after its save: closed before the page is tapped.
     await addSheet.getByRole('button', { name: 'Cancel' }).click();
@@ -275,13 +289,13 @@ test('[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, 
 test('[NFR-18-z] Tags from ⋯: a tag edited and archived', async ({ page }) => {
   await signIn(page, 'Alex');
   await page.goto('/admin/tags');
-  await (await menuOf(page, 'Kitchen')).getByRole('link', { name: 'Edit Kitchen' }).click();
+  await (await tagMenuOf(page, 'Kitchen')).getByRole('link', { name: 'Edit Kitchen' }).click();
   const form = page.getByRole('form', { name: 'Edit Kitchen' });
   await form.getByLabel('Name').fill(`Kitchen ${RUN}`);
   await form.getByRole('button', { name: 'Save tag' }).click();
   await expect(page.getByRole('status')).toHaveText(`Saved Kitchen ${RUN}.`);
   await (
-    await menuOf(page, `Kitchen ${RUN}`)
+    await tagMenuOf(page, `Kitchen ${RUN}`)
   )
     .getByRole('button', { name: `Archive Kitchen ${RUN}` })
     .click();

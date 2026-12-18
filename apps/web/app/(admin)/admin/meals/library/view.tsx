@@ -257,6 +257,7 @@ export function MealLibraryView({
         name="add-meal"
         title="Add a meal"
         open={meals.length === 0 || Boolean(original) || addOpen}
+        action={{ label: 'Add meal', form: 'meal-form-new' }}
       >
         {original ? (
           <Banner kind="info">
@@ -265,15 +266,21 @@ export function MealLibraryView({
         ) : null}
         <MealForm
           key={original?.id ?? 'new'}
+          formId="meal-form-new"
           householdId={householdId}
           copy={original ? mealCopy(original) : undefined}
           copyFrom={original?.id}
         />
       </NamedSheet>
       {editingMeal ? (
-        <RouteSheet title={`Edit ${editingMeal.name}`} closeHref="/admin/meals/library">
+        <RouteSheet
+          title={`Edit ${editingMeal.name}`}
+          closeHref="/admin/meals/library"
+          action={{ label: 'Save', form: 'meal-form-edit' }}
+        >
           <div className="fw-meal-sheet">
             <MealForm
+              formId="meal-form-edit"
               householdId={householdId}
               id={editingMeal.id}
               initial={formValue(editingMeal)}

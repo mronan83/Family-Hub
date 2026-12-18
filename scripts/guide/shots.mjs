@@ -374,8 +374,14 @@ const SHOTS = [
   {
     name: 'admin-member-penalties-laptop',
     device: 'laptop',
+    // [ACC-04-c] In Points' sheet since WP-135 (D-167), which the address opens.
     url: '/dev/members?page=member&penalties=1',
-    element: 'details:has(#penalties-heading)',
+    act: async (page) => {
+      await page
+        .locator('#penalties-heading')
+        .evaluate((h) => h.scrollIntoView({ block: 'start' }));
+    },
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // [PTS-10] Penalty rules (WP-121): Settings' Penalty rules, and the rule form.
   {
@@ -413,6 +419,21 @@ const SHOTS = [
     maxHeight: 1400,
   },
   { name: 'admin-goals-laptop', device: 'laptop', url: '/dev/goals', maxHeight: 1430 },
+  // [ACC-04-c][PTS-03-d] A member's page and a reward's form as groups (WP-135).
+  {
+    name: 'admin-member-phone',
+    device: 'phone',
+    url: '/dev/members?page=member',
+    full: true,
+    quality: 52,
+  },
+  {
+    name: 'admin-reward-form-phone',
+    device: 'phone',
+    url: '/dev/forms?form=reward',
+    full: true,
+    quality: 56,
+  },
   {
     name: 'admin-goal-form-phone',
     device: 'phone',
@@ -428,7 +449,7 @@ const SHOTS = [
     name: 'admin-goal-summary-phone',
     device: 'phone',
     url: '/dev/goals?form=homework',
-    element: 'fieldset.fw-goal-rule',
+    element: 'section.fw-goal-rule',
     act: async (page) => {
       await page.locator('form[data-live="ready"]').waitFor();
     },
@@ -438,7 +459,11 @@ const SHOTS = [
     name: 'admin-goal-items-phone',
     device: 'phone',
     url: '/dev/goals?form=items',
-    element: 'fieldset.fw-goal-rule',
+    // [RWD-01-b] In What counts' sheet since WP-135 (D-167).
+    act: async (page) => {
+      await page.locator('section.fw-goal-rule button', { hasText: 'What counts' }).click();
+    },
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-goal-rules-phone',
@@ -452,7 +477,7 @@ const SHOTS = [
       await page.evaluate(() => {
         for (const el of document.querySelectorAll('.fw-form > *')) {
           const keep =
-            el.matches('fieldset.fw-goal-rule, [data-testid="weights-summary"]') ||
+            el.matches('section.fw-goal-rule, [data-testid="weights-summary"]') ||
             el.querySelector('[data-testid="weights-total"]');
           if (!keep && !el.matches('[data-testid="weights-total"]')) el.style.display = 'none';
         }
@@ -464,8 +489,8 @@ const SHOTS = [
     name: 'admin-goal-end-date-phone',
     device: 'phone',
     url: '/dev/goals?form=started',
-    // The Ends field (its own box since WP-100 put Starts and Ends in the form's grid).
-    element: '.fw-end-date',
+    // The group holding Ends on a date, its date and Clear (rows since WP-135).
+    element: 'section.fw-group:has(.fw-end-date__row)',
   },
   // [RWD-15][RWD-16] A repeating goal (WP-80): Maya's card on Goals, and her week on the board.
   {
@@ -478,10 +503,11 @@ const SHOTS = [
     name: 'admin-goal-weeks-phone',
     device: 'phone',
     url: '/dev/goals?form=repeating',
+    // [RWD-01-c] Each week, a row that opens a sheet on a phone (WP-135).
     act: async (page) => {
-      await page.locator('summary', { hasText: 'Weeks' }).click();
+      await page.locator('button.fw-cell__hit:visible', { hasText: 'Each week' }).click();
     },
-    element: 'details:has(#goal-weeks-heading)',
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   // [RWD-19][RWD-20] An every-child goal and perfect weeks on Goals, and the family card on the board
   // (WP-82).
@@ -541,20 +567,46 @@ const SHOTS = [
     url: '/dev/goals?form=preview',
     element: '.fw-goal-preview',
   },
-  // [CHR-21][CHR-23][NFR-18] Chores in four sections (WP-96): the page on a phone, an item's ⋯ on a
-  // laptop, Do again's date step, and an item's page folded.
+  // [CHR-21][CHR-23][D-167] Chores on the redesign (WP-135): the page on a phone, its Filters sheet,
+  // an item's ⋯ on a laptop, Do again's sheet, an item's page, and the chore form with its icon.
   { name: 'admin-chores-phone', device: 'phone', url: '/dev/chores', maxHeight: 1500, quality: 62 },
+  {
+    name: 'admin-chores-filters-phone',
+    device: 'phone',
+    url: '/dev/chores?open=more&tag=Kitchen',
+    element: 'dialog[open] .fw-bsheet__panel',
+  },
   {
     name: 'admin-chores-menu-laptop',
     device: 'laptop',
     url: '/dev/chores?menu=Wash%20the%20car',
-    maxHeight: 1100,
   },
   {
     name: 'admin-chores-again-phone',
     device: 'phone',
-    url: '/dev/chores?again=Clean%20out%20the%20garage',
-    element: '.fw-sheet__box',
+    url: '/dev/chores?open=completed&again=Clean%20out%20the%20garage',
+    element: 'dialog[open] .fw-bsheet__panel:has(#do-again)',
+  },
+  {
+    name: 'admin-chores-item-laptop',
+    device: 'laptop',
+    url: '/dev/chores?page=item',
+  },
+  {
+    name: 'admin-chore-form-phone',
+    device: 'phone',
+    url: '/dev/forms?form=chore',
+    full: true,
+    quality: 50,
+  },
+  {
+    name: 'admin-chore-icon-phone',
+    device: 'phone',
+    url: '/dev/forms?form=chore',
+    act: async (page) => {
+      await page.getByRole('button', { name: /^Icon\b/ }).click();
+    },
+    element: 'dialog[open] .fw-bsheet__panel',
   },
   {
     name: 'admin-chores-item-phone',
@@ -830,6 +882,8 @@ for (const shot of SHOTS) {
     const res = await page.goto(base + shot.url, { waitUntil: 'networkidle' });
     if (!res || !res.ok()) throw new Error(`${shot.url} answered ${res?.status()}`);
     await page.evaluate(() => document.fonts.ready);
+    // Next.js's dev indicator, when the pictures are taken from `next dev`.
+    await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
     await page.waitForTimeout(600);
     if (shot.act) await shot.act(page, context);
     if (shot.scroll) await page.evaluate((y) => window.scrollTo(0, y), shot.scroll);

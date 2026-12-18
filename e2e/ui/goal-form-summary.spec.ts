@@ -1,10 +1,12 @@
-import { expect, test, type Page, type Route } from './test';
+import { expect, groupOf, pick, pickRow, test, type Page, type Route } from './test';
 
 // [NFR-16][D-128] The goal form's last four differences from its mockups, closed (WP-101), on the
 // made-up family's /dev pages with no database: a rule as one summary line with its weight, the live
 // summaries where the frames place them, item pictures, and dates and times written as the frames
 // write them while staying real pickers. Today is Thursday, Oct 15, 2026; Friday, Oct 16 is a
 // teacher planning day. It runs as a desktop Chrome and as an iPhone in WebKit (the `iphone` project).
+// [RWD-01-a][RWD-01-b][D-167] On WP-135's grouped form: each rule its own group, What counts and
+// Counts only when done rows that open sheets.
 
 const hydrated = (page: Page) =>
   expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
@@ -12,14 +14,15 @@ const hydrated = (page: Page) =>
 const live = (page: Page) =>
   expect(page.locator('form.fw-form')).toHaveAttribute('data-live', 'ready');
 
-test('[NFR-16-j] two weighted rules fold to "Rule 1 · weight" lines with Weight beside each; a tap opens one', async ({
+test('[NFR-16-j][RWD-01-a] two weighted rules fold to "Rule 1 · weight" lines with the weight beside each; a tap opens one', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=weighted');
   await hydrated(page);
   const form = page.getByRole('form', { name: 'Edit School week' });
-  const rule1 = form.getByRole('group', { name: 'Rule 1 · weight' });
-  const rule2 = form.getByRole('group', { name: 'Rule 2 · weight' });
+  const rule1 = groupOf(form, 'Rule 1 · weight');
+  const rule2 = groupOf(form, 'Rule 2 · weight');
+  const fields = (rule: ReturnType<typeof groupOf>) => rule.locator('.fw-pickrow');
   await test.step('each rule is one line, its weight beside it', async () => {
     await expect(rule1.getByRole('button', { name: /^Counts/ })).toHaveText(
       'Every day it’s due: Homework home, by 6:00 pm',
@@ -33,9 +36,8 @@ test('[NFR-16-j] two weighted rules fold to "Rule 1 · weight" lines with Weight
     await expect(rule2.getByRole('spinbutton', { name: 'Weight of rule 2, in %' })).toHaveValue(
       '40',
     );
-    await expect(rule1.getByText('Weight', { exact: true })).toBeVisible();
     // Folded, its fields aren't shown.
-    await expect(rule1.getByRole('combobox', { name: 'Counts' })).toHaveCount(0);
+    await expect(fields(rule1)).toHaveCount(0);
     // The line and the weight side by side.
     const line = await rule1.getByRole('button', { name: /^Counts/ }).boundingBox();
     const weight = await rule1.getByRole('spinbutton').boundingBox();
@@ -63,53 +65,57 @@ test('[NFR-16-j] two weighted rules fold to "Rule 1 · weight" lines with Weight
   });
   await test.step('a tap opens a rule; Done folds it again', async () => {
     await rule2.getByRole('button', { name: /^Counts/ }).click();
-    await expect(rule2.getByRole('combobox', { name: 'Counts' })).toHaveValue('COUNT');
+    await expect(pickRow(rule2, 'Counts')).toContainText('Things done');
     await expect(rule2.getByRole('spinbutton', { name: 'Target' })).toHaveValue('5');
     await rule2.getByRole('button', { name: 'Done with rule 2' }).click();
-    await expect(rule2.getByRole('combobox', { name: 'Counts' })).toHaveCount(0);
+    await expect(fields(rule2)).toHaveCount(0);
   });
   await test.step('more than one rule open at once; a new rule opens and the others stay as they are', async () => {
     await rule1.getByRole('button', { name: /^Counts/ }).click();
     await rule2.getByRole('button', { name: /^Counts/ }).click();
-    await expect(rule1.getByRole('combobox', { name: 'Counts' })).toBeVisible();
-    await expect(rule2.getByRole('combobox', { name: 'Counts' })).toBeVisible();
+    await expect(fields(rule1).first()).toBeVisible();
+    await expect(fields(rule2).first()).toBeVisible();
     await rule2.getByRole('button', { name: 'Done with rule 2' }).click();
     await form.getByRole('button', { name: 'Add a rule' }).click();
-    const rule3 = form.getByRole('group', { name: 'Rule 3 · weight' });
-    await expect(rule3.getByRole('combobox', { name: 'Counts' })).toBeVisible();
-    await expect(rule1.getByRole('combobox', { name: 'Counts' })).toBeVisible();
-    await expect(rule2.getByRole('combobox', { name: 'Counts' })).toHaveCount(0);
+    const rule3 = groupOf(form, 'Rule 3 · weight');
+    await expect(fields(rule3).first()).toBeVisible();
+    await expect(fields(rule1).first()).toBeVisible();
+    await expect(fields(rule2)).toHaveCount(0);
   });
   await test.step('a rule with something to fix stays open and says so', async () => {
-    const rule3 = form.getByRole('group', { name: 'Rule 3 · weight' });
-    await rule3.getByRole('radio', { name: 'Some items' }).check();
+    const rule3 = groupOf(form, 'Rule 3 · weight');
+    await pickRow(rule3, 'What counts').click();
+    const what = page.getByRole('dialog', { name: 'What counts' });
+    await what.locator('label', { hasText: 'Some items' }).click();
+    await what.getByRole('button', { name: 'Done' }).click();
     await expect(rule3.getByText('Choose an item it counts.')).toBeVisible();
     await expect(rule3.getByRole('button', { name: 'Done with rule 3' })).toHaveCount(0);
     await rule3.getByRole('button', { name: 'Remove rule 3' }).scrollIntoViewIfNeeded();
     // Without something chosen it can't be folded: it stays open, still asking.
     await expect(rule3.getByText('Choose an item it counts.')).toBeVisible();
-    await expect(rule3.getByRole('combobox', { name: 'Counts' })).toBeVisible();
+    await expect(fields(rule3).first()).toBeVisible();
   });
 });
 
-test('[NFR-16-j] a single rule keeps its fields; What counts is one line that opens to the choices', async ({
+test('[NFR-16-j][RWD-01-b] a single rule keeps its fields; What counts is one row that opens its sheet', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=family');
   await hydrated(page);
-  const rule = page.getByRole('group', { name: 'Rule', exact: true });
-  await expect(rule.getByRole('combobox', { name: 'Counts' })).toHaveValue('DAYS_DUE');
-  const what = rule.getByRole('button', { name: /^What counts/ });
-  await expect(what).toHaveText('Some items: Homework home');
-  await expect(rule.getByRole('group', { name: 'What counts' })).toHaveCount(0);
+  const rule = page.getByRole('region', { name: 'Rule', exact: true });
+  await expect(pickRow(rule, 'Counts')).toContainText('Every day it’s due');
+  const what = pickRow(rule, 'What counts');
+  await expect(what).toContainText('Some items: Homework home');
   await what.click();
+  const sheet = page.getByRole('dialog', { name: 'What counts' });
   await expect(
-    rule.getByRole('group', { name: 'Items for rule 1' }).getByRole('checkbox', {
+    sheet.getByRole('region', { name: 'Items for rule 1' }).getByRole('checkbox', {
       name: 'Homework home',
     }),
   ).toBeChecked();
-  await rule.getByRole('button', { name: 'Done with rule 1' }).click();
-  await expect(rule.getByRole('button', { name: /^What counts/ })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(what).toBeVisible();
 });
 
 test('[NFR-16-n] item pictures beside their names in the choices and the summary line', async ({
@@ -117,7 +123,10 @@ test('[NFR-16-n] item pictures beside their names in the choices and the summary
 }) => {
   await page.goto('/dev/goals?form=homework');
   await hydrated(page);
-  const items = page.getByRole('group', { name: 'Items for rule 1' });
+  await pickRow(page.getByRole('region', { name: 'Rule', exact: true }), 'What counts').click();
+  const items = page
+    .getByRole('dialog', { name: 'What counts' })
+    .getByRole('region', { name: 'Items for rule 1' });
   for (const [name, icon] of [
     ['Homework home', 'backpack'],
     ['Reading', 'book-open'],
@@ -128,9 +137,9 @@ test('[NFR-16-n] item pictures beside their names in the choices and the summary
   }
   await page.goto('/dev/goals?form=weighted');
   await hydrated(page);
-  const line = page
-    .getByRole('group', { name: 'Rule 1 · weight' })
-    .getByRole('button', { name: /^Counts/ });
+  const line = groupOf(page.getByRole('form'), 'Rule 1 · weight').getByRole('button', {
+    name: /^Counts/,
+  });
   await expect(line.locator('svg[data-icon="backpack"]')).toBeVisible();
 });
 
@@ -141,16 +150,16 @@ test('[NFR-16-l] the live summaries show where the frames place them and change 
     await page.goto('/dev/goals?form=homework');
     await hydrated(page);
     await live(page);
-    const rule = page.getByRole('group', { name: 'Rule', exact: true });
+    const rule = page.getByRole('region', { name: 'Rule', exact: true });
     const summary = rule.getByTestId('rule-1-summary');
     await expect(summary).toHaveText(
       'This week Homework home is due 4 days for Maya (Friday, Oct 16 is a teacher planning day), so this week needs 4. A normal week needs 5.',
     );
     // It sits under What counts, inside the rule, as the frame draws it.
-    const what = await rule.getByRole('group', { name: 'What counts' }).boundingBox();
+    const what = await pickRow(rule, 'What counts').boundingBox();
     const box = await summary.boundingBox();
     expect(box!.y).toBeGreaterThan(what!.y);
-    await rule.getByRole('combobox', { name: 'Misses allowed each week' }).selectOption('1');
+    await pick(page, rule, 'Misses allowed each week', '1');
     await expect(summary).toContainText('so this week needs 3. A normal week needs 4.');
     // Preview stays.
     await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible();
@@ -227,21 +236,27 @@ test('[NFR-16-p] Starts, Ends and By show the written date or time over a real p
     await expect(pick.locator('.fw-pick__words')).toHaveText('Mon, Oct 19, 2026');
   });
   await test.step('Ends: the written date once ticked', async () => {
-    await form.getByRole('checkbox', { name: 'Ends on a date' }).check();
+    await form.locator('label.fw-toggle', { hasText: 'Ends on a date' }).click();
     const field = page.getByLabel('End date');
     const pick = form.locator('.fw-pick').filter({ has: field });
     await expect(pick.locator('.fw-pick__words')).toHaveText('Choose a date');
     await field.fill('2026-12-18');
     await expect(pick.locator('.fw-pick__words')).toHaveText('Fri, Dec 18, 2026');
   });
-  await test.step('By: the time as "6:00 pm"', async () => {
-    await form.getByRole('radio', { name: 'By', exact: true }).check();
-    const field = page.getByLabel('Time', { exact: true });
-    const pick = form.locator('.fw-pick').filter({ has: field });
+  await test.step('By: the time as "6:00 pm", in Counts only when done’s sheet', async () => {
+    await pickRow(form, 'Counts only when done').click();
+    const sheet = page.getByRole('dialog', { name: 'Counts only when done' });
+    await sheet.locator('label.fw-checkrow', { hasText: 'By a time' }).click();
+    const field = sheet.getByLabel('Time', { exact: true });
+    const pick = sheet
+      .locator('.fw-pick')
+      .filter({ has: page.getByLabel('Time', { exact: true }) });
     await expect(field).toHaveAttribute('type', 'time');
     await expect(pick.locator('.fw-pick__words')).toHaveText('6:00 pm');
     await field.fill('07:30');
     await expect(pick.locator('.fw-pick__words')).toHaveText('7:30 am');
+    await sheet.getByRole('button', { name: 'Done' }).click();
+    await expect(pickRow(form, 'Counts only when done')).toContainText('By 7:30 am');
   });
   await test.step('a started goal’s start, and Goals, write the whole date', async () => {
     await page.goto('/dev/goals?form=repeating');
@@ -312,7 +327,7 @@ test.describe('with no service worker', () => {
       (r) => r.method() === 'POST' && r.headers()['next-action'] !== undefined,
       { timeout: 5_000 },
     );
-    await form.getByRole('button', { name: 'Set the goal' }).click();
+    await page.getByRole('button', { name: 'Set the goal' }).click();
     await save;
     expect(held.length, 'the summaries asked for are still unanswered').toBeGreaterThan(0);
     for (const route of held) await route.abort().catch(() => undefined);

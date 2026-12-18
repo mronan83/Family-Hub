@@ -10350,3 +10350,872 @@ dialog.fw-bsheet::backdrop {
   letter-spacing: inherit;
   color: inherit;
 }
+
+/* [NFR-13][D-167] WP-135: Chores and the forms as grouped lists and sheets. */
+
+/* A form's bar. On a phone: Cancel (or ‹ back), its title and Save on the bar's material, at the
+   top; on a laptop: ‹ back, Cancel and Save above the large title. */
+.fw-formbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  /* The buttons keep their words; the title takes what is left and ends in … (WP-135). */
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  margin: 0 calc(-1 * var(--gutter)) var(--s-2);
+  padding: 6px calc(var(--gutter) - 8px);
+  background: var(--mat-bar);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  border-bottom: 0.5px solid var(--sep);
+}
+.fw-formbar__title {
+  margin: 0;
+  overflow: hidden;
+  font: var(--type-headline);
+  font-weight: 600;
+  letter-spacing: var(--track-headline);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fw-formbar > :first-child {
+  justify-self: start;
+}
+.fw-formbar > :last-child {
+  justify-self: end;
+  font-weight: 700;
+}
+.fw-formbar .fw-pagebar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.fw-formlap {
+  display: none;
+}
+.fw-formhead h1,
+.fw-formhead p {
+  margin: 0;
+}
+.fw-formhead p {
+  margin-top: 2px;
+  color: var(--text-soft);
+  font: var(--type-subhead);
+}
+@media (max-width: 899px) {
+  .fw-formhead h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .fw-formhead p {
+    display: none;
+  }
+  .fw-page--sheet .fw-shell__top {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .fw-formbar {
+    display: none;
+  }
+  .fw-formlap {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--touch);
+    margin: 0 -8px var(--s-1);
+  }
+  .fw-formlap .fw-btn {
+    min-height: var(--touch);
+  }
+  .fw-formhead {
+    margin: 0 0 var(--s-3);
+  }
+}
+.fw-formcol {
+  max-width: 640px;
+}
+.fw-formcol .fw-group,
+.fw-formcols .fw-group,
+.fw-chores .fw-group {
+  margin-inline: 0;
+}
+.fw-formcols > div {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-formcols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    gap: 0 var(--s-8);
+    align-items: start;
+    max-width: 1060px;
+  }
+  .fw-formcols__side {
+    position: sticky;
+    top: var(--s-4);
+  }
+  .fw-phone-only {
+    display: none !important;
+  }
+}
+@media (max-width: 899px) {
+  .fw-lap-only {
+    display: none !important;
+  }
+}
+.fw-formnote {
+  margin: var(--s-2) 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--text);
+  font: var(--type-subhead);
+}
+.fw-formfoot {
+  margin: 6px 14px 0;
+  font: var(--type-footnote);
+  letter-spacing: var(--track-footnote);
+  color: var(--text-soft);
+}
+.fw-formend {
+  margin: var(--s-4) 0 0;
+}
+.fw-formend .fw-btn {
+  width: 100%;
+  min-height: 48px;
+}
+.fw-formsec {
+  margin: var(--s-6) 0 var(--s-2);
+}
+.fw-topseg {
+  display: flex;
+  margin: var(--s-1) 0 0;
+}
+
+/* A field inside a grouped list: its label and its setting or input on one row. */
+.fw-fcell {
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap);
+  min-height: 52px;
+  padding: 6px 14px;
+}
+.fw-fcell__label {
+  flex: none;
+  max-width: 60%;
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+  color: var(--text);
+}
+.fw-fcell__value {
+  flex: 1;
+  min-width: 0;
+  font: var(--type-body);
+  color: var(--text-soft);
+  text-align: end;
+}
+.fw-fcell__value--on {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.fw-fcell .fw-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch);
+  font-size: 16px;
+}
+.fw-fcell .fw-input--end {
+  flex: 0 0 104px;
+  margin-left: auto;
+  text-align: end;
+}
+.fw-fcell .fw-segmented {
+  flex: 1;
+}
+.fw-fcell .fw-pick {
+  margin-left: auto;
+}
+.fw-fcell--stack {
+  display: block;
+}
+.fw-fcell--read .fw-fcell__label,
+.fw-fcell--read .fw-fcell__value {
+  color: var(--text-soft);
+}
+.fw-fcell__lock {
+  flex: none;
+  color: var(--tert);
+}
+button.fw-fcell {
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fw-fcell .fw-cell__chevron {
+  flex: none;
+}
+.fw-cell--danger .fw-cell__title {
+  color: var(--missed-text);
+}
+.fw-cell--danger .fw-cell__icon {
+  background: var(--missed-tint) !important;
+  color: var(--missed-text) !important;
+}
+
+/* A choice in place or in a picker's sheet: its words and a check at the end. */
+.fw-checkrow {
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap);
+  min-height: 48px;
+  padding: 6px 14px;
+  font: var(--type-body);
+  color: var(--text);
+  cursor: pointer;
+}
+.fw-checkrow > span:not(.fw-checkrow__box):not(.fw-checkrow__dot) {
+  flex: 1;
+  min-width: 0;
+}
+.fw-checkrow small {
+  display: block;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-checkrow__mark {
+  flex: none;
+  color: var(--primary-text);
+  visibility: hidden;
+}
+.fw-checkrow:has(input:checked) .fw-checkrow__mark {
+  visibility: visible;
+}
+.fw-checkrow:has(input:checked) > span {
+  font-weight: 600;
+}
+.fw-checkrow:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fw-checkrow:has(input:disabled) {
+  color: var(--text-soft);
+  cursor: default;
+}
+.fw-checkrow__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--field-edge);
+  border-radius: 7px;
+  color: var(--on-primary);
+}
+.fw-checkrow__box .fw-icon {
+  visibility: hidden;
+}
+.fw-checkrow:has(input:checked) .fw-checkrow__box {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.fw-checkrow:has(input:checked) .fw-checkrow__box .fw-icon {
+  visibility: visible;
+}
+.fw-checkrow__lead {
+  flex: none;
+  color: var(--primary-text);
+}
+.fw-checkrow__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.fw-checkhead {
+  margin: 0;
+  padding: 10px 14px 2px;
+  font: var(--type-footnote);
+  font-weight: 600;
+  letter-spacing: var(--track-footnote);
+  color: var(--text-soft);
+  text-transform: uppercase;
+}
+
+/* Who it's for: faces to tick. */
+.fw-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 4px;
+  margin: 0;
+  padding: 10px 8px 6px;
+  border: 0;
+}
+.fw-faces__one {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 76px;
+  min-height: var(--touch);
+  padding: 4px;
+  border-radius: 14px;
+  font: var(--type-subhead);
+  font-weight: 600;
+  color: var(--text-soft);
+  text-align: center;
+  cursor: pointer;
+}
+.fw-faces__face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.fw-faces__face--family {
+  background: var(--primary-tint);
+  color: var(--primary-text);
+}
+.fw-faces__tick {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.fw-faces__one:has(input:checked) {
+  color: var(--text);
+}
+.fw-faces__one:has(input:checked) .fw-faces__face {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--primary);
+}
+.fw-faces__one:has(input:checked) .fw-faces__tick {
+  display: grid;
+}
+.fw-faces__one:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.fw-faces__one:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Some days: seven day circles. */
+.fw-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 0;
+}
+.fw-weekdays label {
+  display: grid;
+  place-items: center;
+  min-height: var(--touch);
+  border-radius: 22px;
+  background: var(--field);
+  color: var(--text-soft);
+  font: var(--type-subhead);
+  font-weight: 600;
+  cursor: pointer;
+}
+.fw-weekdays label:has(input:checked) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.fw-weekdays label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* − n +, the number a field. */
+.fw-stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+  border: var(--group-edge) solid var(--sep);
+  border-radius: 12px;
+  background: var(--field);
+}
+.fw-stepper button {
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--primary-text);
+  font: 600 22px/1 var(--font-body);
+  cursor: pointer;
+}
+.fw-stepper button:disabled {
+  color: var(--text-soft);
+  cursor: default;
+}
+.fw-stepper button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fw-fcell .fw-stepper input {
+  flex: none;
+  width: 48px;
+  min-height: var(--touch);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  font: var(--type-headline);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+/* Chips to tick: tags, Good for. */
+.fw-tagchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border: 0;
+}
+.fw-tagchips label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: var(--group-edge) solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  color: var(--text);
+  font: var(--type-subhead);
+  font-weight: 600;
+  cursor: pointer;
+}
+.fw-tagchips label:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+}
+.fw-tagchips label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fw-tagchips__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.fw-tagchips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 8px;
+  color: var(--primary-text);
+  font: var(--type-subhead);
+  font-weight: 600;
+}
+
+/* A rule's live summary, the steps' and the weights'. */
+.fw-rulesum {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--text);
+  font: var(--type-subhead);
+}
+.fw-rulehead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.fw-weight {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.fw-fcell .fw-weight .fw-input {
+  flex: none;
+  width: 76px;
+  text-align: end;
+}
+.fw-ruleline {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  text-align: start;
+}
+
+/* Chores' rows. */
+.fw-kindpill {
+  display: inline-block;
+  margin-right: 2px;
+  padding: 0 7px;
+  border: 1px solid var(--sep-more);
+  border-radius: var(--r-pill);
+  font: var(--type-footnote);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text-soft);
+}
+.fw-chores__face {
+  width: 24px;
+  height: 24px;
+}
+.fw-facechip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--touch);
+  padding: 0 12px 0 8px;
+  border: var(--group-edge) solid var(--sep);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  color: var(--text);
+  font: var(--type-subhead);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.fw-facechip[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+.fw-facechips {
+  display: flex;
+  gap: 6px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 6px var(--gutter) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+.fw-facechips li {
+  flex: none;
+}
+.fw-facechips a.fw-chips__clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 10px;
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.fw-chores__headline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fw-chores__headline--late {
+  color: var(--missed-text);
+}
+.fw-chores__cols {
+  display: grid;
+  gap: 0 var(--s-8);
+  align-items: start;
+}
+.fw-chores__cols > div {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-chores__cols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+    max-width: 1100px;
+  }
+  .fw-chores__side {
+    position: sticky;
+    top: var(--s-4);
+  }
+  .fw-facechips {
+    margin: 0;
+    padding-inline: 0;
+    flex-wrap: wrap;
+  }
+}
+.fw-chores__older {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) var(--gutter) 0;
+  text-align: center;
+}
+.fw-sheetline {
+  margin: 4px var(--gutter) 0;
+  color: var(--text-soft);
+  font: var(--type-subhead);
+}
+/* [CHR-23-d] A row's ⋯: its own line under the title, above the choices (WP-135). */
+.fw-menuline {
+  margin-bottom: 12px;
+}
+.fw-keepnote {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 10px var(--gutter) 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--text);
+  font: var(--type-subhead);
+}
+.fw-keepnote .fw-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+.fw-sheetpad {
+  padding: 4px var(--gutter) 0;
+}
+.fw-sheetpad .fw-actions {
+  margin-top: var(--s-3);
+}
+
+/* The icon picker, as a row and its sheet. */
+/* The picker's own parts, given the sheet's side gutter (WP-135). */
+.fw-iconsheet .fw-iconpick > .fw-input {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--gutter));
+  min-height: var(--touch);
+  margin: 8px var(--gutter) 0;
+  font-size: 16px;
+}
+.fw-iconsheet .fw-iconpick__chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px var(--gutter) 0;
+  color: var(--text-soft);
+  font: var(--type-subhead);
+}
+.fw-iconsheet .fw-iconpick__chosen .fw-icon {
+  color: var(--primary-text);
+}
+.fw-iconsheet .fw-iconpick__groups {
+  flex-wrap: nowrap;
+  margin: 8px 0 0;
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fw-iconsheet .fw-iconpick__group {
+  flex: none;
+}
+.fw-iconsheet .fw-iconpick__grid {
+  max-height: none;
+  padding: 0 var(--gutter);
+}
+.fw-iconrow__now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Avatars and colors: circles. */
+.fw-circles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+}
+.fw-circles label {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.fw-circles__swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.fw-circles label:has(input:checked) > :not(input) {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--text);
+}
+.fw-circles label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The meal form's ingredients and files in its sheet. */
+.fw-fcell--ing .fw-input:first-of-type {
+  flex: 0 0 88px;
+}
+.fw-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap);
+  padding: 8px 14px;
+}
+.fw-photo > span {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-contrast: more) {
+  .fw-faces__one:has(input:checked) .fw-faces__face,
+  .fw-circles label:has(input:checked) > :not(input) {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 6px var(--text);
+  }
+  .fw-tagchips label,
+  .fw-weekdays label {
+    border: 1px solid var(--edge-more);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fw-formbar {
+    background: var(--mat-bar-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.fw-checkrow__mark--on {
+  visibility: visible;
+}
+a.fw-checkrow,
+.admin a.fw-checkrow {
+  color: var(--text);
+  text-decoration: none;
+}
+.fw-cell form {
+  margin: 0;
+}
+.fw-checkrow > .fw-checkrow__dot {
+  flex: none;
+}
+.admin a.fw-segmented__opt,
+a.fw-segmented__opt {
+  text-decoration: none;
+}
+.fw-segmented__opt[aria-current='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-seg);
+}
+.fw-formcol .fw-bsheet__body .fw-group,
+.fw-formcols .fw-bsheet__body .fw-group,
+.fw-chores .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-ruleline.fw-goal-rule__line {
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: var(--type-body);
+  text-align: start;
+  cursor: pointer;
+}
+/* The meal form's Recipe and Ingredients: their own fields inside a group's box. */
+.fw-groupbox > .fw-group__list {
+  padding: 10px 14px;
+}
+.fw-groupbox .fw-fieldset > legend.fw-field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.fw-meal-sheet .fw-group,
+.fw-bsheet__body .fw-groupform .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-bsheet__body .fw-groupform .fw-topseg,
+.fw-bsheet__body .fw-groupform > .fw-formfoot {
+  margin-inline: var(--gutter);
+}
+.fw-formbar a.fw-pagebar__btn,
+.fw-formbar button.fw-pagebar__btn,
+.fw-formlap a.fw-pagebar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+/* [CHR-21-h] A Chores row held for its ⋯: no callout, no text selection (WP-96, kept). */
+.fw-chorerow {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fw-chorerow .fw-bsheet {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+.fw-chorerow .fw-cell__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+.fw-chorerow .fw-cell__title a.fw-row__name {
+  font: var(--type-body);
+  font-weight: 500;
+}
+.fw-end-date__row {
+  flex-wrap: wrap;
+}
+.fw-end-date__row .fw-pick {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+/* On a phone the label takes its own line, so the date and Clear always share the next one: Clear
+   beside the date, never under or over it (an iPhone's date field is wider than Chrome's). */
+@media (max-width: 599px) {
+  .fw-end-date__row > .fw-fcell__label {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .fw-end-date__row .fw-pick {
+    flex: 1 1 0;
+  }
+  .fw-end-date__row > .fw-btn {
+    flex: none;
+  }
+}

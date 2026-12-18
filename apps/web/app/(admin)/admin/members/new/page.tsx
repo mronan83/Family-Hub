@@ -4,7 +4,8 @@ import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { serverClient } from '@/lib/supabase/server';
 import { AdminHeader } from '../../header';
 import { loadAdmins, loadMembers } from '../data';
-import { MemberForm } from '../member-form';
+import { FormBar } from '../../form-parts';
+import { MEMBER_FORM, MemberForm } from '../member-form';
 
 export const metadata: Metadata = { title: 'Add a member' };
 
@@ -19,12 +20,18 @@ export default async function NewMemberPage() {
   ]);
   const linked = new Set(members.map((m) => m.userId).filter(Boolean));
   return (
-    <main className="fw-page">
+    <main className="fw-page fw-page--sheet">
       <AdminHeader current="/admin/members" />
-      <section className="fw-card">
-        <h1>Add a member</h1>
+      <FormBar
+        title="Add a member"
+        back={{ href: '/admin/members', label: 'Members' }}
+        cancel={{ href: '/admin/members' }}
+        save={{ label: 'Add member' }}
+        form={MEMBER_FORM}
+      />
+      <div className="fw-formcol">
         <MemberForm admins={admins.filter((a) => !linked.has(a.userId))} />
-      </section>
+      </div>
     </main>
   );
 }

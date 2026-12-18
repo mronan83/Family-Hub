@@ -19,7 +19,10 @@ const executablePath = process.env.CHROMIUM_PATH;
 /** Thursday, Oct 15, 2026, 11 am in the family's zone: the board's goal cards are drawn for it. */
 const THURSDAY = new Date('2026-10-15T15:00:00Z');
 
-/** [name, path] per admin screen: the goal screens of the WP-80 to WP-82 mockups, then the rest. */
+/**
+ * [name, path, tap] per admin screen: the goal screens of the WP-80 to WP-82 mockups, then the rest;
+ * with `tap`, the row whose words start with it is tapped first and its sheet pictured (WP-135).
+ */
 export const ADMIN = [
   ['goals', '/dev/goals'],
   ['goals-steps', '/dev/goals?list=steps'],
@@ -144,6 +147,16 @@ export const ADMIN = [
   ['chores-item-open', '/dev/chores?page=item&open=coming-up'],
   ['meals-library-menu', '/dev/meals?page=library&menu=Spaghetti'],
   ['tags-menu', '/dev/tags?menu=Kitchen'],
+  // [NFR-13-z][D-167] WP-135's forms as groups, next to its mockup: a chore being edited, the member
+  // and reward forms, a goal's What counts, and a started goal's page.
+  ['forms-edit', '/dev/forms?icon=washing-machine'],
+  ['forms-member', '/dev/forms?form=member'],
+  ['forms-reward', '/dev/forms?form=reward'],
+  ['forms-task', '/dev/forms?kind=task'],
+  ['forms-icon', '/dev/forms', 'Icon'],
+  ['forms-pick', '/dev/chores?page=item', 'Reminders'],
+  ['goal-what', '/dev/goals?form=items', 'What counts'],
+  ['goal-page', '/dev/goals?form=repeating'],
   // [MEAL-27][MEAL-28] WP-112's Groceries on Home and the preferred store, as its mockup draws them
   // (D-142): Home busy, typing something had before, something new, something on the list already,
   // after Add, and with nothing on the list; New items go to; Groceries' add field with the
@@ -323,6 +336,16 @@ async function shoot(context, url, file, person, whole = false, then = null) {
       await page.locator('[role="dialog"], .fw-bgroc__bar').first().waitFor();
     }
   }
+  if (!person && then) {
+    // [NFR-13-z][D-167] A form's row that opens a sheet (the icon, a picker, What counts; WP-135):
+    // tapped by the start of its words, the first one shown, then its sheet waited for.
+    await page
+      .getByRole('button', { name: new RegExp(`^${then}`) })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await page.locator('dialog[open]').first().waitFor();
+  }
   await page.evaluate(() => document.fonts.ready);
   // [NFR-13] A sheet the address opens (WP-134) opens a frame after hydration, then slides in: the
   // picture waits for two frames and for every animation to end.
@@ -391,9 +414,9 @@ for (const theme of ['day', 'evening']) {
     const context = await contextFor(
       engine === chromium ? { ...options, isMobile: false, hasTouch: false } : options,
     );
-    for (const [name, path] of ADMIN.filter(([name]) => wanted(name))) {
+    for (const [name, path, tap] of ADMIN.filter(([name]) => wanted(name))) {
       const url = `${base}${path}${path.includes('?') ? '&' : '?'}theme=${theme}`;
-      await shoot(context, url, `${out}/${name}-${shape}-${theme}.png`);
+      await shoot(context, url, `${out}/${name}-${shape}-${theme}.png`, null, false, tap ?? null);
       n += 1;
     }
     await context.close();

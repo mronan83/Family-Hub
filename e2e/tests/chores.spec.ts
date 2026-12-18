@@ -8,6 +8,18 @@ import { addDays, householdToday } from '../support/day';
 import { withSchoolDays } from '../support/school';
 import { signIn as signInAs } from '../support/session';
 import { ownHousehold } from '../support/household';
+import {
+  dayCircle,
+  faces,
+  pick as pickIn,
+  pickIcon,
+  saveOf,
+  segment,
+  setChecked,
+  setSwitch,
+  sheetOf,
+  sideOrSheet,
+} from '../support/forms';
 
 // [CHR-01][CHR-09][CHR-10][CHR-11][CHR-13] The family list on the preview, as the demo family
 // (D-37): the seeded list, entering a family's list on a phone, tags, time of day, archive, and
@@ -118,24 +130,40 @@ async function signIn(page: Page, who: 'Alex' | 'Sam') {
   await expect(page.getByRole('heading', { name: 'Chores and tasks', level: 1 })).toBeVisible();
 }
 
-// [CHR-21] The list is four sections of two-line rows (WP-96): `list` is the page, `rowsOf` its
-// rows, `row` one of them by its title, `openItem` taps its name; a row's ⋯ holds Edit, Duplicate
-// and Archive.
+// [CHR-21] The list is groups of two-line rows (WP-96, WP-135): `list` is the page, `rowsOf` its
+// rows on screen (the ones in a closed sheet wait for it), `row` one of them by its title, `openItem`
+// taps its name; a row's ⋯ is a sheet with Edit, Duplicate and Archive.
 const list = (page: Page) => page.getByRole('main');
-const rowsOf = (page: Page) => page.locator('li.fw-row');
+const rowsOf = (page: Page) => page.locator('li.fw-chorerow').filter({ visible: true });
 const row = (page: Page, title: string) => rowsOf(page).filter({ hasText: title });
 const openItem = (page: Page, title: string) =>
-  page.locator('a.fw-row__name').getByText(title, { exact: true }).click();
-/** A row's ⋯, opened, and its menu. */
+  page
+    .locator('a.fw-row__name')
+    .filter({ visible: true })
+    .getByText(title, { exact: true })
+    .first()
+    .click();
+/** A row's ⋯, opened: its sheet, titled with the item's name (WP-135). */
 async function menuOf(page: Page, title: string): Promise<Locator> {
-  await page.getByLabel(`More for ${title}`, { exact: true }).click();
-  return row(page, title).locator('.fw-row__menu');
+  await page.getByRole('button', { name: `More for ${title}`, exact: true }).click();
+  const menu = sheetOf(page, title);
+  await expect(menu).toBeVisible();
+  return menu;
 }
+/** A tag's ⋯ on Tags (unchanged by WP-135): its menu in the row. */
+async function tagMenuOf(page: Page, title: string): Promise<Locator> {
+  await page.getByLabel(`More for ${title}`, { exact: true }).click();
+  return page.locator('li.fw-row').filter({ hasText: title }).locator('.fw-row__menu');
+}
+/** [CHR-21-j] A filter as it shows on a laptop, in the column beside the list: a link. */
+const filterLink = (page: Page, group: 'Tag' | 'Kind' | 'Time of day', name: string) =>
+  page
+    .getByRole(group === 'Tag' ? 'list' : 'group', { name: group, exact: true })
+    .getByRole('link', { name, exact: true });
 
 /**
- * Picks an option in a picker whose radio is visually hidden (the icon grid, tag colors). [NFR-16-g]
- * The icon picker is folded to the icon chosen (WP-100): it is opened by its header first, as a
- * parent taps it. The tag colors are never folded.
+ * Picks an option in a picker whose radio is visually hidden (the tag colors and icon on Tags, which
+ * WP-135 left as they were): the icon fold is opened by its header first, as a parent taps it.
  */
 async function pick(form: Locator, name: string) {
   const label = form.locator('label', {
@@ -155,20 +183,30 @@ interface Entry {
   onDate?: string;
 }
 
+const DAYS: Record<string, string> = {
+  Mon: 'Monday',
+  Tue: 'Tuesday',
+  Wed: 'Wednesday',
+  Thu: 'Thursday',
+  Fri: 'Friday',
+  Sat: 'Saturday',
+  Sun: 'Sunday',
+};
+
+/** [CHR-01-a] Fills the chore or task form, its groups as a parent taps them (WP-135). */
 async function enter(form: Locator, e: Entry) {
-  await form.getByLabel('Name', { exact: true }).fill(e.title);
-  for (const p of e.people) await form.getByRole('checkbox', { name: p, exact: true }).check();
+  const page = form.page();
+  await form.getByRole('textbox', { name: 'Name', exact: true }).fill(e.title);
+  await faces(form, Object.fromEntries(e.people.map((p) => [p, true])));
   if (e.weekdays) {
-    await form.getByLabel('Some days', { exact: true }).check();
-    const days = form.getByRole('group', { name: 'Days of the week' });
-    for (const d of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
-      await days.getByRole('checkbox', { name: d }).setChecked(e.weekdays.includes(d));
-    }
+    await segment(form, 'Some days');
+    for (const [short, day] of Object.entries(DAYS))
+      await setChecked(dayCircle(form, day), e.weekdays.includes(short));
   }
   if (e.onDate) await form.getByLabel('Due date').fill(e.onDate);
   // By role: the Reminders choice "At the due time" also carries the words.
   if (e.time) await form.getByRole('textbox', { name: /^Due time/ }).fill(e.time);
-  await pick(form, e.icon);
+  await pickIcon(page, form, e.icon);
 }
 
 /**
@@ -264,7 +302,7 @@ test('[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s 
   await page.setViewportSize({ width: 390, height: 844 });
   const started = Date.now();
   await signIn(page, 'Alex');
-  await page.getByRole('link', { name: 'Add a chore' }).click();
+  await page.getByRole('link', { name: 'Add a chore or a task' }).click();
   let form = page.getByRole('form', { name: 'Add an item' });
   await expectContrastOk(page);
 
@@ -296,7 +334,7 @@ test('[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s 
   }
 
   // The adults' tasks: switching to Task makes it a one-off with no points.
-  await form.getByLabel('Task', { exact: true }).check();
+  await segment(form, 'Task');
   await expect(form.getByRole('textbox', { name: /^Points/ })).toHaveValue('0');
   await enter(form, {
     title: 'Renew car insurance',
@@ -312,7 +350,7 @@ test('[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s 
     times,
   );
   form = page.getByRole('form', { name: 'Add an item' });
-  await expect(form.getByLabel('Task', { exact: true })).toBeChecked();
+  await expect(form.getByRole('radio', { name: 'Task', exact: true })).toBeChecked();
   await enter(form, {
     title: 'Order school uniform',
     people: ['Sam'],
@@ -321,7 +359,7 @@ test('[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s 
   });
   await save(
     page,
-    form.getByRole('button', { name: 'Save', exact: true }),
+    saveOf(page, 'chore-form'),
     'Order school uniform',
     'Saved Order school uniform.',
     times,
@@ -369,10 +407,13 @@ test('[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s 
   await test.step('[CHR-03][CHR-09] a new item has its next two weeks planned, for the people it’s for', async () => {
     await page.goto('/admin/chores');
     await openItem(page, 'Tidy toys');
-    // [NFR-18] Coming up is folded to the next one (WP-96).
-    await expect(foldOf(page, 'Coming up')).toContainText('Next: today 7:00 pm, Leo');
-    await unfold(foldOf(page, 'Coming up'));
-    const comingUp = page.getByRole('list', { name: 'Coming up' });
+    // [CHR-01-b] On a phone, Coming up is a row saying the next one, opening a sheet (WP-135).
+    await expect(page.locator('button.fw-cell__hit', { hasText: /^Coming up/ })).toContainText(
+      'Next: today 7:00 pm, Leo',
+    );
+    const comingUp = (await sideOrSheet(page, 'Coming up')).getByRole('list', {
+      name: 'Coming up',
+    });
     await expect(comingUp.getByRole('listitem')).toHaveCount(15);
     await expect(comingUp.getByRole('listitem').first()).toContainText('Today');
     await expect(comingUp.getByRole('listitem').nth(1)).toContainText('Tomorrow');
@@ -387,13 +428,13 @@ test('[CHR-01][CHR-03][CHR-09][CHR-11][NFR-14-f] a parent enters the family’s 
     // Saturdays only: the plan follows the schedule.
     await page.goto('/admin/chores');
     await openItem(page, 'Water the plants');
-    await unfold(foldOf(page, 'Coming up'));
+    const plan = await sideOrSheet(page, 'Coming up');
     const saturdays = Number(
       sql(
         `select count(*) from generate_series(${TODAY}, ${TODAY} + 14, interval '1 day') d where extract(isodow from d) = 6`,
       ),
     );
-    await expect(page.getByRole('list', { name: 'Coming up' }).getByRole('listitem')).toHaveCount(
+    await expect(plan.getByRole('list', { name: 'Coming up' }).getByRole('listitem')).toHaveCount(
       saturdays,
     );
   });
@@ -404,15 +445,16 @@ test('[CHR-12][CHR-21] a task entered after its date is open and shows as overdu
 }) => {
   made.push('Return the library books');
   await signIn(page, 'Alex');
-  await page.getByRole('link', { name: 'Add a task' }).click();
+  await page.getByRole('link', { name: 'Add a chore or a task' }).click();
   const form = page.getByRole('form', { name: 'Add an item' });
+  await segment(form, 'Task');
   await enter(form, {
     title: 'Return the library books',
     people: ['Alex'],
     icon: 'read',
     onDate: demoDate(-3),
   });
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await saveOf(page, 'chore-form').click();
   await expect(page.getByRole('status')).toHaveText('Saved Return the library books.');
   // [CHR-21] Under Overdue in Scheduled, its date in the missed colour (WP-96).
   await expect(
@@ -443,13 +485,9 @@ test('[CHR-11] the list filters by time of day, person and kind', async ({ page 
     onDate: demoDate(2),
   });
   await signIn(page, 'Alex');
-  // [CHR-21] More filters, applied as tapped (WP-96).
-  await unfold(foldOf(page, 'More filters'));
-  await page
-    .getByRole('group', { name: 'Time of day' })
-    .getByRole('link', { name: 'Morning' })
-    .click();
-  await expect(foldOf(page, 'More filters')).toContainText('Time of day: Morning');
+  // [CHR-21-j] The filters, applied as tapped (WP-96), in the column beside the list (WP-135).
+  await filterLink(page, 'Time of day', 'Morning').click();
+  await expect(filterLink(page, 'Time of day', 'Morning')).toHaveAttribute('aria-current', 'true');
   // Recurring by due time: 7:15, 7:30, 7:45.
   await expect(rowsOf(page).locator('.fw-row__name')).toHaveText([
     /Pack school bag/,
@@ -461,9 +499,8 @@ test('[CHR-11] the list filters by time of day, person and kind', async ({ page 
   const sam = page.getByRole('group', { name: 'Whose' }).getByRole('button', { name: 'Sam' });
   await sam.click();
   await expect(sam).toHaveAttribute('aria-pressed', 'true');
-  await unfold(foldOf(page, 'More filters'));
-  await page.getByRole('group', { name: 'Kind' }).getByRole('link', { name: 'Tasks' }).click();
-  await expect(foldOf(page, 'More filters')).toContainText('Kind: Tasks');
+  await filterLink(page, 'Kind', 'Tasks').click();
+  await expect(filterLink(page, 'Kind', 'Tasks')).toHaveAttribute('aria-current', 'true');
   // Sam's private gift is not Alex's to see.
   const names = rowsOf(page).locator('.fw-row__name');
   await expect(names).toHaveCount(2);
@@ -496,21 +533,16 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
     await page.goto('/admin/chores');
     await openItem(page, title);
     const form = page.getByRole('form', { name: 'Edit item' });
-    await form.getByRole('checkbox', { name: 'Tidy-up' }).check();
-    await save(
-      page,
-      form.getByRole('button', { name: 'Save changes' }),
-      title,
-      `Saved ${title}.`,
-      times,
+    await setChecked(
+      form.getByRole('group', { name: 'Tags' }).getByRole('checkbox', { name: 'Tidy-up' }),
     );
+    await save(page, saveOf(page, 'chore-form'), title, `Saved ${title}.`, times);
   }
   report(`CHR-10 saves: ${times.join(', ')}`);
 
-  // [CHR-21] More filters' Tag applies as it is picked (WP-96).
-  await unfold(foldOf(page, 'More filters'));
-  await page.getByRole('combobox', { name: 'Tag' }).selectOption({ label: 'Tidy-up' });
-  await expect(foldOf(page, 'More filters')).toContainText('Tag: Tidy-up');
+  // [CHR-21-j] A tag applies as it is tapped (WP-96), a row with a check (WP-135).
+  await filterLink(page, 'Tag', 'Tidy-up').click();
+  await expect(filterLink(page, 'Tag', 'Tidy-up')).toHaveAttribute('aria-current', 'true');
   await expect(rowsOf(page).locator('.fw-row__name')).toHaveText([
     /Make bed/,
     /Tidy toys/,
@@ -521,7 +553,7 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
   // Renaming keeps the same three: items and filters hold the tag's id. [NFR-18] Each tag's ⋯
   // holds Edit and Archive (WP-96).
   await page.goto('/admin/tags');
-  await (await menuOf(page, 'Tidy-up')).getByRole('link', { name: 'Edit Tidy-up' }).click();
+  await (await tagMenuOf(page, 'Tidy-up')).getByRole('link', { name: 'Edit Tidy-up' }).click();
   const edit = page.getByRole('form', { name: 'Edit Tidy-up' });
   await edit.getByLabel('Name').fill('Tidy-up time');
   await edit.getByRole('button', { name: 'Save tag' }).click();
@@ -532,13 +564,13 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
     /Tidy toys/,
     /Put shoes away/,
   ]);
-  // Tags are off the rows (Q6); More filters names it by its new name.
-  await expect(foldOf(page, 'More filters')).toContainText('Tag: Tidy-up time');
+  // Tags are off the rows (Q6); the filters name it by its new name.
+  await expect(filterLink(page, 'Tag', 'Tidy-up time')).toHaveAttribute('aria-current', 'true');
 
   // Archived: no longer offered on an item, but the items keep it for goals and history.
   await page.goto('/admin/tags');
   await (
-    await menuOf(page, 'Tidy-up time')
+    await tagMenuOf(page, 'Tidy-up time')
   )
     .getByRole('button', { name: 'Archive Tidy-up time' })
     .click();
@@ -568,19 +600,14 @@ test('[CHR-13][NFR-14-f] a private task stays with its creator, and reaches the 
       ['Plan the birthday surprise', 'Alex'],
       ['Pick up the cake', 'Sam'],
     ] as const) {
-      await alex.getByRole('link', { name: 'Add a task' }).click();
+      await alex.getByRole('link', { name: 'Add a chore or a task' }).click();
       const form = alex.getByRole('form', { name: 'Add an item' });
+      await segment(form, 'Task');
       await enter(form, { title, people: [who], icon: 'gift', onDate: demoDate(4) });
-      await form.getByRole('switch', { name: 'Private' }).check();
+      await setSwitch(form, 'Private', true);
       // Timed as the other saves are (WP-83): a save that never answers, a refused one and a slow
       // one each say so (16 October: no banner within 15 s, and nothing in the log to say which).
-      await save(
-        alex,
-        form.getByRole('button', { name: 'Save', exact: true }),
-        title,
-        `Saved ${title}.`,
-        times,
-      );
+      await save(alex, saveOf(alex, 'chore-form'), title, `Saved ${title}.`, times);
       await expect(row(alex, title)).toContainText('Private');
     }
     report(`CHR-13 saves: ${times.join(', ')}`);
@@ -618,10 +645,11 @@ test('[CHR-01][CHR-21] an item is archived and restored from its ⋯, never dele
   await page.waitForURL(/\/admin\/chores\?archived=.*open=archived/);
   await expect(page.getByRole('status')).toHaveText(`Archived ${piano}. It’s under Archived.`);
   await expect(page.getByRole('list', { name: 'Recurring', exact: true })).not.toContainText(piano);
-  // [CHR-21] Under Archived, opened after the archive.
-  await expect(foldOf(page, 'Archived')).toHaveAttribute('open', '');
+  // [CHR-21] Under Archived, its sheet opened after the archive (WP-135).
+  const archived = sheetOf(page, 'Archived');
+  await expect(archived).toBeVisible();
   await expect(
-    page.getByRole('list', { name: 'Archived', exact: true }).getByRole('listitem').filter({
+    archived.getByRole('list', { name: 'Archived', exact: true }).getByRole('listitem').filter({
       hasText: piano,
     }),
   ).toHaveCount(1);
@@ -641,9 +669,12 @@ test('[CHR-07][CHR-18] an item’s page shows its last seven days: each child’
   // yesterday and Maya three days ago.
   await signIn(page, 'Alex');
   await page.goto(`/admin/chores/${family.own('0de00000-0000-4000-8000-0000000c0001')}`);
-  // [NFR-18] Folded to its counts (WP-96): opened by its header.
-  await unfold(foldOf(page, 'Last 7 days'));
-  const week = page.getByRole('list', { name: 'Last 7 days', exact: true });
+  // [CHR-01-b] A row that opens a sheet on a phone, a column beside the form on a laptop (WP-135).
+  await expect(page.getByRole('form', { name: 'Edit item' })).toBeVisible();
+  const week = (await sideOrSheet(page, 'Last 7 days')).getByRole('list', {
+    name: 'Last 7 days',
+    exact: true,
+  });
   await expect(week.getByRole('listitem')).toHaveCount(7);
   const yesterday = week.getByRole('listitem').first();
   await expect(yesterday).toContainText('Yesterday');
@@ -675,14 +706,17 @@ test('[CHR-18] several people: everyone does their own by default for a chore; s
   await signIn(page, 'Alex');
   await expect(row(page, shoes)).toContainText('each their own');
   await openItem(page, shoes);
-  await unfold(foldOf(page, 'Coming up'));
-  await expect(
-    page.getByRole('list', { name: 'Coming up' }).getByRole('listitem').first(),
-  ).toContainText('each their own');
   const form = page.getByRole('form', { name: 'Edit item' });
+  await expect(form).toBeVisible();
+  await expect(
+    (await sideOrSheet(page, 'Coming up'))
+      .getByRole('list', { name: 'Coming up' })
+      .getByRole('listitem')
+      .first(),
+  ).toContainText('each their own');
   await expect(form.getByRole('radio', { name: 'Everyone does their own' })).toBeChecked();
-  await form.getByRole('radio', { name: 'Any one of them' }).check();
-  await form.getByRole('button', { name: 'Save changes' }).click();
+  await segment(form, 'Any one of them');
+  await saveOf(page, 'chore-form').click();
   await expect(page.getByRole('status')).toHaveText(`Saved ${shoes}.`);
   expect(perDay()).toBe('15:15');
   await expect(row(page, shoes)).not.toContainText('each their own');
@@ -710,18 +744,19 @@ test('[CHR-19][US-321] a lunch-day item follows each child’s school lunch, and
   let day = '';
   try {
     await signIn(page, 'Alex');
-    await page.getByRole('link', { name: 'Add a chore' }).click();
+    await page.getByRole('link', { name: 'Add a chore or a task' }).click();
     const form = page.getByRole('form', { name: 'Add an item' });
     await enter(form, { title, people: ['Maya', 'Leo'], icon: 'backpack', time: '07:00' });
     // Private, so it stays off the board other specs read.
-    await form.getByRole('switch', { name: 'Private' }).check();
-    await form.getByRole('radio', { name: 'Any one of them' }).check();
-    await form.getByText('More options').click();
-    await form.getByRole('combobox', { name: 'School lunch' }).selectOption('bring');
-    // Each child has their own lunch: choosing lunch days makes it everyone's own.
-    await expect(form.getByRole('radio', { name: 'Everyone does their own' })).toBeChecked();
-    await expect(form.getByRole('radio', { name: 'Any one of them' })).toBeDisabled();
-    await form.getByRole('button', { name: 'Save', exact: true }).click();
+    await setSwitch(form, 'Private', true);
+    await segment(form, 'Any one of them');
+    await pickIn(page, form, 'School lunch', 'Days they bring lunch');
+    // Each child has their own lunch: choosing lunch days makes it everyone's own, and the
+    // question goes (WP-135).
+    await expect(form.getByRole('radio', { name: 'Any one of them' })).toHaveCount(0);
+    await expect(form.locator('input[type="hidden"][name="assignment"]')).toHaveValue('each');
+    await expect(form).toContainText('because each child has their own lunch');
+    await saveOf(page, 'chore-form').click();
     await expect(page.getByRole('status')).toHaveText(`Saved ${title}.`);
     await expect(row(page, title)).toContainText('on days they bring lunch');
 

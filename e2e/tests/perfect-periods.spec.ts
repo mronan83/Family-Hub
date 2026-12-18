@@ -1,7 +1,18 @@
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { addDays, householdToday, householdWeekStart, weekStartOf } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import {
+  checkRow,
+  counts,
+  face,
+  pick,
+  ruleOf,
+  saveOf,
+  segment,
+  setSwitch,
+  sideOrSheet,
+  whatCounts,
+} from '../support/forms';
 import { retireItems, storedRuns } from '../support/history';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -148,16 +159,19 @@ test.afterAll(async () => {
 async function setWeekly(title: string, who: 'Maya' | 'The whole family', itemsChecked: string[]) {
   await admin.goto('/admin/goals/new');
   const form = admin.getByRole('form', { name: 'Set a goal' });
-  await form.getByLabel('Name').fill(title);
-  await form.getByRole('radio', { name: who }).check();
-  await form
-    .getByRole('group', { name: 'Repeats' })
-    .getByRole('radio', { name: 'Each week' })
-    .check();
+  await form.getByRole('textbox', { name: 'Name', exact: true }).fill(title);
+  // [RWD-01-a] The goal form as groups (WP-135): faces, Repeats rows, the rule's rows and sheets.
+  await face(form, who);
+  await checkRow(form, 'Each week');
   await form.getByLabel('Starts').fill(twoAgo);
-  await form.getByRole('combobox', { name: 'Counts' }).selectOption('DAYS_DUE');
-  await form.getByRole('radio', { name: 'Some items' }).check();
-  for (const name of itemsChecked) await form.getByRole('checkbox', { name }).check();
+  const rule = ruleOf(form);
+  await counts(admin, rule, 'DAYS_DUE');
+  await whatCounts(
+    admin,
+    rule,
+    'Some items',
+    Object.fromEntries(itemsChecked.map((name) => [name, true])),
+  );
   return form;
 }
 
@@ -171,11 +185,10 @@ test('[RWD-20-k][RWD-19-j][NFR-14-e][NFR-14-o][NFR-14-t][US-414][US-415] done-wh
       `Homework e2e ${TAG} Maya`,
       `Homework e2e ${TAG} Leo`,
     ]);
-    await form.getByRole('checkbox', { name: /Every child meets it/ }).check();
-    const pays = form.getByRole('group', { name: 'What each week pays' });
-    await pays.getByRole('radio', { name: 'Points' }).check();
-    await pays.getByLabel('Points paid').fill('20');
-    await form.getByRole('button', { name: 'Set the goal' }).click();
+    await setSwitch(form, 'Every child meets it', true);
+    await checkRow(form, 'Points');
+    await form.getByLabel('Points paid').fill('20');
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${FAMILY}.`);
   });
 
@@ -195,32 +208,34 @@ test('[RWD-20-k][RWD-19-j][NFR-14-e][NFR-14-o][NFR-14-t][US-414][US-415] done-wh
 
   await test.step('the goal’s weeks say who missed', async () => {
     await admin.getByRole('link', { name: `Change ${FAMILY}` }).click();
-    await unfold(foldOf(admin, 'Weeks'));
-    const rows = admin.getByRole('list', { name: 'Weeks' }).locator(':scope > li');
+    // [RWD-01-c] Each week: a row that opens a sheet on a phone, a column on a laptop (WP-135).
+    const rows = (await sideOrSheet(admin, 'Each week'))
+      .getByRole('list', { name: 'Each week' })
+      .locator(':scope > li');
     await expect(rows.filter({ hasText: 'Leo missed' })).toHaveCount(1);
     await expect(rows.filter({ hasText: 'Leo 4 of 4 days' })).toContainText('+20 each');
   });
 
   await test.step('Maya’s weekly goal, and her 3 perfect weeks in a row counting it', async () => {
-    const form = await setWeekly(MAYAS, 'Maya', [`Homework e2e ${TAG} Maya`]);
-    await form.getByRole('button', { name: 'Set the goal' }).click();
+    await setWeekly(MAYAS, 'Maya', [`Homework e2e ${TAG} Maya`]);
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${MAYAS}.`);
     await expect.poll(() => weeks(MAYAS), { timeout: 30_000 }).toBe('won, won');
 
     await admin.goto('/admin/goals/new');
     const perfect = admin.getByRole('form', { name: 'Set a goal' });
-    await perfect.getByLabel('Name').fill(PERFECT);
-    await perfect.getByRole('radio', { name: 'Maya' }).check();
+    await perfect.getByRole('textbox', { name: 'Name', exact: true }).fill(PERFECT);
+    await face(perfect, 'Maya');
     await perfect.getByLabel('Starts').fill(twoAgo);
-    await perfect.getByRole('combobox', { name: 'Counts' }).selectOption('PERIODS_WON');
-    await perfect
-      .getByRole('combobox', { name: 'Which goal' })
-      .selectOption({ label: `${MAYAS} (each week)` });
-    await perfect.getByRole('radio', { name: 'In a row' }).check();
+    const rule = ruleOf(perfect);
+    await counts(admin, rule, 'PERIODS_WON');
+    // Which goal: Maya's weekly goal, its choice named with "Each week" under it.
+    await pick(admin, rule, 'Which goal', MAYAS);
+    await segment(rule, 'In a row');
     // [NFR-14-o] The number field by its role: a label match also finds the icon picker's "target"
     // icon, whose radio stays in the form while the picker is folded (WP-100).
-    await perfect.getByRole('spinbutton', { name: 'Target' }).fill('3');
-    await perfect.getByRole('button', { name: 'Set the goal' }).click();
+    await rule.getByRole('spinbutton', { name: 'Target' }).fill('3');
+    await saveOf(admin, 'goal-form').click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${PERFECT}.`);
     await expect
       .poll(() =>

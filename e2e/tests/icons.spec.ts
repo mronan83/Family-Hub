@@ -1,6 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { expect, test, type Page } from '../support/test';
 import { foldOf, unfold } from '../support/fold';
+import { faces, saveOf, setChecked, sheetOf } from '../support/forms';
 import { addBoardForm, pairingCode, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { signIn } from '../support/session';
@@ -79,24 +80,25 @@ test.afterAll(async () => {
 
 test('[CHR-01][D-70] done-when: a chore saved with an icon found by search shows on the board with it', async () => {
   await admin.goto('/admin/chores');
-  await admin.getByRole('link', { name: 'Add a chore' }).click();
+  await admin.getByRole('link', { name: 'Add a chore or a task' }).click();
   const form = admin.getByRole('form', { name: 'Add an item' });
   await form.getByLabel('Name', { exact: true }).fill(CHORE);
-  await form.getByRole('checkbox', { name: 'Leo', exact: true }).check();
-  // The icon picker is folded to the icon chosen (WP-100): opened by its header.
-  await form
-    .locator('details', { has: admin.locator('.fw-iconpick') })
-    .locator('summary')
-    .click();
-  await form.getByRole('searchbox', { name: 'Find an icon' }).fill('fish');
-  await form
-    .locator('label', { has: admin.getByRole('radio', { name: 'fish', exact: true }) })
-    .click();
-  await expect(form.getByRole('group', { name: 'Icon', exact: true })).toContainText(
+  await faces(form, { Leo: true });
+  // [CHR-01-c] The icon is a row that opens a sheet (WP-135): found there by searching.
+  await form.getByRole('button', { name: /^Icon/ }).click();
+  const icons = sheetOf(admin, 'Icon');
+  await expect(icons).toBeVisible();
+  await icons.getByRole('searchbox', { name: 'Find an icon' }).fill('fish');
+  await setChecked(icons.getByRole('radio', { name: 'fish', exact: true }));
+  await expect(icons.getByRole('group', { name: 'Icon', exact: true })).toContainText(
     'Chosen: fish',
   );
+  await icons.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(icons).toBeHidden();
+  // The row shows the icon chosen.
+  await expect(form.getByRole('button', { name: /^Icon/ })).toContainText('fish');
   const clicked = Date.now();
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await saveOf(admin, 'chore-form').click();
   await expect(admin.getByRole('status')).toHaveText(`Saved ${CHORE}.`);
   // The board's time is counted from the server's confirmation, so a slow save reads as one.
   const saved = Date.now();
@@ -144,13 +146,10 @@ test('[CHR-10][D-70] a tag takes a new color and a Lucide icon', async () => {
 test('[ACC-04][D-70] a member takes one of the new colors, and the board shows it', async () => {
   await admin.goto('/admin/members');
   await admin.getByRole('link', { name: 'Edit Leo', exact: true }).click();
-  await admin
-    .locator('label', { has: admin.getByRole('radio', { name: 'Initials', exact: true }) })
-    .click();
-  await admin
-    .locator('label', { has: admin.getByRole('radio', { name: 'Magenta', exact: true }) })
-    .click();
-  await admin.getByRole('button', { name: 'Save changes', exact: true }).click();
+  // [ACC-04-c] Avatars and colors as circles; Save in the form's bar (WP-135).
+  await setChecked(admin.getByRole('radio', { name: 'Initials', exact: true }));
+  await setChecked(admin.getByRole('radio', { name: 'Magenta', exact: true }));
+  await saveOf(admin, 'member-form').click();
   await expect
     .poll(() =>
       sql(`select color || ':' || coalesce(avatar_key, 'initials') from public.member

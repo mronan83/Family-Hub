@@ -1,4 +1,4 @@
-import { Avatar, Banner, Fold, Icon, type AvatarKey, type MemberColor } from '@familywise/ui';
+import { Avatar, Banner, Icon, type AvatarKey, type MemberColor } from '@familywise/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import {
@@ -32,12 +32,13 @@ import {
 import { andList } from '@/lib/format';
 import { Line } from '../fold-line';
 import { AdminHeader } from '../header';
-import { HoldRow } from '../hold-row';
+import { FormGroup } from '../form-parts';
+import { SheetRow } from '../groceries/sheets';
 import type { NavWho } from '../nav';
 import { setChoreArchived } from './actions';
 import type { ChoreRow, TagRow } from './data';
 import { DoAgainSheet } from './do-again';
-import { TagPicker } from './tag-picker';
+import { MenuRow } from './row-menu';
 
 export interface ChipMember {
   id: string;
@@ -140,7 +141,7 @@ export function ChoresView({
   };
   const forWhom = chosen.length ? ` for ${chosen.join(' or ')}` : '';
 
-  const row = (p: Placed<Item>, up = false) => {
+  const row = (p: Placed<Item>) => {
     const c = p.item;
     // In the family's order: children first, then adults.
     const people = members.filter((m) => c.assignees.includes(m.id)).map((m) => m.displayName);
@@ -154,39 +155,46 @@ export function ChoresView({
       overdueSince: overdueSince[c.id] ?? null,
     });
     return (
-      <HoldRow
+      <MenuRow
         key={c.id}
         id={`item-${c.id}`}
         menuLabel={`More for ${c.title}`}
+        menuTitle={c.title}
         open={menuOpen === c.id}
-        up={up}
         menu={
           <RowMenu
             item={c}
             section={p.section}
             back={here}
             againHref={withQuery({ again: c.id })}
+            line={
+              <>
+                <span className="fw-kindpill">{KIND_LABELS[c.kind]}</span> <Parts parts={parts} />
+              </>
+            }
           />
         }
       >
-        <span className="fw-row__icon">
-          <Icon name={c.icon} size={28} />
+        <span className="fw-cell__icon" data-tone="primary">
+          <Icon name={c.icon} size={20} />
         </span>
-        <span className="fw-row__l1">
-          <Link className="fw-row__name" href={`/admin/chores/${c.id}`}>
-            {c.title}
-          </Link>
-          {c.visibility === 'private' ? (
-            <span className="fw-pill">
-              <Icon name="lock" size={14} />
-              Private
-            </span>
-          ) : null}
+        <span className="fw-cell__text">
+          <span className="fw-cell__title">
+            <Link className="fw-row__name" href={`/admin/chores/${c.id}`}>
+              {c.title}
+            </Link>
+            {c.visibility === 'private' ? (
+              <span className="fw-pill">
+                <Icon name="lock" size={14} />
+                Private
+              </span>
+            ) : null}
+          </span>
+          <span className="fw-cell__sub">
+            <span className="fw-kindpill">{KIND_LABELS[c.kind]}</span> <Parts parts={parts} />
+          </span>
         </span>
-        <span className="fw-row__l2">
-          <span className="fw-kind">{KIND_LABELS[c.kind]}</span> <Parts parts={parts} />
-        </span>
-      </HoldRow>
+      </MenuRow>
     );
   };
 
@@ -209,207 +217,126 @@ export function ChoresView({
   const againItem = query.again ? all.find((c) => c.id === query.again) : undefined;
   const againPlaced = againItem ? s.completed.find((p) => p.item.id === againItem.id) : undefined;
 
-  return (
-    <main className="fw-page fw-page--wide">
-      <AdminHeader current="/admin/chores" waiting={waiting} who={who} />
-      {banner}
-      <section className="fw-card" aria-labelledby="chores-heading">
-        <div className="fw-bar">
-          <h1 id="chores-heading">Chores and tasks</h1>
-          <div className="fw-actions">
-            <Link className="fw-btn fw-btn--primary" href="/admin/chores/new">
-              <Icon name="plus" className="fw-btn__icon" />
-              <span>Add a chore</span>
-            </Link>
-            <Link className="fw-btn fw-btn--secondary" href="/admin/chores/new?kind=task">
-              Add a task
-            </Link>
-          </div>
-        </div>
-
-        {/* [CHR-21] Person chips (Q2): a face on or off; several show what is any of theirs. */}
-        <div className="fw-chips" role="group" aria-label="Whose">
-          {members.map((m) => {
-            const on = f.people.includes(m.id);
-            return (
-              <Link
-                key={m.id}
-                className="fw-chip"
-                role="button"
-                aria-pressed={on}
-                href={filtersHref(togglePerson(f, m.id))}
-              >
-                <Avatar
-                  name={m.displayName}
-                  avatarKey={m.avatarKey}
-                  color={m.color}
-                  size={30}
-                  decorative
+  const filterLine = moreFiltersLine(f, tagName, shownItems.length, all.length);
+  const clearHref = filtersHref({ ...f, tag: null, kind: null, when: null });
+  // [CHR-21-j] Tag, Kind and Time of day, each applied as it is tapped (the page's address).
+  const filters = (
+    <>
+      <FormGroup title="Tag" label="Tag">
+        {[
+          { value: null as string | null, label: 'Any tag', color: null as string | null },
+          ...tags
+            .filter((t) => !t.archivedAt || t.id === f.tag)
+            .map((t) => ({ value: t.id as string | null, label: t.name, color: t.color })),
+        ].map((t) => (
+          <li key={t.value ?? 'any'} className="fw-cell">
+            <Link
+              className="fw-checkrow fw-press"
+              href={withOpen(filtersHref({ ...f, tag: t.value }))}
+              aria-current={(f.tag ?? null) === t.value ? 'true' : undefined}
+              scroll={false}
+            >
+              {t.color ? (
+                <span
+                  className="fw-checkrow__dot"
+                  style={{ background: `var(--${t.color}-line)` }}
+                  aria-hidden="true"
                 />
-                {m.displayName}
-                <span className="fw-chip__tick">
-                  <Icon name="check" size={16} />
-                </span>
-              </Link>
-            );
-          })}
-          {f.people.length ? (
-            <Link className="fw-chips__clear" href={filtersHref({ ...f, people: [] })}>
-              Clear
+              ) : null}
+              <span>{t.label}</span>
+              {(f.tag ?? null) === t.value ? (
+                <Icon name="check" size={22} className="fw-checkrow__mark fw-checkrow__mark--on" />
+              ) : null}
             </Link>
-          ) : null}
-        </div>
-
-        {/* [CHR-21] More filters (Q1): Tag, Kind and Time of day, applied as tapped. */}
-        <Fold
-          variant="inner"
-          id="more-filters"
-          title="More filters"
-          open={query.open === 'more'}
-          summary={[
-            <Line key="m" line={moreFiltersLine(f, tagName, shownItems.length, all.length)} />,
-          ]}
-        >
-          <TagPicker
-            value={f.tag ?? ''}
-            options={[
-              { value: '', label: 'Any tag', href: filtersHref({ ...f, tag: null }) },
-              ...tags
-                .filter((t) => !t.archivedAt || t.id === f.tag)
-                .map((t) => ({
-                  value: t.id,
-                  label: t.name,
-                  href: filtersHref({ ...f, tag: t.id }),
-                })),
-            ].map((o) => ({ ...o, href: withOpen(o.href) }))}
-          />
-          <div className="fw-field" role="group" aria-label="Kind">
-            <span className="fw-field__label">Kind</span>
-            <div className="fw-seg">
-              {(
-                [
-                  [null, 'Both'],
-                  ['chore', 'Chores'],
-                  ['task', 'Tasks'],
-                ] as const
-              ).map(([k, label]) => (
-                <Link
-                  key={label}
-                  className="fw-seg__item"
-                  aria-current={f.kind === k ? 'true' : undefined}
-                  href={withOpen(filtersHref({ ...f, kind: k }))}
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="fw-field" role="group" aria-label="Time of day">
-            <span className="fw-field__label">Time of day</span>
-            <div className="fw-seg">
-              {[null, ...DAY_PARTS].map((w) => (
-                <Link
-                  key={w ?? 'any'}
-                  className="fw-seg__item"
-                  aria-current={f.when === w ? 'true' : undefined}
-                  href={withOpen(filtersHref({ ...f, when: w }))}
-                >
-                  {w ? DAY_PART_LABELS[w] : 'Any'}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <p className="fw-field__help">
-            Each applies as you tap it. Archived items are in their own section at the bottom.
-          </p>
-          {more ? (
-            <div className="fw-actions">
+          </li>
+        ))}
+      </FormGroup>
+      <FormGroup title="Kind" label="Kind">
+        <li className="fw-cell fw-fcell">
+          <div className="fw-segmented" role="group" aria-label="Kind">
+            {(
+              [
+                [null, 'Both'],
+                ['chore', 'Chores'],
+                ['task', 'Tasks'],
+              ] as const
+            ).map(([k, label]) => (
               <Link
-                className="fw-btn fw-btn--ghost"
-                href={filtersHref({ ...f, tag: null, kind: null, when: null })}
+                key={label}
+                className="fw-segmented__opt fw-press"
+                aria-current={f.kind === k ? 'true' : undefined}
+                href={withOpen(filtersHref({ ...f, kind: k }))}
+                scroll={false}
               >
-                Clear the filters
+                {label}
               </Link>
-            </div>
-          ) : null}
-        </Fold>
-      </section>
-
-      <Fold
-        id="scheduled"
-        title="Scheduled"
-        headingId="scheduled-heading"
-        open
-        count={s.scheduled.length}
+            ))}
+          </div>
+        </li>
+      </FormGroup>
+      <FormGroup
+        title="Time of day"
+        label="Time of day"
+        foot="Each applies as you tap it. Archived items are under Archived, at the end."
       >
-        {s.scheduled.length === 0 ? (
-          <p className="fw-empty">
-            {filtered
-              ? `Nothing${forWhom} here${more ? ' with these filters' : ''}.`
-              : 'Nothing one-time coming up. A task, or a chore set to Once, shows here by its date.'}
-          </p>
-        ) : (
-          byHeading(s.scheduled).map((g) => (
-            <div key={g.heading}>
-              <p className={`fw-dh${g.heading === 'overdue' ? ' fw-dh--late' : ''}`}>
-                {g.heading === 'overdue' ? <Icon name="hourglass" size={16} /> : null}
-                {HEADING_LABELS[g.heading]} <span className="fw-dh__n">· {g.items.length}</span>
-              </p>
-              <ul className="fw-rows" aria-label={HEADING_LABELS[g.heading]}>
-                {g.items.map((p) => row(p))}
-              </ul>
-            </div>
-          ))
-        )}
-      </Fold>
+        <li className="fw-cell fw-fcell">
+          <div className="fw-segmented" role="group" aria-label="Time of day">
+            {[null, ...DAY_PARTS].map((w) => (
+              <Link
+                key={w ?? 'any'}
+                className="fw-segmented__opt fw-press"
+                aria-current={f.when === w ? 'true' : undefined}
+                href={withOpen(filtersHref({ ...f, when: w }))}
+                scroll={false}
+              >
+                {w ? DAY_PART_LABELS[w] : 'Any'}
+              </Link>
+            ))}
+          </div>
+        </li>
+      </FormGroup>
+    </>
+  );
 
-      <Fold
-        id="recurring"
-        title="Recurring"
-        headingId="recurring-heading"
-        open
-        count={s.recurring.length}
-      >
-        {s.recurring.length === 0 ? (
-          <p className="fw-empty">
-            {filtered
-              ? `Nothing${forWhom} here${more ? ' with these filters' : ''}.`
-              : 'Nothing repeats yet. A chore or task set to every day, week or month shows here.'}
-          </p>
-        ) : (
-          <ul className="fw-rows" aria-label="Recurring">
-            {s.recurring.map((p) => row(p))}
-          </ul>
-        )}
-      </Fold>
-
-      <Fold
-        id="completed"
+  const doneRows = (where: 'phone' | 'laptop') => (
+    <FormGroup
+      title="Done and put away"
+      foot={
+        <>
+          <Link href="/admin/tags">Tags</Link> group the list and let goals count by category.
+        </>
+      }
+    >
+      <SheetRow
+        icon="check-circle"
         title="Completed"
-        headingId="completed-heading"
-        open={query.open === 'completed' || query.older > 0 || Boolean(againPlaced)}
-        count={s.completed.length ? completedCount(s.completed) : 0}
-        summary={[<Line key="c" line={completedSummary} />]}
+        sub={<Line line={completedSummary} />}
+        sheetTitle="Completed"
+        open={query.open === 'completed' || query.older > 0}
+        phoneOnly={where === 'phone'}
+        lapOnly={where === 'laptop'}
       >
         {s.completed.length === 0 ? (
-          <p className="fw-empty">
+          <p className="fw-sheetline">
             {filtered
               ? `None done${forWhom}${more ? ' with these filters' : ''}.`
               : 'None done yet. A one-time item moves here once it’s done.'}
           </p>
         ) : (
           <>
-            <ul className="fw-rows" aria-label="Completed">
-              {completedShown.map((p) => row(p, true))}
-            </ul>
+            <p className="fw-sheetline">
+              <Line line={completedSummary} />
+            </p>
+            <FormGroup label="Completed">{completedShown.map((p) => row(p))}</FormGroup>
             {completedShown.length < s.completed.length ? (
-              <div className="fw-older">
+              <div className="fw-chores__older">
                 <span className="fw-muted">
                   Showing the newest {completedShown.length} of {s.completed.length}.
                 </span>
                 <Link
                   className="fw-btn fw-btn--secondary"
-                  href={`${withQuery({ older: String(query.older + 1) })}#completed`}
+                  href={withQuery({ older: String(query.older + 1) })}
+                  scroll={false}
                 >
                   Show older
                 </Link>
@@ -417,32 +344,163 @@ export function ChoresView({
             ) : null}
           </>
         )}
-      </Fold>
-
-      <Fold
-        id="archived"
+      </SheetRow>
+      <SheetRow
+        icon="archive"
         title="Archived"
-        headingId="archived-heading"
+        sub={<Line line={archivedSummary} />}
+        sheetTitle="Archived"
         open={query.open === 'archived'}
-        count={s.archived.length}
-        summary={[<Line key="a" line={archivedSummary} />]}
+        phoneOnly={where === 'phone'}
+        lapOnly={where === 'laptop'}
       >
         {s.archived.length === 0 ? (
-          <p className="fw-empty">
+          <p className="fw-sheetline">
             {filtered
               ? `None archived${forWhom}${more ? ' with these filters' : ''}.`
               : 'None archived. An archived item leaves the board and keeps its history.'}
           </p>
         ) : (
-          <ul className="fw-rows" aria-label="Archived">
-            {s.archived.map((p) => row(p, true))}
-          </ul>
+          <FormGroup label="Archived">{s.archived.map((p) => row(p))}</FormGroup>
         )}
-      </Fold>
+      </SheetRow>
+    </FormGroup>
+  );
 
-      <p className="fw-muted">
-        <Link href="/admin/tags">Tags</Link> group the list and let goals count by category.
-      </p>
+  return (
+    <main className="fw-page fw-page--wide fw-chores">
+      <AdminHeader current="/admin/chores" waiting={waiting} who={who} />
+      {banner}
+      <nav className="fw-pagebar" aria-label="Chores and tasks">
+        <span className="fw-pagebar__grow" />
+        <Link
+          className="fw-pagebar__btn fw-pagebar__icon fw-press"
+          href="/admin/chores/new"
+          aria-label="Add a chore or a task"
+        >
+          <Icon name="plus" size={24} />
+        </Link>
+      </nav>
+      <header className="fw-groc__head">
+        <h1 id="chores-heading" className="fw-type-large">
+          Chores and tasks
+        </h1>
+        <p className="fw-type-subhead">
+          {s.scheduled.length} scheduled · {s.recurring.length} recurring
+        </p>
+      </header>
+      <div className="fw-chores__cols">
+        <div>
+          {/* [CHR-21] Person chips (Q2): a face on or off; several show what is any of theirs. */}
+          <ul className="fw-facechips" role="group" aria-label="Whose">
+            {members.map((m) => {
+              const on = f.people.includes(m.id);
+              return (
+                <li key={m.id}>
+                  <Link
+                    className="fw-facechip fw-press"
+                    role="button"
+                    aria-pressed={on}
+                    href={filtersHref(togglePerson(f, m.id))}
+                    scroll={false}
+                  >
+                    <Avatar
+                      name={m.displayName}
+                      avatarKey={m.avatarKey}
+                      color={m.color}
+                      size={26}
+                      decorative
+                    />
+                    {m.displayName}
+                  </Link>
+                </li>
+              );
+            })}
+            {f.people.length ? (
+              <li>
+                <Link
+                  className="fw-chips__clear"
+                  href={filtersHref({ ...f, people: [] })}
+                  scroll={false}
+                >
+                  Clear
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+
+          {/* [CHR-21-j] More filters, one tap deeper on a phone (D-167 (3)). */}
+          <div className="fw-phone-only">
+            <FormGroup label="Filters">
+              <SheetRow
+                icon="settings"
+                title="Filters"
+                sub={<Line line={filterLine} />}
+                sheetTitle="Filters"
+                open={query.open === 'more'}
+                phoneOnly
+                action={more ? { label: 'Clear', href: withOpen(clearHref) } : undefined}
+              >
+                {filters}
+              </SheetRow>
+            </FormGroup>
+          </div>
+
+          <h2 id="scheduled-heading" className="fw-type-title fw-formsec">
+            Scheduled
+          </h2>
+          {s.scheduled.length === 0 ? (
+            <p className="fw-empty">
+              {filtered
+                ? `Nothing${forWhom} here${more ? ' with these filters' : ''}.`
+                : 'Nothing one-time coming up. A task, or a chore set to Once, shows here by its date.'}
+            </p>
+          ) : (
+            byHeading(s.scheduled).map((g) => (
+              <FormGroup
+                key={g.heading}
+                label={HEADING_LABELS[g.heading]}
+                title={
+                  <span
+                    className={`fw-chores__headline${g.heading === 'overdue' ? ' fw-chores__headline--late' : ''}`}
+                  >
+                    {g.heading === 'overdue' ? <Icon name="hourglass" size={16} /> : null}
+                    {HEADING_LABELS[g.heading]} · {g.items.length}
+                  </span>
+                }
+              >
+                {g.items.map((p) => row(p))}
+              </FormGroup>
+            ))
+          )}
+
+          <h2 id="recurring-heading" className="fw-type-title fw-formsec">
+            Recurring · {s.recurring.length}
+          </h2>
+          {s.recurring.length === 0 ? (
+            <p className="fw-empty">
+              {filtered
+                ? `Nothing${forWhom} here${more ? ' with these filters' : ''}.`
+                : 'Nothing repeats yet. A chore or task set to every day, week or month shows here.'}
+            </p>
+          ) : (
+            <FormGroup label="Recurring">{s.recurring.map((p) => row(p))}</FormGroup>
+          )}
+          <div className="fw-phone-only">{doneRows('phone')}</div>
+        </div>
+        <div className="fw-chores__side fw-lap-only">
+          <h2 className="fw-type-title fw-formsec fw-rulehead">
+            <span>Filters</span>
+            {more ? (
+              <Link className="fw-pagebar__btn fw-press" href={clearHref} scroll={false}>
+                Clear the filters
+              </Link>
+            ) : null}
+          </h2>
+          {filters}
+          {doneRows('laptop')}
+        </div>
+      </div>
 
       {againItem && againPlaced ? (
         <DoAgainSheet
@@ -468,74 +526,103 @@ export function ChoresView({
   }
 }
 
-/** A row's ⋯ (Q5, Q10): by its section, Do again first on a completed one. */
+/** [CHR-23-d] A row's ⋯ (Q5, Q10) as a sheet: by its section, Do again first on a completed one. */
 function RowMenu({
   item,
   section,
   back,
   againHref,
+  line,
 }: {
   item: ChoreRow;
   section: string;
   back: string;
   againHref: string;
+  /** [CHR-23-d] The row's own line (kind, when, who, points), under the sheet's title. */
+  line: ReactNode;
 }) {
   const archive = (on: boolean) => (
-    <form action={setChoreArchived}>
-      <input type="hidden" name="id" value={item.id} />
-      <input type="hidden" name="archive" value={String(on)} />
-      <input type="hidden" name="back" value={back} />
-      <button
-        type="submit"
-        className={`fw-row__mi${on ? ' fw-row__mi--arch' : ''}`}
-        aria-label={`${on ? 'Archive' : 'Restore'} ${item.title}`}
-      >
-        <Icon name={on ? 'archive' : 'undo'} size={20} />
-        {on ? 'Archive' : 'Restore'}
-      </button>
-    </form>
+    <li className={`fw-cell fw-cell--icon${on ? ' fw-cell--danger' : ''}`}>
+      <form action={setChoreArchived}>
+        <input type="hidden" name="id" value={item.id} />
+        <input type="hidden" name="archive" value={String(on)} />
+        <input type="hidden" name="back" value={back} />
+        <button
+          type="submit"
+          className="fw-cell__hit fw-press"
+          aria-label={`${on ? 'Archive' : 'Restore'} ${item.title}`}
+        >
+          <span className="fw-cell__icon" data-tone="plain">
+            <Icon name={on ? 'archive' : 'undo'} size={20} />
+          </span>
+          <span className="fw-cell__text">
+            <span className="fw-cell__title">{on ? 'Archive' : 'Restore'}</span>
+            <span className="fw-cell__sub">
+              {on
+                ? 'Off the list and the boards; its history stays'
+                : 'Back on the list and the boards'}
+            </span>
+          </span>
+        </button>
+      </form>
+    </li>
   );
-  const duplicate = (
-    <Link
-      className="fw-row__mi"
-      href={`/admin/chores/new?from=${item.id}`}
-      aria-label={`Duplicate ${item.title}`}
-    >
-      <Icon name="copy" size={20} />
-      Duplicate
-    </Link>
+  const link = (
+    href: string,
+    icon: 'repeat' | 'edit' | 'copy',
+    title: string,
+    label: string,
+    sub?: string,
+  ) => (
+    <li className="fw-cell fw-cell--icon">
+      <Link className="fw-cell__hit fw-press" href={href} aria-label={label}>
+        <span className="fw-cell__icon" data-tone="primary">
+          <Icon name={icon} size={20} />
+        </span>
+        <span className="fw-cell__text">
+          <span className="fw-cell__title">{title}</span>
+          {sub ? <span className="fw-cell__sub">{sub}</span> : null}
+        </span>
+        <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+      </Link>
+    </li>
   );
+  const duplicate = link(
+    `/admin/chores/new?from=${item.id}`,
+    'copy',
+    'Duplicate',
+    `Duplicate ${item.title}`,
+    'A copy to change; its history stays here',
+  );
+  const head = <p className="fw-sheetline fw-menuline">{line}</p>;
   if (section === 'archived') {
     return (
       <>
-        {archive(false)}
-        {duplicate}
+        {head}
+        <FormGroup>
+          {archive(false)}
+          {duplicate}
+        </FormGroup>
       </>
     );
   }
   return (
     <>
-      {section === 'completed' ? (
-        <Link
-          className="fw-row__mi fw-row__mi--first"
-          href={againHref}
-          aria-label={`Do again: ${item.title}`}
-        >
-          <Icon name="repeat" size={20} />
-          Do again…
-        </Link>
-      ) : null}
-      <Link
-        className="fw-row__mi"
-        href={`/admin/chores/${item.id}`}
-        aria-label={`Edit ${item.title}`}
-      >
-        <Icon name="edit" size={20} />
-        Edit
-      </Link>
-      {duplicate}
-      <span className="fw-row__sep" aria-hidden />
-      {archive(true)}
+      {head}
+      <FormGroup>
+        {section === 'completed'
+          ? link(
+              againHref,
+              'repeat',
+              'Do again…',
+              `Do again: ${item.title}`,
+              `A new one-time ${KIND_LABELS[item.kind].toLowerCase()} on the day you pick`,
+            )
+          : null}
+        {link(`/admin/chores/${item.id}`, 'edit', 'Edit', `Edit ${item.title}`)}
+        {duplicate}
+      </FormGroup>
+      <FormGroup label="Archive">{archive(true)}</FormGroup>
     </>
   );
 }

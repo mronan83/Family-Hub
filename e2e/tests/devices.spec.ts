@@ -7,6 +7,7 @@ import { householdToday } from '../support/day';
 import { networkSwitch, type NetworkSwitch } from '../support/network';
 import { signIn } from '../support/session';
 import { slowReads } from '../../scripts/e2e-infra.mjs';
+import { saveOf } from '../support/forms';
 import { ownHousehold } from '../support/household';
 
 // [DEV-01][DEV-02][DEV-03][DEV-05] A board on the preview (WP-05, WP-06, SPIKE-01, D-40): Alex gets
@@ -239,7 +240,7 @@ test('[CHR-04][CHR-09][PTS-01] the board checks off a shared chore; a replay rec
   expect(held()).toBe('5');
 
   // Alex sees it on the item: today is done by Maya.
-  // [NFR-18] Coming up opened: it is folded on the item's page (WP-96).
+  // [CHR-01-b] Coming up opened from the address: a sheet on a phone, a column on a laptop (WP-135).
   await admin.goto(`/admin/chores/${FEED_THE_DOG}?open=coming-up`);
   await expect(
     admin.getByRole('list', { name: 'Coming up', exact: true }).getByRole('listitem').first(),
@@ -339,12 +340,12 @@ test('[DEV-05][NFR-14-p] a rename in the admin app reaches the board within 3 se
     const opened = Date.now();
     await admin.goto(`/admin/members/${leo}`);
     const form = admin.getByRole('form', { name: 'Edit member', exact: true });
-    // The field's name includes its help text, so match by substring (as members.spec does).
-    await form.getByLabel('Name').fill(name);
+    // [ACC-04-c] The Name field in its group (WP-135).
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
     const heard = await live.getAttribute('data-events');
     const confirmed = answered(`/admin/members/${leo}`);
     const clicked = Date.now();
-    await form.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await saveOf(admin, 'member-form').click();
     // Timed in the board's own page, checked every 50 ms, from the moment the server confirmed the
     // save (D-110), so a slow save is reported as a slow save, not as a slow board. A sample that
     // never shows counts as 15 s, and measuring goes on, so a slow run still reports. With it, the

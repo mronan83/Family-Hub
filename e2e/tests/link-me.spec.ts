@@ -2,6 +2,16 @@ import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
+import { pickRow, saveOf, segment, sheetOf, sheetRow } from '../support/forms';
+
+/** [ACC-04-c] A member's Is this you?: a row on their page that opens a sheet (WP-135). */
+const meRow = (page: Page) => page.getByRole('button', { name: /^Is this you\?/ });
+async function openMe(page: Page) {
+  await sheetRow(page, 'Is this you?').click();
+  const me = sheetOf(page, 'Is this you?');
+  await expect(me).toBeVisible();
+  return me;
+}
 
 // [CHR-14][CHR-15][ACC-04] "Which one is you?" on the preview (D-61), as Alex of the demo family: a
 // sign-in linked to no one links itself in one tap from Reminders or My tasks; a parent whose own
@@ -83,10 +93,11 @@ test('[ACC-04][US-316] Alex’s record says Child: told to choose Adult, then �
     'Only an adult can have a sign-in. Choose Adult above to link one.',
   );
   // Only an adult can be linked, so there's nothing to link yet.
-  await expect(page.getByRole('region', { name: 'Is this you?' })).toHaveCount(0);
-  await form.getByLabel('Adult', { exact: true }).check();
-  await expect(form.getByRole('combobox', { name: /^Their sign-in/ })).toBeVisible();
-  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(form).toBeVisible();
+  await expect(meRow(page)).toHaveCount(0);
+  await segment(form, 'Adult');
+  await expect(pickRow(form, 'Their sign-in')).toBeVisible();
+  await saveOf(page, 'member-form').click();
   await page.waitForURL(/\/admin\/members\?saved=Alex/);
   expect(
     sql(
@@ -95,12 +106,12 @@ test('[ACC-04][US-316] Alex’s record says Child: told to choose Adult, then �
   ).toBe('adult none');
 
   await page.goto(`/admin/members/${alex()}`);
-  const me = page.getByRole('region', { name: 'Is this you?' });
+  const me = await openMe(page);
   await expect(me).toContainText('Your sign-in isn’t linked to anyone yet.');
   await me.getByRole('button', { name: 'This is me' }).click();
   await page.waitForURL(/\/admin\/members\/[0-9a-f-]+\?did=linked/);
   await expect(page.getByText('Linked: you’re Alex now.')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Is this you?' })).toHaveCount(0);
+  await expect(meRow(page)).toHaveCount(0);
   expect(linked()).toBe('Alex');
 });
 
@@ -113,7 +124,7 @@ test('[ACC-04][US-316] Alex’s sign-in left on an archived record: named, then 
   await expect(page.getByRole('form', { name: 'Edit member' })).toContainText(
     `${family.email('alex')} to ${OLD} (archived)`,
   );
-  const me = page.getByRole('region', { name: 'Is this you?' });
+  const me = await openMe(page);
   await expect(me).toContainText(`Your sign-in is on ${OLD}, who is archived. Move it here`);
   await me.getByRole('button', { name: 'This is me' }).click();
   await expect(page.getByText('Linked: you’re Alex now.')).toBeVisible();

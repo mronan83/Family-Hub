@@ -395,7 +395,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 **As an** admin **I want** the chores and tasks list sorted into Scheduled, Recurring, Completed and Archived **so that** a one-time job that is done stops cluttering the list, and I can see what is coming up at a glance.
 **Priority:** Should · **Phase:** P3 · **Reqs:** CHR-21
 - Given "Book the dentist" is a one-time task due last Monday and not done, when I open Chores, then it is in **Scheduled** under **Overdue**, first, in the missed colour.
-- Given "Clean out the garage" was a one-time chore and Maya and Leo did it, when I open Chores, then it is not in Scheduled; it is in **Completed**, which is folded to "12 done" until I open it.
+- Given "Clean out the garage" was a one-time chore and Maya and Leo did it, when I open Chores, then it is not in Scheduled; it is in **Completed**, a row at the list's end saying "12 done" that opens as a sheet (D-167).
 - Given "Make bed" repeats every day, when it is done today, then it stays in **Recurring**; a repeating item is never completed.
 - Given Completed holds 26 items, when I open it, then it shows the newest 20, and **Show older** brings the rest.
 - Given I tap Maya's face at the top, when the page updates, then every section shows only what is Maya's, with no Filter button to press.

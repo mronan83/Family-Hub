@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { householdToday } from '../support/day';
 import { foldOf, unfold } from '../support/fold';
+import { confirmIn, counts, face, ruleOf, saveOf, whatCounts } from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -232,13 +233,14 @@ test('[RWD-01][RWD-06] a parent sets a goal through the form, then cancels it', 
   await admin.getByRole('link', { name: 'Set a goal' }).click();
   const form = admin.getByRole('form', { name: 'Set a goal' });
   await form.getByLabel('Name', { exact: true }).fill(BIKE);
-  await form.getByRole('radio', { name: 'Maya', exact: true }).check();
-  await form.getByRole('combobox', { name: 'Counts' }).selectOption('COUNT');
+  // [RWD-01-a] Who it's for as faces; the rule a group of rows (WP-135).
+  await face(form, 'Maya');
+  const rule = ruleOf(form);
+  await counts(admin, rule, 'COUNT');
   // The number field: the icon picker has a "target" icon too.
-  await form.getByRole('spinbutton', { name: 'Target', exact: true }).fill('3');
-  await form.getByRole('radio', { name: 'Some tags', exact: true }).check();
-  await form.getByRole('checkbox', { name: 'Morning', exact: true }).check();
-  await form.getByRole('button', { name: 'Set the goal' }).click();
+  await rule.getByRole('spinbutton', { name: 'Target', exact: true }).fill('3');
+  await whatCounts(admin, rule, 'Some tags', { Morning: true });
+  await saveOf(admin, 'goal-form').click();
   await expect(admin.getByRole('status')).toHaveText(`Saved ${BIKE}.`);
   await expect(goal(BIKE)).toContainText('Maya · Started');
   await expect(goal(BIKE)).toContainText('3 things done, tagged Morning');
@@ -248,9 +250,8 @@ test('[RWD-01][RWD-06] a parent sets a goal through the form, then cancels it', 
   ).toBe('active:COUNT:3');
 
   await admin.getByRole('link', { name: `Change ${BIKE}` }).click();
-  // Cancel is set apart at the bottom, folded (D-120, WP-80).
-  await unfold(foldOf(admin, 'Cancel'));
-  await admin.getByRole('button', { name: `Cancel ${BIKE}`, exact: true }).click();
+  // [RWD-01-c] Cancel is set apart at the bottom, a row that asks first (D-120, WP-135).
+  await confirmIn(admin, `Cancel ${BIKE}`, 'Cancel');
   await expect(admin.getByRole('status')).toHaveText('Cancelled. It’s in the history.');
   await unfold(foldOf(admin, 'History'));
   await expect(

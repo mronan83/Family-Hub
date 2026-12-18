@@ -61,9 +61,28 @@ function Panel({ theme, view }: { theme: Theme; view: 'board' | 'admin' }) {
             view={view}
           />
         ))}
-        <ChoreTile title="Call the plumber" status="scheduled" icon="chore-pack" display="overdue" view={view} />
-        <ChoreTile title="Brush teeth" status="scheduled" icon="chore-teeth" display="past-time" view={view} />
-        <ChoreTile title="Dishes" status="completed" icon="chore-dishes" doneBy="Maya" points={5} view={view} />
+        <ChoreTile
+          title="Call the plumber"
+          status="scheduled"
+          icon="chore-pack"
+          display="overdue"
+          view={view}
+        />
+        <ChoreTile
+          title="Brush teeth"
+          status="scheduled"
+          icon="chore-teeth"
+          display="past-time"
+          view={view}
+        />
+        <ChoreTile
+          title="Dishes"
+          status="completed"
+          icon="chore-dishes"
+          doneBy="Maya"
+          points={5}
+          view={view}
+        />
         <ChoreTile
           title="Dishes"
           status="completed"
@@ -72,7 +91,13 @@ function Panel({ theme, view }: { theme: Theme; view: 'board' | 'admin' }) {
           coveredBy="Maya"
           view={view}
         />
-        <ChoreTile title="Birthday gift" status="scheduled" icon="chore-pack" isPrivate view="admin" />
+        <ChoreTile
+          title="Birthday gift"
+          status="scheduled"
+          icon="chore-pack"
+          isPrivate
+          view="admin"
+        />
       </div>
       <div className="specimen-row">
         <PointsChip points={120} size={view} />
@@ -142,7 +167,10 @@ export default async function BrandPage({
           <a href={link({ theme: 'day' })} aria-current={theme === 'day' ? 'page' : undefined}>
             Day page
           </a>
-          <a href={link({ theme: 'evening' })} aria-current={theme === 'evening' ? 'page' : undefined}>
+          <a
+            href={link({ theme: 'evening' })}
+            aria-current={theme === 'evening' ? 'page' : undefined}
+          >
             Evening page
           </a>
         </nav>

@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.62: Chores and every add and edit form on the redesign (WP-135, D-167): **+** on **Chores** opens the form on **Chore** or **Task**; the faces in a row; on a phone **Filters** is a row that opens a sheet, on a laptop a column beside the list; **Completed** and **Archived** rows that open sheets; a row's **⋯** and **Do again** as sheets; an item's page with **Coming up** and **Last 7 days** as rows (a column on a laptop); every form (chore, task, goal, reward, meal, member) as groups with **Save** in its bar, pickers and the **Icon** as sheets, a points stepper and tag chips; a goal's **What counts** and **Counts only when done** sheets; a member's **Points** row, penalties inside (A1, A4, A6, A7 to A7c, A15's meal library, B1.5 to B1.8).
 > v0.61: Groceries and Meals on the redesign (WP-134, D-166): **Groceries** opens on the list, a row's circle gets a thing; on a phone **Asked for** and **Running low?** are rows above the list that open sheets, beside the list on a laptop; an item's **⋯**, **Edit**, **Move to…**, **Store…** and **Brand…** as sheets; **Select**'s tools in the bar at the foot; **For later**, **Got recently**, **Bought before** and **Staples** as rows at the end; **List settings** (the **⋯** above the title) with **Wait for a grown-up's OK**, **New items go to**, **Categories**, **Stores** and **Brands**. **Meals**: each day's meals on its row, today open, **+** and **⋯** on a day's meals, **Plan**'s **Add a meal** and **Copy last week** as sheets; **School lunch**'s **Usual week** a sheet; the **Meal library** and **School menus** as lists with sheets (A15, A16, A17).
 > v0.60: Home and Today on the redesign (WP-133, D-165): on **Today** a row's circle marks it done (a shared item asks **Who did it?**), unchecks it or puts it back; **⋯** holds **Skip**, **Uncheck**, **Put back** and **Done on time…**; **Approve** and **Send back** only in **Waiting for you**; **Select** for **Not actually done**; ‹ › and **Today** above the day's name, with its count and a ring; **My tasks** has the same rows. **Home**'s alerts and **Groceries** as grouped rows, the tiles three to a row, its sheets with **Close** or **Cancel** and **Give** on top (A2, A6, B1.1 to B1.3).
 > v0.59: Bought before, and staples by rhythm (WP-131, D-163): **Bought before** under **Got recently**, with **Add**, a search and **Show all**; the add field on **Groceries** and Home recalls things bought before; **Running low?** and **Staples** learn by rhythm, 3 buys in 90 days with up to 2 skips; **Got recently**'s **Add again** after the day something was got (A17).
@@ -175,20 +176,24 @@ The link works once, for 7 days, and only for the email it names. Anyone with th
 
 Everyone in the family is a **member**: children and adults. Chores, tasks, points and goals belong to members.
 
-1. Go to **Members** and choose **Add a member**.
+1. Go to **Members** and choose **Add a member**. The form is a set of groups, with **Add member** in the bar at the top (above the title on a laptop).
 2. Enter a **Name** (a first name or nickname is enough, up to 40 characters).
 3. Choose **Who they are**: **Child** or **Adult**. Children never sign in; they use the board.
-4. Pick an **Avatar** (an animal, or **Initials**) and a **Color**, one of sixteen, each with its name. The board shows both, so each person is easy to spot.
+4. Under **Avatar**, tap an animal, or the circle with their initial. Under **Color**, tap one of sixteen; **Color name** under the circles says which one is chosen. The board shows both, so each person is easy to spot.
 5. Optionally, a **Birth year**.
-6. Check **Earns rewards**. It starts on for a child and off for an adult. Members who earn rewards collect points, go through approval, and can have goals and streaks. You can change it for anyone, any time.
+6. Check the **Earns rewards** switch. It starts on for a child and off for an adult. Members who earn rewards collect points, go through approval, and can have goals and streaks. You can change it for anyone, any time.
 7. Choose **Add member**.
+
+A member's page is the same form, with **Save** in the bar, then rows: **Is this you?** (for an adult, see below), **Points** (with their penalties inside), and **Archive** last, which asks first.
+
+![Maya's page on a phone: ‹ Members, Maya and Save on the bar; Name; Who they are with Child and Adult; Avatar circles with the fox chosen; Color circles with Color name Orange; Birth year 2016 and Earns rewards; Their sign-in, only for an adult; then the Points row, 142 points with the last change, and Archive Maya.](guide/img/admin-member-phone.jpg "A member's page, on a phone")
 
 #### Link your own sign-in
 
 FamilyWise needs to know which member you are, so **My tasks** and **Reminders** can find your own items. Do this once per parent.
 
 - The quickest way: open **My tasks** or **Reminders**. If your sign-in isn't linked, it asks **Which one is you?** and lists the adults with no sign-in. Choose **I'm** and your name.
-- Or open your own record on **Members**: an adult's page offers **This is me**.
+- Or open your own record on **Members**: an adult's page has an **Is this you?** row, with **This is me** in its sheet.
 - Or, as any admin, choose the parent's sign-in under **Their sign-in** on their member page.
 
 Only an adult can have a sign-in. If your record says Child, open it on **Members** and choose **Adult** first.
@@ -391,7 +396,7 @@ Reminders come only for items you are on, at most once each, and never after the
 ### A4 Setting up chores and tasks
 <!-- covers: US-301 US-302 US-308 US-311 US-312 US-313 US-314 US-315 US-320 US-321 -->
 
-**What this is.** The family list: everything anyone in the family does, adults included, on **Chores**. **When.** At the start, then whenever something changes. **How.** Go to **Chores** and choose **Add a chore** or **Add a task**.
+**What this is.** The family list: everything anyone in the family does, adults included, on **Chores**. **When.** At the start, then whenever something changes. **How.** Go to **Chores** and tap **+** at the top. The form opens on **Chore**; choose **Task** at its top for a task.
 
 **Chore or task?**
 
@@ -400,20 +405,29 @@ Reminders come only for items you are on, at most once each, and never after the
 
 #### Add an item
 
-1. Choose **What it is**: **Chore** or **Task**.
+The form is a set of groups, each with its name above it and a line of help under it. On a phone it fills the screen, with **Cancel**, its title and **Save** on a bar at the top. On a laptop it is the page, with **‹ Chores**, **Cancel** and **Save** above its title.
+
+![New chore on a phone: Cancel, New chore and Save on the bar; Chore and Task; Name; Who it's for with Maya, Leo and Alex; When with Every day, Some days, Monthly and Once, Due time Anytime and Reminders; On the board with Icon bed, A tap Checks it off and Points − 5 +; Tags as chips with Add or change tags; Private; More options with Approval, On these days and School lunch; then Save and add another.](guide/img/admin-chore-form-phone.jpg "The chore form, on a phone")
+
+1. Choose **Chore** or **Task** at the top.
 2. Enter its **Name** (up to 80 characters).
-3. Tick **Who it's for**: anyone in the family, one or several people.
+3. Under **Who it's for**, tap each person's face: anyone in the family, one or several people. A chosen face has a check; none chosen means anyone in the family.
 4. With two or more people, choose **With several people**:
    - **Everyone does their own**: each person has their own to check off, like making their own bed. Each person's check-off, points and miss are their own. New chores start like this.
    - **Any one of them**: done once, by whoever gets to it, like feeding the dog. New tasks start like this.
-5. Choose **How often**: **Every day**, **Some days** (tick the days), **Monthly** (a **Day of the month**; the 31st falls on the last day of a shorter month) or **Once** (a date).
-6. Optionally, a **Due time**. It orders the day into Morning (before noon), After school (noon to 5 pm) and Evening (from 5 pm); items without one are **Anytime**. It never changes points.
-7. Pick an **Icon**: open **Icon** (closed, it names the one chosen), then type a word in **Find an icon** (like *fish*, *laundry* or *piano*), or choose a group such as **Home** or **Pets and garden**. **Chosen:** under the picker names the one you picked.
-8. Set **Points**: 5 for a new chore and 0 for a new task, until you change it. Only members who earn rewards collect points.
-9. Optionally, tick **Tags** (see below).
-10. Optionally, switch on **Private** (see below).
-11. Under **More options**, optionally set **Approval**, **On these days** (for example, homework on **School days** only) and **School lunch** (see [Chores on lunch days](#chores-on-lunch-days)).
-12. Choose **Save**, or **Save and add another** to enter the next one straight away.
+5. Under **When**, choose how often: **Every day**, **Some days** (tap the days' circles, Monday to Sunday), **Monthly** (the **Day of the month**, with − and + or typed; the 31st falls on the last day of a shorter month) or **Once** (a date).
+6. Optionally, a **Due time**. It orders the day into Morning (before noon), After school (noon to 5 pm) and Evening (from 5 pm); items without one are **Anytime**. It never changes points. **Reminders** shows how it reminds people; tap it to choose.
+7. Under **On the board**, tap **Icon** to pick one. A sheet opens with the one chosen at its top, **Find an icon** (type a word, like *fish*, *laundry* or *piano*), the groups in one row (such as **Home** or **Pets and garden**) and the icons. Tap one, then **Done**; **Cancel** keeps the one you had. The row then shows the icon chosen.
+8. **A tap** says what a tap on the board does: **Checks it off**, or **Opens Lunches** (for example, "Pick next week's lunches"); tap it to choose.
+9. Set **Points** with − and +, or type the number: 5 for a new chore and 0 for a new task, until you change it. Only members who earn rewards collect points.
+10. Optionally, tap **Tags** to pick them (see below).
+11. Optionally, switch on **Private** (see below).
+12. Under **More options**, each row shows how it is set; tap one to choose: **Approval**, **On these days** (for example, homework on **School days** only) and **School lunch** (see [Chores on lunch days](#chores-on-lunch-days)).
+13. Choose **Save**, or **Save and add another** at the end of the form to enter the next one straight away.
+
+A row that opens a sheet of choices puts what you pick into the form at once; **Done** closes it, and **Cancel** puts back what was chosen before.
+
+![The Icon sheet on a phone: Cancel, Icon and Done on its bar; Chosen: bed; Find an icon; the groups All, Home, Kitchen and food and more in one row; then the Home icons with the bed chosen.](guide/img/admin-chore-icon-phone.jpg "Picking an icon")
 
 > **Tip:** **Save and add another** keeps the same kind (chore or task), so you can enter the whole family list in a few minutes.
 
@@ -426,43 +440,51 @@ Reminders come only for items you are on, at most once each, and never after the
 
 - **Scheduled**: one-time items not done yet (**How often**: **Once**), under **Overdue**, **Today**, **This week** and **Later**, each by its date and time. **Overdue** comes first, in purple.
 - **Recurring**: everything that repeats, by time of day (morning first), then name.
-- **Completed**: one-time items that are done, folded to how many ("12 done · 1 missed"). Open it for the newest 20, newest first; **Show older** brings 20 more. A one-time chore not done on its day is here too, marked **Missed**. A one-time task is never missed: it stays under **Overdue** until it's done.
-- **Archived**: anything archived, folded, newest first.
+- **Completed**: one-time items that are done, a row at the end saying how many ("12 done · 1 missed"). Tap it for a sheet with the newest 20, newest first; **Show older** brings 20 more. A one-time chore not done on its day is here too, marked **Missed**. A one-time task is never missed: it stays under **Overdue** until it's done.
+- **Archived**: anything archived, newest first, a row at the end that opens as a sheet.
 
 All four always show, and an empty one says so. A one-time item for several people, each their own, stays in **Scheduled** with "1 of 2 done" until everyone has done theirs.
 
 Each item is two lines: its icon and name, then Chore or Task, when, its time, who and its points ("Every day · 7:30 am · Maya, Leo · +5").
 
-![Chores and tasks on a phone: Maya, Leo, Alex and Sam's chips, More filters folded, Scheduled under Overdue, Today, This week and Later, Recurring, then Completed folded to 12 done and 1 missed, and Archived folded to 3 archived.](guide/img/admin-chores-phone.jpg "Chores in four sections, on a phone")
+On a phone, **+** sits above the title, "Chores and tasks", with how many are scheduled and recurring under it ("9 scheduled · 10 recurring"). On a laptop the filters, **Completed** and **Archived** stand in a column beside the list.
+
+![Chores and tasks on a phone: + at the top, 9 scheduled · 10 recurring, Maya, Leo, Alex and Sam's faces, the Filters row saying Any tag · Chores and tasks · Any time, Scheduled under Overdue, Today, This week and Later, each row with its icon, two lines and ⋯, then Recurring.](guide/img/admin-chores-phone.jpg "Chores, on a phone")
 
 #### Find things on the list
 
 - Tap a face at the top to show only that person's items, in every section at once. Tap more faces to see what is any of theirs; tap a chosen face again to take it off, or **Clear** to show everyone.
-- **More filters** (folded) holds **Tag**, **Kind** and **Time of day**. Each applies as you tap it. Folded, it says what is set and how many show ("Tag: Kitchen · 4 of 23 show"), so a filtered list never looks like the whole list.
+- On a phone, the **Filters** row says how the filters are set ("Kitchen · Chores and tasks · Any time"), so a filtered list never looks like the whole list. Tap it for a sheet with **Tag** (a row each, the one chosen with a check), **Kind** (**Both**, **Chores** or **Tasks**) and **Time of day** (**Any**, **Morning**, **After school**, **Evening** or **Anytime**). Each applies as you tap it. **Clear** on its bar takes them all off; **Close** shuts it.
+- On a laptop the same filters stand open in a column beside the list, with **Clear the filters** when any is set.
+
+![The Filters sheet on a phone: Close, Filters and Clear on its bar; Tag with Any tag, Kitchen (ticked), Morning and School; Kind with Both, Chores and Tasks; Time of day with Any, Morning, After school, Evening and Anytime.](guide/img/admin-chores-filters-phone.jpg "Filters, on a phone")
 
 #### Change, copy or archive an item
 <!-- covers: US-324 -->
 
-Tap an item's name to open its page, or tap **⋯** at the end of its row. You can also press and hold the row, with a finger or the mouse, for the same menu.
+Tap an item's name to open its page, or tap **⋯** at the end of its row for a sheet of what you can do with it. You can also press and hold the row, with a finger or the mouse (or right-click it), for the same sheet.
 
 - **Edit** opens its page.
 - **Duplicate** opens the form filled in from it, named "(copy)". Change what you need; nothing is saved until **Save**. The copy starts fresh: the original keeps its history, points and goal credit.
-- **Archive** takes it off the list and the board; its history stays, and it moves to **Archived**. On an archived item, **Restore** puts it back.
+- **Archive**, set apart in red, takes it off the list and the board; its history stays, and it moves to **Archived**. On an archived item, **Restore** puts it back (and **Duplicate** is there too).
+- **Close** shuts the sheet.
 
-![The ⋯ menu open on Wash the car, on a laptop: Edit, Duplicate and Archive.](guide/img/admin-chores-menu-laptop.jpg "An item's ⋯, on a laptop")
+![The ⋯ sheet open on Wash the car, on a laptop: Close and Wash the car on its bar, Edit, Duplicate (a copy to change; its history stays here), and Archive (off the list and the boards; its history stays) set apart.](guide/img/admin-chores-menu-laptop.jpg "An item's ⋯, on a laptop")
 
-**An item's page** has its form open. **More options** is folded to how it is set ("Approval: family setting (off) · every kind of day · any lunch day"). Below the form, **Coming up** is folded to the next one and how many in the next two weeks, **Last 7 days** to how many were done, missed and skipped, and **Archive** sits apart at the bottom. Tap any of them to open it.
+**An item's page** is its form, with **Save** in the bar at the top and a line under its name saying what it is ("Chore · Every day · 5:00 pm · Maya"). On a phone, under the form, **Coming up** (the next one and how many in the next two weeks) and **Last 7 days** (how many were done, missed and skipped) are rows that open a sheet; on a laptop they stand open in a column beside the form. **Archive** (or **Restore**) is the last row, in red: tap it, and it says what archiving does and asks before it acts.
 
 - A change applies from today. Today's item follows the change unless something has already happened to it, like a check-off or a skip; days already past keep what they were.
 
-![Feed the dog's page on a phone: the form, More options folded, then Coming up, Last 7 days and Archive folded.](guide/img/admin-chores-item-phone.jpg "An item's page, on a phone")
+![Feed the dog's page on a phone: ‹ Chores, Feed the dog and Save on the bar; Chore and Task; Name; Who it's for with Maya chosen; When with Every day, Due time 5:00 pm and Reminders; On the board with Icon pet, A tap and Points − 5 +; Tags; Private.](guide/img/admin-chores-item-phone.jpg "An item's page, on a phone")
+
+![Feed the dog's page on a laptop: ‹ Chores and Save above the title Feed the dog, "Chore · Every day · 5:00 pm · Maya"; the form on the left, and Coming up beside it, from Today to Thu, Oct 22.](guide/img/admin-chores-item-laptop.jpg "An item's page, on a laptop")
 
 #### Do a one-time item again
 <!-- covers: US-325 -->
 
-On an item in **Completed**, **⋯** starts with **Do again…**. Pick **Tomorrow**, the next Saturday, **In a week** or any date, then **Add it**: a new one-time item on that day, with the same people, points and time. The first one stays done, and keeps its points and goal credit. **Change more first** opens the form filled in with that date instead. The page then says where the new one went ("It's in Scheduled, under This week").
+On an item in **Completed**, **⋯** starts with **Do again…**. A sheet opens: pick **Tomorrow**, the next Saturday or **In a week**, or any date under **Or a date**, then **Add it** on its bar: a new one-time item on that day, with the same people, points and time. The first one stays done, and keeps its points and goal credit. **Change more first** opens the form filled in with that date instead. The page then says where the new one went ("It's in Scheduled, under This week").
 
-![Do again for Clean out the garage on a phone: When, with Tomorrow, Sat, Oct 17 and In a week, Or a date, the first one staying done with its 20 points, then Add it, Change more first and Cancel.](guide/img/admin-chores-again-phone.jpg "Do again, on a phone")
+![Do again for Clean out the garage on a phone: Cancel and Add it on the sheet's bar; When, with Tomorrow, Sat, Oct 17 and In a week, and Or a date; the first one staying done with its 20 points and goal credit; then Change more first.](guide/img/admin-chores-again-phone.jpg "Do again, on a phone")
 
 #### Shared items and who did it
 
@@ -470,7 +492,7 @@ An item for several people with **Any one of them** is one item a day, shared. W
 
 #### Chores on lunch days
 
-Some chores only make sense on the days a child brings lunch: packing it in the morning, emptying the lunch box after school. Under **More options**, **School lunch** chooses:
+Some chores only make sense on the days a child brings lunch: packing it in the morning, emptying the lunch box after school. Under **More options**, tap **School lunch** to choose:
 
 - **Any day**: as usual. New items start like this.
 - **Days they bring lunch**: each child has it only on the days they bring lunch.
@@ -478,13 +500,13 @@ Some chores only make sense on the days a child brings lunch: packing it in the 
 
 It follows each child's lunch as **Meals** has it (see [School lunch: buy or bring](#school-lunch-buy-or-bring)): the usual week, and any day you changed. An adult never has it, and nobody has it at a weekend, in a break or on a day off. Change a child's lunch and their list follows at once, today included: if Maya buys today after all, today's "Pack lunch" leaves her list straight away. One she already checked off stays.
 
-Each child has their own lunch, so a lunch-day item is always **Everyone does their own**: choosing lunch days sets it, and **Any one of them** waits until you choose **Any day** again. The list shows it after how often it happens, like "Every day · on days they bring lunch".
+Each child has their own lunch, so a lunch-day item is always **Everyone does their own**: choosing lunch days sets it, **With several people** goes from the form and the line under **Who it's for** says why, until you choose **Any day** again. The list shows it after how often it happens, like "Every day · on days they bring lunch".
 
 #### Tags
 
 Tags group the list, like Morning or Kitchen. Use them to filter **Chores** and to set goals that count by category.
 
-1. Open **Settings** and choose **Tags** (or **Tags** under the list on **Chores**, or **Add or change tags** in an item's form).
+1. Open **Settings** and choose **Tags** (or **Tags** in the line under **Done and put away** on **Chores**, or **Add or change tags** in an item's form).
 2. Enter a **Name** (up to 30 characters), pick a **Color** and, optionally, an **Icon** (**People and labels** comes first among the groups; **No icon** leaves it without one), then **Add tag**.
 
 Each tag is a row with how many items use it. Tap its name, or **⋯** then **Edit**, to change it in place. Renaming a tag keeps every goal working. **⋯** then **Archive** stops offering it; goals and history that use it keep working, and **Restore** under **Archived** brings it back.
@@ -624,23 +646,28 @@ flowchart LR
 
 #### Give or take away points by hand
 
-On **Members**, open a child and open **Points** (folded to their balance and the last change), then **Change points**:
+On **Members**, open a child and tap the **Points** row (it shows their balance and the last change). A sheet opens with their points; tap **Change points**:
 
 1. Choose **Add** or **Take away**.
 2. Enter the **Points** (1 to 10,000).
 3. Say **Why** (up to 200 characters).
 4. Choose **Add points** or **Take away points**.
 
-The page comes back with **Points** open, the change on top of the history. The board's points list shows the reason with the points, added or taken away ("Left the iPad on the couch −5"), so word it for the family. Points taken away before 19 November show their reason too.
+The page comes back with the **Points** sheet open, saying what changed, the change on top of the history. The board's points list shows the reason with the points, added or taken away ("Left the iPad on the couch −5"), so word it for the family. Points taken away before 19 November show their reason too.
 
 #### Build the shop
 
-1. On **Rewards**, choose **Add a reward**.
-2. Enter a **Name** and a **Cost in points**.
-3. Optionally: a **Description**, an **Icon**, a **Photo** (JPEG, PNG or WebP, up to 2 MB), **How many there are**, and **Times each child may ask in a week**.
-4. Keep **In the shop now** ticked, and choose **Add reward**.
+1. On **Rewards**, choose **Add a reward**. The form has three groups, and **Add reward** in the bar at the top (above the title on a laptop).
+2. Under **Name**, enter its name and, optionally, a description.
+3. Under **In the shop**, enter its **Cost in points** and, optionally, **How many there are** (blank is any) and **Times each child may ask in a week**. Keep **In the shop now** switched on.
+4. Under **Picture**, optionally tap **Icon** to pick one, or choose a **Photo** (JPEG, PNG or WebP, up to 2 MB); the photo shows instead of the icon.
+5. Choose **Add reward**.
 
-A reward with none left shows "All gone for now" on the board. **Archive** takes a reward out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, below the shop, each with the month it left; **Put back** returns one to the shop.
+To change a reward, tap it on **Rewards**: its page is the same form, with **Save** in the bar. A reward with a photo shows it with **Remove photo**; to swap it, choose **A new photo**.
+
+![Movie night's page on a phone: ‹ Rewards, Movie night and Save on the bar; Name and its description; In the shop with Cost in points 300, How many there are Any, Times each child may ask in a week 1 and In the shop now; Picture with Icon clapperboard, the photo with Remove photo and A new photo; then Archive Movie night.](guide/img/admin-reward-form-phone.jpg "A reward's page, on a phone")
+
+A reward with none left shows "All gone for now" on the board. **Archive**, the last row on a reward's page, asks first, then takes it out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, below the shop, each with the month it left; **Put back** returns one to the shop.
 
 #### A child asks for a reward
 
@@ -705,7 +732,7 @@ Turn them on: in **Settings**, choose **Penalties**, then the switch beside **Pe
 
 **Penalty reasons.** What you pick from: each has a name, an amount, and **Points** or **Money**. Under **Add a reason**, type the name, the amount (points, or dollars such as 1.50) and choose **Add**. **Remove** takes a reason off the list; penalties already given with it keep it.
 
-**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's page has it under **Penalties** too). After **Give** (at the top of Home's sheet; **Give the penalty** on a child's page), Home says "Penalty given. It shows on the board with its reason."
+**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's page has it under **Penalties**, in the **Points** sheet, too). After **Give** (at the top of Home's sheet; **Give the penalty** on a child's page), Home says "Penalty given. It shows on the board with its reason."
 
 1. Choose **Who** (only those who earn rewards).
 2. Choose the **Reason**. Its amount fills in; change it for this one if you need to.
@@ -716,9 +743,9 @@ Turn them on: in **Settings**, choose **Penalties**, then the switch beside **Pe
 - **In points**, the points are taken at once, and the board's points list shows the penalty with its reason ("Penalty · Rude to a sibling −10"). A balance can go below zero; the board shows that as points to earn back. Nothing more is owed.
 - **In money**, it adds to what the child owes. FamilyWise doesn't hold money: it's paid outside the app (cash, or however you pay), and you record it.
 
-**What a child owes.** On **Members**, open the child, then **Penalties** (folded to "Owes $3" or "Nothing owed"). It lists each money penalty still owed, with **Paid** filled in with what's owed on it: change it for part of it, then **Record paid**. **History** lists every penalty, take-back and payment, newest first, and who did it. **Take back** undoes a penalty given by mistake: in points it gives the points back, in money nothing is owed on it, and the board stops showing it. Nothing is ever edited or deleted.
+**What a child owes.** On **Members**, open the child and tap the **Points** row; in its sheet, under their points, **Penalties** is folded to "Owes $3" or "Nothing owed". It lists each money penalty still owed, with **Paid** filled in with what's owed on it: change it for part of it, then **Record paid**. **History** lists every penalty, take-back and payment, newest first, and who did it. **Take back** undoes a penalty given by mistake: in points it gives the points back, in money nothing is owed on it, and the board stops showing it. Nothing is ever edited or deleted.
 
-![Maya's Penalties on a laptop: Maya owes $3; Left bike in the driveway $1 with Paid and Record paid; Folder home $2, $1 a missed school day, missed Tue and Wed, paid back $1 for each week won of Folder home every school day, with Record paid; Give a penalty; then History, newest first, with Take back on each penalty not taken back.](guide/img/admin-member-penalties-laptop.jpg "A child's Penalties, on a laptop")
+![Maya's Penalties in the Points sheet on a laptop: Maya owes $3; Left bike in the driveway $1 with Paid and Record paid; Folder home $2, $1 a missed school day, missed Tue and Wed, paid back $1 for each week won of Folder home every school day, with Record paid; and Give a penalty.](guide/img/admin-member-penalties-laptop.jpg "A child's Penalties, on a laptop")
 
 **On the board.** A child's own screen shows each penalty in their points list, tagged **Penalty** with its reason, and an **Owes** card with each money penalty still owed, its reason and the total. Everyone's view shows "Owes $3" under their points in the rail. The points register lists penalties as their own type, **Penalty**.
 
@@ -786,33 +813,36 @@ On **Rewards**, a reward someone is saving for says so ("Maya is saving for it")
 
 #### Set a goal
 
-1. Enter a **Name** and, optionally, a **Description**.
-2. Choose **Who it's for**: someone who earns rewards, or **The whole family** (which counts what everyone does).
-3. Set when it **Starts**: tap the date ("Mon, Oct 12, 2026") to pick another. To give it an end date, tick **Ends on a date** and choose the day. Left unticked, it has no end date and keeps going until it's reached or you end it.
-4. Set the **Rule**: what it **Counts** and its **Target**:
+The form is a set of groups, like the chore form, with **Cancel**, **Set a goal** and **Set the goal** on the bar at the top on a phone (on a laptop, above the title).
+
+1. Under **Name**, enter its name and, optionally, a description.
+2. Under **Who it's for**, tap a face (someone who earns rewards) or **The whole family** (which counts what everyone does).
+3. Under **Repeats**, tick how often it starts again: **Doesn't repeat**, or each week, month or school term (see [A7a](#a7a-goals-that-repeat)).
+4. Under **Dates**, set when it **Starts**: tap the date ("Mon, Oct 12, 2026") to pick another. To give it an end date, switch on **Ends on a date** and choose the day. Left off, it has no end date and keeps going until it's reached or you end it.
+5. Under **Rules**, each rule is its own group. Tap **Counts** to choose what it counts, and enter its **Target**:
    - **Things done**: items done within the goal's dates.
    - **Days with everything done**: days when every routine was done.
    - **Good days in a row**: a streak, with **Misses forgiven a week** (0 to 3, 1 by default).
    - **Points earned**: points from items done.
-5. Choose **What counts**: **Everything**, **Some tags** or **Some items** (each item with its picture). On a goal you've already set, **What counts** shows as one line ("Some items: Homework home"); tap it to change it.
+   Then tap **What counts**: a sheet opens with **Everything**, **Some tags** or **Some items** (each item with its picture); tick what it counts and choose **Done**. The row shows what is chosen ("Some items: Homework home").
 
    **Some items** lists only what can still count for who the goal is for: that child's items, or for the whole family every child's. Items that repeat come first, under **Repeats**; then one-time items still to do, under **Once, still to do**, each with its day ("Fri, Oct 30", or "Overdue, Mon, Oct 26"). One-time items already done, skipped or missed, and archived items, aren't listed. A one-time chore counts only on its day, so it's listed only if that day is within the goal's dates; a one-time task can be done any day, so it's always listed.
 
    Nothing a goal counts is ever dropped. An item it already counts that isn't listed now (done since, archived, for someone else after you change **Who it's for**, or a chore outside the goal's dates after you change them) stays ticked under **Still counted**, with a note saying why ("done", "archived", "not for Maya", "after the goal ends"). It still counts until you untick it; unticked, it stays on the form until you leave, so you can tick it again.
 
-![Some items for Leo's goal on a phone: under Repeats, Brush teeth, Feed the dog (ticked), Homework and Make bed; under Once, still to do, Return library books "Overdue, Mon, Oct 26", Pack for the school trip "Fri, Oct 30", Carve the pumpkin and Write thank-you cards with their days; under Still counted, "Ticked before, but not listed now. Each still counts until you untick it.", Clean out the car marked "done" and Water the plants marked "archived", both ticked.](guide/img/admin-goal-items-phone.jpg "Some items: what can still count, and what the goal already counts")
-6. Optionally, **Add a rule** (up to 5), and choose whether **It's reached when** **Every rule is met** or **Any one rule is met**. With two or more rules, each one can fold to a line such as "Every day it's due: Homework home, by 6:00 pm": tap a line to open that rule, and **Done** to fold it again. Open as many as you like. A rule that still needs something (an item to count, say) stays open and says what.
+![Some items for Leo's goal on a phone, in the What counts sheet with Cancel and Done on its bar and Everything, Some tags and Some items at its top: under Repeats, Brush teeth, Feed the dog (ticked), Homework and Make bed; under Once, still to do, Return library books "Overdue, Mon, Oct 26", Pack for the school trip "Fri, Oct 30", Carve the pumpkin and Write thank-you cards with their days; then Still counted, "Ticked before, but not listed now. Each still counts until you untick it."](guide/img/admin-goal-items-phone.jpg "Some items: what can still count, and what the goal already counts")
+6. Optionally, **Add a rule** (up to 5), and choose whether **It's reached when** **Every rule is met** or **Any one rule is met**. With two or more rules, each one folds to a line such as "Every day it's due: Homework home, by 6:00 pm": tap a line to open that rule, and **Done** at its foot to fold it again. Open as many as you like. A rule that still needs something (an item to count, say) stays open and says what.
 
 As you fill it in, the form says what it means for this week, under the rule: "This week Homework home is due 4 days for Maya (Friday, Oct 16 is a teacher planning day), so this week needs 4. A normal week needs 5." The normal week counts only the days off on which one of the rule's items would have been due. It changes as you change the form, worked out the same way as **Preview**.
 
-![A rule in the goal form on a phone: Counts Every day it's due, Misses allowed each week 0, What counts Some items with Homework home ticked, each item with its picture, and under it "This week Homework home is due 4 days for Maya (Friday, Oct 16 is a teacher planning day), so this week needs 4. A normal week needs 5."](guide/img/admin-goal-summary-phone.jpg "What this week asks, as you fill it in")
-7. Choose **What reaching it pays**:
-   - **Points**: type the points (1 to 10,000) in the box beside it. They go to the child when it's reached. A family goal pays them to each child who earns rewards.
+![A rule in the goal form on a phone: rows for Counts (Every day it's due), Misses allowed each week (0), What counts (Some items: Homework home) and Counts only when done (Any time that day), then under it "This week Homework home is due 4 days for Maya (Friday, Oct 16 is a teacher planning day), so this week needs 4. A normal week needs 5." and Done.](guide/img/admin-goal-summary-phone.jpg "What this week asks, as you fill it in")
+7. Under **What reaching it pays**, tick one:
+   - **Points**: type the points (1 to 10,000) in the **Points** row under it. They go to the child when it's reached. A family goal pays them to each child who earns rewards.
    - **A reward from the shop** (a child's goal only): choose the **Reward**. It is approved for them at once and costs them nothing; you mark it given on **Rewards** as usual. A reward taken out of the shop can still be a goal's prize.
    - **Something else**: you give the reward yourself and mark it redeemed.
-8. Open **Icon, shown when there's no photo** to pick another icon (it shows the one chosen while it's closed), or choose **Choose a photo**. To see where it would start from what's already done, choose **Preview**. Then choose **Set the goal**, or **Cancel** to go back to Goals.
+8. Under **Picture**, tap **Icon** to pick another icon in its sheet (the row shows the one chosen), or choose **Choose a photo**. To see where it would start from what's already done, choose **Preview** at the end. Then choose **Set the goal**, or **Cancel** to go back to Goals.
 
-![The goal form on a phone: Name, Description, Who it's for (Maya, Leo or The whole family), Starts, Ends, a rule with Counts, Target and What counts, Add a rule, What reaching it pays in its own box, the icon picker folded to Chosen: trophy, Choose a photo, Set the goal, Preview and Cancel.](guide/img/admin-goal-form-phone.jpg "Setting a goal, on a phone")
+![The goal form on a phone: Cancel, Set a goal and Set the goal on the bar; Name; Who it's for with Maya, Leo and The whole family; Repeats; Dates with Starts and Ends on a date; Rules with Counts, Target, What counts and Counts only when done; Add a rule; What reaching it pays; Picture with Icon and Choose a photo; then Preview.](guide/img/admin-goal-form-phone.jpg "Setting a goal, on a phone")
 
 #### Follow a goal
 
@@ -836,11 +866,11 @@ A child's own check-offs celebrate too, in a small way: when a check-off earns p
 
 #### Change or cancel a goal
 
-Choose **Change** to open a goal. Before it starts, everything can change. Once it has started, who it's for and its start date stay as they are; changing its rules or end date works its progress out again from every check-off. What it pays can change, and applies the next time it is reached.
+Choose **Change** to open a goal's page: its form, with **Save** in the bar and a line under its name saying how it stands. Before it starts, everything can change. Once it has started, who it's for, how it repeats and its start date stay as they are, shown with a lock under **Who and how often**; changing its rules or end date works its progress out again from every check-off. What it pays can change, and applies the next time it is reached.
 
-To take an end date off, untick **Ends on a date**, or choose **Clear** beside the date, and save: the goal has no end date and keeps going. To change the date, tap it and choose another day; a goal that has started ends today or later. A goal with no end date can be given one the same way: tick **Ends on a date** and choose the day. This works on an iPhone too.
+To take an end date off, switch off **Ends on a date**, or choose **Clear** under the date, and save: the goal has no end date and keeps going. To change the date, tap it and choose another day; a goal that has started ends today or later. A goal with no end date can be given one the same way: switch on **Ends on a date** and choose the day. This works on an iPhone too.
 
-![A started goal's end date on a phone: Ends on a date ticked, the date, and Clear beside it.](guide/img/admin-goal-end-date-phone.jpg "Changing or clearing the end date")
+![A started goal's Who and how often on a phone: Who it's for Maya, Repeats Doesn't repeat and Starts Sat, Oct 3, 2026, each with a lock; Ends on a date switched on, End date Sat, Oct 24, 2026, and Clear.](guide/img/admin-goal-end-date-phone.jpg "Changing or clearing the end date")
 
 Once a goal is reached, its rules, dates and payout stay as they are, so a change can't take back what reaching it unlocked; its name, description and picture can still change. If a check-off it needed is undone, it is going again and can change. Once it is redeemed, ended or cancelled, its rules, dates and payout stay as they are.
 
@@ -851,7 +881,7 @@ Before you save a change, choose **Preview**. It works the goal out from every c
 
 ![The preview of a change on a phone: "Its progress goes from 96% to 88%.", then each rule now and after saving.](guide/img/admin-goal-preview-phone.jpg "Preview before saving a change")
 
-The goal's page folds **What happened** to it to its latest line; open it for each event, with when and who. **Cancel**, set apart at the bottom (open it, then choose **Cancel** and the goal's name), stops it counting and moves it to **History**. Goals are never deleted. **History** on Goals is folded to how many are redeemed, ended and cancelled, with "needs a look" on it when one does.
+On the goal's page, **What happened** is a row with its latest line on a phone (tap it for each event, with when and who), and stands open beside the form on a laptop. **Cancel**, the last row, in red (tap it, then choose **Cancel** and the goal's name), stops it counting and moves it to **History**. Goals are never deleted. **History** on Goals is folded to how many are redeemed, ended and cancelled, with "needs a look" on it when one does.
 
 A goal marked **Needs a look** had its reward given (redeemed, or its reward from the shop marked given) and then a check-off it needed was undone. A redeemed goal stays redeemed; points it paid are taken back, and put back if it is met again. Have a look, then choose **Clear**: it isn't marked again unless it stops being met again.
 
@@ -874,11 +904,11 @@ How a goal repeats is fixed once it starts. Its rules, misses and what it pays c
 
 ![A repeating goal on Goals, on a phone: Homework home every school day, Maya · each week · Pays 10 points, Going, This week: 3 of 4 days · Friday no school, a mark for Monday to Friday, and Won 3 of the last 4 weeks with a mark per week.](guide/img/admin-goal-repeating-phone.jpg "A goal that repeats each week")
 
-On the goal's page, **Weeks** is folded to "Won 3 of the last 4 weeks" and the points paid; open it for each week, newest first, with its days and what it paid.
+On the goal's page, **Each week** says "Won 3 of the last 4 weeks" and the points paid: on a phone a row that opens a sheet, on a laptop a column beside the form. It lists each week, newest first, with its days and what it paid.
 
-![A goal's Weeks opened on a phone: this week going, 3 of 4 days, Friday no school; Oct 5 to 11 won, +10; Sep 28 to Oct 4, Missed Tuesday.](guide/img/admin-goal-weeks-phone.jpg "A goal's weeks")
+![A goal's Each week sheet on a phone: this week, Oct 12 to 18, going, 3 of 4 days, Friday no school; Oct 5 to 11 won, +10; Sep 28 to Oct 4, Missed Tuesday; Sep 21 to 27 and Sep 14 to 20 won, +10 each.](guide/img/admin-goal-weeks-phone.jpg "A goal's weeks")
 
-**To stop it,** open **Stop or cancel** at the bottom of the goal's page. **Stop after this week** ends it on the last day of this week, so this week still counts and pays. **Cancel** stops it now; nothing more is paid. You can also give it an end date in the form.
+**To stop it,** use the last rows of the goal's page, which ask first. **Stop after this week** ends it on the last day of this week, so this week still counts and pays. **Cancel** stops it now; nothing more is paid. You can also give it an end date in the form.
 
 **On the board,** your child's screen shows the goal with a mark for each day of this week (done, missed, today, a day off school), "Days · 10 points" with how many of how many, "Today makes it!", and their last weeks. A lost week says "Missed, starts again Monday, Oct 19"; a won week says "Won this week! 10 points." and is celebrated once.
 
@@ -889,16 +919,16 @@ On the goal's page, **Weeks** is folded to "Won 3 of the last 4 weeks" and the p
 
 **What this is.** A goal that counts only what is done by a set time ("homework before 6 pm"), and a goal that pays less for less instead of nothing. **When.** When on time matters, or when nearly there should still earn something. **How.** In the goal form, under each rule, and under what it pays.
 
-- **Counts only when done**: **Any time that day** (as before), **By each chore's due time**, or **By** a time you set. A tick after the time still completes the chore and earns its points; it just doesn't count for this goal. A chore without a due time, under **By each chore's due time**, counts any time that day. The tick's own time decides, even when the board was offline. Your own tick after the time doesn't count either, unless you use **Done on time…** (see [Mark a chore done on time](#mark-a-chore-done-on-time)).
-- **Pay in steps** (when it pays points): the points you set are the top step. On **Every day it's due**, the steps are days missed: "All days 20, 1 missed 10, 2 missed 5", so a short week's top step is still all its days, and the lowest step sets the misses allowed. On a goal counted by number, a step is a number reached: "20 pays 20, 15 pays 10, 10 pays 5"; a goal like that that doesn't repeat needs an end date.
-- **Two or more rules in steps**: each rule gets a **Weight**, together 100%, beside its line ("Rule 1 · weight"). At the foot of the form a line adds them up as the week stands: "So far this week: Homework home 3 of 4 days (75%) × 60% = 45, Reading 4 of 5 (80%) × 40% = 32. 77%: 10 points if the week closes now."; with steps by days missed it says what each step pays this week: "all 4 on time pays 20, 3 pays 10, 2 pays 5".
+- **Counts only when done**, a row under each rule that opens a sheet: **Any time that day** (as before), **By each chore's due time**, or **By a time**, with the **Time** you set. A tick after the time still completes the chore and earns its points; it just doesn't count for this goal. A chore without a due time, under **By each chore's due time**, counts any time that day. The tick's own time decides, even when the board was offline. Your own tick after the time doesn't count either, unless you use **Done on time…** (see [Mark a chore done on time](#mark-a-chore-done-on-time)).
+- **Pay in steps** (when it pays points): switch on **Pay less for a week with misses** (or **Pay less for less done**), then fill in a row for each step. The points you set are the top step. On **Every day it's due**, the steps are days missed: "All days 20, 1 missed 10, 2 missed 5", so a short week's top step is still all its days, and the lowest step sets the misses allowed. On a goal counted by number, a step is a number reached, a row each with **At** and **Pays**: "20 pays 20, 15 pays 10, 10 pays 5"; a goal like that that doesn't repeat needs an end date.
+- **Two or more rules in steps**: each rule gets a **Weight**, together 100%, beside its line ("Rule 1 · weight"), and each step is **At %** with what it **Pays**. At the foot of the form a line adds them up as the week stands: "So far this week: Homework home 3 of 4 days (75%) × 60% = 45, Reading 4 of 5 (80%) × 40% = 32. 77%: 10 points if the week closes now."; with steps by days missed it says what each step pays this week: "all 4 on time pays 20, 3 pays 10, 2 pays 5".
 
-![Two weighted rules on a phone: Rule 1 · weight, "Every day it's due: Homework home, by 6:00 pm" with Weight 60%; Rule 2 · weight, "Things done: 5 · Reading" with Weight 40%; Weights total 100%; "So far this week: Homework home 3 of 4 days (75%) × 60% = 45, Reading 4 of 5 (80%) × 40% = 32. 77%: 10 points if the week closes now."](guide/img/admin-goal-rules-phone.jpg "Two rules, weighted") The goal's % is each rule's % times its weight ("homework 75% × 60% + reading 80% × 40% = 77%"), the steps are % of the goal, and it is reached at 100%, every rule met.
+![Two weighted rules on a phone, each folded to its line: Rule 1 · weight, "Every day it's due: Homework home, by 6:00 pm" with 60%; Rule 2 · weight, "Things done: 5 · Reading" with 40%; Weights total 100%; "So far this week: Homework home 3 of 4 days (75%) × 60% = 45, Reading 4 of 5 (80%) × 40% = 32. 77%: 10 points if the week closes now."](guide/img/admin-goal-rules-phone.jpg "Two rules, weighted") The goal's % is each rule's % times its weight ("homework 75% × 60% + reading 80% × 40% = 77%"), the steps are % of the goal, and it is reached at 100%, every rule met.
 - **The highest step reached pays, not the sum.** The top step pays the moment it's reached. A lower step pays when the week (or the goal) ends, or as soon as nothing higher can be reached. If you fix a tick later and the week moves to another step, the difference is paid or taken back.
 
-**On Goals,** the goal shows its steps and where it stands ("Steps: All 5: 20 · 4: 10 · 3: 5 · On course for 10 points."), and a day ticked late ("Wednesday was after 6:00 pm."). The goal's **Weeks** say the step each week was won at: "Won at 1 missed: 10 points".
+**On Goals,** the goal shows its steps and where it stands ("Steps: All 5: 20 · 4: 10 · 3: 5 · On course for 10 points."), and a day ticked late ("Wednesday was after 6:00 pm."). The goal's **Each week** says the step each week was won at: "Won at 1 missed: 10 points".
 
-![Pay in steps in the goal form on a phone: Pay less for a week with misses ticked, All days the points above, 1 missed 10, 2 missed 5, 3 missed empty.](guide/img/admin-goal-steps-phone.jpg "Pay in steps")
+![Pay in steps in the goal form on a phone: Pay less for a week with misses switched on, All days the points above, 1 missed 10, 2 missed 5, 3 missed empty; then what each step pays this week.](guide/img/admin-goal-steps-phone.jpg "Pay in steps")
 
 **On the board,** your child sees the steps as chips, the one in reach marked, with a line such as "Wednesday was after 6:00 pm. On course for 10 points."; a week won at a step says "Won this week! 10 points."
 
@@ -909,10 +939,10 @@ On the goal's page, **Weeks** is folded to "Won 3 of the last 4 weeks" and the p
 
 **What this is.** A goal that counts the weeks another goal was won ("3 perfect homework weeks in a row"), and a family goal each child has to meet on their own. **When.** To reward a run of good weeks with something bigger, or when one child shouldn't carry the others. **How.** In the goal form.
 
-- **Weeks won of a repeating goal**: under **Counts**, choose it, then **Which goal** (that person's goals that repeat, or the family's for a family goal), **How** (**In total** or **In a row**) and the **Target**. A week with nothing due neither counts nor breaks a run; a missed week breaks it. Only weeks that start on or after this goal's start date count, so a goal set up on a Thursday counts from the next week; the form says which week is the first. What it pays is its own, apart from what each week pays: an ice cream trip for 3 in a row.
-- **Every child meets it**: on a goal for **The whole family**, under **For the whole family**. Each child who earns rewards has to meet it on their own: one child's missed Tuesday loses the week for everyone, however well the others did. A child with nothing due that week doesn't hold it back. The points go to each child who had something due, and only to them. The form says what this week asks of each: "due 4 days for Maya and 4 days for Leo (…): each needs 4." It can't be changed once the goal starts, and it doesn't pay in steps.
+- **Weeks won of a repeating goal**: tap **Counts** and choose it, then **Which goal** (that person's goals that repeat, or the family's for a family goal), **How** (**In total** or **In a row**) and the **Target**. A week with nothing due neither counts nor breaks a run; a missed week breaks it. Only weeks that start on or after this goal's start date count, so a goal set up on a Thursday counts from the next week; the form says which week is the first. What it pays is its own, apart from what each week pays: an ice cream trip for 3 in a row.
+- **Every child meets it**: a switch under **Who it's for** on a goal for **The whole family**. Each child who earns rewards has to meet it on their own: one child's missed Tuesday loses the week for everyone, however well the others did. A child with nothing due that week doesn't hold it back. The points go to each child who had something due, and only to them. The form says what this week asks of each: "due 4 days for Maya and 4 days for Leo (…): each needs 4." It can't be changed once the goal starts, and it doesn't pay in steps.
 
-**On Goals,** a family goal every child meets shows each child's days this week and who missed ("Leo missed Tuesday. Starts again Monday, Oct 19."); its **Weeks** say how each child did and what each was paid. A goal counting weeks shows its run ("1 of 3 weeks in a row · best so far 1") and the counted goal's weeks.
+**On Goals,** a family goal every child meets shows each child's days this week and who missed ("Leo missed Tuesday. Starts again Monday, Oct 19."); its **Each week** says how each child did and what each was paid. A goal counting weeks shows its run ("1 of 3 weeks in a row · best so far 1") and the counted goal's weeks.
 
 ![Everyone's homework home on Goals on a phone: the whole family, every child meets it, missed this week; Leo missed Tuesday, starts again Monday, Oct 19; Maya 3 of 4 days and Leo missed Tuesday, each with their days.](guide/img/admin-goal-every-child-phone.jpg "Every child meets it")
 
@@ -1123,8 +1153,8 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). The credi
 
 1. On **Meals**, choose **Meal library**, then **+** above the title: **Add a meal** opens as a sheet (it is open already while the library is empty).
 2. Enter a **Name** and, if you like, a **Description**.
-3. Tick what it's **Good for**: **Breakfast**, **Snack**, **Lunch**, **Dinner**. These meals are offered first when you plan that meal of the day; none ticked means any.
-4. Optionally add its **Recipe** (a link) and **Ingredients**, and pick an **Icon**, then choose **Add meal**. Photos and PDFs of the recipe are added once it is saved (see [Recipes and ingredients](#recipes-and-ingredients)).
+3. Under **Good for**, tap the chips for **Breakfast**, **Snack**, **Lunch** and **Dinner**. These meals are offered first when you plan that meal of the day; none ticked means any.
+4. Optionally add its **Recipe** (a link) and **Ingredients**, and tap the **Icon** row to pick one, then choose **Add meal** on the sheet's bar. Photos and PDFs of the recipe are added once it is saved (see [Recipes and ingredients](#recipes-and-ingredients)).
 
 Each meal is one row with what it's good for and its **Recipe**. Tap its name, or **⋯** then **Edit**, to change it: its form opens in a sheet. **⋯** then **Duplicate** opens **Add a meal** filled in from it, named "(copy)", with its ingredients, recipe link and steps; its photos and PDFs are copied as the copy's own when you tap **Add meal**, so removing one from the copy never touches the original. Nothing is added until **Add meal**. **⋯** then **Archive** takes a meal out of the library: it isn't offered any more, and plans that used it keep its name. Archived meals are under **Archived**, a row at the end that says how many; tap it and **Restore** puts one back.
 
@@ -1207,7 +1237,7 @@ A library meal can hold its recipe and what it needs to buy, so the week's meals
 2. Under **Recipe**, paste the recipe's web link and choose **Read ingredients**. Most recipe sites publish their recipe in a form FamilyWise can read: what it finds is filled in under **Ingredients** for you to check, and its steps are kept for the board. A page that doesn't publish its recipe says so, and nothing changes.
 3. **Add a photo or PDF** adds a photo of a recipe card or a PDF, up to 10 MB each, kept in your family's own storage. **Read ingredients** beside one reads its text on your own phone or laptop, with free open-source text reading, and fills in what it finds. × takes one away.
 4. Under **Ingredients**, each row is the **amount to buy** ("1 lb", "8", "2 cans", not the recipe's spoonfuls; leave it empty for "some") and the name. Tick **We usually have it** for things like salt and oil. The last row adds another as you type; × takes one away.
-5. Check what was read, then **Save changes**. Nothing read is ever saved until you save.
+5. Check what was read, then **Save** on the sheet's bar. Nothing read is ever saved until you save.
 
 ![A meal's sheet on a laptop: the Recipe link with Read ingredients, Grandma's card (a photo) and Taco night (a PDF) each with Read ingredients and ×, Add a photo or PDF, then Ingredients: 1 lb ground beef, 8 tortillas, 1 onion and the rest, Taco seasoning and Olive oil ticked We usually have it.](guide/img/admin-meal-recipe-laptop.jpg "A meal's recipe and ingredients")
 
@@ -1524,40 +1554,41 @@ If a device can no longer get notifications, it is removed and the page says so,
 
 | Part | What it shows or does |
 |---|---|
-| **Add a chore** / **Add a task** | Opens the form for a new item. |
-| Person chips | Each active member's face. Tapped, on or off; several show what is any of theirs; **Clear** takes them all off. They filter every section. |
-| **More filters** | Folded to what is set and how many show. **Tag** (a list), **Kind** (**Both**, **Chores**, **Tasks**), **Time of day** (**Any**, **Morning**, **After school**, **Evening**, **Anytime**), each applied as tapped; **Clear the filters**. |
+| **+** | Opens the form for a new item, on **Chore** (choose **Task** at its top). The title, "Chores and tasks", says how many are scheduled and recurring. |
+| Faces | Each active member's face, in one row. Tapped, on or off; several show what is any of theirs; **Clear** takes them all off. They filter every section. |
+| **Filters** | On a phone, a row saying how they are set ("Any tag · Chores and tasks · Any time") that opens a sheet, with **Clear** on its bar; on a laptop, open in a column beside the list, with **Clear the filters**. **Tag** (a row each, the chosen one with a check), **Kind** (**Both**, **Chores**, **Tasks**), **Time of day** (**Any**, **Morning**, **After school**, **Evening**, **Anytime**), each applied as tapped. |
 | **Scheduled** | Open. One-time items not done, under **Overdue**, **Today**, **This week** (to the end of the family's week) and **Later**, by date then time. |
 | **Recurring** | Open. Everything that repeats, by time of day then name; a task left open says "Overdue since". |
-| **Completed** | Folded to "12 done · 1 missed · latest Tue, Oct 13". One-time items done (or a chore missed), newest first, 20 at a time, **Show older**. |
-| **Archived** | Folded to how many. Newest archived first. |
+| **Completed** | A row at the end (in the column beside the list on a laptop), "12 done · 1 missed · latest Tue, Oct 13", that opens a sheet: one-time items done (or a chore missed), newest first, 20 at a time, **Show older**. |
+| **Archived** | A row with how many, that opens a sheet: newest archived first. |
 | A row | Line 1: icon, name, a **Private** badge if private. Line 2: **Chore** or **Task**, when ("Due today", "Once, Sat, Oct 17"), the time, who (", each their own"), "1 of 2 done", points ("+5"). The name opens the item's page. |
-| **⋯** (or hold the row) | **Edit**, **Duplicate**, **Archive**; **Do again…** first on a completed one; **Restore** and **Duplicate** on an archived one. |
-| **Do again** | **When**: **Tomorrow**, the next Saturday, **In a week**; **Or a date**; **Add it**, **Change more first**, **Cancel**. |
-| **Tags** | The tags page: add, edit, archive, restore. |
+| **⋯** (or hold or right-click the row) | A sheet: **Edit**, **Duplicate**, **Archive** (set apart, in red); **Do again…** first on a completed one; **Restore** and **Duplicate** on an archived one; **Close**. |
+| **Do again** | A sheet: **When**: **Tomorrow**, the next Saturday, **In a week**; **Or a date**; **Add it** and **Cancel** on its bar; **Change more first**. |
+| **Tags** | In the line under **Done and put away**: the tags page: add, edit, archive, restore. |
 
 **The item form** (also on an item's page):
 
 | Field | Choices and limits |
 |---|---|
-| **What it is** | **Chore** (a routine; missed if not done on its day) or **Task** (a to-do; stays open and overdue until done). |
+| Its bar | On a phone, **Cancel** (or **‹ Chores** on an item's page), its title and **Save** at the top, the app's header hidden on a new item; on a laptop **‹ Chores**, **Cancel** and **Save** above its title. |
+| **Chore** / **Task** | At the top: **Chore** (a routine; missed if not done on its day) or **Task** (a to-do; stays open and overdue until done). |
 | **Name** | Up to 80 characters. |
-| **Who it's for** | Anyone in the family; at least one. |
+| **Who it's for** | A face for each person in the family; none chosen means anyone in the family. |
 | **With several people** | **Everyone does their own** or **Any one of them**. Asked only with two or more people. |
-| **How often** | **Every day**, **Some days** (weekdays ticked to start), **Monthly** (**Day of the month** 1 to 31), **Once** (**Date**, or **Due date** for a task; today to start). |
+| **When** | **Every day**, **Some days** (a circle per day, Monday to Sunday; weekdays to start), **Monthly** (**Day of the month** 1 to 31, with − and +), **Once** (**Date**, or **Due date** for a task; today to start). |
 | **Due time (optional)** | Sets the part of the day. Never changes points. |
-| **Reminders** | **As each person chose**, or **At the due time**, **15 minutes before**, **1 hour before**, **1 day before**. |
-| **On the board, a tap** | **Checks it off** (to start), or **Opens Lunches**: a tap on the board opens the child's coming week of lunches, and **Done** there checks it off. |
-| **Icon** | The icon picker, as in every form with an icon: **Chosen:** names the one picked; **Find an icon** searches by everyday words ("No icon matches" when nothing does); **Icon groups**: **All**, **Home**, **Kitchen and food**, **School and learning**, **Pets and garden**, **Health and care**, **Play and sport**, **Music and making**, **Errands and money**, **Out and about**, **Treats and rewards**, **Weather and time**, **People and labels**. The groups most likely to fit come first: **Home** for a chore. |
-| **Points** | 0 to 1,000. 5 for a new chore, 0 for a new task. |
-| **Tags** | Any active tags. |
+| **Reminders** | A row that opens a sheet: **As each person chose**, or **At the due time**, **15 minutes before**, **1 hour before**, **1 day before**. |
+| **On the board**: **A tap** | A row that opens a sheet: **Checks it off** (to start), or **Opens Lunches**: a tap on the board opens the child's coming week of lunches, and **Done** there checks it off. |
+| **Icon** | A row showing the icon chosen, that opens the icon picker in a sheet (**Cancel**, **Done**), as in every form with an icon: **Chosen:** names the one picked; **Find an icon** searches by everyday words ("No icon matches" when nothing does); **Icon groups**: **All**, **Home**, **Kitchen and food**, **School and learning**, **Pets and garden**, **Health and care**, **Play and sport**, **Music and making**, **Errands and money**, **Out and about**, **Treats and rewards**, **Weather and time**, **People and labels**. The groups most likely to fit come first: **Home** for a chore. |
+| **Points** | 0 to 1,000, with − and + or typed. 5 for a new chore, 0 for a new task. |
+| **Tags** | Any active tags, as chips; **Add or change tags**. |
 | **Private** | Only for the item's creator. Off the board; seen only by its creator and the people it's for who sign in. |
-| **More options**: **Approval** | **Family setting** (shows whether approval is on or off), **Always needs a parent's OK**, **Never needs a parent's OK**. |
+| **More options**: **Approval** | Each **More options** row shows its setting and opens a sheet. **Family setting** (shows whether approval is on or off), **Always needs a parent's OK**, **Never needs a parent's OK**. |
 | **More options**: **On these days** | **School days**, **Days off school**, **School breaks**, **Weekends**, **Summer**. At least one; all to start. |
 | **More options**: **School lunch** | **Any day** (to start), **Days they bring lunch**, **Days they buy lunch**. Lunch days make the item **Everyone does their own**. |
-| Buttons | **Save**, **Save and add another**, **Cancel**; **Save changes** when editing. |
+| Buttons | **Save** and **Cancel** in the bar; **Save and add another** at the end of a new item's form. |
 
-**An item's page:** **‹ Chores**, its name, the form (with **More options** folded to how it is set), then **Coming up** (folded to the next one and how many in two weeks; opened, the next two weeks with who), **Last 7 days** (folded to how many done, missed and skipped; opened, each day's result and who did it), and **Archive** / **Restore** apart at the bottom. **Duplicate** opens the same form for a new item, filled in and named "(copy)".
+**An item's page:** **‹ Chores**, its name and **Save** in the bar, a line saying what it is, the form, then **Coming up** (the next one and how many in two weeks; opened, the next two weeks with who) and **Last 7 days** (how many done, missed and skipped; opened, each day's result and who did it), rows that open a sheet on a phone and a column beside the form on a laptop, and **Archive** / **Restore** the last row, in red, asking first. **Duplicate** opens the same form for a new item, filled in and named "(copy)".
 
 **Tags page:** **Add a tag**, folded to its button (open while there is no tag): **Name** (up to 30), **Color**, **Icon (optional)**, **Add tag**; **Our tags**, open, with how many items use each (a link to them), each a row with **⋯**: **Edit** (its form under the row: **Save tag**) and **Archive**; **Archived**, folded to its count and names ("1 archived: Garden"), with **Restore**. A tag you saved comes back with its form open, and **Archived** comes back open after an archive.
 
@@ -1569,15 +1600,15 @@ If a device can no longer get notifications, it is removed and the page says so,
 | **Members** | The title and **Add a member** above the list. Everyone still here: avatar, name, and under it **Child** or **Adult**, "Earns rewards" with their points or "No rewards", and "Signs in as" for a linked adult. **Edit** opens them. **Add a member** adds one. |
 | **Archived** (folded) | Folded to how many and who ("1 archived: Grandpa Joe"); open, members archived, with **Restore**. Open after an archive. |
 
-**A member's page:** **‹ Members** and their name, then:
+**A member's page:** **‹ Members**, their name and **Save** in the bar, a line saying who they are, then:
 
 | Part | What it shows or does |
 |---|---|
-| The form | **Name** (up to 40), **Who they are**, **Avatar**, **Color**, **Birth year (optional)**, **Earns rewards**, and for an adult **Their sign-in** (**Not linked**, or an admin's email). **Save changes**. |
-| **Is this you?** | **This is me**: links your own sign-in to this adult. Shown when your sign-in isn't on anyone still here. |
-| **Points** (folded) | Folded to the balance and the last change ("142 points · last: +5 Make bed, today 7:10 am"). Open: the balance, **Change points** (folded to its button: **Add** / **Take away**, **Points**, **Why**), and the history: day, what it was for (and who, for a change by hand), amount. Open again, with **Change points**, after a change. **All of (name)'s points** opens the points register for them. |
+| The form | As groups: **Name** (up to 40), **Who they are** (**Child** / **Adult**), **Avatar** and **Color** as circles with **Color name**, **Birth year (optional)** and **Earns rewards**, and **Their sign-in** (for an adult a row that opens a sheet: **Not linked**, or an admin's email). |
+| **Is this you?** | A row that opens a sheet with **This is me**: links your own sign-in to this adult. Shown when your sign-in isn't on anyone still here. |
+| **Points** | A row with the balance and the last change ("142 points · last: +5 Make bed, today 7:10 am") that opens a sheet: the balance, **Change points** (folded to its button: **Add** / **Take away**, **Points**, **Why**), the history (day, what it was for, and who for a change by hand, amount), **All of (name)'s points** (the points register for them), and **Penalties** (see [Penalties](#penalties)). Open again, with **Change points**, after a change; open after a penalty is given, paid or taken back. |
 | **Missed or late** (folded) | For a child or anyone who earns rewards: their chores of the last 14 days that were missed, are open past their time, or were ticked late, newest first, each with **Done on time…**; one already marked on time shows "Marked on time by …". Folded to how many there are to look at ("2 to look at"). See [Mark a chore done on time](#mark-a-chore-done-on-time). |
-| **Archive** (folded, at the bottom) | **Archive** (name): off the board, chores and goals stop showing, history kept. |
+| **Archive** (the last row) | **Archive** (name), in red: a sheet saying it goes off the board, chores and goals stop showing, history kept, with **Archive** (name). |
 
 A member who doesn't earn rewards can't be given points; what they earned before stays.
 
@@ -1593,7 +1624,7 @@ A member who doesn't earn rewards can't be given points; what they earned before
 | **Bonus points** (folded) | Folded to how many are on and off and the ones on, by name and points. Open: each bonus with when it counts from and how many times it has paid (**See them** opens the points register for it); **Turn off** / **Turn on**, **Archive**; **Pay bonuses now**; **Add a bonus** (folded to its button); **Archived bonuses** (folded to its count). Open after a bonus is added, turned on or off, archived or paid. |
 | **Lately** (folded) | Folded to the last settled request and how many ("Last: Movie night given to Maya, today · 10 settled"). Open: the last ten settled requests, given, not this time, or cancelled. |
 
-**The reward form:** **Name** (up to 80), **Cost in points** (1 to 100,000), **Description (optional)** (up to 300), **Icon, shown when there's no photo**, **Photo (optional)** (JPEG, PNG or WebP, up to 2 MB), **How many there are (optional)** (blank for as many as are asked for), **Times each child may ask in a week (optional)** (1 to 100), **In the shop now**. **Add reward** or **Save changes**. A reward's page also has **Remove photo** and **Archive** / **Put back**.
+**The reward form**, as groups: **Name** (the name, up to 80, and **Description (optional)**, up to 300); **In the shop** (**Cost in points** 1 to 100,000, **How many there are (optional)**, blank for as many as are asked for, **Times each child may ask in a week (optional)** 1 to 100, and the **In the shop now** switch); **Picture** (**Icon**, a row that opens the icon picker, and **Photo (optional)**, JPEG, PNG or WebP, up to 2 MB). **Add reward** or **Save** in the bar. A reward's page also has **Remove photo** beside its photo, and **Archive** / **Put back** as its last row, asking first.
 
 #### B1.8 Goals
 <!-- covers: US-401 US-405 US-406 US-409 -->
@@ -1605,9 +1636,9 @@ A member who doesn't earn rewards can't be given points; what they earned before
 | A repeating goal | How it repeats, misses allowed and what each week pays; **Going**, **Missed this week** or **Won this week**; this week's days and a mark for each; the lost week's line; its last weeks as marks with "Won 3 of the last 4 weeks"; **Change**. See [A7a](#a7a-goals-that-repeat). |
 | **History** (folded) | Folded to how many are redeemed, ended and cancelled, and "needs a look". Open: goals **Redeemed** (when and by whom), **Ended**, or **Cancelled**; **Needs a look** if flagged; **Details**. |
 
-**The goal form:** **Name** (up to 80), **Description (optional)** (up to 300), **Who it's for**, **For the whole family** (**Every child meets it**, a family goal; fixed once it starts), **Repeats** (**Doesn't repeat**, **Each week**, **Each month**, **Each school term**; fixed once it starts), **Starts**, **Ends** (**Ends on a date**, then the date and **Clear**), one to five rules (**Counts**, **Target** 1 to 100,000, **Misses forgiven a week** for a streak, **Every day it's due** with **Misses allowed each week** 0 to 3 for a goal that repeats, **Weeks won of a repeating goal** with **Which goal** and **How** (**In total**, **In a row**), **What counts**, **Counts only when done**: **Any time that day**, **By each chore's due time** or **By** with its time; **Weight (%)** on a goal with two or more rules in steps), **Add a rule**, **It's reached when**, **What reaching it pays** (**What each week pays** for a goal that repeats) (**Points** with its points 1 to 10,000 and **Pay in steps**, **A reward from the shop** with **Reward**, or **Something else**), the icon (folded to the one chosen), **Photo (optional)** with **Choose a photo**. **Set the goal** (with **Cancel**) or **Save changes**; **Preview** shows what saving would do, and saves nothing.
+**The goal form**, as groups: **Name** (up to 80) and **Description (optional)** (up to 300), **Who it's for** (a face each and **The whole family**, with the **Every child meets it** switch on a family goal; fixed once it starts), **Repeats** (**Doesn't repeat**, **Each week**, **Each month**, **Each school term**; fixed once it starts), **Dates**: **Starts**, **Ends on a date** (a switch, then the **End date** and **Clear**); once it starts, who, how it repeats and the start show locked under **Who and how often**; one to five rules, each a group (**Counts**, a row that opens a sheet, **Target** 1 to 100,000, **Misses forgiven a week** for a streak, **Every day it's due** with **Misses allowed each week** 0 to 3 for a goal that repeats, **Weeks won of a repeating goal** with **Which goal** and **How** (**In total**, **In a row**), **What counts**, a sheet, **Counts only when done**, a sheet: **Any time that day**, **By each chore's due time** or **By a time** with its **Time**; **Weight (%)** on a goal with two or more rules in steps; with two or more rules, each folds to its line, **Done** folding it), **Add a rule**, **It's reached when**, **What reaching it pays** (**What each week pays** for a goal that repeats) (rows with a check: **Points** with its points 1 to 10,000 and **Pay in steps**, a switch then a row per step, **A reward from the shop** with **Reward**, or **Something else**), **Picture**: **Icon**, a row that opens the icon picker, and **Photo (optional)** with **Choose a photo**. **Set the goal** (with **Cancel**) or **Save** in the bar; **Preview** shows what saving would do, and saves nothing.
 
-**A goal's page:** who, state and "% there"; **Clear** for a **Needs a look** flag; **Remove photo**; the form (locked as the goal progresses, see [A7](#change-or-cancel-a-goal)); **Weeks** for a goal that repeats (folded; each week, its days and what it paid); **What happened** (folded to its latest line: set up, started, rules or dates changed, what it pays changed, progress worked out again with the old and new %, achieved and what it paid, a week won or no longer won, back to going, payout undone, points put back, needs a look, set to stop, redeemed, ended, cancelled); **Stop or cancel** (folded: **Stop after this week** for a goal that repeats, and **Cancel**).
+**A goal's page:** **‹ Goals**, its name and **Save** in the bar, who, state and "% there" under its name; **Clear** for a **Needs a look** flag; **Remove photo**; the form (locked as the goal progresses, see [A7](#change-or-cancel-a-goal)); on a phone rows that open a sheet, on a laptop a column beside the form: **Each week** for a goal that repeats (each week, its days and what it paid) and **What happened** (its latest line on the row: set up, started, rules or dates changed, what it pays changed, progress worked out again with the old and new %, achieved and what it paid, a week won or no longer won, back to going, payout undone, points put back, needs a look, set to stop, redeemed, ended, cancelled); **Stop after this week** (for a goal that repeats) and **Cancel**, the last rows, each asking first.
 
 #### B1.9 Insights
 <!-- covers: US-408 -->
@@ -1695,7 +1726,7 @@ The jobs that matter most to the family: **Occurrence gen** plans the next two w
 | **School lunch** | **School menus**. The children's faces (a dot: a day still to pick), then one child's Monday to Friday, each day closed: weekday, date, **Buy** or **Bring**, a check once set, **Today**, **Waiting** for a child's change; **No school**, greyed, on a day without. Opened: **Buy** · **Bring**, **Changed from the usual** or **Changed on the board**, **Buy? waiting** (or **New picks waiting**) linking to **Today**. **Usual week**, closed at first with a line per child ("Maya: Mon Bring · …"); opened, Monday to Friday and **School menu**, **Save** (name)**'s usual lunches**. |
 | Picks | A Buy day opened: its menu a section each (**pick one** or **any**), the picks ticked and highlighted (**Menu changed: look again** if the menu no longer has one), **Save** (name)**'s picks**; **No menu yet**, or the menu as text when it has nothing to pick. |
 
-**The meal library:** **Add a meal**, folded to its button (open while the library is empty) (**Name** up to 80, **Description (optional)** up to 300, **Good for**, **Recipe** (its link and **Read ingredients**; photos and PDFs once saved), **Ingredients** (an amount, a name and **We usually have it** a row), **Icon**, **Add meal**); **Our meals**, a row each with what it's good for, how many ingredients and its **Recipe**, and **⋯**: **Edit** (the same form under its row, with **Add a photo or PDF** and each file's **Read ingredients** and ×), **Duplicate** (**Add a meal** filled in, "(copy)", with its ingredients, recipe and, on **Add meal**, copies of its photos and PDFs) and **Archive**; **Archived**, folded to how many, with **Restore** (open after an archive).
+**The meal library:** **Add a meal**, folded to its button (open while the library is empty) (**Name** up to 80, **Description (optional)** up to 300, **Good for** (chips), **Recipe** (its link and **Read ingredients**; photos and PDFs once saved), **Ingredients** (an amount, a name and **We usually have it** a row), **Icon** (a row that opens the icon picker), **Add meal** on the sheet's bar); **Our meals**, a row each with what it's good for, how many ingredients and its **Recipe**, and **⋯**: **Edit** (the same form in a sheet, **Save** on its bar, with **Add a photo or PDF** and each file's **Read ingredients** and ×), **Duplicate** (**Add a meal** filled in, "(copy)", with its ingredients, recipe and, on **Add meal**, copies of its photos and PDFs) and **Archive**; **Archived**, folded to how many, with **Restore** (open after an archive).
 
 **School menus:** each menu folded at first to where it comes from, whose lunch it is ("nobody yet"), for Nutrislice **Fetched** (the time today, else the day), and how many days it has in the next four weeks, with **Can't fetch** on its line, folded or open; opened, each menu with where it comes from (**From Nutrislice**, **From a file**, **Typed in**), whose lunch it is, and for Nutrislice **Fetched**, **Not fetched yet** or **Can't fetch** (why, and when it last worked); its next four weeks, each day's menu a line a section, each day with **Change** (**What's for lunch**: a section a line, "or" between options, "with" before a side; **No lunch that day**, **Note (optional)**, **Save the day**; a day you wrote is **Yours**, with **Use Nutrislice's menu again**, or **Remove** for a file's); **Load a file into** (name) (**Menu file (CSV)**, **Look at the file**, **Load** N **days**); **Add a day to** (name), both folded; then **Menu**, set apart: **Fetch** (name) **now**, **Rename** (its name and **Rename**) and **Remove** (name), which asks first. A menu comes back open after a save in it. **Add a school menu**, folded to **Add a menu** (open while there is no menu): **Name**, **Where the menu comes from**, and for Nutrislice **Your district on Nutrislice**, **Find the schools**, **School and menu**; **Add the menu**.
 

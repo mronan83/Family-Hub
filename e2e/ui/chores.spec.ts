@@ -2,11 +2,13 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, sheetsSettled } from './test';
 
 // [CHR-21][CHR-22][CHR-23][NFR-16][NFR-18] Chores and tasks in four sections (WP-96, D-132) on
-// /dev/chores: the made-up demo family, no database, today Wed, Oct 14. The page at 390 and 1280 px
-// in Day and Evening, in Chrome, as an iPhone in WebKit and as Safari on a Mac (desktop WebKit at
-// 1280 px); every fold closed and opened; a ⋯ menu opened by a tap and by a press and hold; Do
-// again's sheet; an item's page and Duplicate's form; the Meal library's and Tags' ⋯ rows. Taps wait
-// for React to take the page over (D-110). The same flows run signed in on the database in
+// /dev/chores: the made-up demo family, no database, today Wed, Oct 14. [NFR-13-y][D-167] On the
+// redesign (WP-135): grouped lists, the faces in one row, Filters a row that opens its sheet on a
+// phone and a column on a laptop, Completed and Archived rows that open sheets, ⋯ a sheet. The page at
+// 390 and 1280 px in Day and Evening, in Chrome, as an iPhone in WebKit and as Safari on a Mac
+// (desktop WebKit at 1280 px); a ⋯ sheet opened by a tap and by a press and hold; Do again's sheet;
+// an item's page and Duplicate's form; the Meal library's and Tags' ⋯ rows. Taps wait for React to
+// take the page over (D-110). The same flows run signed in on the database in
 // e2e/tests/chore-sections.spec.ts.
 
 async function open(page: Page, url: string) {
@@ -30,7 +32,7 @@ async function fits(page: Page) {
   const small = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
-        'main button, main a.fw-btn, main a.fw-chip, main a.fw-seg__item, main a.fw-row__mi, main summary, main select, main input:not([type=hidden]):not([type=file])',
+        'main button, main a.fw-btn, main a.fw-chip, main a.fw-facechip, main a.fw-seg__item, main a.fw-segmented__opt, main a.fw-checkrow, main a.fw-cell__hit, main a.fw-row__mi, main summary, main select, main input:not([type=hidden]):not([type=file])',
       ),
     ]
       .filter((b) => {
@@ -43,30 +45,32 @@ async function fits(page: Page) {
   expect(small).toEqual([]);
 }
 
-const fold = (page: Page, name: string) =>
-  page.locator('details', { has: page.getByRole('heading', { name, exact: true }) }).first();
 const rows = (page: Page, list: string) =>
   page.getByRole('list', { name: list, exact: true }).getByRole('listitem');
-/** The ⋯ button of a row, and its menu. */
+/** The ⋯ button of a row, and its sheet. */
 const moreFor = (page: Page, title: string) =>
-  page.getByLabel(`More for ${title}`, { exact: true });
+  page.getByRole('button', { name: `More for ${title}`, exact: true });
 const menuOf = (page: Page, title: string) =>
-  page.locator('li', { has: moreFor(page, title) }).locator('.fw-row__menu');
+  page.getByRole('dialog', { name: title, exact: true });
+/** A row that opens a sheet, by its title. */
+const rowButton = (page: Page, title: string | RegExp) =>
+  page.locator('button.fw-cell__hit', { hasText: title }).filter({ visible: true }).first();
+const laptop = (page: Page) => page.viewportSize()!.width >= 900;
 
 test.describe('Chores in four sections', () => {
   for (const theme of ['day', 'evening'] as const) {
-    test(`[CHR-21-g] the four sections, Scheduled and Recurring open, Completed and Archived folded; fits in ${theme}`, async ({
+    test(`[NFR-13-y][CHR-21-g][NFR-16-z] the groups: Scheduled by heading and Recurring, Completed and Archived as rows; fits in ${theme}`, async ({
       page,
     }) => {
       await open(page, `/dev/chores?theme=${theme}`);
       await expect(page.getByRole('heading', { name: 'Chores and tasks', level: 1 })).toBeVisible();
-      await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-        'Scheduled',
-        'Recurring',
-        'Completed',
-        'Archived',
-      ]);
-      // Scheduled: under its date headings, Overdue first.
+      await expect(page.getByRole('link', { name: 'Add a chore or a task' })).toHaveAttribute(
+        'href',
+        '/admin/chores/new',
+      );
+      await expect(page.getByRole('heading', { name: 'Scheduled', level: 2 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Recurring · 10', level: 2 })).toBeVisible();
+      // Scheduled: a group for each heading, Overdue first.
       for (const [heading, titles] of [
         ['Overdue', ['Book the dentist', 'Return the library books']],
         ['Today', ['Pay the school trip fee', 'Pack for the sleepover']],
@@ -84,43 +88,49 @@ test.describe('Chores in four sections', () => {
       await expect(rows(page, 'Recurring').filter({ hasText: 'furnace' })).toContainText(
         'Overdue since Thu, Oct 1',
       );
-      // Folded to their counts.
-      await expect(fold(page, 'Completed')).not.toHaveAttribute('open');
-      await expect(fold(page, 'Completed')).toContainText(
+      // Completed and Archived: rows saying what's inside.
+      await expect(rowButton(page, 'Completed')).toContainText(
         '12 done · 1 missed · latest Tue, Oct 13',
       );
-      await expect(fold(page, 'Archived')).toContainText('3 archived');
-      await expect(fold(page, 'More filters')).toContainText(
-        'Any tag · Chores and tasks · Any time',
-      );
+      await expect(rowButton(page, 'Archived')).toContainText('3 archived');
+      if (laptop(page)) {
+        // The filters stand open in the column beside the list.
+        await expect(
+          page.getByRole('list', { name: 'Tag' }).filter({ visible: true }),
+        ).toBeVisible();
+      } else {
+        await expect(rowButton(page, 'Filters')).toContainText(
+          'Any tag · Chores and tasks · Any time',
+        );
+      }
       await fits(page);
       await contrastOk(page);
 
-      // Every fold opened by a tap on its header.
-      await fold(page, 'Completed').locator(':scope > summary').click();
-      await expect(rows(page, 'Completed')).toHaveCount(13);
-      await expect(rows(page, 'Completed').filter({ hasText: 'recital' })).toContainText(
+      // Completed's sheet and Archived's.
+      await rowButton(page, 'Completed').click();
+      const done = page.getByRole('dialog', { name: 'Completed' });
+      await expect(done.getByRole('list', { name: 'Completed' }).getByRole('listitem')).toHaveCount(
+        13,
+      );
+      await expect(done.getByRole('listitem').filter({ hasText: 'recital' })).toContainText(
         'Missed Sat, Oct 10',
       );
-      await fold(page, 'Archived').locator(':scope > summary').click();
-      await expect(rows(page, 'Archived').locator('.fw-row__name')).toHaveText([
+      await fits(page);
+      await contrastOk(page);
+      await page.keyboard.press('Escape');
+      await expect(done).toBeHidden();
+      await rowButton(page, 'Archived').click();
+      const archived = page.getByRole('dialog', { name: 'Archived' });
+      await expect(archived.locator('.fw-row__name')).toHaveText([
         'Recorder practice',
         'Swim bag ready',
         'Sell the old bike',
       ]);
-      await fold(page, 'More filters').locator(':scope > summary').click();
-      await expect(page.getByRole('combobox', { name: 'Tag' })).toBeVisible();
-      await expect(page.getByRole('group', { name: 'Kind' }).getByRole('link')).toHaveText([
-        'Both',
-        'Chores',
-        'Tasks',
-      ]);
       await fits(page);
-      await contrastOk(page);
     });
   }
 
-  test('[CHR-21-g] a face chosen filters every section; More filters reads what is set', async ({
+  test('[CHR-21-j][CHR-21-g] the filters: Tag rows, Kind and Time of day, each applied as tapped; a face chosen filters every group', async ({
     page,
   }) => {
     await open(page, '/dev/chores?who=Maya');
@@ -138,14 +148,53 @@ test.describe('Chores in four sections', () => {
       '/admin/chores',
     );
     // Every row left is for Maya.
-    for (const r of await page.locator('.fw-row').all()) {
-      await expect(r.locator('.fw-row__l2')).toContainText('Maya');
-    }
-    await expect(fold(page, 'Completed')).toContainText('done · 1 missed for Maya');
-    await expect(fold(page, 'Archived')).toContainText('1 archived');
+    const lines = await page
+      .locator('.fw-chores__cols > div:first-child .fw-chorerow .fw-cell__sub')
+      .evaluateAll((els) =>
+        els.filter((e) => e.getClientRects().length > 0).map((e) => e.textContent),
+      );
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.filter((l) => !l?.includes('Maya'))).toEqual([]);
+    await expect(rowButton(page, 'Completed')).toContainText('done · 1 missed for Maya');
+    await expect(rowButton(page, 'Archived')).toContainText('1 archived');
 
-    await open(page, '/dev/chores?tag=Kitchen');
-    await expect(fold(page, 'More filters')).toContainText('Tag: Kitchen · 2 of 35 show');
+    await open(page, '/dev/chores?tag=Kitchen&open=more');
+    const where = laptop(page)
+      ? page.locator('.fw-chores__side')
+      : page.getByRole('dialog', { name: 'Filters' });
+    await expect(where.getByRole('list', { name: 'Tag' }).getByRole('link')).toHaveText([
+      'Any tag',
+      'Kitchen',
+      'Morning',
+      'School',
+    ]);
+    await expect(where.getByRole('link', { name: 'Kitchen' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(where.getByRole('group', { name: 'Kind' }).getByRole('link')).toHaveText([
+      'Both',
+      'Chores',
+      'Tasks',
+    ]);
+    await expect(where.getByRole('group', { name: 'Time of day' }).getByRole('link')).toHaveText([
+      'Any',
+      'Morning',
+      'After school',
+      'Evening',
+      'Anytime',
+    ]);
+    if (!laptop(page)) {
+      // Clear on the sheet's bar; the row says what is set.
+      await expect(where.getByRole('button', { name: 'Clear' })).toBeVisible();
+    } else {
+      await expect(where.getByRole('link', { name: 'Clear the filters' })).toBeVisible();
+    }
+    await fits(page);
+    await contrastOk(page);
+    // Applied as tapped: the address carries it, and the sheet opens again.
+    await where.getByRole('group', { name: 'Kind' }).getByRole('link', { name: 'Tasks' }).click();
+    await expect(page).toHaveURL(/kind(=|%3D)task/);
     await open(page, '/dev/chores?who=Alex&kind=chore');
     await expect(page.getByText('Nothing for Alex here with these filters.')).toBeVisible();
     await expect(rows(page, 'Recurring').locator('.fw-row__name')).toHaveText([
@@ -154,36 +203,43 @@ test.describe('Chores in four sections', () => {
     await fits(page);
   });
 
-  test('[CHR-21-g] a ⋯ menu opened by a tap: Edit, Duplicate and Archive; Do again first on a completed one; Restore on an archived one', async ({
+  test('[CHR-23-d][CHR-21-g] a ⋯ sheet opened by a tap: Edit, Duplicate and Archive; Do again first on a completed one; Restore on an archived one', async ({
     page,
   }) => {
-    await open(page, '/dev/chores?open=completed');
+    await open(page, '/dev/chores');
     await moreFor(page, 'Homework').click();
     const menu = menuOf(page, 'Homework');
-    await expect(menu.getByRole('link')).toHaveText(['Edit', 'Duplicate']);
+    await expect(menu.getByRole('link')).toHaveText([
+      'Edit',
+      'DuplicateA copy to change; its history stays here',
+    ]);
     await expect(menu.getByRole('button', { name: 'Archive Homework' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Duplicate Homework' })).toHaveAttribute(
       'href',
       /\/admin\/chores\/new\?from=/,
     );
     await fits(page);
-    // Escape closes it; so does a tap elsewhere.
+    await contrastOk(page);
+    // Escape closes it; so does Close.
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
-    await moreFor(page, 'Clean out the garage').click();
+
+    await open(page, '/dev/chores?open=completed&menu=Clean%20out%20the%20garage');
     const garage = menuOf(page, 'Clean out the garage');
-    await expect(garage.getByRole('link')).toHaveText(['Do again…', 'Edit', 'Duplicate']);
-    await page.getByRole('heading', { name: 'Chores and tasks' }).click();
+    await expect(garage.getByRole('link').first()).toHaveText(/^Do again…/);
+    await expect(garage.getByRole('link', { name: 'Edit Clean out the garage' })).toBeVisible();
+    await garage.getByRole('button', { name: 'Close' }).click();
     await expect(garage).toBeHidden();
 
     await open(page, '/dev/chores?open=archived&menu=Swim%20bag%20ready');
     const swim = menuOf(page, 'Swim bag ready');
     await expect(swim.getByRole('button', { name: 'Restore Swim bag ready' })).toBeVisible();
-    await expect(swim.getByRole('link')).toHaveText(['Duplicate']);
+    await expect(swim.getByRole('link', { name: 'Duplicate Swim bag ready' })).toBeVisible();
+    await expect(swim.getByRole('link', { name: 'Edit Swim bag ready' })).toHaveCount(0);
     await contrastOk(page);
   });
 
-  test('[CHR-21-h] pressing and holding a row opens its menu, not the link nor Safari’s preview', async ({
+  test('[CHR-21-h] pressing and holding a row opens its sheet, not the link nor Safari’s preview', async ({
     page,
     browserName,
   }, testInfo) => {
@@ -191,8 +247,6 @@ test.describe('Chores in four sections', () => {
     const row = rows(page, 'Recurring').filter({ hasText: 'Feed the dog' });
     const name = row.getByRole('link', { name: 'Feed the dog', exact: true });
     // What stops Safari's callout and link preview on a hold: no callout and no text selection.
-    // -webkit-touch-callout exists only where the engine has touch callouts (WebKit built for iOS);
-    // where it does, the row and its link read "none".
     const callout = await row.evaluate(() => CSS.supports('-webkit-touch-callout', 'none'));
     testInfo.annotations.push({
       type: 'touch-callout',
@@ -223,6 +277,7 @@ test.describe('Chores in four sections', () => {
     await expect(menuOf(page, 'Feed the dog')).toBeHidden();
 
     // A held press, by touch on the phone and by mouse on a laptop.
+    await name.scrollIntoViewIfNeeded();
     const box = (await name.boundingBox())!;
     const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const url = page.url();
@@ -243,45 +298,50 @@ test.describe('Chores in four sections', () => {
       await expect(menuOf(page, 'Feed the dog')).toBeVisible();
       await page.mouse.up();
     }
-    // The release did not follow the name's link: still on the page, its menu open.
+    // The release did not follow the name's link: still on the page, its sheet open.
     await expect(
       menuOf(page, 'Feed the dog').getByRole('link', { name: 'Edit Feed the dog' }),
     ).toBeVisible();
     expect(page.url()).toBe(url);
   });
 
-  test('[CHR-21-g] Completed opened: the newest 20, then Show older', async ({ page }) => {
+  test('[CHR-23-d][CHR-21-g] Completed’s sheet: the newest 20, then Show older', async ({
+    page,
+  }) => {
     await open(page, '/dev/chores?state=older&open=completed');
-    await expect(rows(page, 'Completed')).toHaveCount(20);
-    await expect(page.getByText('Showing the newest 20 of 26.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Show older' })).toHaveAttribute(
+    const done = page.getByRole('dialog', { name: 'Completed' });
+    await expect(done.getByRole('list', { name: 'Completed' }).getByRole('listitem')).toHaveCount(
+      20,
+    );
+    await expect(done.getByText('Showing the newest 20 of 26.')).toBeVisible();
+    await expect(done.getByRole('link', { name: 'Show older' })).toHaveAttribute(
       'href',
-      /older=1#completed$/,
+      /older=1$/,
     );
     await open(page, '/dev/chores?state=older&older=1');
-    await expect(fold(page, 'Completed')).toHaveAttribute('open');
-    await expect(rows(page, 'Completed')).toHaveCount(26);
-    await expect(page.getByRole('link', { name: 'Show older' })).toHaveCount(0);
+    await expect(done).toBeVisible();
+    await expect(done.getByRole('list', { name: 'Completed' }).getByRole('listitem')).toHaveCount(
+      26,
+    );
+    await expect(done.getByRole('link', { name: 'Show older' })).toHaveCount(0);
     await fits(page);
   });
 
-  test('[CHR-21-g] a family just started: all four sections show and say so', async ({ page }) => {
+  test('[NFR-13-y][CHR-21-g] a family just started: every group shows and says so', async ({
+    page,
+  }) => {
     await open(page, '/dev/chores?state=empty');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-      'Scheduled',
-      'Recurring',
-      'Completed',
-      'Archived',
-    ]);
     await expect(page.getByText('Nothing one-time coming up.')).toBeVisible();
     await expect(page.getByText('Nothing repeats yet.')).toBeVisible();
-    await expect(fold(page, 'Completed')).toContainText('None done yet');
-    await expect(fold(page, 'Archived')).toContainText('None archived');
+    await expect(rowButton(page, 'Completed')).toContainText('None done yet');
+    await expect(rowButton(page, 'Archived')).toContainText('None archived');
     await fits(page);
     await contrastOk(page);
   });
 
-  test('[CHR-23-a] Do again’s sheet: a date picked, what the first one keeps', async ({ page }) => {
+  test('[CHR-23-d][CHR-23-a] Do again’s sheet: the dates segmented, a date picked, Add it on its bar', async ({
+    page,
+  }) => {
     await open(page, '/dev/chores?again=Clean%20out%20the%20garage');
     const sheet = page.getByRole('dialog', { name: 'Do again: Clean out the garage' });
     await expect(sheet).toContainText('Adds a new one-time chore for Maya and Leo, +20,');
@@ -296,8 +356,10 @@ test.describe('Chores in four sections', () => {
     await expect(sheet).toContainText(
       'The first one stays done on Sun, Oct 11. Maya and Leo keep its 20 points and its goal credit.',
     );
-    await expect(sheet.getByRole('button', { name: 'Add it' })).toBeVisible();
-    await expect(sheet.getByRole('button', { name: 'Change more first' })).toBeVisible();
+    // Add it on the sheet's bar submits the sheet's form.
+    const add = sheet.getByRole('button', { name: 'Add it' });
+    await expect(add).toHaveAttribute('form', 'do-again');
+    await expect(sheet.getByRole('button', { name: /^Change more first/ })).toBeVisible();
     await fits(page);
     await contrastOk(page);
     await open(page, '/dev/chores?banner=again');
@@ -307,7 +369,7 @@ test.describe('Chores in four sections', () => {
   });
 });
 
-test.describe('the ⋯ menus with no service worker', () => {
+test.describe('the ⋯ sheets with no service worker', () => {
   // A page the service worker controls sends its fetches through it, and WebKit then doesn't route
   // them to the test: a choice's page couldn't be held here (as Groceries' ⋯ test, WP-104).
   test.use({ serviceWorkers: 'block' });
@@ -315,28 +377,19 @@ test.describe('the ⋯ menus with no service worker', () => {
   for (const [url, title] of [
     ['/dev/chores', 'Feed the dog'],
     ['/dev/chores?open=completed', 'Clean out the garage'],
-    ['/dev/tags', 'Kitchen'],
   ] as const) {
-    test(`[NFR-16-t] ${title}’s ⋯ fits inside the screen and closes once a choice is made (${url})`, async ({
+    test(`[NFR-16-t][CHR-23-d] ${title}’s ⋯ sheet fits inside the screen and closes once a choice is made (${url})`, async ({
       page,
     }) => {
       await open(page, url);
+      // Completed's sheet opens from the address after the first frame: its rows are tapped once
+      // it is up.
+      if (url.includes('open=completed'))
+        await expect(page.getByRole('dialog', { name: 'Completed' })).toBeVisible();
       await moreFor(page, title).click();
       const menu = menuOf(page, title);
       await expect(menu).toBeVisible();
-      // Every choice and its words sit inside the menu, and the menu inside the screen.
-      const outside = await menu.evaluate((m) => {
-        const box = m.getBoundingClientRect();
-        const out = [...m.querySelectorAll('.fw-row__mi, .fw-row__mi > *')]
-          .filter((el) => {
-            const r = el.getBoundingClientRect();
-            return r.right > box.right + 0.5 || r.left < box.left - 0.5;
-          })
-          .map((el) => el.textContent?.trim());
-        if (box.left < 0 || box.right > document.documentElement.clientWidth) out.push('the menu');
-        return out;
-      });
-      expect(outside).toEqual([]);
+      await fits(page);
       // A choice closes it at once. Its page (signed in, under /admin) and a form's post are
       // held, so this page stays to be looked at.
       const held: unknown[] = [];
@@ -345,17 +398,54 @@ test.describe('the ⋯ menus with no service worker', () => {
         (u) => u.pathname.startsWith('/dev/'),
         (route) => (route.request().method() === 'POST' ? void held.push(route) : route.fallback()),
       );
-      const more = page
-        .locator('li', { has: moreFor(page, title) })
-        .locator('details.fw-row__more');
       await menu.getByRole('link', { name: `Edit ${title}` }).click();
-      await expect(more).not.toHaveAttribute('open');
+      await expect(menu).toBeHidden();
+      // A link chosen inside Completed closes Completed too, as the page moves on: opened again.
+      if (url.includes('open=completed')) {
+        await rowButton(page, /^Completed/).click();
+        await expect(page.getByRole('dialog', { name: 'Completed' })).toBeVisible();
+      }
       await moreFor(page, title).click();
       await expect(menu).toBeVisible();
       await menu.getByRole('button', { name: `Archive ${title}` }).click();
-      await expect(more).not.toHaveAttribute('open');
+      await expect(menu).toBeHidden();
     });
   }
+
+  test('[NFR-16-t] Kitchen’s ⋯ fits inside the screen and closes once a choice is made (/dev/tags)', async ({
+    page,
+  }) => {
+    await open(page, '/dev/tags');
+    const more = page.getByLabel('More for Kitchen', { exact: true });
+    await more.click();
+    const menu = page.locator('li', { has: more }).locator('.fw-row__menu');
+    await expect(menu).toBeVisible();
+    const outside = await menu.evaluate((m) => {
+      const box = m.getBoundingClientRect();
+      const out = [...m.querySelectorAll('.fw-row__mi, .fw-row__mi > *')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.right > box.right + 0.5 || r.left < box.left - 0.5;
+        })
+        .map((el) => el.textContent?.trim());
+      if (box.left < 0 || box.right > document.documentElement.clientWidth) out.push('the menu');
+      return out;
+    });
+    expect(outside).toEqual([]);
+    const held: unknown[] = [];
+    await page.route('**/admin/**', (route) => void held.push(route));
+    await page.route(
+      (u) => u.pathname.startsWith('/dev/'),
+      (route) => (route.request().method() === 'POST' ? void held.push(route) : route.fallback()),
+    );
+    const details = page.locator('li', { has: more }).locator('details.fw-row__more');
+    await menu.getByRole('link', { name: 'Edit Kitchen' }).click();
+    await expect(details).not.toHaveAttribute('open');
+    await more.click();
+    await expect(menu).toBeVisible();
+    await menu.getByRole('button', { name: 'Archive Kitchen' }).click();
+    await expect(details).not.toHaveAttribute('open');
+  });
 
   // [NFR-13-x] The Meal library's ⋯ is a sheet since WP-134: it fits the screen and closes once a
   // choice is made.
@@ -364,7 +454,7 @@ test.describe('the ⋯ menus with no service worker', () => {
   }) => {
     await open(page, '/dev/meals?page=library');
     const more = page.getByRole('dialog', { name: 'Spaghetti' });
-    await moreFor(page, 'Spaghetti').click();
+    await page.getByLabel('More for Spaghetti', { exact: true }).click();
     await expect(more).toBeVisible();
     await fits(page);
     const held: unknown[] = [];
@@ -375,7 +465,7 @@ test.describe('the ⋯ menus with no service worker', () => {
     );
     await more.getByRole('link', { name: 'Edit Spaghetti' }).click();
     await expect(more).toBeHidden();
-    await moreFor(page, 'Spaghetti').click();
+    await page.getByLabel('More for Spaghetti', { exact: true }).click();
     await expect(more).toBeVisible();
     await more.getByRole('link', { name: 'Duplicate Spaghetti' }).click();
     await expect(more).toBeHidden();
@@ -384,49 +474,73 @@ test.describe('the ⋯ menus with no service worker', () => {
 
 test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
   for (const theme of ['day', 'evening'] as const) {
-    test(`[NFR-16-t] an item’s page folded: the form open, More options, Coming up, Last 7 days and Archive folded, each opened; ${theme}`, async ({
+    test(`[CHR-01-b][NFR-16-z] an item’s page: the form, Save in the bar; Coming up and Last 7 days; Archive the last row, asking first; ${theme}`, async ({
       page,
     }) => {
       await open(page, `/dev/chores?page=item&theme=${theme}`);
-      await expect(page.getByRole('heading', { name: 'Feed the dog', level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Feed the dog', level: 1 })).toBeAttached();
       await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Feed the dog');
-      const folds: [string, string][] = [
-        ['More options', 'Approval: family setting (off) · every kind of day · any lunch day'],
-        ['Coming up', 'Next: today 5:00 pm, Maya · 15 in the next two weeks'],
-        ['Last 7 days', '5 done · 1 missed · 1 skipped'],
-        ['Archive', 'Takes it off the list and the boards; its history stays'],
-      ];
-      for (const [title, line] of folds) {
-        await expect(fold(page, title)).not.toHaveAttribute('open');
-        await expect(fold(page, title)).toContainText(line);
+      await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveAttribute(
+        'form',
+        'chore-form',
+      );
+      await expect(page.getByRole('button', { name: /^Approval/ })).toContainText(
+        'Family setting (off)',
+      );
+      if (laptop(page)) {
+        // Beside the form on a laptop.
+        await expect(rows(page, 'Coming up').filter({ visible: true })).toHaveCount(15);
+        await expect(rows(page, 'Last 7 days').filter({ visible: true })).toHaveCount(7);
+      } else {
+        await expect(rowButton(page, 'Coming up')).toContainText(
+          'Next: today 5:00 pm, Maya · 15 in the next two weeks',
+        );
+        await expect(rowButton(page, 'Last 7 days')).toContainText('5 done · 1 missed · 1 skipped');
       }
       await fits(page);
       await contrastOk(page);
-      for (const [title] of folds) await fold(page, title).locator(':scope > summary').click();
-      await expect(page.getByRole('combobox', { name: 'Approval' })).toBeVisible();
-      await expect(rows(page, 'Coming up')).toHaveCount(15);
-      await expect(rows(page, 'Last 7 days')).toHaveCount(7);
-      await expect(page.getByRole('button', { name: 'Archive Feed the dog' })).toBeVisible();
+      if (!laptop(page)) {
+        await rowButton(page, 'Coming up').click();
+        const coming = page.getByRole('dialog', { name: 'Coming up' });
+        await expect(
+          coming.getByRole('list', { name: 'Coming up' }).getByRole('listitem'),
+        ).toHaveCount(15);
+        await fits(page);
+        await page.keyboard.press('Escape');
+        await expect(coming).toBeHidden();
+      }
+      await rowButton(page, 'Archive Feed the dog').click();
+      const archive = page.getByRole('dialog', { name: 'Archive' });
+      await expect(archive).toContainText('Its history stays, and Restore puts it back.');
+      await expect(archive.getByRole('button', { name: 'Archive Feed the dog' })).toBeVisible();
       await fits(page);
       await contrastOk(page);
     });
   }
 
-  test('[NFR-16-t] Duplicate’s form filled in, "(copy)"; Do again’s Change more first on its date', async ({
+  test('[NFR-13-z][NFR-16-t] Duplicate’s form filled in, "(copy)"; Do again’s Change more first on its date', async ({
     page,
   }) => {
     await open(page, '/dev/chores?page=copy');
-    await expect(page.getByRole('heading', { name: 'Add a chore', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'New chore', level: 1 })).toBeAttached();
     await expect(page.getByRole('status')).toContainText('A copy of Homework.');
     const form = page.getByRole('form', { name: 'Add an item' });
     await expect(form.getByRole('textbox', { name: 'Name' })).toHaveValue('Homework (copy)');
     await expect(form.getByRole('checkbox', { name: 'Maya', exact: true })).toBeChecked();
     await expect(form.getByRole('checkbox', { name: 'Leo', exact: true })).toBeChecked();
-    await expect(form.getByRole('textbox', { name: /^Points/ })).toHaveValue('10');
+    await expect(form.getByRole('textbox', { name: 'Points', exact: true })).toHaveValue('10');
     // [NFR-16] The time written as the mockups write it, over the real time field (D-128).
     await expect(form.locator('.fw-pick__words')).toHaveText('4:00 pm');
     await expect(form).toContainText('The copy starts fresh.');
-    await expect(form.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+    // Save in the form's bar, sending the form; Cancel goes back to Chores.
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveAttribute(
+      'form',
+      'chore-form',
+    );
+    await expect(page.getByRole('link', { name: 'Cancel' })).toHaveAttribute(
+      'href',
+      '/admin/chores',
+    );
     await fits(page);
     await open(page, '/dev/chores?page=again');
     await expect(page.getByRole('status')).toContainText(
@@ -437,15 +551,14 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
     await expect(page.locator('.fw-pick__words').first()).toHaveText('Sat, Oct 17, 2026');
   });
 
-  test('[NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Duplicate opens Add a meal filled in', async ({
+  test('[MEAL-02-a][NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Duplicate opens Add a meal filled in, as groups', async ({
     page,
   }) => {
     await open(page, '/dev/meals?page=library');
     const meals = rows(page, 'Meals');
     await expect(meals.first().locator('.fw-meal-libro__name')).toHaveText('Tacos');
-    // One row per meal: no "Edit <meal>" line under it.
     await expect(page.getByText('Edit Tacos', { exact: true })).toHaveCount(0);
-    await moreFor(page, 'Tacos').click();
+    await page.getByLabel('More for Tacos', { exact: true }).click();
     // [NFR-13-x] Its ⋯ is a sheet named for the meal (WP-134).
     const menu = page.getByRole('dialog', { name: 'Tacos' });
     await expect(menu.getByRole('link')).toHaveText([
@@ -456,8 +569,12 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
     await fits(page);
     await contrastOk(page);
     await open(page, '/dev/meals?page=library&copy=Tacos');
+    const sheet = page.getByRole('dialog', { name: 'Add a meal' });
     const add = page.getByRole('form', { name: 'Add a meal' });
     await expect(add.getByRole('textbox', { name: 'Name' })).toHaveValue('Tacos (copy)');
+    // [MEAL-02-a] Good for as chips; Recipe and Ingredients as groups; the icon a row.
+    await expect(add.getByRole('group', { name: 'Good for' }).getByRole('checkbox')).toHaveCount(4);
+    await expect(add.getByRole('button', { name: /^Icon/ })).toContainText('utensils');
     // [MEAL-25-h] Copy all (the owner's answer): ingredients, link, steps, and its files on save.
     await expect(add.getByRole('textbox', { name: 'Ingredient 1' })).toHaveValue('Ground beef');
     await expect(add.getByLabel('Recipe link')).toHaveValue('https://example.com/tacos');
@@ -466,13 +583,22 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
     await expect(add).toContainText(
       'Grandma’s card.jpg, Taco night.pdf are copied with it when you tap Add meal.',
     );
-    // The original's files are not offered for removal from the copy's form.
     await expect(add.getByRole('list', { name: 'Photos and PDFs' })).toHaveCount(0);
     await expect(add.getByRole('button', { name: 'Remove Taco night.pdf' })).toHaveCount(0);
-    await expect(add.getByRole('button', { name: 'Add meal' })).toBeVisible();
+    // Add meal on the sheet's bar, sending the form.
+    await expect(sheet.getByRole('button', { name: 'Add meal' })).toHaveAttribute(
+      'form',
+      'meal-form-new',
+    );
     await open(page, '/dev/meals?page=library&edit=Tacos');
     await expect(page.getByRole('form', { name: 'Edit Tacos' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Edit Tacos' })
+        .getByRole('button', { name: 'Save', exact: true }),
+    ).toHaveAttribute('form', 'meal-form-edit');
     await fits(page);
+    await contrastOk(page);
   });
 
   test('[NFR-16-t] Tags: a tag a row with ⋯ (Edit, Archive); Edit opens its form under the row', async ({
@@ -485,8 +611,9 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
       'Bedroom',
       'School',
     ]);
-    await moreFor(page, 'Kitchen').click();
-    const menu = menuOf(page, 'Kitchen');
+    const more = page.getByLabel('More for Kitchen', { exact: true });
+    await more.click();
+    const menu = page.locator('li', { has: more }).locator('.fw-row__menu');
     await expect(menu.getByRole('link', { name: 'Edit Kitchen' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Archive Kitchen' })).toBeVisible();
     await fits(page);

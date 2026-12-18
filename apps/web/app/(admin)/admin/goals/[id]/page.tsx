@@ -1,6 +1,5 @@
-import { Banner, Button, dateWords, Fold } from '@familywise/ui';
+import { Banner, Button, dateWords } from '@familywise/ui';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { fullDay, isoDay, time } from '@/lib/format';
@@ -8,11 +7,13 @@ import { daysLine, periodWord, REPEAT_WORDS, thisPeriod } from '@/lib/goal-perio
 import { goalSteps, stepKind } from '@/lib/goal-steps';
 import { eventWords, payoutWords, STATUS_WORDS } from '@/lib/goals';
 import { serverClient } from '@/lib/supabase/server';
+import { FormBar, FormGroup } from '../../form-parts';
+import { SheetRow } from '../../groceries/sheets';
 import { AdminHeader } from '../../header';
 import { goalAction, removeGoalPhoto } from '../actions';
 import { countableGoals, loadGoalEvents, loadGoals } from '../data';
-import { GoalForm, type GoalLock } from '../goal-form';
-import { GoalHead, GoalStatusPill } from '../view';
+import { GOAL_FORM, GoalForm, type GoalLock } from '../goal-form';
+import { GoalStatusPill } from '../view';
 import { bringGoalsUpToDate, loadGoalContext } from '../load';
 import { currentPeriod, WeeksFold } from '../repeating';
 
@@ -71,16 +72,123 @@ export default async function GoalPage({
   const actor = (e: (typeof events)[number]) =>
     e.actorType === 'admin' && e.actorId ? ` · ${ctx.adminNames.get(e.actorId) ?? 'A parent'}` : '';
 
+  const lockWords =
+    lock === 'none'
+      ? undefined
+      : lock === 'started' && repeat !== 'none'
+        ? `It has started, so who it’s for, its start date and how it repeats stay as they are. A change counts from this ${periodWord(repeat)}, or from the next one when this one is already won; a ${periodWord(repeat)} already won keeps its rules and what it paid.`
+        : lock === 'started'
+          ? 'It has started, so who it’s for and its start date stay as they are. Changing its rules or end date works its progress out again from every check-off.'
+          : goal.status === 'achieved'
+            ? 'It has been reached, so its rules and dates stay as they are. Its name, description and picture can still change.'
+            : 'It has finished, so its rules and dates stay as they are.';
+  const weeks =
+    repeat !== 'none'
+      ? {
+          repeat,
+          periods: goal.periods,
+          today,
+          points: goal.payout.type === 'points' ? goal.payout.amount : null,
+          steps: goalSteps(goal.payout, goal.rules),
+          kind: stepKind(goal.rules),
+          who: goal.eachChild ? childNames : undefined,
+        }
+      : null;
+  const history = (
+    <FormGroup title="What happened" label="What happened">
+      {events.map((e) => (
+        <li key={e.id} className="fw-cell">
+          <div className="fw-cell__hit">
+            <span className="fw-cell__text">
+              <span className="fw-cell__title">{eventWords(e)}</span>
+              <span className="fw-cell__sub">
+                {fullDay(e.at, household.timezone)} at {time(e.at, household.timezone)}
+                {actor(e)}
+              </span>
+            </span>
+          </div>
+        </li>
+      ))}
+    </FormGroup>
+  );
+  const canStop = repeat !== 'none' && goal.status === 'active';
+  const ending =
+    goal.status !== 'redeemed' && goal.status !== 'cancelled' ? (
+      <FormGroup label={canStop ? 'Stop or cancel' : 'Cancel'}>
+        {canStop ? (
+          <SheetRow
+            icon="calendar-check"
+            title={`Stop after this ${periodWord(repeat)}`}
+            sub={`It still counts and pays this ${periodWord(repeat)}`}
+            sheetTitle={`Stop after this ${periodWord(repeat)}`}
+          >
+            <div className="fw-sheetpad">
+              <p className="fw-muted">
+                <b>Stop after this {periodWord(repeat)}</b> ends it on the last day of this{' '}
+                {periodWord(repeat)}: it still counts and pays.
+              </p>
+              <form action={goalAction}>
+                <div className="fw-actions">
+                  <Button
+                    type="submit"
+                    name="act"
+                    value={`stop:${goal.id}`}
+                    variant="secondary"
+                    icon="calendar-check"
+                  >
+                    {`Stop after this ${periodWord(repeat)}`}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </SheetRow>
+        ) : null}
+        <SheetRow
+          icon="minus-circle"
+          danger
+          title={`Cancel ${goal.title}`}
+          sub={
+            canStop
+              ? 'Stops it now; nothing more is paid'
+              : 'It stops counting and moves to the history'
+          }
+          sheetTitle="Cancel"
+        >
+          <div className="fw-sheetpad">
+            <p className="fw-muted">
+              {canStop
+                ? 'Cancel stops it now; nothing more is paid.'
+                : 'It stops counting and moves to the history.'}
+            </p>
+            <form action={goalAction}>
+              <div className="fw-actions">
+                <Button
+                  type="submit"
+                  name="act"
+                  value={`cancel:${goal.id}`}
+                  variant="danger"
+                  icon="minus-circle"
+                >
+                  {`Cancel ${goal.title}`}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </SheetRow>
+      </FormGroup>
+    ) : null;
+  const latest = events[0]
+    ? `Latest: ${eventWords(events[0])}, ${fullDay(events[0].at, household.timezone)} at ${time(events[0].at, household.timezone)} · ${events.length} ${events.length === 1 ? 'event' : 'events'}`
+    : 'Nothing yet';
+
   return (
-    <main className="fw-page">
+    <main className="fw-page fw-page--wide">
       <AdminHeader current="/admin/goals" />
-      {removed ? <Banner kind="info">The photo is removed; the icon shows instead.</Banner> : null}
-      <GoalHead
+      <FormBar
         title={goal.title}
-        pill={<GoalStatusPill goal={goal} today={today} />}
-        line={
+        sub={
           <>
-            {who} · {STATUS_WORDS[goal.status]}
+            <GoalStatusPill goal={goal} today={today} /> {who} · {STATUS_WORDS[goal.status]}
             {repeat !== 'none'
               ? ` · ${REPEAT_WORDS[repeat].toLowerCase()}${now && daysLine(now) ? ` · ${thisPeriod(repeat).toLowerCase()} ${daysLine(now)}` : ''}`
               : goal.pct !== null
@@ -89,192 +197,132 @@ export default async function GoalPage({
             {pays ? ` · Pays ${pays}` : ''}
           </>
         }
+        back={{ href: '/admin/goals', label: 'Goals' }}
+        save={{ label: 'Save' }}
+        form={GOAL_FORM}
       />
-      <section className="fw-card">
-        {goal.needsReview ? (
-          <div className="fw-goal__review">
-            <Banner kind="notice">
-              A check-off this goal needed was undone after its reward was given. Have a look (its
-              history below says what happened), then clear this.
-            </Banner>
-            <form action={goalAction}>
-              <Button
-                type="submit"
-                name="act"
-                value={`review:${goal.id}`}
-                variant="secondary"
-                icon="check"
-              >
-                Clear
-              </Button>
-            </form>
-          </div>
-        ) : null}
-        {goal.imageUrl ? (
-          <div className="fw-reward__photo-row">
-            <Image
-              src={goal.imageUrl}
-              alt={`Photo of ${goal.title}`}
-              width={160}
-              height={160}
-              unoptimized
-              className="fw-reward__photo fw-reward__photo--large"
-            />
-            <form action={removeGoalPhoto}>
-              <input type="hidden" name="id" value={goal.id} />
-              <Button type="submit" variant="ghost" icon="trash">
-                Remove photo
-              </Button>
-            </form>
-          </div>
-        ) : null}
-        {lock !== 'none' ? (
-          <p className="fw-field__help">
-            {lock === 'started' && repeat !== 'none'
-              ? `It has started, so who it’s for, its start date and how it repeats stay as they are. A change counts from this ${periodWord(repeat)}, or from the next one when this one is already won; a ${periodWord(repeat)} already won keeps its rules and what it paid.`
-              : lock === 'started'
-                ? 'It has started, so who it’s for and its start date stay as they are. Changing its rules or end date works its progress out again from every check-off.'
-                : goal.status === 'achieved'
-                  ? 'It has been reached, so its rules and dates stay as they are. Its name, description and picture can still change.'
-                  : 'It has finished, so its rules and dates stay as they are.'}
-          </p>
-        ) : null}
-        <GoalForm
-          id={goal.id}
-          initial={{
-            title: goal.title,
-            description: goal.description,
-            icon: goal.icon,
-            memberId: goal.memberId,
-            startDate: goal.startDate,
-            endDate: goal.endDate,
-            logic: goal.logic,
-            repeat: goal.repeat,
-            eachChild: goal.eachChild ?? false,
-            payout: goal.payout,
-            rules: goal.rules.map((r) => ({
-              type: r.type,
-              target: r.target,
-              scope: 'all' in r.scope ? 'all' : r.scope.tag_ids?.length ? 'tags' : 'items',
-              tagIds: 'all' in r.scope ? [] : (r.scope.tag_ids ?? []),
-              itemIds: 'all' in r.scope ? [] : (r.scope.chore_ids ?? []),
-              grace: r.params.grace_per_week ?? 1,
-              misses: r.params.misses_allowed ?? 0,
-              onTime: r.params.on_time ?? null,
-              weight: r.weight,
-              source: r.params.goal_id ?? null,
-              inARow: r.params.in_a_row ?? false,
-            })),
-          }}
-          members={ctx.earners}
-          tags={ctx.tags}
-          items={ctx.items}
-          prizes={ctx.prizes}
-          today={isoDay(household.timezone)}
-          lock={lock}
-          hasPhoto={!!goal.imagePath}
-          countable={countableGoals(goals)}
-        />
-      </section>
-
-      {repeat !== 'none' ? (
-        <WeeksFold
-          repeat={repeat}
-          periods={goal.periods}
-          today={today}
-          points={goal.payout.type === 'points' ? goal.payout.amount : null}
-          steps={goalSteps(goal.payout, goal.rules)}
-          kind={stepKind(goal.rules)}
-          who={goal.eachChild ? childNames : undefined}
-        />
+      {removed ? <Banner kind="info">The photo is removed; the icon shows instead.</Banner> : null}
+      {stopped && goal.endDate ? (
+        <Banner kind="info">
+          It stops after {dateWords(goal.endDate)}: this{' '}
+          {repeat === 'none' ? 'period' : periodWord(repeat)} still counts.
+        </Banner>
       ) : null}
-
-      <Fold
-        title="What happened"
-        headingId="goal-history-heading"
-        summary={
-          events[0]
-            ? [
-                <span key="latest">
-                  <b>Latest:</b> {eventWords(events[0])},{' '}
-                  {fullDay(events[0].at, household.timezone)} at{' '}
-                  {time(events[0].at, household.timezone)} · {events.length}{' '}
-                  {events.length === 1 ? 'event' : 'events'}
-                </span>,
-              ]
-            : undefined
-        }
-      >
-        <ul className="fw-list" aria-labelledby="goal-history-heading">
-          {events.map((e) => (
-            <li key={e.id} className="fw-list__row">
-              <span className="fw-item__body">
-                <strong>{eventWords(e)}</strong>
-                <span className="fw-muted">
-                  {fullDay(e.at, household.timezone)} at {time(e.at, household.timezone)}
-                  {actor(e)}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Fold>
-
-      {goal.status !== 'redeemed' && goal.status !== 'cancelled' ? (
-        <Fold
-          id="stop"
-          title={repeat !== 'none' && goal.status === 'active' ? 'Stop or cancel' : 'Cancel'}
-          headingId="cancel-heading"
-          open={stopped}
-          summary={[
-            repeat !== 'none' && goal.status === 'active'
-              ? `Stop it after this ${periodWord(repeat)}, or cancel it now`
-              : 'It stops counting and moves to the history',
-          ]}
-        >
-          {stopped && goal.endDate ? (
-            <Banner kind="info">
-              It stops after {dateWords(goal.endDate)}: this{' '}
-              {repeat === 'none' ? 'period' : periodWord(repeat)} still counts.
-            </Banner>
-          ) : null}
-          {repeat !== 'none' && goal.status === 'active' ? (
-            <p className="fw-muted">
-              <b>Stop after this {periodWord(repeat)}</b> ends it on the last day of this{' '}
-              {periodWord(repeat)}: it still counts and pays. <b>Cancel</b> stops it now; nothing
-              more is paid.
-            </p>
-          ) : (
-            <p className="fw-muted">It stops counting and moves to the history.</p>
-          )}
-          <div className="fw-actions">
-            {repeat !== 'none' && goal.status === 'active' ? (
-              <form action={goalAction}>
-                <Button
-                  type="submit"
-                  name="act"
-                  value={`stop:${goal.id}`}
-                  variant="secondary"
-                  icon="calendar-check"
+      {goal.needsReview ? (
+        <div className="fw-goal__review">
+          <Banner kind="notice">
+            A check-off this goal needed was undone after its reward was given. Have a look (its
+            history below says what happened), then clear this.
+          </Banner>
+          <form action={goalAction}>
+            <Button
+              type="submit"
+              name="act"
+              value={`review:${goal.id}`}
+              variant="secondary"
+              icon="check"
+            >
+              Clear
+            </Button>
+          </form>
+        </div>
+      ) : null}
+      {goal.imageUrl ? (
+        <form id="goal-remove-photo" action={removeGoalPhoto} hidden>
+          <input type="hidden" name="id" value={goal.id} />
+        </form>
+      ) : null}
+      <div className="fw-formcols">
+        <div>
+          <GoalForm
+            lockWords={lockWords}
+            photo={
+              goal.imageUrl
+                ? {
+                    url: goal.imageUrl,
+                    alt: `Photo of ${goal.title}`,
+                    removeForm: 'goal-remove-photo',
+                  }
+                : undefined
+            }
+            id={goal.id}
+            initial={{
+              title: goal.title,
+              description: goal.description,
+              icon: goal.icon,
+              memberId: goal.memberId,
+              startDate: goal.startDate,
+              endDate: goal.endDate,
+              logic: goal.logic,
+              repeat: goal.repeat,
+              eachChild: goal.eachChild ?? false,
+              payout: goal.payout,
+              rules: goal.rules.map((r) => ({
+                type: r.type,
+                target: r.target,
+                scope: 'all' in r.scope ? 'all' : r.scope.tag_ids?.length ? 'tags' : 'items',
+                tagIds: 'all' in r.scope ? [] : (r.scope.tag_ids ?? []),
+                itemIds: 'all' in r.scope ? [] : (r.scope.chore_ids ?? []),
+                grace: r.params.grace_per_week ?? 1,
+                misses: r.params.misses_allowed ?? 0,
+                onTime: r.params.on_time ?? null,
+                weight: r.weight,
+                source: r.params.goal_id ?? null,
+                inARow: r.params.in_a_row ?? false,
+              })),
+            }}
+            members={ctx.earners}
+            tags={ctx.tags}
+            items={ctx.items}
+            prizes={ctx.prizes}
+            today={isoDay(household.timezone)}
+            lock={lock}
+            hasPhoto={!!goal.imagePath}
+            countable={countableGoals(goals)}
+          />
+          <div className="fw-phone-only">
+            <FormGroup title="History">
+              {weeks ? (
+                <SheetRow
+                  icon="repeat"
+                  tone="primary"
+                  title={`Each ${periodWord(repeat as Exclude<typeof repeat, 'none'>)}`}
+                  sub={<WeeksFold {...weeks} part="line" />}
+                  sheetTitle={`Each ${periodWord(repeat as Exclude<typeof repeat, 'none'>)}`}
+                  phoneOnly
                 >
-                  {`Stop after this ${periodWord(repeat)}`}
-                </Button>
-              </form>
-            ) : null}
-            <form action={goalAction}>
-              <Button
-                type="submit"
-                name="act"
-                value={`cancel:${goal.id}`}
-                variant="danger"
-                icon="minus-circle"
+                  <div className="fw-sheetpad">
+                    <WeeksFold {...weeks} part="list" />
+                  </div>
+                </SheetRow>
+              ) : null}
+              <SheetRow
+                icon="clock"
+                tone="primary"
+                title="What happened"
+                sub={latest}
+                sheetTitle="What happened"
+                phoneOnly
               >
-                {`Cancel ${goal.title}`}
-              </Button>
-            </form>
+                {history}
+              </SheetRow>
+            </FormGroup>
+            {ending}
           </div>
-        </Fold>
-      ) : null}
+        </div>
+        <div className="fw-formcols__side fw-lap-only">
+          {weeks ? (
+            <section className="fw-group">
+              <h2 className="fw-group__title" id="goal-weeks-heading">
+                <span>Each {periodWord(repeat as Exclude<typeof repeat, 'none'>)}</span>
+              </h2>
+              <WeeksFold {...weeks} part="list" />
+            </section>
+          ) : null}
+          {history}
+          {ending}
+        </div>
+      </div>
     </main>
   );
 }

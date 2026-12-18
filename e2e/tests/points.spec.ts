@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { foldOf, unfold } from '../support/fold';
+import { setChecked, sheetOf } from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -24,9 +25,11 @@ const balance = (id: string) =>
   Number(
     sql(`select coalesce(sum(amount), 0) from public.points_ledger where member_id = '${id}'`),
   );
-/** The balance as the Points section's own chip shows it (the first chip; entries follow it). */
-const shown = (page: Page) =>
-  page.getByRole('region', { name: 'Points' }).locator('.fw-points__value').first();
+/** [ACC-04-c] A member's Points: a row on their page that opens a sheet (WP-135). */
+const pointsRow = (page: Page) => page.getByRole('button', { name: /^Points · / });
+const pointsSheet = (page: Page) => sheetOf(page, 'Points');
+/** The balance as the Points sheet's own chip shows it (the first chip; entries follow it). */
+const shown = (page: Page) => pointsSheet(page).locator('.fw-points__value').first();
 
 async function asAlex(page: Page) {
   await signIn(page);
@@ -37,9 +40,13 @@ async function asAlex(page: Page) {
   await expect(page.getByRole('heading', { name: 'Members', level: 1 })).toBeVisible();
 }
 
-/** Opens a member's Points and Change points: both folded until a change (D-120, WP-95). */
+/**
+ * Opens a member's Points sheet (unless a save brought it back open) and Change points in it,
+ * folded until a change (D-120, WP-95, WP-135).
+ */
 async function openPoints(page: Page) {
-  await unfold(foldOf(page, 'Points'));
+  if (!(await pointsSheet(page).isVisible())) await pointsRow(page).click();
+  await expect(pointsSheet(page)).toBeVisible();
   await unfold(foldOf(page, 'Change points'));
 }
 
@@ -60,10 +67,13 @@ test("[PTS-02][PTS-02-a] Members shows each child's balance; their page shows wh
       .filter({ hasText: 'Leo' }),
   ).toContainText(`Child · Earns rewards · ${points} points`);
   await page.getByRole('link', { name: 'Edit Leo' }).click();
-  const section = page.getByRole('region', { name: 'Points' });
+  // [PTS-02-a] Points is a row with the balance and the last change (WP-95, WP-135): his history is
+  // in its sheet.
+  await expect(pointsRow(page)).toContainText(`Points · ${points.toLocaleString('en-US')}`);
+  await pointsRow(page).click();
+  const section = pointsSheet(page);
+  await expect(section).toBeVisible();
   await expect(shown(page)).toHaveText(points.toLocaleString('en-US'));
-  // [PTS-02-a] Points is folded to the balance and the last change (WP-95): his history is inside.
-  await unfold(foldOf(page, 'Points'));
   // His latest 30 entries, newest first: the specs before this one add today's, so the seed's older
   // ones may be further back. Each says where its points came from: the item's title for a check-off,
   // the reason for anything else, as the database has them (a private item may show as private, so it
@@ -102,11 +112,12 @@ test('[PTS-01] a parent adds and takes away points with a reason; each is kept, 
   await openPoints(page);
 
   let form = page.getByRole('form', { name: 'Change Leo’s points' });
-  await form.getByLabel('Add', { exact: true }).check();
+  await setChecked(form.getByLabel('Add', { exact: true }));
   await form.getByLabel('Points', { exact: true }).fill('5');
   await form.getByLabel('Why').fill(reason);
   await form.getByRole('button', { name: 'Add points' }).click();
-  const section = page.getByRole('region', { name: 'Points' });
+  // The page comes back with the Points sheet open (WP-135).
+  const section = pointsSheet(page);
   await expect(section).toContainText('Added 5 points.');
   await expect(shown(page)).toHaveText((before + 5).toLocaleString('en-US'));
   const newest = section.getByRole('list', { name: 'Leo’s points' }).getByRole('listitem').first();
@@ -118,7 +129,7 @@ test('[PTS-01] a parent adds and takes away points with a reason; each is kept, 
   ).toBe(`adjustment:5:admin:${ALEX}`);
 
   form = page.getByRole('form', { name: 'Change Leo’s points' });
-  await form.getByLabel('Take away', { exact: true }).check();
+  await setChecked(form.getByLabel('Take away', { exact: true }));
   await form.getByLabel('Points', { exact: true }).fill('3');
   await form.getByLabel('Why').fill(`${reason}, but left the rake out`);
   await form.getByRole('button', { name: 'Take away points' }).click();
@@ -140,40 +151,37 @@ test('[PTS-01-b][NFR-18] Alex changes Maya’s points and finds Points open afte
   const reason = `Watered the plants ${Date.now()}`;
   await asAlex(page);
   await page.getByRole('link', { name: 'Edit Maya' }).click();
-  // Folded, Points says the balance.
-  const points = foldOf(page, 'Points');
-  await expect(points).not.toHaveAttribute('open');
+  // [ACC-04-c] Points is a row that says the balance (WP-135), its sheet closed.
+  await expect(pointsSheet(page)).toBeHidden();
   // As balanceText says it: no thousands separator, a true minus sign.
-  await expect(points.locator(':scope > summary')).toContainText(
+  await expect(pointsRow(page)).toContainText(
     `${before < 0 ? '−' : ''}${Math.abs(before)} ${Math.abs(before) === 1 ? 'point' : 'points'} · last:`,
   );
   await openPoints(page);
   const change = async (direction: 'Add' | 'Take away', why: string) => {
     const form = page.getByRole('form', { name: 'Change Maya’s points' });
-    await form.getByLabel(direction, { exact: true }).check();
+    await setChecked(form.getByLabel(direction, { exact: true }));
     await form.getByLabel('Points', { exact: true }).fill('4');
     await form.getByLabel('Why').fill(why);
     await form.getByRole('button', { name: `${direction} points` }).click();
   };
   try {
     await change('Add', reason);
-    // The page comes back with Points open, and Change points with it; Archive stays folded.
-    await expect(page.getByRole('region', { name: 'Points' })).toContainText('Added 4 points.');
-    await expect(points).toHaveAttribute('open', '');
+    // The page comes back with the Points sheet open, and Change points in it; Archive's sheet
+    // stays closed.
+    await expect(pointsSheet(page)).toContainText('Added 4 points.');
     await expect(foldOf(page, 'Change points')).toHaveAttribute('open', '');
-    await expect(foldOf(page, 'Archive')).not.toHaveAttribute('open');
+    await expect(sheetOf(page, 'Archive')).toBeHidden();
     await expect(shown(page)).toHaveText((before + 4).toLocaleString('en-US'));
     await expect(
-      page.getByRole('list', { name: 'Maya’s points' }).getByRole('listitem').first(),
+      pointsSheet(page).getByRole('list', { name: 'Maya’s points' }).getByRole('listitem').first(),
     ).toContainText(`Today ${reason} · by Alex`);
   } finally {
     // Maya's balance as it was: the ledger is never edited, so the 4 points are taken away again.
     if (balance(maya) === before + 4) {
       await openPoints(page);
       await change('Take away', `${reason}, put back`);
-      await expect(page.getByRole('region', { name: 'Points' })).toContainText(
-        'Took away 4 points.',
-      );
+      await expect(pointsSheet(page)).toContainText('Took away 4 points.');
     }
   }
   expect(balance(maya)).toBe(before);
@@ -198,6 +206,6 @@ test('[PTS-01] a reason is required, and an empty one is caught before anything 
 test('[PTS-07] a member who does not earn rewards has no points to change', async ({ page }) => {
   await asAlex(page);
   await page.getByRole('link', { name: 'Edit Sam' }).click();
-  await expect(page.getByRole('heading', { name: 'Sam', level: 1 })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Points' })).toHaveCount(0);
+  await expect(page.getByRole('form', { name: 'Edit member' })).toBeVisible();
+  await expect(pointsRow(page)).toHaveCount(0);
 });

@@ -284,9 +284,15 @@ export function WeeksFold({
   kind = 'misses',
   who,
   open,
+  part = 'fold',
 }: {
   /** Open at first (the side-by-side's screenshot of a goal's weeks). */
   open?: boolean;
+  /**
+   * [RWD-01-c][D-167] 'fold' as before; 'list' the periods alone (a sheet's or the laptop's column);
+   * 'line' the summary line alone (the phone's row that opens the sheet), WP-135.
+   */
+  part?: 'fold' | 'list' | 'line';
   repeat: Exclude<Repeat, 'none'>;
   periods: GoalPeriod[];
   today: string;
@@ -315,21 +321,17 @@ export function WeeksFold({
   const plural = periodWord(repeat, 2);
   const nowLine =
     now && now.end >= today ? daysLine(steps.length ? { ...now, missesAllowed: 0 } : now) : null;
-  return (
-    <Fold
-      title={`${plural[0]!.toUpperCase()}${plural.slice(1)}`}
-      headingId="goal-weeks-heading"
-      open={open}
-      summary={[
-        <b key="won">{wonLine(shown, repeat) ?? `Its first ${periodWord(repeat)}`}</b>,
-        [
-          points !== null ? `${paid.toLocaleString('en-US')} points paid` : null,
-          nowLine ? `${thisPeriod(repeat).toLowerCase()} ${nowLine}` : null,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-      ]}
-    >
+  const line = [
+    <b key="won">{wonLine(shown, repeat) ?? `Its first ${periodWord(repeat)}`}</b>,
+    [
+      points !== null ? `${paid.toLocaleString('en-US')} points paid` : null,
+      nowLine ? `${thisPeriod(repeat).toLowerCase()} ${nowLine}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  ];
+  const list = (
+    <>
       {shown.length === 0 ? (
         <p className="fw-muted">Its first {periodWord(repeat)} hasn’t started yet.</p>
       ) : (
@@ -379,6 +381,24 @@ export function WeeksFold({
           })}
         </ul>
       )}
+    </>
+  );
+  if (part === 'list') return list;
+  if (part === 'line')
+    return (
+      <>
+        {line[0]}
+        {line[1] ? ` · ${line[1]}` : ''}
+      </>
+    );
+  return (
+    <Fold
+      title={`${plural[0]!.toUpperCase()}${plural.slice(1)}`}
+      headingId="goal-weeks-heading"
+      open={open}
+      summary={line}
+    >
+      {list}
     </Fold>
   );
 }

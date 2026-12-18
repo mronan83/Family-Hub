@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, pickRow, test, type Page } from './test';
 
 // [RWD-19][RWD-20] Perfect weeks, and a family goal every child meets (WP-82, the approved mockup and
 // its addendum), with the made-up family and no database: on /dev/goals the two goals on Goals
@@ -96,17 +96,18 @@ test.describe('the admin app', () => {
   }) => {
     await page.goto('/dev/goals?form=family');
     await hydrated(page);
-    const box = page.getByRole('checkbox', { name: /Every child meets it/ });
+    const box = page.getByRole('switch', { name: 'Every child meets it' });
     await expect(box).toBeChecked();
     await expect(
       page.getByText('Pay in steps isn’t offered when every child meets it.'),
     ).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Pay in steps' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Pay in steps' })).toHaveCount(0);
     // Unticked, the steps are offered again; for one child, the option goes.
-    await box.uncheck();
-    await expect(page.getByRole('group', { name: 'Pay in steps' })).toBeVisible();
-    await page.getByRole('radio', { name: 'Maya' }).check();
-    await expect(page.getByRole('checkbox', { name: /Every child meets it/ })).toHaveCount(0);
+    await page.locator('label.fw-toggle', { has: box }).click();
+    await expect(box).not.toBeChecked();
+    await expect(page.getByRole('region', { name: 'Pay in steps' })).toBeVisible();
+    await page.locator('label', { has: page.getByRole('radio', { name: 'Maya' }) }).click();
+    await expect(page.getByRole('switch', { name: 'Every child meets it' })).toHaveCount(0);
   });
 
   test('[RWD-20-j][RWD-19-h] the form: weeks won of Maya’s goal, in a row, from this goal’s start', async ({
@@ -114,23 +115,22 @@ test.describe('the admin app', () => {
   }) => {
     await page.goto('/dev/goals?form=perfect');
     await hydrated(page);
-    await expect(page.getByRole('combobox', { name: 'Counts' })).toHaveValue('PERIODS_WON');
-    await expect(page.getByRole('combobox', { name: 'Which goal' })).toHaveValue(
-      'f2e00000-0000-4000-8000-000000000008',
-    );
-    await expect(page.getByRole('radio', { name: 'In a row' })).toBeChecked();
+    const rule = page.getByRole('region', { name: 'Rule' });
+    const chosen = (field: string) => rule.locator(`input[name$="-${field}"]:checked`);
+    await expect(chosen('type')).toHaveValue('PERIODS_WON');
+    await expect(pickRow(rule, 'Counts')).toContainText('Weeks won of a repeating goal');
+    await expect(chosen('source')).toHaveValue('f2e00000-0000-4000-8000-000000000008');
+    await expect(rule.getByRole('radio', { name: 'In a row' })).toBeChecked();
     await expect(
       page.getByText(/Only weeks that start on or after this goal’s start date count/),
     ).toBeVisible();
     // It counts no items of its own and has no time.
-    await expect(page.getByRole('group', { name: 'What counts' })).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'Counts only when done' })).toHaveCount(0);
+    await expect(pickRow(rule, 'What counts')).toHaveCount(0);
+    await expect(pickRow(rule, 'Counts only when done')).toHaveCount(0);
     // Leo has no repeating goal to count: the rule becomes things done, and the choice isn't offered.
-    await page.getByRole('radio', { name: 'Leo' }).check();
-    await expect(page.getByRole('combobox', { name: 'Counts' })).toHaveValue('COUNT');
-    await expect(page.getByRole('option', { name: 'Weeks won of a repeating goal' })).toHaveCount(
-      0,
-    );
+    await page.locator('label', { has: page.getByRole('radio', { name: 'Leo' }) }).click();
+    await expect(chosen('type')).toHaveValue('COUNT');
+    await expect(rule.locator('input[name$="-type"][value="PERIODS_WON"]')).toHaveCount(0);
   });
 
   test('[RWD-20-j][RWD-20-i][RWD-19-i] Goals: each child’s week and who missed it; perfect weeks in a row', async ({

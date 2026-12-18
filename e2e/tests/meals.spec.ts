@@ -1,4 +1,5 @@
 import { appendFileSync } from 'node:fs';
+import { setChecked } from '../support/forms';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { addDays, householdToday, householdWeekStart, weekStartOf, weekday } from '../support/day';
@@ -137,12 +138,12 @@ test('[MEAL-02][MEAL-01][MEAL-08][US-701][MEAL-03][US-702][NFR-13-u][NFR-13-v][N
       .getByRole('navigation', { name: 'Meal library' })
       .getByRole('button', { name: 'Add a meal', exact: true })
       .click();
-    const form = admin
-      .getByRole('dialog', { name: 'Add a meal', exact: true })
-      .getByRole('form', { name: 'Add a meal' });
+    const sheet = admin.getByRole('dialog', { name: 'Add a meal', exact: true });
+    const form = sheet.getByRole('form', { name: 'Add a meal' });
     await form.getByLabel('Name', { exact: true }).fill(MEAL);
-    await form.getByRole('checkbox', { name: 'Dinner' }).check();
-    await form.getByRole('button', { name: 'Add meal' }).click();
+    // [MEAL-02-a] Good for as chips; Add meal on the sheet's bar sends the form (WP-135).
+    await setChecked(form.getByRole('checkbox', { name: 'Dinner' }));
+    await sheet.getByRole('button', { name: 'Add meal' }).click();
     await expect(admin.getByRole('status')).toHaveText(`Saved ${MEAL}.`);
     await expect(admin.getByRole('list', { name: 'Meals', exact: true })).toContainText(MEAL);
     expect(

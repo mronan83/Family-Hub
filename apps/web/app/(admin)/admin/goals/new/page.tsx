@@ -5,8 +5,8 @@ import { isoDay } from '@/lib/format';
 import { serverClient } from '@/lib/supabase/server';
 import { AdminHeader } from '../../header';
 import { countableGoals, loadGoals } from '../data';
-import { GoalForm } from '../goal-form';
-import { GoalHead } from '../view';
+import { FormBar } from '../../form-parts';
+import { GOAL_FORM, GoalForm } from '../goal-form';
 import { loadGoalContext } from '../load';
 
 export const metadata: Metadata = { title: 'Set a goal' };
@@ -22,10 +22,16 @@ export default async function NewGoalPage() {
     loadGoals(db!, household.id),
   ]);
   return (
-    <main className="fw-page">
+    <main className="fw-page fw-page--sheet">
       <AdminHeader current="/admin/goals" />
-      <GoalHead title="Set a goal" />
-      <section className="fw-card">
+      <FormBar
+        title="Set a goal"
+        back={{ href: '/admin/goals', label: 'Goals' }}
+        cancel={{ href: '/admin/goals' }}
+        save={{ label: 'Set the goal' }}
+        form={GOAL_FORM}
+      />
+      <div className="fw-formcol">
         <GoalForm
           id={crypto.randomUUID()}
           members={ctx.earners}
@@ -35,7 +41,7 @@ export default async function NewGoalPage() {
           today={isoDay(household.timezone)}
           countable={countableGoals(goals)}
         />
-      </section>
+      </div>
     </main>
   );
 }

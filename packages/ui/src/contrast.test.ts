@@ -53,11 +53,29 @@ const PAIRS: [string, string, number, string][] = [
   ['--focus', '--bg', 3, 'focus ring'],
 ];
 
+// [NFR-11-h] The grouped forms' new parts (WP-135, D-167), from the rules in ui.css.
+const FORM_PARTS: [string, string, number, string][] = [
+  ['--on-primary', '--primary', 3, 'a face’s check, chosen'],
+  ['--primary', '--surface', 3, 'a face’s check against its row'],
+  ['--on-primary', '--primary', 4.5, 'a day circle chosen'],
+  ['--text-soft', '--field', 4.5, 'a day circle not chosen'],
+  ['--primary-text', '--primary-tint', 4.5, 'a tag chip chosen'],
+  ['--text', '--field', 4.5, 'a tag chip not chosen'],
+  ['--primary-text', '--field', 4.5, 'the stepper’s − and +'],
+  ['--text', '--field', 4.5, 'the stepper’s number'],
+  ['--text', '--primary-tint', 4.5, 'a rule’s summary on its tint'],
+  ['--missed-text', '--surface', 4.5, 'a row in missed red (Archive, Cancel)'],
+  ['--missed-text', '--missed-tint', 3, 'a missed-red row’s icon on its tint'],
+];
+
 describe.each([
   ['Day', day],
   ['Evening', evening],
 ])('%s theme', (_name, tokens) => {
   it.each(PAIRS)('[NFR-11] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+  it.each(FORM_PARTS)('[NFR-11-h] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
     expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
   });
 });

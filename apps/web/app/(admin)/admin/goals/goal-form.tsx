@@ -2,7 +2,6 @@
 
 import type { Repeat, RuleType } from '@familywise/rules-engine';
 import {
-  Avatar,
   type AvatarKey,
   Banner,
   Button,
@@ -13,9 +12,13 @@ import {
   IconPicker,
   type IconName,
   type MemberColor,
+  Segmented,
+  Sheet,
+  Switch,
+  timeWords,
 } from '@familywise/ui';
-import Link from 'next/link';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PhotoRow } from '../photo-row';
 import { useFormAction } from '@/lib/forms';
 import { periodWord, REPEAT_WORDS } from '@/lib/goal-periods';
 import { type LowerStep, type StepKind, stepKind } from '@/lib/goal-steps';
@@ -39,7 +42,11 @@ import {
 import { type GoalItem, type ItemChoice, itemGroups, type ItemsFor } from '@/lib/goal-items';
 import { LIVE_PATH, liveFrom } from '@/lib/goal-live';
 import { type GoalFormState, type GoalPreviewView, saveGoal } from './actions';
+import { CheckRows, Faces, FieldRow, FormGroup, PickRow, ReadRow } from '../form-parts';
 import { EndDateField } from './end-date-field';
+
+/** The form's id: the bar's Save (outside the form) submits it. */
+export const GOAL_FORM = 'goal-form';
 
 export interface GoalFormRule {
   type: RuleType;
@@ -150,7 +157,13 @@ export function GoalForm({
   countable = [],
   livePath = LIVE_PATH,
   draft,
+  lockWords,
+  photo,
 }: {
+  /** [RWD-01-a] Why some fields are fixed: under them, on a started or finished goal. */
+  lockWords?: string;
+  /** The goal's photo, with the form (outside this one) that removes it. */
+  photo?: { url: string; alt: string; removeForm: string };
   id: string;
   initial?: GoalFormInitial;
   members: { id: string; displayName: string; avatarKey: AvatarKey | null; color: MemberColor }[];
@@ -302,191 +315,158 @@ export function GoalForm({
   const points = seed?.payout.type === 'points' ? seed.payout.amount : 10;
   const prize = seed?.payout.type === 'catalog_item' ? seed.payout.item_id : prizes[0]?.id;
 
+  const [endWords, setEndWords] = useState('');
+  const whoName = family
+    ? 'The whole family'
+    : (members.find((m) => m.id === who)?.displayName ?? 'Someone');
+
   return (
     <form
+      id={GOAL_FORM}
       ref={formRef}
       onSubmit={onSubmit}
       onInput={refresh}
       data-live={answered ? 'ready' : 'waiting'}
-      className="fw-form"
+      className="fw-form fw-groupform"
       aria-label={label}
       encType="multipart/form-data"
     >
       <input type="hidden" name="id" value={id} />
-      <label className="fw-field">
-        <span className="fw-field__label">Name</span>
-        <input
-          className="fw-input"
-          name="title"
-          maxLength={80}
-          required
-          defaultValue={seed?.title ?? ''}
-          autoComplete="off"
-          placeholder="Movie night"
-        />
-      </label>
-      <label className="fw-field">
-        <span className="fw-field__label">Description (optional)</span>
-        <input
-          className="fw-input"
-          name="description"
-          maxLength={300}
-          defaultValue={seed?.description ?? ''}
-          autoComplete="off"
-        />
-      </label>
-
-      {whoLocked ? (
-        <div className="fw-fgrid">
-          {/* [NFR-16][D-127] Fixed once it starts: shown as the mockup draws them, not editable. */}
-          <input type="hidden" name="member" value={who} />
-          <ReadField label="Who it’s for">
-            {family
-              ? 'The whole family'
-              : (members.find((m) => m.id === who)?.displayName ?? 'Someone')}
-          </ReadField>
-          <ReadField label="Repeats">{REPEAT_WORDS[repeat]}</ReadField>
-        </div>
-      ) : (
-        <fieldset className="fw-field fw-fieldset">
-          <legend className="fw-field__label">Who it’s for</legend>
-          <div className="fw-choices">
-            {members.map((m) => (
-              <label key={m.id} className="fw-choice">
-                <input
-                  type="radio"
-                  name="member"
-                  value={m.id}
-                  checked={who === m.id}
-                  onChange={() => chooseWho(m.id)}
-                />
-                <Avatar
-                  name={m.displayName}
-                  avatarKey={m.avatarKey}
-                  color={m.color}
-                  size={32}
-                  decorative
-                />
-                {m.displayName}
-              </label>
-            ))}
-            <label className="fw-choice">
-              <input
-                type="radio"
-                name="member"
-                value="family"
-                checked={who === 'family'}
-                onChange={() => {
-                  chooseWho('family');
-                  if (pays === 'item') setPays('custom');
-                }}
-              />
-              <Icon name="family" size={24} />
-              The whole family
-            </label>
-          </div>
-          <span className="fw-field__help">
-            Goals are for those who earn rewards, or everyone together.
-          </span>
-        </fieldset>
-      )}
+      <FormGroup title="Name">
+        <FieldRow>
+          <input
+            className="fw-input fw-input--plain"
+            name="title"
+            aria-label="Name"
+            maxLength={80}
+            required
+            defaultValue={seed?.title ?? ''}
+            autoComplete="off"
+            placeholder="Movie night"
+          />
+        </FieldRow>
+        <FieldRow>
+          <input
+            className="fw-input fw-input--plain"
+            name="description"
+            aria-label="Description (optional)"
+            maxLength={300}
+            defaultValue={seed?.description ?? ''}
+            autoComplete="off"
+            placeholder="Description (optional)"
+          />
+        </FieldRow>
+      </FormGroup>
 
       <input type="hidden" name={EACH_CHILD_FIELD} value="on" />
-      {family && whoLocked ? (
-        eachChild ? (
-          <input type="hidden" name="eachChild" value="on" />
-        ) : null
-      ) : family ? (
-        <fieldset className="fw-box" aria-label="For the whole family">
-          <legend>For the whole family</legend>
-          <label className="fw-choice">
-            <input
-              type="checkbox"
-              name="eachChild"
-              value="on"
-              checked={eachChild}
-              onChange={(e) => {
-                setEachChild(e.target.checked);
-                if (e.target.checked) {
-                  setStepsOn(false);
-                  setRows((rs) =>
-                    rs.map((x) => (x.type === 'PERIODS_WON' ? { ...x, type: 'COUNT' } : x)),
-                  );
-                }
-              }}
-            />
-            Every child meets it: each child who earns rewards does it on their own
-          </label>
-          <span className="fw-field__help">
-            Each child needs it on their own. A child with nothing due doesn’t hold it back, and
-            only the children with something due are paid. Fixed once the goal starts.
-          </span>
-        </fieldset>
-      ) : null}
-
       {whoLocked ? (
-        <input type="hidden" name="repeat" value={repeat} />
+        <FormGroup
+          title="Who and how often"
+          foot={rulesLocked ? lockWords : [endWords, lockWords].filter(Boolean).join(' ')}
+        >
+          {/* [NFR-16][D-127] Fixed once it starts: shown, not editable. */}
+          <ReadRow label="Who it’s for">{whoName}</ReadRow>
+          <ReadRow label="Repeats">{REPEAT_WORDS[repeat]}</ReadRow>
+          <ReadRow label="Starts">{dateWords(seed?.startDate ?? today)}</ReadRow>
+          {rulesLocked ? null : (
+            <EndDateField
+              initial={seed?.endDate ?? null}
+              min={lock === 'started' ? today : undefined}
+              onEnd={setEnd}
+              onWords={setEndWords}
+            />
+          )}
+        </FormGroup>
       ) : (
-        <fieldset className="fw-box">
-          <legend>Repeats</legend>
-          <div className="fw-seg">
-            {REPEATS.map((r) => (
-              <label key={r} className="fw-seg__item">
-                <input
-                  type="radio"
-                  className="fw-seg__input"
-                  name="repeat"
-                  value={r}
-                  checked={repeat === r}
-                  onChange={() => chooseRepeat(r)}
-                />
-                {REPEAT_WORDS[r]}
-              </label>
-            ))}
-          </div>
-          <span className="fw-field__help">
-            {repeat === 'none'
-              ? 'Reached once, between its dates.'
-              : repeat === 'week'
-                ? 'Each of the family’s weeks is worked out, won and paid on its own.'
-                : repeat === 'month'
-                  ? 'Each calendar month is worked out, won and paid on its own.'
-                  : 'Each term of the school year (the child’s, or the family’s for a family goal) is worked out, won and paid on its own. Days between terms don’t count.'}
-          </span>
-        </fieldset>
+        <FormGroup
+          title="Who it’s for"
+          foot={
+            family
+              ? 'Each child needs it on their own. A child with nothing due doesn’t hold it back, and only the children with something due are paid. Fixed once the goal starts.'
+              : 'Goals are for those who earn rewards, or everyone together.'
+          }
+        >
+          <Faces
+            name="member"
+            legend="Who it’s for"
+            people={members}
+            one
+            family={{ value: 'family', label: 'The whole family' }}
+            value={[who]}
+            onChange={(next) => {
+              const v = next[0] ?? 'family';
+              chooseWho(v);
+              if (v === 'family' && pays === 'item') setPays('custom');
+            }}
+          />
+          {family ? (
+            <li className="fw-cell">
+              <Switch
+                label="Every child meets it"
+                hint="Each child who earns rewards does it on their own"
+                name="eachChild"
+                checked={eachChild}
+                onChange={(on) => {
+                  setEachChild(on);
+                  if (on) {
+                    setStepsOn(false);
+                    setRows((rs) =>
+                      rs.map((x) => (x.type === 'PERIODS_WON' ? { ...x, type: 'COUNT' } : x)),
+                    );
+                  }
+                }}
+              />
+            </li>
+          ) : null}
+        </FormGroup>
+      )}
+      {whoLocked ? (
+        <>
+          <input type="hidden" name="member" value={who} />
+          <input type="hidden" name="repeat" value={repeat} />
+          <input type="hidden" name="startDate" value={seed?.startDate ?? today} />
+          {family && eachChild ? <input type="hidden" name="eachChild" value="on" /> : null}
+          {rulesLocked ? <input type="hidden" name="endDate" value={seed?.endDate ?? ''} /> : null}
+        </>
+      ) : (
+        <>
+          <FormGroup
+            title="Repeats"
+            foot={
+              repeat === 'none'
+                ? 'Reached once, between its dates.'
+                : repeat === 'week'
+                  ? 'Each of the family’s weeks is worked out, won and paid on its own.'
+                  : repeat === 'month'
+                    ? 'Each calendar month is worked out, won and paid on its own.'
+                    : 'Each term of the school year (the child’s, or the family’s for a family goal) is worked out, won and paid on its own. Days between terms don’t count.'
+            }
+          >
+            <CheckRows
+              name="repeat"
+              choices={REPEATS.map((r) => ({ value: r, label: REPEAT_WORDS[r] }))}
+              value={repeat}
+              onChange={(r) => chooseRepeat(r as Repeat)}
+            />
+          </FormGroup>
+          <FormGroup title="Dates" foot={endWords}>
+            <FieldRow label="Starts">
+              <DatePick
+                type="date"
+                name="startDate"
+                label="Starts"
+                required
+                initial={seed?.startDate ?? today}
+                value={start}
+                onValue={setStart}
+              />
+            </FieldRow>
+            <EndDateField initial={seed?.endDate ?? null} onEnd={setEnd} onWords={setEndWords} />
+          </FormGroup>
+        </>
       )}
 
-      <div className="fw-fgrid">
-        {whoLocked ? (
-          <>
-            <input type="hidden" name="startDate" value={seed?.startDate ?? today} />
-            <ReadField label="Starts">{dateWords(seed?.startDate ?? today)}</ReadField>
-          </>
-        ) : (
-          <label className="fw-field">
-            <span className="fw-field__label">Starts</span>
-            <DatePick
-              type="date"
-              name="startDate"
-              label="Starts"
-              required
-              initial={seed?.startDate ?? today}
-              value={start}
-              onValue={setStart}
-            />
-          </label>
-        )}
-        {rulesLocked ? (
-          <input type="hidden" name="endDate" value={seed?.endDate ?? ''} />
-        ) : (
-          <EndDateField
-            initial={seed?.endDate ?? null}
-            min={lock === 'started' ? today : undefined}
-            onEnd={setEnd}
-          />
-        )}
-      </div>
-
+      <h2 className="fw-type-title fw-formsec">Rules</h2>
       <input type="hidden" name="rule-keys" value={rows.map((r) => r.key).join(',')} />
       {rows.map((r, i) => (
         <RuleRow
@@ -510,8 +490,16 @@ export function GoalForm({
           onRemove={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}
         />
       ))}
+      {weighted && !rulesLocked ? (
+        <p className="fw-formfoot" data-testid="weights-total">
+          Weights total{' '}
+          <b>{rows.reduce((sum, r, i) => sum + (r.weight ?? equalWeight(rows.length, i)), 0)}%</b>.
+          With steps, the goal’s % is each rule’s % times its weight, and it is reached at 100%:
+          every rule met.
+        </p>
+      ) : null}
       {!rulesLocked && rows.length < 5 ? (
-        <div className="fw-actions">
+        <div className="fw-formend">
           <Button
             type="button"
             variant="secondary"
@@ -527,43 +515,25 @@ export function GoalForm({
           </Button>
         </div>
       ) : null}
-      {weighted && !rulesLocked ? (
-        <p className="fw-field__help" data-testid="weights-total">
-          Weights total{' '}
-          <b>{rows.reduce((sum, r, i) => sum + (r.weight ?? equalWeight(rows.length, i)), 0)}%</b>.
-          With steps, the goal’s % is each rule’s % times its weight, and it is reached at 100%:
-          every rule met.
-        </p>
-      ) : null}
       {weighted ? (
         <input type="hidden" name="logic" value="all" />
       ) : rows.length > 1 ? (
         rulesLocked ? (
           <input type="hidden" name="logic" value={seed?.logic ?? 'all'} />
         ) : (
-          <fieldset className="fw-field fw-fieldset">
-            <legend className="fw-field__label">It’s reached when</legend>
-            <div className="fw-choices">
-              <label className="fw-choice">
-                <input
-                  type="radio"
-                  name="logic"
-                  value="all"
-                  defaultChecked={(seed?.logic ?? 'all') === 'all'}
-                />
-                Every rule is met
-              </label>
-              <label className="fw-choice">
-                <input
-                  type="radio"
-                  name="logic"
-                  value="any"
-                  defaultChecked={seed?.logic === 'any'}
-                />
-                Any one rule is met
-              </label>
-            </div>
-          </fieldset>
+          <FormGroup title="It’s reached when">
+            <FieldRow>
+              <Segmented
+                label="It’s reached when"
+                name="logic"
+                options={[
+                  { value: 'all', label: 'Every rule is met' },
+                  { value: 'any', label: 'Any one rule is met' },
+                ]}
+                defaultValue={seed?.logic ?? 'all'}
+              />
+            </FieldRow>
+          </FormGroup>
         )
       ) : (
         <input type="hidden" name="logic" value="all" />
@@ -586,39 +556,41 @@ export function GoalForm({
         oneOff={repeat === 'none'}
         onLowest={setLowest}
         noSteps={each}
+        stepsLine={summaries?.steps ?? null}
       />
 
-      <IconPicker
-        legend="Icon, shown when there’s no photo"
-        selected={seed?.icon ?? 'trophy'}
-        start="rewards"
-      />
-      <FileField
-        label={hasPhoto ? 'A new photo (optional)' : 'Photo (optional)'}
-        name="photo"
-        accept="image/jpeg,image/png,image/webp"
-        button="Choose a photo"
-        empty="No photo chosen"
-        help="JPEG, PNG or WebP, up to 2 MB."
-      />
+      <FormGroup
+        title="Picture"
+        foot="The icon shows when there’s no photo. A photo: JPEG, PNG or WebP, up to 2 MB."
+      >
+        <IconPicker
+          variant="row"
+          legend="Icon, shown when there’s no photo"
+          rowLabel="Icon"
+          selected={seed?.icon ?? 'trophy'}
+          start="rewards"
+        />
+        {photo ? <PhotoRow {...photo} /> : null}
+        <li className="fw-cell fw-photo">
+          <FileField
+            label={hasPhoto ? 'A new photo (optional)' : 'Photo (optional)'}
+            name="photo"
+            accept="image/jpeg,image/png,image/webp"
+            button="Choose a photo"
+            empty="No photo chosen"
+          />
+        </li>
+      </FormGroup>
 
-      {summaries?.steps ? (
-        <p className="fw-callout" data-testid="steps-summary" aria-live="polite">
-          {summaries.steps}
-        </p>
-      ) : null}
       {weighted && summaries?.weights ? (
-        <p className="fw-callout" data-testid="weights-summary" aria-live="polite">
+        <p className="fw-rulesum" data-testid="weights-summary" aria-live="polite">
           {summaries.weights}
         </p>
       ) : null}
       {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
       {state.preview && !state.message ? <PreviewPanel preview={state.preview} /> : null}
-      <div className="fw-actions">
-        <Button type="submit" icon="check" disabled={pending}>
-          {initial ? 'Save changes' : 'Set the goal'}
-        </Button>
-        {rulesLocked ? null : (
+      {rulesLocked ? null : (
+        <div className="fw-formend">
           <Button
             type="submit"
             name="intent"
@@ -629,13 +601,8 @@ export function GoalForm({
           >
             Preview
           </Button>
-        )}
-        {initial ? null : (
-          <Link className="fw-btn fw-btn--ghost" href="/admin/goals">
-            Cancel
-          </Link>
-        )}
-      </div>
+        </div>
+      )}
     </form>
   );
 }
@@ -644,6 +611,7 @@ export function GoalForm({
  * [RWD-13] What reaching it pays: just the celebration (a parent gives the reward and marks it
  * redeemed), points (to each child, for a family goal), or a reward from the shop (a child's goal
  * only), approved at once and costing nothing. A finished goal's payout is sent back unchanged.
+ * [RWD-01-a][D-167] Rows with a check, the points a field, the reward a row with its sheet.
  */
 function PayoutField({
   locked,
@@ -662,6 +630,7 @@ function PayoutField({
   oneOff,
   onLowest,
   noSteps = false,
+  stepsLine,
 }: {
   /** [RWD-20] Every child meets it: no steps (D-126). */
   noSteps?: boolean;
@@ -680,7 +649,9 @@ function PayoutField({
   points: number;
   prize: string | undefined;
   prizes: GoalPrize[];
+  stepsLine: string | null;
 }) {
+  const [item, setItem] = useState(prize ?? '');
   if (locked) {
     return (
       <>
@@ -699,60 +670,70 @@ function PayoutField({
   }
   const noItem = family || prizes.length === 0;
   return (
-    <fieldset className="fw-box">
-      <legend>
-        {repeat === 'none' ? 'What reaching it pays' : `What each ${periodWord(repeat)} pays`}
-      </legend>
-      <div className="fw-choices">
-        <label className="fw-choice">
-          <input
-            type="radio"
-            name="payout"
-            value="points"
-            checked={pays === 'points'}
-            onChange={() => onPays('points')}
-          />
-          Points
-        </label>
+    <>
+      <FormGroup
+        title={repeat === 'none' ? 'What reaching it pays' : `What each ${periodWord(repeat)} pays`}
+        foot={
+          repeat !== 'none'
+            ? `Each ${periodWord(repeat)} won pays once${pays === 'item' ? ': its reward goes to To give once for each one' : ''}. If a check-off it needed is undone, what that ${periodWord(repeat)} paid is taken back.`
+            : pays === 'points'
+              ? family
+                ? 'Each child who earns rewards gets them when it’s reached. If a check-off it needed is undone, they’re taken back.'
+                : 'Paid when it’s reached. If a check-off it needed is undone, they’re taken back; reached again, paid again.'
+              : pays === 'item'
+                ? 'Approved for them as soon as it’s reached, at no cost. Mark it given in Rewards as usual.'
+                : family
+                  ? 'You give the reward and mark it redeemed. A family goal can pay points to each child; a reward from the shop is for one child’s goal.'
+                  : 'You give the reward and mark it redeemed.'
+        }
+      >
+        <CheckRows
+          name="payout"
+          choices={[
+            { value: 'points', label: 'Points' },
+            {
+              value: 'item',
+              label: 'A reward from the shop',
+              disabled: noItem,
+              hint: family ? 'For one child’s goal' : undefined,
+            },
+            { value: 'custom', label: 'Something else' },
+          ]}
+          value={pays}
+          onChange={(p) => onPays(p as 'custom' | 'points' | 'item')}
+        />
         {pays === 'points' ? (
-          <input
-            className="fw-input fw-input--points"
-            name="payoutPoints"
-            type="number"
-            inputMode="numeric"
-            aria-label="Points paid"
-            min={1}
-            max={10000}
-            required
-            defaultValue={points}
+          <FieldRow label="Points" htmlFor="goal-payout-points">
+            <input
+              id="goal-payout-points"
+              className="fw-input fw-input--end"
+              name="payoutPoints"
+              type="number"
+              inputMode="numeric"
+              aria-label="Points paid"
+              min={1}
+              max={10000}
+              required
+              defaultValue={points}
+            />
+          </FieldRow>
+        ) : null}
+        {pays === 'item' && !noItem ? (
+          <PickRow
+            label="Reward"
+            name="payoutItem"
+            choices={prizes.map((p) => ({
+              value: p.id,
+              label: p.title,
+              hint: `${p.cost.toLocaleString('en-US')} points in the shop`,
+            }))}
+            value={item}
+            onChange={(v) => setItem(v as string)}
           />
         ) : null}
-        <label className="fw-choice">
-          <input
-            type="radio"
-            name="payout"
-            value="item"
-            checked={pays === 'item'}
-            disabled={noItem}
-            onChange={() => onPays('item')}
-          />
-          A reward from the shop
-        </label>
-        <label className="fw-choice">
-          <input
-            type="radio"
-            name="payout"
-            value="custom"
-            checked={pays === 'custom'}
-            onChange={() => onPays('custom')}
-          />
-          Something else
-        </label>
-      </div>
+      </FormGroup>
       {pays === 'points' && noSteps ? (
-        <span className="fw-field__help">
-          Pay in steps isn’t offered when every child meets it.
-        </span>
+        <p className="fw-formfoot">Pay in steps isn’t offered when every child meets it.</p>
       ) : pays === 'points' ? (
         <StepsField
           on={stepsOn}
@@ -763,34 +744,10 @@ function PayoutField({
           oneOff={oneOff}
           period={repeat === 'none' ? null : periodWord(repeat)}
           onLowest={onLowest}
+          line={stepsLine}
         />
       ) : null}
-      {pays === 'item' && !noItem ? (
-        <label className="fw-field">
-          <span className="fw-field__label">Reward</span>
-          <select className="fw-input" name="payoutItem" defaultValue={prize}>
-            {prizes.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title} ({p.cost.toLocaleString('en-US')} points in the shop)
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-      <span className="fw-field__help">
-        {repeat !== 'none'
-          ? `Each ${periodWord(repeat)} won pays once${pays === 'item' ? ': its reward goes to To give once for each one' : ''}. If a check-off it needed is undone, what that ${periodWord(repeat)} paid is taken back.`
-          : pays === 'points'
-            ? family
-              ? 'Each child who earns rewards gets them when it’s reached. If a check-off it needed is undone, they’re taken back.'
-              : 'Paid when it’s reached. If a check-off it needed is undone, they’re taken back; reached again, paid again.'
-            : pays === 'item'
-              ? 'Approved for them as soon as it’s reached, at no cost. Mark it given in Rewards as usual.'
-              : family
-                ? 'You give the reward and mark it redeemed. A family goal can pay points to each child; a reward from the shop is for one child’s goal.'
-                : 'You give the reward and mark it redeemed.'}
-      </span>
-    </fieldset>
+    </>
   );
 }
 
@@ -804,6 +761,7 @@ function equalWeight(n: number, i: number): number {
  * [RWD-18] Pay in steps (the approved mockups): the points above are the top step; up to 3 lower
  * steps, each days missed (one "every day it's due" rule: 1, 2 and 3 missed, a step left empty is
  * none), or where it's reached (a number under the target, or the goal's % with two or more rules).
+ * [RWD-01-a][D-167] A switch, then a row per step with its field.
  */
 function StepsField({
   on,
@@ -814,6 +772,7 @@ function StepsField({
   oneOff,
   period,
   onLowest,
+  line,
 }: {
   on: boolean;
   onOn: (on: boolean) => void;
@@ -823,6 +782,7 @@ function StepsField({
   oneOff: boolean;
   period: string | null;
   onLowest: (misses: number) => void;
+  line: string | null;
 }) {
   const missesAmounts = [1, 2, 3].map((m) => steps.find((st) => st.misses === m)?.amount);
   const recount = (form: HTMLElement | null) => {
@@ -834,94 +794,95 @@ function StepsField({
     }
     if (last) onLowest(last);
   };
+  const num = (name: string, label: string, value: string | number, max: number) => (
+    <input
+      className="fw-input fw-input--end"
+      name={name}
+      type="number"
+      inputMode="numeric"
+      aria-label={label}
+      min={1}
+      max={max}
+      placeholder="–"
+      defaultValue={value}
+    />
+  );
   return (
-    <fieldset className="fw-box fw-goal-steps" aria-label="Pay in steps">
-      <legend>Pay in steps</legend>
-      <label className="fw-choice">
-        <input
-          type="checkbox"
-          name="payoutSteps"
-          value="on"
-          checked={on}
-          onChange={(e) => onOn(e.target.checked)}
-        />
-        {kind === 'misses'
-          ? `Pay less for a ${period ?? 'period'} with misses`
-          : 'Pay less for less done'}
-      </label>
+    <section className="fw-group fw-goal-steps" aria-label="Pay in steps">
+      <h2 className="fw-group__title">
+        <span>Pay in steps</span>
+      </h2>
+      <ul
+        className="fw-group__list"
+        role="list"
+        onInput={kind === 'misses' ? (e) => recount(e.currentTarget) : undefined}
+      >
+        <li className="fw-cell">
+          <Switch
+            label={
+              kind === 'misses'
+                ? `Pay less for a ${period ?? 'period'} with misses`
+                : 'Pay less for less done'
+            }
+            name="payoutSteps"
+            checked={on}
+            onChange={onOn}
+          />
+        </li>
+        {on && kind === 'misses' ? (
+          <>
+            <FieldRow label="All days">
+              <span className="fw-fcell__value">The points above</span>
+            </FieldRow>
+            {[1, 2, 3].map((m) => (
+              <FieldRow key={m} label={`${m} missed`}>
+                <input type="hidden" name={`step-${m}-at`} value={m} />
+                {num(`step-${m}-amount`, `${m} missed`, missesAmounts[m - 1] ?? '', 10000)}
+              </FieldRow>
+            ))}
+          </>
+        ) : on ? (
+          <>
+            <FieldRow
+              label={
+                kind === 'weighted' ? '100%' : `${target.toLocaleString('en-US')} (the target)`
+              }
+            >
+              <span className="fw-fcell__value">The points above</span>
+            </FieldRow>
+            {[1, 2, 3].map((i) => (
+              <FieldRow key={i} label={`Step ${i + 1}`} className="fw-goal-steps__step">
+                <span className="fw-weight">
+                  {kind === 'weighted' ? 'At %' : 'At'}
+                  {num(
+                    `step-${i}-at`,
+                    kind === 'weighted' ? 'At %' : 'At',
+                    steps[i - 1]?.at ?? '',
+                    kind === 'weighted' ? 99 : Math.max(1, target - 1),
+                  )}
+                  Pays
+                  {num(`step-${i}-amount`, 'Pays', steps[i - 1]?.amount ?? '', 10000)}
+                </span>
+              </FieldRow>
+            ))}
+          </>
+        ) : null}
+      </ul>
       {on ? (
-        <>
-          {kind === 'misses' ? (
-            <div className="fw-goal-steps__grid" onInput={(e) => recount(e.currentTarget)}>
-              <span className="fw-field">
-                <span className="fw-field__label">All days</span>
-                <span className="fw-field__help">The points above</span>
-              </span>
-              {[1, 2, 3].map((m) => (
-                <label key={m} className="fw-field">
-                  <span className="fw-field__label">{m} missed</span>
-                  <input type="hidden" name={`step-${m}-at`} value={m} />
-                  <input
-                    className="fw-input fw-input--short"
-                    name={`step-${m}-amount`}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={10000}
-                    placeholder="–"
-                    defaultValue={missesAmounts[m - 1] ?? ''}
-                  />
-                </label>
-              ))}
-            </div>
-          ) : (
-            <div className="fw-goal-steps__grid">
-              <span className="fw-field">
-                <span className="fw-field__label">
-                  {kind === 'weighted' ? '100%' : `${target.toLocaleString('en-US')} (the target)`}
-                </span>
-                <span className="fw-field__help">The points above</span>
-              </span>
-              {[1, 2, 3].map((i) => (
-                <span key={i} className="fw-goal-steps__step">
-                  <label className="fw-field">
-                    <span className="fw-field__label">{kind === 'weighted' ? 'At %' : 'At'}</span>
-                    <input
-                      className="fw-input fw-input--short"
-                      name={`step-${i}-at`}
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      max={kind === 'weighted' ? 99 : Math.max(1, target - 1)}
-                      defaultValue={steps[i - 1]?.at ?? ''}
-                    />
-                  </label>
-                  <label className="fw-field">
-                    <span className="fw-field__label">Pays</span>
-                    <input
-                      className="fw-input fw-input--short"
-                      name={`step-${i}-amount`}
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      max={10000}
-                      defaultValue={steps[i - 1]?.amount ?? ''}
-                    />
-                  </label>
-                </span>
-              ))}
-            </div>
-          )}
-          <span className="fw-field__help">
-            The highest step reached pays, not the sum. The top step pays as soon as it is reached;
-            a lower step pays when the {period ?? 'goal'} {period ? 'closes' : 'ends'}, or as soon
-            as nothing higher can be reached. Steps pay points only.
-            {kind === 'misses' ? ' The lowest step sets the misses allowed.' : ''}
-            {oneOff ? ' A goal in steps needs an end date.' : ''}
-          </span>
-        </>
+        <p className="fw-group__foot">
+          The highest step reached pays, not the sum. The top step pays as soon as it is reached; a
+          lower step pays when the {period ?? 'goal'} {period ? 'closes' : 'ends'}, or as soon as
+          nothing higher can be reached. Steps pay points only.
+          {kind === 'misses' ? ' The lowest step sets the misses allowed.' : ''}
+          {oneOff ? ' A goal in steps needs an end date.' : ''}
+        </p>
       ) : null}
-    </fieldset>
+      {line ? (
+        <p className="fw-rulesum" data-testid="steps-summary" aria-live="polite">
+          {line}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
@@ -995,8 +956,8 @@ interface RuleRowProps {
  * A rule of the goal. [NFR-16][D-128] On a goal with two or more rules each folds to one summary
  * line, "Rule 1 · weight" with its weight beside it (the WP-81 addendum), and opens to its fields on a
  * tap, and folds again with Done; any number may be open at once. A new rule and a rule with
- * something to fix are open. A folded rule sends
- * every field as it stands, so saving is the same folded or open.
+ * something to fix are open. A folded rule sends every field as it stands, so saving is the same
+ * folded or open. [RWD-01-a][D-167] Each rule is its own group (WP-135).
  */
 function RuleRow(props: RuleRowProps) {
   const { row, n, weight, only, locked, names, open, onOpen, onChange } = props;
@@ -1009,29 +970,33 @@ function RuleRow(props: RuleRowProps) {
     const parts = ruleSummaryParts(row, names);
     const name = (field: string) => `rule-${row.key}-${field}`;
     return (
-      <fieldset className="fw-box fw-goal-rule" data-folded="true">
-        <legend>{weight !== null ? `Rule ${n} · weight` : `Rule ${n}`}</legend>
+      <section className="fw-group fw-goal-rule" data-folded="true">
+        <h2 className="fw-group__title">
+          <span>{weight !== null ? `Rule ${n} · weight` : `Rule ${n}`}</span>
+        </h2>
         <RuleFields row={row} weight={weight === null} />
-        <div className="fw-goal-rule__sum">
-          <span className="fw-field">
-            <span className="fw-field__label" id={name('counts')}>
+        <ul className="fw-group__list" role="list">
+          <li className="fw-cell fw-fcell">
+            <span className="fw-visually-hidden" id={name('counts')}>
               Counts
             </span>
             <button
               type="button"
-              className="fw-input fw-goal-rule__line"
+              className="fw-ruleline fw-goal-rule__line fw-press"
               aria-expanded="false"
               aria-labelledby={`${name('counts')} ${name('line')}`}
               onClick={() => onOpen(true)}
             >
               <SummaryLine id={name('line')} parts={parts} />
             </button>
-          </span>
-          {weight !== null ? (
-            <WeightField name={name('weight')} n={n} weight={weight} onChange={onChange} />
-          ) : null}
-        </div>
-      </fieldset>
+            {weight !== null ? (
+              <WeightField name={name('weight')} n={n} weight={weight} onChange={onChange} />
+            ) : (
+              <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+            )}
+          </li>
+        </ul>
+      </section>
     );
   }
   if (row.type === 'PERIODS_WON') return <CountedRule {...props} problem={problem} />;
@@ -1058,17 +1023,6 @@ function SummaryLine({ id, parts }: { id?: string; parts: readonly SummaryPart[]
   );
 }
 
-/** [RWD-21] A group of Some items: its name, a help line if any, and its choices. */
-function ItemGroup({ head, help, children }: { head: string; help?: string; children: ReactNode }) {
-  return (
-    <>
-      <p className="fw-goal-items__head">{head}</p>
-      {help ? <p className="fw-field__help">{help}</p> : null}
-      <div className="fw-choices">{children}</div>
-    </>
-  );
-}
-
 /** [NFR-16][D-128] An item's picture beside its name. */
 function ItemName({ icon, title }: { icon?: string | null; title: string }) {
   return (
@@ -1079,7 +1033,7 @@ function ItemName({ icon, title }: { icon?: string | null; title: string }) {
   );
 }
 
-/** [RWD-18] A rule's weight, "Weight" with "60%" in its field (the WP-81 addendum). */
+/** [RWD-18] A rule's weight, "60" with % beside it (the WP-81 addendum), at the row's end. */
 function WeightField({
   name,
   n,
@@ -1092,23 +1046,21 @@ function WeightField({
   onChange: (patch: Partial<GoalFormRule>) => void;
 }) {
   return (
-    <label className="fw-field fw-goal-rule__weight">
-      <span className="fw-field__label">Weight</span>
-      <span className="fw-pct">
-        <input
-          className="fw-input"
-          name={name}
-          type="number"
-          inputMode="numeric"
-          aria-label={`Weight of rule ${n}, in %`}
-          min={1}
-          max={100}
-          required
-          value={weight}
-          onChange={(e) => onChange({ weight: Number(e.target.value) })}
-        />
-      </span>
-    </label>
+    <span className="fw-weight fw-goal-rule__weight">
+      <input
+        className="fw-input"
+        name={name}
+        type="number"
+        inputMode="numeric"
+        aria-label={`Weight of rule ${n}, in %`}
+        min={1}
+        max={100}
+        required
+        value={weight}
+        onChange={(e) => onChange({ weight: Number(e.target.value) })}
+      />
+      %
+    </span>
   );
 }
 
@@ -1164,12 +1116,66 @@ function FoldButton({ n, onOpen }: { n: number; onOpen: (open: boolean) => void 
     <Button
       type="button"
       variant="ghost"
-      icon="chevron-down"
+      icon="chevron-up"
       onClick={() => onOpen(false)}
       aria-label={`Done with rule ${n}`}
     >
       Done
     </Button>
+  );
+}
+
+/** A rule group's heading: its name, and Remove when there are others. */
+function RuleHead({
+  n,
+  only,
+  weighted,
+  onRemove,
+}: {
+  n: number;
+  only: boolean;
+  weighted: boolean;
+  onRemove: () => void;
+}) {
+  return (
+    <h2 className="fw-group__title">
+      <span>{only ? 'Rule' : weighted ? `Rule ${n} · weight` : `Rule ${n}`}</span>
+      {only ? null : (
+        <span className="fw-group__aside">
+          <button
+            type="button"
+            className="fw-pagebar__btn fw-press fw-goal-rule__remove"
+            onClick={onRemove}
+            aria-label={`Remove rule ${n}`}
+          >
+            Remove
+          </button>
+        </span>
+      )}
+    </h2>
+  );
+}
+
+/** A choice of 0 to 3, as a row with its sheet. */
+function CountPick({
+  label,
+  name,
+  value,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  value: number;
+  onChange: (n: number) => void;
+}) {
+  return (
+    <PickRow
+      label={label}
+      name={name}
+      choices={[0, 1, 2, 3].map((g) => ({ value: String(g), label: String(g) }))}
+      value={String(value)}
+      onChange={(v) => onChange(Number(v))}
+    />
   );
 }
 
@@ -1195,104 +1201,96 @@ function OpenRule({
   const name = (field: string) => `rule-${row.key}-${field}`;
   const onChoice = !row.onTime ? 'any' : row.onTime === 'due_time' ? 'due_time' : 'by';
   const daysDue = row.type === 'DAYS_DUE';
-  // [NFR-16][D-128] A single rule's What counts folds to one line ("Some items: Homework home") until
-  // it is tapped, as the frames draw it; a new goal's, or one with nothing chosen, is open.
-  const scopeOpen = !only || open || problem !== null;
   const toggle = (list: string[], id: string, on: boolean) =>
     on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
   // [RWD-21][D-146] Repeats, Once still to do, and Still counted: what it counts, never dropped.
   const groups = itemGroups(items, itemsFor, [...new Set([...row.seen, ...row.itemIds])]);
   const itemCount = groups.repeats.length + groups.once.length + groups.kept.length;
+  // [RWD-01-b] What counts opens a sheet from its row.
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const [scopeAt, setScopeAt] = useState<Pick<Row, 'scope' | 'tagIds' | 'itemIds'>>(row);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [timeAt, setTimeAt] = useState(row.onTime ?? null);
   const itemChoice = ({ item, when, flags }: ItemChoice) => (
-    <label key={item.id} className="fw-choice">
-      <input
-        type="checkbox"
-        name={name('item')}
-        value={item.id}
-        checked={row.itemIds.includes(item.id)}
-        onChange={(e) =>
-          onChange({
-            itemIds: toggle(row.itemIds, item.id, e.target.checked),
-            seen: toggle(row.seen, item.id, true),
-          })
-        }
-      />
-      <span className="fw-goal-items__text">
-        <ItemName icon={item.icon} title={item.title} />
-        {when ? <span className="fw-goal-items__when">{when}</span> : null}
-        {flags?.map((f) => (
-          <span key={f} className="fw-pill">
-            {f}
-          </span>
-        ))}
-      </span>
-    </label>
+    <li key={item.id} className="fw-cell">
+      <label className="fw-checkrow">
+        <span className="fw-checkrow__box" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+        <input
+          className="fw-visually-hidden"
+          type="checkbox"
+          name={name('item')}
+          value={item.id}
+          checked={row.itemIds.includes(item.id)}
+          onChange={(e) =>
+            onChange({
+              itemIds: toggle(row.itemIds, item.id, e.target.checked),
+              seen: toggle(row.seen, item.id, true),
+            })
+          }
+        />
+        <span className="fw-goal-items__text">
+          <ItemName icon={item.icon} title={item.title} />
+          {when ? <small className="fw-goal-items__when">{when}</small> : null}
+          {flags?.map((f) => (
+            <span key={f} className="fw-pill">
+              {f}
+            </span>
+          ))}
+        </span>
+      </label>
+    </li>
   );
+  const onTimeWords =
+    onChoice === 'any'
+      ? 'Any time that day'
+      : onChoice === 'due_time'
+        ? 'By each chore’s due time'
+        : `By ${timeWords(row.onTime ?? '18:00')}`;
   return (
-    <fieldset className="fw-box fw-goal-rule">
-      <legend>{only ? 'Rule' : weight !== null ? `Rule ${n} · weight` : `Rule ${n}`}</legend>
-      <div className="fw-fgrid">
-        <label className="fw-field">
-          <span className="fw-field__label">Counts</span>
-          <select
-            className="fw-input"
-            name={name('type')}
-            value={row.type}
-            onChange={(e) => onChange({ type: e.target.value as RuleType })}
-          >
-            {RULE_TYPES.filter(
-              (t) =>
-                (t !== 'DAYS_DUE' || repeat !== 'none') &&
-                (t !== 'PERIODS_WON' || countable.length > 0),
-            ).map((t) => (
-              <option key={t} value={t}>
-                {RULE_WORDS[t].label}
-              </option>
-            ))}
-          </select>
-        </label>
+    <section className="fw-group fw-goal-rule" aria-label={only ? 'Rule' : `Rule ${n}`}>
+      <RuleHead n={n} only={only} weighted={weight !== null} onRemove={onRemove} />
+      <ul className="fw-group__list" role="list">
+        <PickRow
+          label="Counts"
+          name={name('type')}
+          choices={RULE_TYPES.filter(
+            (t) =>
+              (t !== 'DAYS_DUE' || repeat !== 'none') &&
+              (t !== 'PERIODS_WON' || countable.length > 0),
+          ).map((t) => ({ value: t, label: RULE_WORDS[t].label }))}
+          value={row.type}
+          onChange={(v) => onChange({ type: v as RuleType })}
+        />
         {daysDue ? (
           <>
             {/* [RWD-16] Its target is each period's days due: the database stores 1. */}
             <input type="hidden" name={name('target')} value={1} />
             {missesByStep !== null ? (
-              <span className="fw-field">
-                <span className="fw-field__label">
+              <li className="fw-cell fw-fcell fw-fcell--read">
+                <span className="fw-fcell__label">
                   Misses allowed each {repeat === 'none' ? 'period' : periodWord(repeat)}
                 </span>
                 <input type="hidden" name={name('misses')} value={missesByStep} />
-                <span className="fw-input fw-input--short fw-input--read" aria-readonly="true">
-                  {missesByStep}
+                <span className="fw-fcell__value" aria-readonly="true">
+                  {missesByStep} (set by the steps)
                 </span>
-                <span className="fw-field__help">
-                  Set by the steps: the lowest is {missesByStep} missed
-                </span>
-              </span>
+              </li>
             ) : (
-              <label className="fw-field">
-                <span className="fw-field__label">
-                  Misses allowed each {repeat === 'none' ? 'period' : periodWord(repeat)}
-                </span>
-                <select
-                  className="fw-input fw-input--short"
-                  name={name('misses')}
-                  value={row.misses ?? 0}
-                  onChange={(e) => onChange({ misses: Number(e.target.value) })}
-                >
-                  {[0, 1, 2, 3].map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <CountPick
+                label={`Misses allowed each ${repeat === 'none' ? 'period' : periodWord(repeat)}`}
+                name={name('misses')}
+                value={row.misses ?? 0}
+                onChange={(m) => onChange({ misses: m })}
+              />
             )}
           </>
         ) : (
-          <label className="fw-field">
-            <span className="fw-field__label">Target</span>
+          <FieldRow label="Target" htmlFor={name('target')}>
             <input
-              className="fw-input fw-input--short"
+              id={name('target')}
+              className="fw-input fw-input--end"
               name={name('target')}
               type="number"
               inputMode="numeric"
@@ -1302,201 +1300,226 @@ function OpenRule({
               value={row.target}
               onChange={(e) => onChange({ target: Number(e.target.value) })}
             />
-          </label>
+          </FieldRow>
         )}
         {weight !== null ? (
-          <WeightField name={name('weight')} n={n} weight={weight} onChange={onChange} />
+          <FieldRow label="Weight">
+            <WeightField name={name('weight')} n={n} weight={weight} onChange={onChange} />
+          </FieldRow>
         ) : null}
         {row.type === 'STREAK' ? (
-          <label className="fw-field">
-            <span className="fw-field__label">Misses forgiven a week</span>
-            <select
-              className="fw-input fw-input--short"
-              name={name('grace')}
-              value={row.grace}
-              onChange={(e) => onChange({ grace: Number(e.target.value) })}
-            >
-              {[0, 1, 2, 3].map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CountPick
+            label="Misses forgiven a week"
+            name={name('grace')}
+            value={row.grace}
+            onChange={(g) => onChange({ grace: g })}
+          />
         ) : null}
-      </div>
+        <li className="fw-cell fw-pickrow">
+          <button
+            type="button"
+            className="fw-fcell fw-press"
+            aria-haspopup="dialog"
+            aria-expanded={scopeOpen}
+            onClick={() => {
+              setScopeAt({ scope: row.scope, tagIds: row.tagIds, itemIds: row.itemIds });
+              setScopeOpen(true);
+            }}
+          >
+            <span className="fw-fcell__label" id={name('what')}>
+              What counts
+            </span>
+            <span className="fw-fcell__value fw-fcell__value--on">
+              <SummaryLine id={name('what-line')} parts={scopeParts(row, names)} />
+            </span>
+            <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+          </button>
+          <Sheet
+            open={scopeOpen}
+            onClose={() => {
+              onChange(scopeAt);
+              setScopeOpen(false);
+            }}
+            title="What counts"
+            action={{ label: 'Done', onAction: () => setScopeOpen(false) }}
+          >
+            <FormGroup label="What counts">
+              <li className="fw-cell fw-fcell">
+                <fieldset className="fw-segmented">
+                  <legend className="fw-visually-hidden">What counts</legend>
+                  {(['all', 'tags', 'items'] as const).map((sc) => (
+                    <label key={sc} className="fw-segmented__opt fw-press">
+                      <input
+                        className="fw-visually-hidden"
+                        type="radio"
+                        name={name('scope')}
+                        value={sc}
+                        checked={row.scope === sc}
+                        onChange={() => onChange({ scope: sc })}
+                        disabled={
+                          (sc === 'tags' && tags.length === 0) ||
+                          (sc === 'items' && itemCount === 0)
+                        }
+                      />
+                      <span>{SCOPE_WORDS[sc]}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </li>
+            </FormGroup>
+            {row.scope === 'tags' ? (
+              <FormGroup title="Tags" label={`Tags for rule ${n}`}>
+                {tags.map((t) => (
+                  <li key={t.id} className="fw-cell">
+                    <label className="fw-checkrow">
+                      <span className="fw-checkrow__box" aria-hidden="true">
+                        <Icon name="check" size={16} />
+                      </span>
+                      <input
+                        className="fw-visually-hidden"
+                        type="checkbox"
+                        name={name('tag')}
+                        value={t.id}
+                        checked={row.tagIds.includes(t.id)}
+                        onChange={(e) =>
+                          onChange({ tagIds: toggle(row.tagIds, t.id, e.target.checked) })
+                        }
+                      />
+                      <span>{t.name}</span>
+                    </label>
+                  </li>
+                ))}
+              </FormGroup>
+            ) : null}
+            {row.scope === 'items' ? (
+              <section className="fw-group fw-goal-items" aria-label={`Items for rule ${n}`}>
+                <ul className="fw-group__list" role="list">
+                  {groups.repeats.length > 0 ? (
+                    <>
+                      <li className="fw-cell">
+                        <p className="fw-checkhead fw-goal-items__head">Repeats</p>
+                      </li>
+                      {groups.repeats.map(itemChoice)}
+                    </>
+                  ) : null}
+                  {groups.once.length > 0 ? (
+                    <>
+                      <li className="fw-cell">
+                        <p className="fw-checkhead fw-goal-items__head">Once, still to do</p>
+                      </li>
+                      {groups.once.map(itemChoice)}
+                    </>
+                  ) : null}
+                  {groups.kept.length > 0 ? (
+                    <>
+                      <li className="fw-cell">
+                        <p className="fw-checkhead fw-goal-items__head">Still counted</p>
+                        <p className="fw-group__foot">
+                          Ticked before, but not listed now. Each still counts until you untick it.
+                        </p>
+                      </li>
+                      {groups.kept.map(itemChoice)}
+                    </>
+                  ) : null}
+                  {itemCount === 0 ? (
+                    <li className="fw-cell">
+                      <p className="fw-cell__hit fw-muted">
+                        Nothing that repeats or is still to do is for them.
+                      </p>
+                    </li>
+                  ) : null}
+                </ul>
+              </section>
+            ) : null}
+          </Sheet>
+        </li>
+        {/* [RWD-17][D-124] When a tick counts, as a row and its sheet. */}
+        <li className="fw-cell fw-pickrow fw-goal-ontime">
+          <button
+            type="button"
+            className="fw-fcell fw-press"
+            aria-haspopup="dialog"
+            aria-expanded={timeOpen}
+            onClick={() => {
+              setTimeAt(row.onTime ?? null);
+              setTimeOpen(true);
+            }}
+          >
+            <span className="fw-fcell__label">Counts only when done</span>
+            <span className="fw-fcell__value">{onTimeWords}</span>
+            <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+          </button>
+          <Sheet
+            open={timeOpen}
+            onClose={() => {
+              onChange({ onTime: timeAt });
+              setTimeOpen(false);
+            }}
+            title="Counts only when done"
+            action={{ label: 'Done', onAction: () => setTimeOpen(false) }}
+          >
+            <FormGroup
+              label="Counts only when done"
+              foot={
+                onChoice !== 'any'
+                  ? `A tick after ${onChoice === 'due_time' ? 'its due time' : 'the time'} still completes the chore and earns its points; it doesn’t count here. A board offline keeps the tick’s own time; a parent’s ordinary tick after the time doesn’t count either, but Mark done on time does.${onChoice === 'due_time' ? ' A chore without a due time counts any time that day.' : ''}`
+                  : undefined
+              }
+            >
+              <CheckRows
+                name={name('ontime')}
+                choices={[
+                  { value: 'any', label: 'Any time that day' },
+                  { value: 'due_time', label: 'By each chore’s due time' },
+                  { value: 'by', label: 'By a time' },
+                ]}
+                value={onChoice}
+                onChange={(v) =>
+                  onChange({
+                    onTime: v === 'any' ? null : v === 'due_time' ? 'due_time' : '18:00',
+                  })
+                }
+              />
+              {onChoice === 'by' ? (
+                <FieldRow label="Time">
+                  <DatePick
+                    type="time"
+                    className="fw-pick--clock"
+                    name={name('ontime-at')}
+                    label="Time"
+                    initial={row.onTime ?? '18:00'}
+                    value={row.onTime ?? '18:00'}
+                    onValue={(t) => onChange({ onTime: t || '18:00' })}
+                  />
+                </FieldRow>
+              ) : null}
+            </FormGroup>
+          </Sheet>
+        </li>
+      </ul>
       {daysDue ? (
-        <span className="fw-field__help">
+        <p className="fw-group__foot">
           A day counts when everything it counts that is due that day is done. Each{' '}
           {repeat === 'none' ? 'period' : periodWord(repeat)} needs every day it’s due, less the
           misses allowed: a short week needs only its days.
-        </span>
+        </p>
       ) : null}
-      {scopeOpen ? (
-        <fieldset className="fw-fieldset">
-          <legend className="fw-field__label">What counts</legend>
-          <div className="fw-choices">
-            {(['all', 'tags', 'items'] as const).map((sc) => (
-              <label key={sc} className="fw-choice">
-                <input
-                  type="radio"
-                  name={name('scope')}
-                  value={sc}
-                  checked={row.scope === sc}
-                  onChange={() => onChange({ scope: sc })}
-                  disabled={
-                    (sc === 'tags' && tags.length === 0) || (sc === 'items' && itemCount === 0)
-                  }
-                />
-                {SCOPE_WORDS[sc]}
-              </label>
-            ))}
-          </div>
-          {row.scope === 'tags' ? (
-            <div className="fw-choices" role="group" aria-label={`Tags for rule ${n}`}>
-              {tags.map((t) => (
-                <label key={t.id} className="fw-choice">
-                  <input
-                    type="checkbox"
-                    name={name('tag')}
-                    value={t.id}
-                    checked={row.tagIds.includes(t.id)}
-                    onChange={(e) =>
-                      onChange({ tagIds: toggle(row.tagIds, t.id, e.target.checked) })
-                    }
-                  />
-                  {t.name}
-                </label>
-              ))}
-            </div>
-          ) : null}
-          {row.scope === 'items' ? (
-            <div className="fw-goal-items" role="group" aria-label={`Items for rule ${n}`}>
-              {groups.repeats.length > 0 ? (
-                <ItemGroup head="Repeats">{groups.repeats.map(itemChoice)}</ItemGroup>
-              ) : null}
-              {groups.once.length > 0 ? (
-                <ItemGroup head="Once, still to do">{groups.once.map(itemChoice)}</ItemGroup>
-              ) : null}
-              {groups.kept.length > 0 ? (
-                <ItemGroup
-                  head="Still counted"
-                  help="Ticked before, but not listed now. Each still counts until you untick it."
-                >
-                  {groups.kept.map(itemChoice)}
-                </ItemGroup>
-              ) : null}
-              {itemCount === 0 ? (
-                <p className="fw-field__help">
-                  Nothing that repeats or is still to do is for them.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-          {only && !problem && open ? (
-            <div className="fw-actions">
-              <FoldButton n={n} onOpen={onOpen} />
-            </div>
-          ) : null}
-        </fieldset>
-      ) : (
-        <span className="fw-field">
-          <span className="fw-field__label" id={name('what')}>
-            What counts
-          </span>
-          <ScopeFields row={row} />
-          <button
-            type="button"
-            className="fw-input fw-goal-rule__line"
-            aria-expanded="false"
-            aria-labelledby={`${name('what')} ${name('what-line')}`}
-            onClick={() => onOpen(true)}
-          >
-            <SummaryLine id={name('what-line')} parts={scopeParts(row, names)} />
-          </button>
-        </span>
-      )}
       {problem ? (
-        <p className="fw-field__help fw-goal-rule__problem" role="status">
+        <p className="fw-group__foot fw-goal-rule__problem" role="status">
           {problem}
         </p>
       ) : null}
       {summary ? (
-        <p className="fw-callout" data-testid={`rule-${n}-summary`} aria-live="polite">
+        <p className="fw-rulesum" data-testid={`rule-${n}-summary`} aria-live="polite">
           {summary}
         </p>
       ) : null}
-      <fieldset className="fw-box fw-goal-ontime">
-        <legend>Counts only when done</legend>
-        <div className="fw-choices">
-          <label className="fw-choice">
-            <input
-              type="radio"
-              name={name('ontime')}
-              value="any"
-              checked={onChoice === 'any'}
-              onChange={() => onChange({ onTime: null })}
-            />
-            Any time that day
-          </label>
-          <label className="fw-choice">
-            <input
-              type="radio"
-              name={name('ontime')}
-              value="due_time"
-              checked={onChoice === 'due_time'}
-              onChange={() => onChange({ onTime: 'due_time' })}
-            />
-            By each chore’s due time
-          </label>
-          <label className="fw-choice">
-            <input
-              type="radio"
-              name={name('ontime')}
-              value="by"
-              checked={onChoice === 'by'}
-              onChange={() => onChange({ onTime: '18:00' })}
-            />
-            By
-          </label>
-          {onChoice === 'by' ? (
-            <DatePick
-              type="time"
-              className="fw-pick--clock"
-              name={name('ontime-at')}
-              label="Time"
-              required
-              initial={row.onTime ?? '18:00'}
-              value={row.onTime ?? '18:00'}
-              onValue={(t) => onChange({ onTime: t || '18:00' })}
-            />
-          ) : null}
-        </div>
-        {onChoice !== 'any' ? (
-          <span className="fw-field__help">
-            A tick after {onChoice === 'due_time' ? 'its due time' : 'the time'} still completes the
-            chore and earns its points; it doesn’t count here. A board offline keeps the tick’s own
-            time; a parent’s ordinary tick after the time doesn’t count either, but Mark done on
-            time does.
-            {onChoice === 'due_time' ? ' A chore without a due time counts any time that day.' : ''}
-          </span>
-        ) : null}
-      </fieldset>
-      {only ? null : (
+      {(only && open && !problem) || (!only && !problem) ? (
         <div className="fw-actions">
-          {problem ? null : <FoldButton n={n} onOpen={onOpen} />}
-          <Button
-            type="button"
-            variant="ghost"
-            icon="trash"
-            onClick={onRemove}
-            aria-label={`Remove rule ${n}`}
-          >
-            Remove
-          </Button>
+          <FoldButton n={n} onOpen={onOpen} />
         </div>
-      )}
-    </fieldset>
+      ) : null}
+    </section>
   );
 }
 
@@ -1519,28 +1542,23 @@ function CountedRule({
   const source = countable.find((c) => c.id === row.source) ?? countable[0];
   const unit = source ? periodWord(source.repeat, 2) : 'weeks';
   return (
-    <fieldset className="fw-box fw-goal-rule">
-      <legend>{only ? 'Rule' : `Rule ${n}`}</legend>
-      <div className="fw-fgrid">
-        <label className="fw-field">
-          <span className="fw-field__label">Counts</span>
-          <select
-            className="fw-input"
-            name={name('type')}
-            value={row.type}
-            onChange={(e) => onChange({ type: e.target.value as RuleType })}
-          >
-            {RULE_TYPES.filter((t) => t !== 'DAYS_DUE').map((t) => (
-              <option key={t} value={t}>
-                {RULE_WORDS[t].label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="fw-field">
-          <span className="fw-field__label">Target</span>
+    <section className="fw-group fw-goal-rule" aria-label={only ? 'Rule' : `Rule ${n}`}>
+      <RuleHead n={n} only={only} weighted={false} onRemove={onRemove} />
+      <ul className="fw-group__list" role="list">
+        <PickRow
+          label="Counts"
+          name={name('type')}
+          choices={RULE_TYPES.filter((t) => t !== 'DAYS_DUE').map((t) => ({
+            value: t,
+            label: RULE_WORDS[t].label,
+          }))}
+          value={row.type}
+          onChange={(v) => onChange({ type: v as RuleType })}
+        />
+        <FieldRow label="Target" htmlFor={name('target')}>
           <input
-            className="fw-input fw-input--short"
+            id={name('target')}
+            className="fw-input fw-input--end"
             name={name('target')}
             type="number"
             inputMode="numeric"
@@ -1550,85 +1568,46 @@ function CountedRule({
             value={row.target}
             onChange={(e) => onChange({ target: Number(e.target.value) })}
           />
-        </label>
-      </div>
-      <label className="fw-field">
-        <span className="fw-field__label">Which goal</span>
-        <select
-          className="fw-input"
+        </FieldRow>
+        <PickRow
+          label="Which goal"
           name={name('source')}
+          choices={countable.map((c) => ({
+            value: c.id,
+            label: c.title,
+            hint: REPEAT_WORDS[c.repeat],
+          }))}
           value={source?.id ?? ''}
-          required
-          onChange={(e) => onChange({ source: e.target.value })}
-        >
-          {countable.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title} ({REPEAT_WORDS[c.repeat].toLowerCase()})
-            </option>
-          ))}
-        </select>
-      </label>
-      <fieldset className="fw-fieldset">
-        <legend className="fw-field__label">How</legend>
-        <div className="fw-choices">
-          <label className="fw-choice">
-            <input
-              type="radio"
-              name={name('row')}
-              value="total"
-              checked={!row.inARow}
-              onChange={() => onChange({ inARow: false })}
-            />
-            In total
-          </label>
-          <label className="fw-choice">
-            <input
-              type="radio"
-              name={name('row')}
-              value="row"
-              checked={!!row.inARow}
-              onChange={() => onChange({ inARow: true })}
-            />
-            In a row
-          </label>
-        </div>
-        <span className="fw-field__help">
-          A {source ? periodWord(source.repeat) : 'week'} with nothing due neither counts nor breaks
-          the run; a missed one breaks it. Only {unit} that start on or after this goal’s start date
-          count.
-        </span>
-      </fieldset>
+          onChange={(v) => onChange({ source: v as string })}
+        />
+        <FieldRow>
+          <Segmented
+            label="How"
+            name={name('row')}
+            options={[
+              { value: 'total', label: 'In total' },
+              { value: 'row', label: 'In a row' },
+            ]}
+            value={row.inARow ? 'row' : 'total'}
+            onChange={(v) => onChange({ inARow: v === 'row' })}
+          />
+        </FieldRow>
+      </ul>
+      <p className="fw-group__foot">
+        A {source ? periodWord(source.repeat) : 'week'} with nothing due neither counts nor breaks
+        the run; a missed one breaks it. Only {unit} that start on or after this goal’s start date
+        count.
+      </p>
       {summary ? (
-        <p className="fw-callout" data-testid={`rule-${n}-summary`} aria-live="polite">
+        <p className="fw-rulesum" data-testid={`rule-${n}-summary`} aria-live="polite">
           {summary}
         </p>
       ) : null}
       {only ? null : (
         <div className="fw-actions">
           <FoldButton n={n} onOpen={onOpen} />
-          <Button
-            type="button"
-            variant="ghost"
-            icon="trash"
-            onClick={onRemove}
-            aria-label={`Remove rule ${n}`}
-          >
-            Remove
-          </Button>
         </div>
       )}
-    </fieldset>
-  );
-}
-
-/** [NFR-16][D-127] A field that can't change any more, shown as a field without its edge. */
-function ReadField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <span className="fw-field">
-      <span className="fw-field__label">{label}</span>
-      <span className="fw-input fw-input--read" aria-readonly="true">
-        {children}
-      </span>
-    </span>
+    </section>
   );
 }

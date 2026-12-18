@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, groupOf, pick, pickRow, test, type Page } from './test';
 
 // [RWD-01][RWD-04][RWD-09][RWD-10][RWD-13] Goals for a parent (WP-19, WP-39) on /dev/goals: a made-up
 // family, no database. The list (goals in play with their rules' meters and what they pay, then
@@ -18,7 +18,7 @@ async function fits(page: Page, width: number) {
   const small = await page.evaluate(() =>
     [
       ...document.querySelectorAll(
-        'main button, main a.fw-btn, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
+        'main button, main a.fw-btn, main a.fw-pagebar__btn, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
       ),
     ]
       .filter((b) => {
@@ -48,16 +48,29 @@ for (const [device, viewport] of [
         await page.goto(`/dev/goals?theme=${theme}`);
         await fits(page, viewport.width);
         await contrastOk(page);
-        // [RWD-15-l] A repeating goal's page: its form and its weeks, folded and opened.
+        // [RWD-15-l] A repeating goal's page: its form and its weeks.
         await page.goto(`/dev/goals?form=repeating&theme=${theme}`);
-        await page.locator('summary').filter({ hasText: 'Weeks' }).click();
+        await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+        if (viewport.width < 900) {
+          // [RWD-01-c] On a phone, Each week is a row that opens its sheet.
+          await page.locator('button.fw-cell__hit', { hasText: 'Each week' }).click();
+          await expect(page.getByRole('dialog', { name: 'Each week' })).toBeVisible();
+        } else {
+          await expect(page.locator('.fw-formcols__side')).toContainText('Each week');
+        }
         await fits(page, viewport.width);
         await contrastOk(page);
         await page.goto(`/dev/goals?form=new&theme=${theme}`);
+        await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
         await page.getByRole('button', { name: 'Add a rule' }).click();
         // [D-128] Adding a rule opens it; the first stays open too.
-        await page.getByRole('combobox', { name: 'Counts' }).last().selectOption('STREAK');
-        await page.getByRole('radio', { name: 'A reward from the shop' }).check();
+        await pick(
+          page,
+          page.getByRole('region', { name: 'Rule 2' }),
+          'Counts',
+          'Good days in a row',
+        );
+        await page.locator('label.fw-checkrow', { hasText: 'A reward from the shop' }).click();
         await fits(page, viewport.width);
         await contrastOk(page);
         // [RWD-14] The dates with an end date and without one, and the box ticked with no date yet.
@@ -71,7 +84,7 @@ for (const [device, viewport] of [
         await fits(page, viewport.width);
         await contrastOk(page);
         await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-        await page.getByRole('checkbox', { name: 'Ends on a date' }).check();
+        await page.locator('label.fw-toggle', { hasText: 'Ends on a date' }).click();
         await expect(page.getByLabel('End date')).toBeVisible();
         await fits(page, viewport.width);
         await contrastOk(page);
@@ -138,58 +151,71 @@ test('[RWD-09][US-405] an achieved goal is marked redeemed; history keeps the re
   );
 });
 
-test('[RWD-02][RWD-03] the form: rules added up to five and removed; tags or items to count; all or any', async ({
+test('[RWD-02][RWD-03][RWD-01-a] the form: rules added up to five and removed; tags or items to count; all or any', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=new');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   const form = page.getByRole('form', { name: 'Set a goal' });
-  await expect(form.getByRole('group', { name: 'Rule', exact: true })).toBeVisible();
-  await expect(form.getByRole('group', { name: 'It’s reached when' })).toHaveCount(0);
+  await expect(form.getByRole('region', { name: 'Rule', exact: true })).toBeVisible();
+  await expect(groupOf(form, 'It’s reached when')).toHaveCount(0);
   for (let i = 0; i < 4; i++) await form.getByRole('button', { name: 'Add a rule' }).click();
-  await expect(form.getByRole('group', { name: /^Rule \d$/ })).toHaveCount(5);
+  await expect(form.getByRole('region', { name: /^Rule \d$/ })).toHaveCount(5);
   await expect(form.getByRole('button', { name: 'Add a rule' })).toHaveCount(0);
-  await expect(form.getByRole('group', { name: 'It’s reached when' })).toBeVisible();
+  await expect(groupOf(form, 'It’s reached when')).toBeVisible();
   // [D-128] A new goal's rule and each one added are open, any number at once.
   await form.getByRole('button', { name: 'Remove rule 2' }).click();
-  await expect(form.getByRole('group', { name: /^Rule \d$/ })).toHaveCount(4);
-  const rule1 = form.getByRole('group', { name: 'Rule 1' });
-  await rule1.getByRole('radio', { name: 'Some tags' }).check();
+  await expect(form.getByRole('region', { name: /^Rule \d$/ })).toHaveCount(4);
+  const rule1 = form.getByRole('region', { name: 'Rule 1' });
+  // [RWD-01-b] What counts opens its sheet: Some tags lists the tags to tick.
+  await pickRow(rule1, 'What counts').click();
+  const what = page.getByRole('dialog', { name: 'What counts' });
+  await what.locator('label', { hasText: 'Some tags' }).click();
   await expect(
-    rule1.getByRole('group', { name: 'Tags for rule 1' }).getByRole('checkbox'),
+    what.getByRole('list', { name: 'Tags for rule 1' }).getByRole('checkbox'),
   ).toHaveCount(2);
-  await rule1.getByRole('combobox', { name: 'Counts' }).selectOption('STREAK');
-  await expect(rule1.getByRole('combobox', { name: 'Misses forgiven a week' })).toHaveValue('1');
+  await what.getByRole('button', { name: 'Done' }).click();
+  await pick(page, rule1, 'Counts', 'Good days in a row');
+  await expect(pickRow(rule1, 'Misses forgiven a week')).toContainText('1');
   // Who it's for: the children who earn rewards, or the whole family.
   await expect(form.getByRole('group', { name: 'Who it’s for' }).getByRole('radio')).toHaveCount(3);
 });
 
-test('[RWD-06] a started goal keeps who it’s for and its start date; its rules can change', async ({
-  page,
-}) => {
-  await page.goto('/dev/goals?form=started');
-  const form = page.getByRole('form', { name: 'Edit Trip to the park' });
-  await expect(form.getByRole('group', { name: 'Who it’s for' })).toHaveCount(0);
-  await expect(form.getByLabel('Starts')).toHaveCount(0);
-  await expect(form.getByLabel('End date')).toHaveValue('2026-10-24');
-  await expect(form.getByRole('group', { name: /^Rule \d$/ })).toHaveCount(2);
-  await expect(form.getByRole('radio', { name: 'Any one rule is met' })).toBeChecked();
-  // [D-128] A saved goal's rules are folded to their lines; a tap opens one.
-  const rule2 = form.getByRole('group', { name: 'Rule 2' });
-  await expect(rule2.getByRole('button', { name: /^Counts/ })).toContainText(
-    'Things done: 20 · Morning items',
-  );
-  await rule2.getByRole('button', { name: /^Counts/ }).click();
-  await expect(rule2.getByRole('checkbox', { name: 'Morning' })).toBeChecked();
-});
-
-test('[RWD-14] the end date: ticked shows the date and Clear; Clear and unticking take it off; the date is the field’s value, not its default', async ({
+test('[RWD-06][RWD-01-a] a started goal keeps who it’s for and its start date, locked; its rules can change', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=started');
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   const form = page.getByRole('form', { name: 'Edit Trip to the park' });
-  const ends = form.getByRole('group', { name: 'Ends' });
-  const box = ends.getByRole('checkbox', { name: 'Ends on a date' });
+  await expect(form.getByRole('group', { name: 'Who it’s for' })).toHaveCount(0);
+  await expect(form.locator('.fw-fcell--read', { hasText: 'Who it’s for' })).toBeVisible();
+  await expect(form.locator('.fw-fcell--read', { hasText: 'Starts' })).toBeVisible();
+  await expect(form.getByLabel('End date')).toHaveValue('2026-10-24');
+  await expect(form.getByRole('region', { name: /^Rule \d$/ })).toHaveCount(0);
+  await expect(form.locator('section.fw-goal-rule')).toHaveCount(2);
+  await expect(form.getByRole('radio', { name: 'Any one rule is met' })).toBeChecked();
+  // [D-128] A saved goal's rules are folded to their lines; a tap opens one.
+  const rule2 = groupOf(form, 'Rule 2');
+  await expect(rule2.getByRole('button', { name: /^Counts/ })).toContainText(
+    'Things done: 20 · Morning items',
+  );
+  await rule2.getByRole('button', { name: /^Counts/ }).click();
+  const open2 = form.getByRole('region', { name: 'Rule 2' });
+  await pickRow(open2, 'What counts').click();
+  await expect(
+    page.getByRole('dialog', { name: 'What counts' }).getByRole('checkbox', { name: 'Morning' }),
+  ).toBeChecked();
+});
+
+test('[RWD-14][RWD-01-a] the end date: switched on shows the date and Clear; Clear and switching off take it off; the date is the field’s value, not its default', async ({
+  page,
+}) => {
+  await page.goto('/dev/goals?form=started');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+  const form = page.getByRole('form', { name: 'Edit Trip to the park' });
+  const ends = groupOf(form, 'Who and how often');
+  const box = ends.getByRole('switch', { name: 'Ends on a date' });
+  const flip = () => ends.locator('label.fw-toggle', { hasText: 'Ends on a date' }).click();
   const date = ends.getByLabel('End date');
   await expect(box).toBeChecked();
   await expect(date).toHaveValue('2026-10-24');
@@ -222,24 +248,25 @@ test('[RWD-14] the end date: ticked shows the date and Clear; Clear and untickin
     await date.fill('2026-11-05');
     await expect(ends.getByRole('button', { name: 'Clear' })).toBeVisible();
   });
-  await test.step('unticking hides the date and clears it; ticking again starts empty', async () => {
-    await box.uncheck();
+  await test.step('switching off hides the date and clears it; on again starts empty', async () => {
+    await flip();
+    await expect(box).not.toBeChecked();
     await expect(date).toHaveCount(0);
     await expect(ends).toContainText('No end date.');
-    await box.check();
+    await flip();
     await expect(date).toHaveValue('');
   });
 });
 
-test('[RWD-14] a started goal with no end date: unticked at first, ticking it shows an empty date', async ({
+test('[RWD-14] a started goal with no end date: off at first, switching it on shows an empty date', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=no-end');
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-  const ends = page.getByRole('group', { name: 'Ends' });
-  await expect(ends.getByRole('checkbox', { name: 'Ends on a date' })).not.toBeChecked();
+  const ends = groupOf(page.getByRole('form'), 'Who and how often');
+  await expect(ends.getByRole('switch', { name: 'Ends on a date' })).not.toBeChecked();
   await expect(ends.getByLabel('End date')).toHaveCount(0);
-  await ends.getByRole('checkbox', { name: 'Ends on a date' }).check();
+  await ends.locator('label.fw-toggle', { hasText: 'Ends on a date' }).click();
   await expect(ends.getByLabel('End date')).toHaveValue('');
   await ends.getByLabel('End date').fill('2026-10-31');
   await expect(ends.getByRole('button', { name: 'Clear' })).toBeVisible();
@@ -248,7 +275,7 @@ test('[RWD-14] a started goal with no end date: unticked at first, ticking it sh
 test('[RWD-14] a reached goal keeps its rules and dates (D-115)', async ({ page }) => {
   await page.goto('/dev/goals?form=reached');
   const form = page.getByRole('form', { name: 'Edit Trip to the park' });
-  await expect(form.getByRole('group', { name: 'Ends' })).toHaveCount(0);
+  await expect(form.getByRole('switch', { name: 'Ends on a date' })).toHaveCount(0);
   await expect(form.getByRole('button', { name: 'Add a rule' })).toHaveCount(0);
   await expect(form.getByLabel('Name')).toBeEditable();
 });
@@ -269,30 +296,35 @@ test('[RWD-13][US-409] what each goal pays, and a goal whose reward was given th
   );
 });
 
-test('[RWD-13] the form: points, a reward from the shop (a child’s goal only), or something else', async ({
+test('[RWD-13][RWD-01-a] the form: points, a reward from the shop (a child’s goal only), or something else', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=new');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   const form = page.getByRole('form', { name: 'Set a goal' });
-  const pays = form.getByRole('group', { name: 'What reaching it pays' });
+  const pays = groupOf(form, 'What reaching it pays');
+  const choose = (words: string) => pays.locator('label.fw-checkrow', { hasText: words }).click();
   await expect(pays.getByRole('radio', { name: 'Something else' })).toBeChecked();
-  await pays.getByRole('radio', { name: 'Points', exact: true }).check();
+  await choose('Points');
   await expect(pays.getByRole('spinbutton', { name: 'Points paid' })).toHaveValue('10');
-  await pays.getByRole('radio', { name: 'A reward from the shop' }).check();
-  await expect(pays.getByRole('combobox', { name: 'Reward' })).toHaveValue(
-    'f2f00000-0000-4000-8000-000000000001',
+  await choose('A reward from the shop');
+  await expect(pickRow(pays, 'Reward')).toContainText('Ice cream');
+  await pickRow(pays, 'Reward').click();
+  await expect(page.getByRole('dialog', { name: 'Reward' })).toContainText(
+    'Ice cream30 points in the shop',
   );
-  await expect(pays.getByRole('combobox', { name: 'Reward' })).toContainText(
-    'Ice cream (30 points in the shop)',
+  await page.getByRole('dialog', { name: 'Reward' }).getByRole('button', { name: 'Done' }).click();
+  await expect(form.locator('input[name="payoutItem"]:checked')).toHaveValue(
+    'f2f00000-0000-4000-8000-000000000001',
   );
   // The whole family: points to each child, or something else; not a reward from the shop.
   await form
     .getByRole('group', { name: 'Who it’s for' })
-    .getByRole('radio', { name: 'The whole family' })
-    .check();
-  await expect(pays.getByRole('radio', { name: 'A reward from the shop' })).toBeDisabled();
+    .locator('label', { hasText: 'The whole family' })
+    .click();
+  await expect(pays.getByRole('radio', { name: /^A reward from the shop/ })).toBeDisabled();
   await expect(pays.getByRole('radio', { name: 'Something else' })).toBeChecked();
-  await pays.getByRole('radio', { name: 'Points', exact: true }).check();
+  await choose('Points');
   await expect(pays).toContainText('Each child who earns rewards gets them');
   await expect(form.getByRole('button', { name: 'Preview' })).toBeVisible();
 });
@@ -311,9 +343,9 @@ test('[RWD-10][US-406] the preview: what saving would do, and each rule now and 
   await expect(preview).toContainText('Nothing is saved until you save.');
   // The started goal's payout stays its own: a reward from the shop.
   await expect(
-    page
-      .getByRole('group', { name: 'What reaching it pays' })
-      .getByRole('radio', { name: 'A reward from the shop' }),
+    groupOf(page.getByRole('form'), 'What reaching it pays').getByRole('radio', {
+      name: 'A reward from the shop',
+    }),
   ).toBeChecked();
 });
 
@@ -344,24 +376,31 @@ test('[RWD-15-l][RWD-16][US-410] a repeating goal on Goals: this week’s days, 
   await expect(leo).toContainText('Won 2 of the last 4 weeks');
 });
 
-test('[RWD-15-l][RWD-15-e] a repeating goal’s page: how it repeats stays, its rule and its weeks', async ({
+test('[RWD-15-l][RWD-15-e][RWD-01-c] a repeating goal’s page: how it repeats stays, its rule and its weeks', async ({
   page,
 }) => {
   await page.goto('/dev/goals?form=repeating');
   const form = page.getByRole('form', { name: 'Edit Homework home every school day' });
   // Started: how it repeats is fixed (D-123), sent back as it is.
-  await expect(form.getByRole('group', { name: 'Repeats' })).toHaveCount(0);
+  await expect(groupOf(form, 'Repeats')).toHaveCount(0);
   await expect(form.locator('input[name="repeat"]')).toHaveValue('week');
-  await expect(form.getByRole('combobox', { name: 'Counts' })).toHaveValue('DAYS_DUE');
-  await expect(form.getByRole('combobox', { name: 'Misses allowed each week' })).toHaveValue('0');
+  await expect(pickRow(form, 'Counts')).toContainText('Every day it’s due');
+  await expect(form.locator('input[name$="-type"]:checked')).toHaveValue('DAYS_DUE');
+  await expect(pickRow(form, 'Misses allowed each week')).toContainText('0');
   await expect(form.getByRole('spinbutton', { name: 'Target' })).toHaveCount(0);
-  await expect(form.getByRole('group', { name: 'What each week pays' })).toBeVisible();
+  await expect(groupOf(form, 'What each week pays')).toBeVisible();
   await expect(form).toContainText('This week Homework home is due 4 days, so this week needs 4.');
-  const weeks = page.locator('summary').filter({ hasText: 'Weeks' });
-  await expect(weeks).toContainText('Won 3 of the last 4 weeks');
-  await expect(weeks).toContainText('30 points paid · this week 3 of 4 days');
-  await weeks.click();
-  const rows = page.getByRole('list', { name: 'Weeks' }).locator(':scope > li');
+  // [RWD-01-c] A laptop shows the weeks beside the form; a phone's row says them in a line.
+  if (page.viewportSize()!.width < 900) {
+    const row = page.locator('button.fw-cell__hit', { hasText: 'Each week' });
+    await expect(row).toContainText('Won 3 of the last 4 weeks');
+    await expect(row).toContainText('30 points paid · this week 3 of 4 days');
+    await row.click();
+  }
+  const rows = page
+    .getByRole('list', { name: 'Each week' })
+    .filter({ visible: true })
+    .locator(':scope > li');
   await expect(rows).toHaveCount(5);
   await expect(rows.nth(0)).toContainText('This week, Oct 12 to 18');
   await expect(rows.nth(0)).toContainText('Going · 3 of 4 days · Friday no school');
@@ -374,20 +413,25 @@ test('[RWD-15-l][RWD-16-i] a new goal: choosing how it repeats offers "every day
   page,
 }) => {
   await page.goto('/dev/goals?form=new');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   const form = page.getByRole('form', { name: 'Set a goal' });
-  const repeats = form.getByRole('group', { name: 'Repeats' });
+  const repeats = groupOf(form, 'Repeats');
+  const repeat = (words: string) =>
+    repeats.locator('label.fw-checkrow', { hasText: words }).click();
   await expect(repeats.getByRole('radio', { name: 'Doesn’t repeat' })).toBeChecked();
-  const counts = form.getByRole('combobox', { name: 'Counts' });
-  await expect(counts.getByRole('option', { name: 'Every day it’s due' })).toHaveCount(0);
-  await repeats.getByRole('radio', { name: 'Each week' }).check();
-  await expect(form.getByRole('group', { name: 'What each week pays' })).toBeVisible();
-  await counts.selectOption('DAYS_DUE');
+  await pickRow(form, 'Counts').click();
+  const counts = page.getByRole('dialog', { name: 'Counts' });
+  await expect(counts.getByText('Every day it’s due')).toHaveCount(0);
+  await counts.getByRole('button', { name: 'Done' }).click();
+  await repeat('Each week');
+  await expect(groupOf(form, 'What each week pays')).toBeVisible();
+  await pick(page, form, 'Counts', 'Every day it’s due');
   await expect(form.getByRole('spinbutton', { name: 'Target' })).toHaveCount(0);
-  await form.getByRole('combobox', { name: 'Misses allowed each week' }).selectOption('1');
-  await repeats.getByRole('radio', { name: 'Each school term' }).check();
-  await expect(form.getByRole('combobox', { name: 'Misses allowed each term' })).toHaveValue('1');
+  await pick(page, form, 'Misses allowed each week', '1');
+  await repeat('Each school term');
+  await expect(pickRow(form, 'Misses allowed each term')).toContainText('1');
   // Back to a goal reached once: the rule can't be "every day it's due".
-  await repeats.getByRole('radio', { name: 'Doesn’t repeat' }).check();
-  await expect(counts).toHaveValue('COUNT');
-  await expect(form.getByRole('group', { name: 'What reaching it pays' })).toBeVisible();
+  await repeat('Doesn’t repeat');
+  await expect(pickRow(form, 'Counts')).toContainText('Things done');
+  await expect(groupOf(form, 'What reaching it pays')).toBeVisible();
 });
