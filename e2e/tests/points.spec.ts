@@ -3,6 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { sheetOf } from '../support/forms';
 import { signIn } from '../support/session';
+import { openFromMenu } from '../support/settings';
 import { ownHousehold } from '../support/household';
 
 // [PTS-01][PTS-02][PTS-07] Points on the preview, as Alex of the demo family (WP-16): each child's
@@ -32,10 +33,9 @@ const shown = (page: Page) => pointsSheet(page).locator('.fw-points__value').fir
 
 async function asAlex(page: Page) {
   await signIn(page);
-  await page
-    .getByRole('navigation', { name: 'Admin' })
-    .getByRole('link', { name: 'Members' })
-    .click();
+  // [NFR-15] On a phone the admin menu waits behind Menu (WP-142: the spec, at 390 px since WP-136,
+  // tapped a Members link that is hidden there).
+  await openFromMenu(page, 'Members');
   await expect(page.getByRole('heading', { name: 'Members', level: 1 })).toBeVisible();
 }
 

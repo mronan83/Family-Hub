@@ -1,7 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
-> v0.8.29: WP-142's test cases, MENU-03-a and NFR-11-j: the UI suite for School menus' file form keeping its sheet open, Vitest and the UI suite for Help's picture sizes; the catalogue regenerated (WP-142).
+> v0.8.29: WP-142's test cases, MENU-03-a, RWD-01-d and NFR-11-j: the UI suite for School menus' file form and a goal rule's Counts sheet keeping their sheets open, Vitest and the UI suite for Help's picture sizes; the catalogue regenerated (WP-142).
 > v0.8.28: WP-136's test cases, NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d and ACC-04-e (D-168): Vitest for the new parts' contrast, where Change points comes back to, a member's Penalties row and which sheet opens; the UI suite's Rewards, register, penalties and Goals specs (§9, regenerated).
 > v0.8.27: WP-133's test cases, NFR-11-f, NFR-13-e to NFR-13-m and NFR-16-x (D-165): Vitest for a row's circle and ⋯ and the day's count, and the new parts' contrast; the UI suite's `admin-day.spec.ts` and `home.spec.ts`, Chrome and iPhone WebKit (§9, regenerated).
 > v0.8.26: WP-132's test cases, NFR-11-a to NFR-11-e and NFR-13-a to NFR-13-d (D-164): Vitest for the tokens' contrast and fallbacks, the spring and the raw-colour guard, and the UI suite's `brand-parts.spec.ts` (§9, regenerated).
@@ -292,7 +292,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3696** tests: Unit 1162 · DB 1957 · UI 427 · E2E 150. 3172 name at least one ID; 524 name none.
+**3697** tests: Unit 1162 · DB 1957 · UI 428 · E2E 150. 3173 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -301,7 +301,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 496 (with a test: 496) |
+| Test cases | 497 (with a test: 497) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -317,7 +317,7 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 |---|---|---|---|---|---|
 | Chores | 144 | 234 | 53 | 35 | 466 |
 | Points | 93 | 257 | 49 | 14 | 413 |
-| Goals and rewards | 198 | 140 | 48 | 8 | 394 |
+| Goals and rewards | 198 | 140 | 49 | 8 | 395 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 50 | 1 | 4 | 65 |
 | Meals and lunch | 179 | 229 | 105 | 22 | 535 |
@@ -327,7 +327,7 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Admin and members | 28 | 87 | 11 | 15 | 141 |
 | Platform | 256 | 172 | 74 | 19 | 521 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1162** | **1957** | **427** | **150** | **3696** |
+| **Total** | **1162** | **1957** | **428** | **150** | **3697** |
 
 ### 9.3 By requirement
 
@@ -376,7 +376,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | CHR-22 | S | Covered | US-324 | WP-96 | CHR-22-a, CHR-22-b | U 2 · E2E 1 |
 | CHR-24 | S | Covered | US-326 | WP-117, WP-136 | CHR-24-a, CHR-24-b, CHR-24-c, CHR-24-d, CHR-24-e, CHR-24-f, CHR-24-g, CHR-24-h, CHR-24-i, CHR-24-j, CHR-24-k, CHR-24-l, CHR-24-m, CHR-24-n, CHR-24-o | U 15 · DB 32 · UI 7 · E2E 1 |
 | CHR-23 | S | Covered | US-325 | WP-96, WP-135 | CHR-23-a, CHR-23-b, CHR-23-c, CHR-23-d | U 3 · DB 10 · UI 4 · E2E 1 |
-| RWD-01 | M | Covered | US-401 | WP-19, WP-135 | RWD-01-a, RWD-01-b, RWD-01-c | U 5 · DB 1 · UI 11 · E2E 1 |
+| RWD-01 | M | Covered | US-401 | WP-19, WP-135, WP-142 | RWD-01-a, RWD-01-b, RWD-01-c, RWD-01-d | U 5 · DB 1 · UI 12 · E2E 1 |
 | RWD-02 | M | Covered | US-312, US-401 | WP-15 | — | U 16 · UI 1 |
 | RWD-03 | M | Covered | US-401 | WP-15 | — | U 5 · UI 1 |
 | RWD-04 | M | Covered | US-406, US-407 | WP-19, WP-39 | — | U 13 · DB 7 · UI 1 · E2E 2 |
@@ -394,7 +394,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | RWD-16 | S | Covered | US-410, US-411 | WP-80 | RWD-16-a, RWD-16-b, RWD-16-c, RWD-16-d, RWD-16-e, RWD-16-f, RWD-16-g, RWD-16-h, RWD-16-i | U 14 · DB 5 · UI 4 |
 | RWD-17 | S | Covered | US-412 | WP-81 | RWD-17-a, RWD-17-b, RWD-17-c, RWD-17-d, RWD-17-e, RWD-17-f, RWD-17-g, RWD-17-h | U 9 · DB 10 · UI 1 · E2E 1 |
 | RWD-18 | S | Covered | US-413 | WP-81 | RWD-18-a, RWD-18-b, RWD-18-c, RWD-18-d, RWD-18-e, RWD-18-f, RWD-18-g, RWD-18-h, RWD-18-i, RWD-18-j, RWD-18-k, RWD-18-l, RWD-18-m | U 16 · DB 19 · UI 9 · E2E 1 |
-| RWD-19 | S | Covered | US-414 | WP-82 | RWD-19-a, RWD-19-b, RWD-19-c, RWD-19-d, RWD-19-e, RWD-19-f, RWD-19-g, RWD-19-h, RWD-19-i, RWD-19-j | U 10 · DB 19 · UI 3 · E2E 1 |
+| RWD-19 | S | Covered | US-414 | WP-82 | RWD-19-a, RWD-19-b, RWD-19-c, RWD-19-d, RWD-19-e, RWD-19-f, RWD-19-g, RWD-19-h, RWD-19-i, RWD-19-j | U 10 · DB 19 · UI 4 · E2E 1 |
 | RWD-20 | S | Covered | US-415 | WP-82 | RWD-20-a, RWD-20-b, RWD-20-c, RWD-20-d, RWD-20-e, RWD-20-f, RWD-20-g, RWD-20-h, RWD-20-i, RWD-20-j, RWD-20-k | U 12 · DB 19 · UI 8 · E2E 1 |
 | RWD-21 | S | Covered | US-401 | WP-114 | RWD-21-a, RWD-21-b, RWD-21-c, RWD-21-d, RWD-21-e, RWD-21-f, RWD-21-g, RWD-21-h, RWD-21-i, RWD-21-j | U 10 · UI 4 |
 | CAL-01 | M | Covered | US-501 | WP-22 | — | U 6 · DB 19 · UI 2 · E2E 1 |
@@ -638,7 +638,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-139 | Queued | — | — | — |
 | WP-140 | Queued | — | — | — |
 | WP-141 | Queued | — | — | — |
-| WP-142 | Done | MENU-03-a, NFR-11-j | 2 of 2 | — |
+| WP-142 | Done | MENU-03-a, RWD-01-d, NFR-11-j | 3 of 3 | — |
 | WP-143 | Queued | — | — | — |
 
 Test cases and the tests that prove them:
@@ -1140,6 +1140,7 @@ Test cases and the tests that prove them:
 | PTS-10-q | WP-136 | Settings, Penalties: the switch; the reasons with ⋯ (Remove in red); the rules as rows to their page; + on each heading; Add a reason a sheet with Name, Amount and Points or Money; on a laptop the rules beside the reasons | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-10-q] Settings: Penalties on, its reasons with ⋯, and Add a reason as a sheet`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-q][US-1112] Settings: the penalty rules, each with its line and what it has on each person` |
 | PTS-10-r | WP-136 | A penalty rule's page grouped: Reason and Goal or reward as pickers, For as faces, Counts a miss of segmented, items with a check, When and Amount as rows; Save on the bar; Stop now and Remove the rule as red rows that ask first in a sheet | UI | Unit `apps/web/lib/penalty-rules.test.ts`: `penalty rules in words (WP-121) › [PTS-10-r] a rule page’s line: who, what each miss adds, and what it has on them`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-r][US-1112] the rule form, grouped: name, reason, for, what counts, when, each miss and the max`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-o][PTS-10-p][PTS-10-r] the rule page: Stop now, and Remove only while it has added nothing, each asking first` |
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
+| RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
 
 ### 9.5 By user story
@@ -3691,12 +3692,13 @@ UI · 4 tests
 
 #### `e2e/ui/goal-perfect.spec.ts`
 
-UI · 8 tests
+UI · 9 tests
 
 | Test | Names |
 |---|---|
 | `on a ${device} › [RWD-20-j][NFR-11] the forms, Goals and a family goal’s weeks fit a ${device} in ${theme}` | RWD-20-j, NFR-11 |
 | `the admin app › [RWD-20-j][RWD-20-h] the form: every child meets it on a family goal, without steps` | RWD-20-h, RWD-20-j |
+| `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` | RWD-01-d, RWD-19 |
 | `the admin app › [RWD-20-j][RWD-19-h] the form: weeks won of Maya’s goal, in a row, from this goal’s start` | RWD-19-h, RWD-20-j |
 | `the admin app › [RWD-20-j][RWD-20-i][RWD-19-i] Goals: each child’s week and who missed it; perfect weeks in a row` | RWD-19-i, RWD-20-i, RWD-20-j |
 | `the admin app › [RWD-20-j][RWD-20-i] a family goal’s weeks: each child, who had nothing due, and what each was paid` | RWD-20-i, RWD-20-j |

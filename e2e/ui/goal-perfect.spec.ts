@@ -110,6 +110,40 @@ test.describe('the admin app', () => {
     await expect(page.getByRole('switch', { name: 'Every child meets it' })).toHaveCount(0);
   });
 
+  test('[RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back', async ({
+    page,
+  }) => {
+    await page.goto('/dev/goals?form=family');
+    await hydrated(page);
+    await page.locator('label', { has: page.getByRole('radio', { name: 'Maya' }) }).click();
+    const rule = page.getByRole('region', { name: 'Rule' });
+    const chosen = rule.locator('input[name$="-type"]:checked');
+    const before = await chosen.inputValue();
+    const sheet = page.getByRole('dialog', { name: 'Counts', exact: true });
+    const weeks = sheet.getByRole('radio', { name: 'Weeks won of a repeating goal', exact: true });
+    // The rule is drawn again as weeks won; its sheet stays, and Cancel puts the choice back.
+    await pickRow(rule, 'Counts').click();
+    await weeks.locator('xpath=ancestor::label[1]').click();
+    await expect(weeks).toBeChecked();
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(chosen).toHaveValue(before);
+    // Chosen with Done, it stays; leaving it for Things done keeps the sheet open too.
+    await pickRow(rule, 'Counts').click();
+    await weeks.locator('xpath=ancestor::label[1]').click();
+    await sheet.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(chosen).toHaveValue('PERIODS_WON');
+    await pickRow(rule, 'Counts').click();
+    const things = sheet.getByRole('radio', { name: 'Things done', exact: true });
+    await things.locator('xpath=ancestor::label[1]').click();
+    await expect(things).toBeChecked();
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(chosen).toHaveValue('COUNT');
+  });
+
   test('[RWD-20-j][RWD-19-h] the form: weeks won of Maya’s goal, in a row, from this goal’s start', async ({
     page,
   }) => {

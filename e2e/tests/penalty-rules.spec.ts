@@ -1,3 +1,4 @@
+import { setChecked } from '../support/forms';
 import { expect, test } from '../support/test';
 import { sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
@@ -56,7 +57,8 @@ test('[PTS-10-m][US-1112] a parent adds a rule; a missed day adds to what is owe
       // [PTS-10-r] Reason and Goal or reward are rows that open a picker (WP-136, D-168 (11)).
       await form.getByRole('button', { name: /^Reason/ }).click();
       const reasons = page.getByRole('dialog', { name: 'Reason' });
-      await reasons.getByText('Homework folder not home', { exact: true }).click();
+      // [PTS-10-r] Chosen by its radio's name: its row holds the reason and its amount (WP-142).
+      await setChecked(reasons.getByRole('radio', { name: /^Homework folder not home/ }));
       await reasons.getByRole('button', { name: 'Done' }).click();
       await form.getByLabel('Name').fill(RULE);
       await form.locator('label.fw-faces__one', { hasText: 'Maya' }).click();
