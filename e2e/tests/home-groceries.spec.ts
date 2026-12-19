@@ -130,10 +130,18 @@ test('[MEAL-28-f] done-when: New items go to a store, a new item goes there, and
     });
     await expect(admin.getByText('Saved. New items go there.')).toBeVisible();
     await expect.poll(preferred).toBe(names.store);
-    const row = places.getByRole('listitem').filter({ hasText: names.store });
+    // [MEAL-28-f] The store's own row in the Stores list: New items go to's row names it too (WP-142).
+    const row = places
+      .getByRole('list', { name: 'Stores', exact: true })
+      .getByRole('listitem')
+      .filter({ hasText: names.store });
     await expect(row).toContainText('Preferred');
-    await places.getByRole('button', { name: 'Close' }).click();
-    await expect(places).toBeHidden();
+    // [NFR-13-s] Stores is a page of List settings: Back to it, then its Close (D-166 (4); WP-142:
+    // the spec tapped a Close the Stores page doesn't have).
+    await places.getByRole('button', { name: 'Back' }).click();
+    const settings = admin.getByRole('dialog', { name: 'List settings' });
+    await settings.getByRole('button', { name: 'Close' }).click();
+    await expect(settings).toBeHidden();
   });
 
   await test.step('something new goes to the preferred store', async () => {
@@ -148,7 +156,10 @@ test('[MEAL-28-f] done-when: New items go to a store, a new item goes there, and
 
   await test.step('removing that store sets New items go to back to Any store', async () => {
     await admin.goto('/admin/groceries?open=stores');
-    const row = places.getByRole('listitem').filter({ hasText: names.store });
+    const row = places
+      .getByRole('list', { name: 'Stores', exact: true })
+      .getByRole('listitem')
+      .filter({ hasText: names.store });
     await row.getByLabel(`More for ${names.store}`).click();
     await row.getByRole('button', { name: `Remove ${names.store}` }).click();
     await expect(admin.getByText('Store removed. Its items can be got anywhere.')).toBeVisible();

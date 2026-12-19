@@ -26,9 +26,17 @@ function report(line: string) {
   if (process.env.E2E_REPORT) appendFileSync(process.env.E2E_REPORT, `${line}\n`);
 }
 
-/** A thing's open item on the list: its amount and store, or '' when it has none. */
+/**
+ * A thing's open item on the list: its amount and store, or '' when it has none. An added amount is
+ * its reason's; `grocery_item.amount` is only the admin's own, from Edit (02 §3.8, WP-142: the spec
+ * read that column alone and never saw the amount Add put back).
+ */
 const onList = (name: string) =>
-  sql(`select coalesce(string_agg(coalesce(i.amount, '') || '@' || coalesce(s.name, ''), ','), '')
+  sql(`select coalesce(string_agg(concat_ws(' + ', i.amount,
+                                            (select string_agg(r.amount, ' + ' order by r.created_at)
+                                               from public.grocery_item_reason r
+                                              where r.item_id = i.id and r.amount is not null))
+                                  || '@' || coalesce(s.name, ''), ','), '')
          from public.grocery_item i left join public.grocery_store s on s.id = i.store_id
         where i.household_id = '${HOUSEHOLD}' and i.name_key = '${q(itemKey(name))}'
           and i.status = 'open'`);

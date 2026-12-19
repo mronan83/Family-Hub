@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, sheetsSettled } from './test';
-import { foldOf } from '../support/fold';
+import { foldOf, unfold } from '../support/fold';
 
 // [MENU-01..05][MEAL-05] School menus for a parent (WP-27) on /dev/menus: a made-up family, school
 // and district, no database. Each menu with where it comes from, whose lunch it is, how its fetches
@@ -201,6 +201,39 @@ test('[MENU-03][US-802] a file is looked at before it loads: how many days, from
   await expect(held).toContainText('20 days, Mon, Oct 12 to Fri, Nov 6.');
   await expect(held.getByRole('listitem')).toHaveCount(5);
   await expect(oak.getByRole('button', { name: 'Load 20 days' })).toBeVisible();
+});
+
+// [MENU-03-a] Look at the file and Load answer in the menu's sheet, which stays open (WP-142). Its save is
+// held (never answered), so the sheet is read while the request is out: the button's "Reading…" is the
+// sign the form was sent.
+test('[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it', async ({
+  page,
+}) => {
+  await page.route('**/dev/menus**', (route) =>
+    route.request().method() === 'POST' ? undefined : route.fallback(),
+  );
+  await open(page, '/dev/menus');
+  const oak = await openMenu(page, 'Oak Middle');
+  const load = oak.getByRole('form', { name: 'Load a file into Oak Middle' });
+  await unfold(foldOf(page, 'Load a file into Oak Middle'));
+  await load.getByLabel('Menu file (CSV)').setInputFiles({
+    name: 'oak.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('date,item\n2026-10-13,Pizza\n'),
+  });
+  const sent = page.waitForRequest((r) => r.method() === 'POST');
+  await load.getByRole('button', { name: 'Look at the file' }).click();
+  await sent;
+  await expect(load.getByRole('button', { name: 'Reading…' })).toBeVisible();
+  await expect(oak).toHaveAttribute('data-state', 'open');
+
+  await open(page, '/dev/menus?file=1');
+  const held = sheet(page, 'Oak Middle');
+  const loading = page.waitForRequest((r) => r.method() === 'POST');
+  await held.getByRole('button', { name: 'Load 20 days' }).click();
+  await loading;
+  await expect(held.getByRole('button', { name: 'Reading…' })).toBeVisible();
+  await expect(held).toHaveAttribute('data-state', 'open');
 });
 
 // [NFR-18][D-120][NFR-13-x] School menus as a grouped list (WP-134, D-166): each menu a row that

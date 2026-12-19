@@ -97,7 +97,11 @@ test('[CHR-21-i][US-323] Maya’s chip filters every section; Completed opens an
   await expect(chips.getByRole('button', { name: 'Maya' })).toHaveAttribute('aria-pressed', 'true');
   await expect(chips.getByRole('link', { name: 'Clear' })).toBeVisible();
   // Every section, those in a closed sheet too, holds only Maya's.
-  const lines = rowsOf(page).locator('.fw-cell__sub');
+  // Each row's own line, not the lines of its ⋯ sheet, which is drawn inside the row (WP-135;
+  // WP-142: Duplicate's "A copy to change…" was read as a row's line).
+  const lines = rowsOf(page).locator(
+    "xpath=.//*[contains(concat(' ', @class, ' '), ' fw-cell__sub ')][not(ancestor::dialog[ancestor::li[contains(concat(' ', @class, ' '), ' fw-chorerow ')]])]",
+  );
   await expect(lines.filter({ visible: true }).first()).toBeVisible();
   await expect(lines.first()).toBeVisible();
   for (const line of await lines.all()) await expect(line).toContainText('Maya');

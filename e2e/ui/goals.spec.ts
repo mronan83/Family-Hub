@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, pick, pickRow, test, type Page } from './test';
+import { expect, groupOf, pick, pickRow, sheetsSettled, test, type Page } from './test';
 
 // [RWD-01][RWD-04][RWD-09][RWD-10][RWD-13] Goals for a parent (WP-19, WP-39) on /dev/goals: a made-up
 // family, no database. The list (goals in play with their rules' meters and what they pay, then
@@ -14,6 +14,10 @@ async function contrastOk(page: Page) {
   );
 }
 async function fits(page: Page, width: number) {
+  // [D-110] A sheet still opening is measured once it has settled, as the other fit checks do: on
+  // CI's phone run Each week's Close read under 44 px about 0.2 s after the tap, the sheet still
+  // sliding in (WP-142's trace; how it read short there is not proven).
+  await sheetsSettled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   const small = await page.evaluate(() =>
     [
