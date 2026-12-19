@@ -131,13 +131,14 @@ Re-read your own diff as a reviewer would, and ask what would make CI reject it.
 ### 7. Get to green
 
 - **CI red:** find the cause and fix it, re-validate (step 5), push.
-- **e2e:** it doesn't run on a PR (D-108). Don't wait on it, queue for it or re-run it. A spec you add or change runs in the next nightly run; an "E2E red on main" issue names a failing spec, and each red test's kind (infra or assertion) and cause (D-110). An infra failure was already re-run once; red after that means it failed twice. An assertion failure is real: fix it in the app or the test, never by loosening the check. Each failed test also has an entry in the issue "E2E findings log" (WP-98), with how many of the last 30 runs it failed in: once your fix is merged, edit that entry's **Done** from "open" to your PR.
+- **e2e:** it doesn't run on a PR by itself (D-108), and never blocks one. The one exception is below, **e2e on a PR**; otherwise don't wait on it, queue for it or re-run it. A spec you add or change runs in the next nightly run; an "E2E red on main" issue names a failing spec, and each red test's kind (infra or assertion) and cause (D-110). An infra failure was already re-run once; red after that means it failed twice. An assertion failure is real: fix it in the app or the test, never by loosening the check. Each failed test also has an entry in the issue "E2E findings log" (WP-98), with how many of the last 30 runs it failed in: once your fix is merged, edit that entry's **Done** from "open" to your PR.
 - **Review comments:** address them, or reply with why not.
 - Never end a wake on a red PR without a pushed fix or a clear message to the owner on what is blocking.
 
 ### 8. Ask for approval
 
 When CI is green on the head (`checks`, `database`, `docs`, `build`):
+0. **e2e on a PR, if your PR changes a nightly spec** (anything under `e2e/tests/`; D-169, the owner's rule of 19 December, "Confirm wp-143 rule"): start it once, before asking for approval, and wait for its result: `gh api -X POST repos/{owner}/{repo}/actions/workflows/e2e.yml/dispatches -f ref=main -f 'inputs[pr]=<nn>'`. It runs the specs your PR adds or changes on its preview and posts one comment on the PR. It waits behind a nightly run, so it can take an hour. Green: say so in the approval post. Red: fix it in the app or the spec and run it again, or explain each red test in the PR. A test marked infra failed twice on hard evidence; say what the evidence was. If your PR adds a migration it refuses: ask the owner, and run it with `-f 'inputs[apply_migrations]=true'` only on their word, recorded in the PR. It is never a required check: a run that can't start (the preview not ready, the test database down) is reported to the owner, not waited on for ever.
 1. **Sync check.** If `main` moved since your branch point, merge `origin/main` in (never rebase). Resolve with the conflict table below. Re-validate, push, and wait for green again.
 2. **Post in this session** for the owner:
 
@@ -145,6 +146,7 @@ When CI is green on the head (`checks`, `database`, `docs`, `build`):
    |---|---|
    | PR | #nn, linked, with the preview link |
    | CI | checks · database · docs · build, all green |
+   | e2e on a PR | green, red with each red explained, or "no spec changed" |
    | Decisions to confirm | each D-nn, one line each |
    | Deferred | or "nothing" |
    | Look at | where on the preview to see the change, with demo-family sign-ins |

@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.30: WP-143's test cases, NFR-12-n to NFR-12-v (D-169): node:test for e2e on a pull request (what runs, what is refused, the line it waits in, the comment, the measurements, the workflow's shape and the deliver skill's rule) and for `e2e-run.mjs --results`; §5 notes the run on request; the catalogue regenerated (WP-143).
 > v0.8.29: WP-142's test cases, MENU-03-a, RWD-01-d and NFR-11-j: the UI suite for School menus' file form and a goal rule's Counts sheet keeping their sheets open, Vitest and the UI suite for Help's picture sizes; the catalogue regenerated (WP-142).
 > v0.8.28: WP-136's test cases, NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d and ACC-04-e (D-168): Vitest for the new parts' contrast, where Change points comes back to, a member's Penalties row and which sheet opens; the UI suite's Rewards, register, penalties and Goals specs (§9, regenerated).
 > v0.8.27: WP-133's test cases, NFR-11-f, NFR-13-e to NFR-13-m and NFR-16-x (D-165): Vitest for a row's circle and ⋯ and the day's count, and the new parts' contrast; the UI suite's `admin-day.spec.ts` and `home.spec.ts`, Chrome and iPhone WebKit (§9, regenerated).
@@ -180,7 +181,7 @@ A change is one of these types (D-106). A worker may treat a change as a larger 
 
 ## 5. What earns an e2e test
 
-Since D-108, e2e protects nothing before merge: what an e2e test catches reaches production and is reported the next morning. So a check belongs in e2e only when no lower layer can make it. Target: the full suite under 10 minutes (WP-99); the last full runs took 22–34.
+Since D-108, e2e protects nothing before merge by itself: what an e2e test catches reaches production and is reported the next morning. The one exception is on request (D-169, WP-143): a PR that changes a spec under `e2e/tests/` runs those specs once on its preview before approval (**e2e on a PR**), never as a required check. So a check belongs in e2e only when no lower layer can make it. Target: the full suite under 10 minutes (WP-99); the last full runs took 22–34.
 
 | E2E for | Never in e2e (and where instead) |
 |---|---|
@@ -292,7 +293,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3697** tests: Unit 1162 · DB 1957 · UI 428 · E2E 150. 3173 name at least one ID; 524 name none.
+**3713** tests: Unit 1178 · DB 1957 · UI 428 · E2E 150. 3189 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -301,7 +302,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 497 (with a test: 497) |
+| Test cases | 506 (with a test: 506) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -325,9 +326,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 28 | 87 | 11 | 15 | 141 |
-| Platform | 256 | 172 | 74 | 19 | 521 |
+| Platform | 272 | 172 | 74 | 19 | 537 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1162** | **1957** | **428** | **150** | **3697** |
+| **Total** | **1178** | **1957** | **428** | **150** | **3713** |
 
 ### 9.3 By requirement
 
@@ -486,7 +487,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-10 | S | Covered | US-1112 | WP-121, WP-136 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p, PTS-10-q, PTS-10-r | U 12 · DB 59 · UI 8 · E2E 1 |
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
-| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
+| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | U 36 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-13-y, NFR-13-z | U 39 · UI 64 · E2E 7 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x, NFR-16-y, NFR-16-z | U 23 · DB 10 · UI 42 |
@@ -639,7 +640,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-140 | Queued | — | — | — |
 | WP-141 | Queued | — | — | — |
 | WP-142 | Done | MENU-03-a, RWD-01-d, NFR-11-j | 3 of 3 | — |
-| WP-143 | Queued | — | — | — |
+| WP-143 | Done | NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | 9 of 9 | — |
 
 Test cases and the tests that prove them:
 
@@ -1142,6 +1143,15 @@ Test cases and the tests that prove them:
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
 | RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
+| NFR-12-n | WP-143 | Only the specs the PR adds or changes under `e2e/tests/` run (not one it removes, not a support file or a fixture, not a UI spec); a spec without a household of its own (D-137), other than `auth.spec.ts`, is listed as not run, with why | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-n] only the specs the PR adds or changes under e2e/tests/ run`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-n] a spec runs only on a household of its own (D-137); auth.spec.ts writes nothing` |
+| NFR-12-o | WP-143 | A closed PR, a missing one and a fork's PR are refused before anything runs; the preview is Vercel's own build of the PR's head commit, and only once it is ready | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-o] a closed PR, a missing one and a fork’s PR are refused before anything runs`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-o] the preview is Vercel’s own build of this commit, and only once it is ready` |
+| NFR-12-p | WP-143 | The PR's own migration the test database lacks stops the run unless the owner said so (`apply_migrations`); main's migrations merged since the last nightly reset are applied; the run never resets the test database (no `scripts/preview-db.sh`, no `test-db-reset.sql`) | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-p] the PR’s own migrations need the owner’s word; main’s missing ones are applied`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-p] the run on a PR never resets the test database: only scripts/preview-db.sh does` |
+| NFR-12-q | WP-143 | A run on a PR waits until every earlier e2e run has finished, never for a later one, then joins the nightly run's `demo-family` group, queued and never cancelling; the nightly run by hand refuses to start while a run on a PR is going | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-q] a run on a PR waits for every earlier e2e run, never for a later one`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-q] it shares the nightly run’s group, queued and never cancelling, and the nightly by hand waits for it` |
+| NFR-12-r | WP-143 | One comment on the PR, marked as the workflow's own and updated in place: the verdict, each test with pass, fail or infra, its cause (no connection string) and what happened then, the run's link, the run's time and the test database's load; a refusal, nothing to run and a cancelled run each say so | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-r] one comment: each test pass, fail or infra, the run’s link, updated in place`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-r] a refusal, nothing to run and a cancelled run each say so on the PR`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-r] the run’s time and its load on the test database, measured` |
+| NFR-12-s | WP-143 | `scripts/e2e-run.mjs --results` gives each test one outcome: pass (first time, or on its one infrastructure re-run, with that cause), infra (red after its re-run), fail (an assertion, never re-run) or not run | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-s] each test has one outcome: pass, pass on its infrastructure re-run, infra, fail or not run` |
+| NFR-12-t | WP-143 | Only someone who can push starts it (`workflow_dispatch`, no `pull_request` trigger); the job that runs the PR's code holds no GitHub write token and checks out the planned commit without stored credentials; a preview environment holding the Supabase secret key or the job signing secret is refused | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-t] a preview environment holding the secret key or the job secret is refused`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-t] only someone who can push starts it, never a pull_request trigger, and the PR’s code gets no write token` |
+| NFR-12-u | WP-143 | The deliver skill has a worker whose PR changes a spec under `e2e/tests/` start **e2e on a PR** and wait for its result before asking for approval | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-u] the deliver skill has a worker start it, and wait, when its PR changes a nightly spec` |
+| NFR-12-v | WP-143 | A named spec, or a spec and line on a re-run, runs that file only: `meals.spec.ts` no longer also runs `board-meals.spec.ts` (found by the dry run; the nightly burn-in and re-runs had the same fault) | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-v] a named spec runs that file only: meals.spec.ts is not board-meals.spec.ts` |
 
 ### 9.5 By user story
 
@@ -4610,6 +4620,29 @@ Unit · 1 tests
 | Test | Names |
 |---|---|
 | `[MEAL-27-f] a run’s tag is letters only, of the length asked` | MEAL-27-f |
+
+#### `scripts/e2e-pr.test.mjs`
+
+Unit · 16 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-12-n] only the specs the PR adds or changes under e2e/tests/ run` | NFR-12-n |
+| `[NFR-12-n] a spec runs only on a household of its own (D-137); auth.spec.ts writes nothing` | NFR-12-n |
+| `[NFR-12-o] a closed PR, a missing one and a fork’s PR are refused before anything runs` | NFR-12-o |
+| `[NFR-12-o] the preview is Vercel’s own build of this commit, and only once it is ready` | NFR-12-o |
+| `[NFR-12-p] the PR’s own migrations need the owner’s word; main’s missing ones are applied` | NFR-12-p |
+| `[NFR-12-p] the run on a PR never resets the test database: only scripts/preview-db.sh does` | NFR-12-p |
+| `[NFR-12-q] a run on a PR waits for every earlier e2e run, never for a later one` | NFR-12-q |
+| `[NFR-12-q] it shares the nightly run’s group, queued and never cancelling, and the nightly by hand waits for it` | NFR-12-q |
+| `[NFR-12-r] one comment: each test pass, fail or infra, the run’s link, updated in place` | NFR-12-r |
+| `[NFR-12-r] a refusal, nothing to run and a cancelled run each say so on the PR` | NFR-12-r |
+| `[NFR-12-r] the run’s time and its load on the test database, measured` | NFR-12-r |
+| `[NFR-12-t] a preview environment holding the secret key or the job secret is refused` | NFR-12-t |
+| `[NFR-12-t] only someone who can push starts it, never a pull_request trigger, and the PR’s code gets no write token` | NFR-12-t |
+| `[NFR-12-u] the deliver skill has a worker start it, and wait, when its PR changes a nightly spec` | NFR-12-u |
+| `[NFR-12-s] each test has one outcome: pass, pass on its infrastructure re-run, infra, fail or not run` | NFR-12-s |
+| `[NFR-12-v] a named spec runs that file only: meals.spec.ts is not board-meals.spec.ts` | NFR-12-v |
 
 #### `scripts/e2e-run-fixture/assertion.spec.ts`
 
