@@ -53,19 +53,21 @@ test('[PTS-10-m][US-1112] a parent adds a rule; a missed day adds to what is owe
       await page.getByRole('link', { name: 'Add a rule' }).click();
       await expect(page.getByRole('heading', { name: 'Add a rule', level: 1 })).toBeVisible();
       const form = page.getByRole('form', { name: 'Penalty rule' });
-      await form
-        .getByLabel('Reason', { exact: true })
-        .selectOption({ label: 'Homework folder not home' });
+      // [PTS-10-r] Reason and Goal or reward are rows that open a picker (WP-136, D-168 (11)).
+      await form.getByRole('button', { name: /^Reason/ }).click();
+      const reasons = page.getByRole('dialog', { name: 'Reason' });
+      await reasons.getByText('Homework folder not home', { exact: true }).click();
+      await reasons.getByRole('button', { name: 'Done' }).click();
       await form.getByLabel('Name').fill(RULE);
-      await form.getByRole('checkbox', { name: 'Maya' }).check();
-      await form
-        .getByRole('group', { name: 'Items' })
-        .getByRole('checkbox', { name: ITEM })
-        .check();
+      await form.locator('label.fw-faces__one', { hasText: 'Maya' }).click();
+      await expect(form.getByRole('checkbox', { name: 'Maya' })).toBeChecked();
+      await form.locator('label.fw-checkrow', { hasText: ITEM }).click();
+      await expect(form.getByRole('checkbox', { name: ITEM })).toBeChecked();
       await form.locator('input[name="endDate"]').fill(addDays(today, 30));
       await form.getByLabel('Each miss adds').fill('1');
       await form.getByLabel('Max owed').fill('10');
-      await form.getByRole('button', { name: 'Save the rule' }).click();
+      // Save is on the form's bar: Add on a new rule (WP-136).
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
       await expect(
         page.getByText('Rule added. Each miss adds to what’s owed when the day closes.'),
       ).toBeVisible();

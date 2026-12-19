@@ -1,11 +1,10 @@
 'use client';
 
-import { Avatar, Banner, Button, DatePick } from '@familywise/ui';
-import Link from 'next/link';
+import { Banner, DatePick, Icon, Segmented } from '@familywise/ui';
 import { useState } from 'react';
 import type { FormState } from '@/lib/auth/messages';
 import { useFormAction } from '@/lib/forms';
-import { amountInput, type PenaltyReason } from '@/lib/penalties';
+import { amountInput, penaltyAmount, type PenaltyReason } from '@/lib/penalties';
 import {
   goalChoiceLabel,
   type PaybackGoal,
@@ -21,6 +20,9 @@ import {
 } from '@/lib/penalty-rules';
 import { saveRule } from '../../../penalties/actions';
 import type { PenaltyPerson } from '../../../penalties/give-form';
+import { Faces, FieldRow, FormGroup, PickRow } from '../../../form-parts';
+
+export const RULE_FORM = 'penalty-rule';
 
 export type RulePerson = PenaltyPerson;
 
@@ -61,7 +63,7 @@ export function RuleForm({
   /** [PTS-11] The goals a rule can be paid back by (WP-122). */
   goals?: PaybackGoal[];
 }) {
-  const [state, onSubmit, pending] = useFormAction(saveRule, {} as FormState);
+  const [state, onSubmit] = useFormAction(saveRule, {} as FormState);
   const [reasonId, setReasonId] = useState(rule?.reasonId ?? reasons[0]?.id ?? '');
   const reason = reasons.find((r) => r.id === reasonId) ?? null;
   const unit = reason?.unit ?? rule?.unit ?? 'money';
@@ -70,6 +72,7 @@ export function RuleForm({
   const [who, setWho] = useState<string[]>(rule?.memberIds ?? []);
   const [scope, setScope] = useState<RuleScope>(rule?.scope ?? 'items');
   const [picked, setPicked] = useState<string[]>(rule?.chores.map((c) => c.id) ?? []);
+  const [tag, setTag] = useState(rule?.tagId ?? '');
   const [start, setStart] = useState(rule?.startDate ?? today);
   const [end, setEnd] = useState(rule?.endDate ?? '');
   const [amount, setAmount] = useState(
@@ -118,318 +121,252 @@ export function RuleForm({
   const saved = rule?.payback && rule.payback.goalId === goalId ? rule.payback : null;
   const backWord = (n: number) => unitAmount(unit, n);
 
+  const unitWord = money ? 'Money' : 'Points';
   return (
-    <form onSubmit={onSubmit} className="fw-form fw-rule" aria-label="Penalty rule">
-      <section className="fw-card" aria-labelledby="rule-heading">
-        <h2 id="rule-heading">The rule</h2>
-        {rule ? <input type="hidden" name="ruleId" value={rule.id} /> : null}
-        <label className="fw-field">
-          <span className="fw-field__label">Name</span>
+    <form
+      id={RULE_FORM}
+      onSubmit={onSubmit}
+      className="fw-form fw-groupform fw-rule"
+      aria-label="Penalty rule"
+    >
+      {rule ? <input type="hidden" name="ruleId" value={rule.id} /> : null}
+      <FormGroup title="Name" foot="What the board and a child’s page call it.">
+        <FieldRow>
           <input
-            className="fw-input"
+            className="fw-input fw-input--plain"
             name="name"
+            aria-label="Name"
             value={name}
-            maxLength={MAX_RULE_NAME}
-            placeholder="Like “Folder home”"
             onChange={(e) => {
               setName(e.target.value);
               setNamed(true);
             }}
+            maxLength={MAX_RULE_NAME}
             required
             autoComplete="off"
           />
-          <span className="fw-field__help">What the board and a child’s page call it.</span>
-        </label>
-
-        <div className="fw-field">
-          <label className="fw-field__label" htmlFor="rule-reason">
-            Reason
-          </label>
-          <select
-            id="rule-reason"
-            className="fw-input"
-            name="reasonId"
-            value={reasonId}
-            onChange={(e) => chooseReason(e.target.value)}
+        </FieldRow>
+      </FormGroup>
+      <FormGroup>
+        <PickRow
+          label="Reason"
+          name="reasonId"
+          value={reasonId}
+          onChange={(v) => chooseReason(v as string)}
+          choices={reasons.map((r) => ({
+            value: r.id,
+            label: r.name,
+            hint: penaltyAmount(r.unit, r.amount),
+          }))}
+          rowLabel={(() => {
+            const r = reasons.find((x) => x.id === reasonId);
+            return r ? `${r.name} · ${penaltyAmount(r.unit, r.amount)}` : undefined;
+          })()}
+        />
+      </FormGroup>
+      <FormGroup
+        title="For"
+        foot={
+          people.length === 0 ? 'Nobody earns rewards yet, so nobody can have a rule.' : undefined
+        }
+      >
+        <Faces name="memberId" legend="For" people={people} value={who} onChange={setWho} />
+      </FormGroup>
+      <FormGroup
+        title="Counts a miss of"
+        foot={scope === 'all' ? 'Every chore of theirs counts. A task is never missed.' : undefined}
+      >
+        <li className="fw-cell fw-fcell fw-fcell--seg">
+          <Segmented
+            label="Counts a miss of"
+            name="scope"
+            options={SCOPES.map((x) => ({ value: x.scope, label: x.label }))}
+            value={scope}
+            onChange={(v) => setScope(v as RuleScope)}
+          />
+        </li>
+        {scope === 'items' ? (
+          listed.length === 0 ? (
+            <li className="fw-cell fw-fcell">
+              <span className="fw-fcell__value">No chores for them yet.</span>
+            </li>
+          ) : (
+            listed.map((c) => (
+              <li key={c.id} className="fw-cell">
+                <label className="fw-checkrow">
+                  <input
+                    className="fw-visually-hidden"
+                    type="checkbox"
+                    name="choreId"
+                    value={c.id}
+                    checked={picked.includes(c.id)}
+                    onChange={() => setPicked((x) => toggle(x, c.id))}
+                  />
+                  <span>
+                    {c.title}
+                    {c.schoolDays ? <small>school days</small> : null}
+                  </span>
+                  {/* [D-168] A tick at the row's end, as Give a penalty's reasons have it. */}
+                  <Icon name="check" size={22} className="fw-checkrow__mark" />
+                </label>
+              </li>
+            ))
+          )
+        ) : scope === 'tag' ? (
+          <PickRow
+            label="Tag"
+            name="tagId"
+            value={tag}
+            onChange={(v) => setTag(v as string)}
+            choices={tags.map((t) => ({ value: t.id, label: t.name }))}
+            rowLabel={tags.find((t) => t.id === tag)?.name ?? 'Choose a tag'}
+          />
+        ) : null}
+      </FormGroup>
+      <FormGroup title="When">
+        <FieldRow label="Starts">
+          <DatePick
+            type="date"
+            name="startDate"
+            label="Starts"
             required
-          >
-            {reasons.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <fieldset className="fw-field fw-fieldset">
-          <legend className="fw-field__label">For</legend>
-          <div className="fw-seg">
-            {people.map((p) => (
-              <label key={p.id} className="fw-seg__item fw-rule__chip">
-                <input
-                  className="fw-seg__input"
-                  type="checkbox"
-                  name="memberId"
-                  value={p.id}
-                  checked={who.includes(p.id)}
-                  onChange={() => setWho((w) => toggle(w, p.id))}
-                />
-                <Avatar
-                  name={p.displayName}
-                  avatarKey={p.avatarKey}
-                  color={p.color}
-                  size={26}
-                  decorative
-                />
-                {p.displayName}
-              </label>
-            ))}
-          </div>
-          {people.length === 0 ? (
-            <span className="fw-field__help">
-              Nobody earns rewards yet, so nobody can have a rule.
+            min={rule && rule.startDate < today ? rule.startDate : today}
+            initial={rule?.startDate ?? today}
+            value={start}
+            onValue={setStart}
+            className="fw-pick--row"
+          />
+        </FieldRow>
+        <FieldRow label="Ends">
+          <DatePick
+            type="date"
+            name="endDate"
+            label="Ends"
+            required
+            min={start}
+            initial={rule?.endDate ?? ''}
+            value={end}
+            onValue={setEnd}
+            className="fw-pick--row"
+          />
+        </FieldRow>
+      </FormGroup>
+      <FormGroup
+        title="Amount"
+        foot={
+          <>
+            {unitWord}, from the reason. A skipped or covered day, a day off or a no-school day adds
+            nothing. Mark done on time on a missed day takes its{' '}
+            {money ? `$${each}` : `${each} ${each === '1' ? 'point' : 'points'}`} back. After the
+            end date nothing is added; what’s owed stays until it’s paid or paid back.
+          </>
+        }
+      >
+        <FieldRow label="Each miss adds" htmlFor="rule-amount">
+          {money ? (
+            <span className="fw-unit" aria-hidden>
+              $
             </span>
           ) : null}
-        </fieldset>
-
-        <fieldset className="fw-field fw-fieldset">
-          <legend className="fw-field__label">Counts a miss of</legend>
-          <div className="fw-seg">
-            {SCOPES.map((s) => (
-              <label key={s.scope} className="fw-seg__item">
-                <input
-                  className="fw-seg__input"
-                  type="radio"
-                  name="scope"
-                  value={s.scope}
-                  checked={scope === s.scope}
-                  onChange={() => setScope(s.scope)}
-                />
-                {s.label}
-              </label>
-            ))}
-          </div>
-          {scope === 'items' ? (
-            <div className="fw-rule__items" role="group" aria-label="Items">
-              {listed.length === 0 ? (
-                <span className="fw-field__help">No chores for them yet.</span>
-              ) : (
-                listed.map((c) => (
-                  <label key={c.id} className="fw-check">
-                    <input
-                      type="checkbox"
-                      name="choreId"
-                      value={c.id}
-                      checked={picked.includes(c.id)}
-                      onChange={() => setPicked((x) => toggle(x, c.id))}
-                    />
-                    <span>
-                      {c.title}
-                      {c.schoolDays ? <span className="fw-muted"> · school days</span> : null}
-                    </span>
-                  </label>
-                ))
-              )}
-            </div>
-          ) : scope === 'tag' ? (
-            <div className="fw-field">
-              <label className="fw-field__label" htmlFor="rule-tag">
-                Tag
-              </label>
-              <select
-                id="rule-tag"
-                className="fw-input"
-                name="tagId"
-                defaultValue={rule?.tagId ?? ''}
-                required
-              >
-                <option value="" disabled>
-                  Choose a tag
-                </option>
-                {tags.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <span className="fw-field__help">
-              Every chore of theirs counts. A task is never missed.
+          <input
+            id="rule-amount"
+            className="fw-input fw-input--end"
+            name="amount"
+            inputMode={money ? 'decimal' : 'numeric'}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            required
+            autoComplete="off"
+          />
+          {money ? null : <span className="fw-unit">points</span>}
+        </FieldRow>
+        <FieldRow label="Max owed" htmlFor="rule-max">
+          {money ? (
+            <span className="fw-unit" aria-hidden>
+              $
             </span>
-          )}
-        </fieldset>
-
-        <div className="fw-fgrid">
-          <label className="fw-field">
-            <span className="fw-field__label">Starts</span>
-            <DatePick
-              type="date"
-              name="startDate"
-              label="Starts"
-              required
-              min={rule && rule.startDate < today ? rule.startDate : today}
-              initial={rule?.startDate ?? today}
-              value={start}
-              onValue={setStart}
-            />
-          </label>
-          <label className="fw-field">
-            <span className="fw-field__label">Ends</span>
-            <DatePick
-              type="date"
-              name="endDate"
-              label="Ends"
-              required
-              min={start}
-              initial={rule?.endDate ?? ''}
-              value={end}
-              onValue={setEnd}
-            />
-          </label>
-        </div>
-
-        <div className="fw-field">
-          <label className="fw-field__label" htmlFor="rule-amount">
-            Each miss adds
-          </label>
-          <span className="fw-penalty__amount">
-            {money ? <span aria-hidden>$</span> : null}
-            <input
-              id="rule-amount"
-              className="fw-input"
-              name="amount"
-              inputMode={money ? 'decimal' : 'numeric'}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-              autoComplete="off"
-            />
-            <span className="fw-seg" aria-label="Points or money">
-              {(['points', 'money'] as const).map((u) => (
-                <span key={u} className="fw-seg__item" data-on={unit === u}>
-                  {u === 'points' ? 'Points' : 'Money'}
-                </span>
-              ))}
-            </span>
-          </span>
-          <span className="fw-field__help">Points or money comes from the reason.</span>
-        </div>
-
-        <label className="fw-field">
-          <span className="fw-field__label">Max owed</span>
-          <span className="fw-penalty__amount">
-            {money ? <span aria-hidden>$</span> : null}
-            <input
-              className="fw-input"
-              name="max"
-              inputMode={money ? 'decimal' : 'numeric'}
-              value={max}
-              onChange={(e) => setMax(e.target.value)}
-              required
-              autoComplete="off"
-            />
-          </span>
-        </label>
-
-        <ul className="fw-rule__never">
-          <li>A skipped or covered day, a day off or a no-school day adds nothing.</li>
-          <li>
-            Mark done on time on a missed day takes its{' '}
-            {money ? `$${each}` : `${each} ${each === '1' ? 'point' : 'points'}`} back.
-          </li>
-          <li>
-            After the end date nothing is added; what’s owed stays until it’s paid or paid back.
-          </li>
-        </ul>
-      </section>
-
+          ) : null}
+          <input
+            id="rule-max"
+            className="fw-input fw-input--end"
+            name="max"
+            inputMode={money ? 'decimal' : 'numeric'}
+            value={max}
+            onChange={(e) => setMax(e.target.value)}
+            required
+            autoComplete="off"
+          />
+          {money ? null : <span className="fw-unit">points</span>}
+        </FieldRow>
+      </FormGroup>
       {/* [PTS-11][US-1113] Paid back by a goal (WP-122, the approved mockup). */}
-      <section className="fw-card" aria-labelledby="payback-heading">
-        <h2 id="payback-heading">Paid back by</h2>
-        <div className="fw-field">
-          <label className="fw-field__label" htmlFor="rule-goal">
-            Goal or reward
-          </label>
-          <select
-            id="rule-goal"
-            className="fw-input"
-            name="paybackGoalId"
-            value={goalId}
-            onChange={(e) => setGoalId(e.target.value)}
-          >
-            <option value="">Not paid back</option>
-            {goalList.map((g) => (
-              <option key={g.id} value={g.id}>
-                {goalChoiceLabel(g)}
-              </option>
-            ))}
-          </select>
-          <span className="fw-field__help">
-            A goal of the people it’s for, or a family goal. A goal’s prize can be a reward from the
-            shop.
-          </span>
-        </div>
+      <FormGroup
+        title="Paid back by"
+        foot={
+          goal
+            ? 'Never more than is owed. The goal keeps its own prize; only the payback pauses.'
+            : 'A goal of the people it’s for, or a family goal. A goal’s prize can be a reward from the shop.'
+        }
+      >
+        <PickRow
+          label="Goal or reward"
+          name="paybackGoalId"
+          value={goalId}
+          onChange={(v) => setGoalId(v as string)}
+          choices={[
+            { value: '', label: 'Not paid back' },
+            ...goalList.map((g) => ({ value: g.id, label: goalChoiceLabel(g) })),
+          ]}
+        />
         {goal ? (
-          <>
-            <div className="fw-field">
-              <label className="fw-field__label" htmlFor="rule-back">
-                Each win pays back
-              </label>
-              <span className="fw-penalty__amount">
-                {money ? <span aria-hidden>$</span> : null}
-                <input
-                  id="rule-back"
-                  className="fw-input"
-                  name="paybackAmount"
-                  inputMode={money ? 'decimal' : 'numeric'}
-                  value={back}
-                  onChange={(e) => setBack(e.target.value)}
-                  required
-                  autoComplete="off"
-                />
-                {money ? null : <span>points</span>}
+          <FieldRow label="Each win pays back" htmlFor="rule-back">
+            {money ? (
+              <span className="fw-unit" aria-hidden>
+                $
               </span>
-              <span className="fw-field__help">
-                Never more than is owed. The goal keeps its own prize; only the payback pauses.
-              </span>
-            </div>
-            {saved ? (
-              (rule?.memberIds ?? []).map((id) => {
-                const owed = rule?.held[id] ?? 0;
-                return owed > 0 ? (
-                  <p key={id} className="fw-rule__state" data-member={id}>
-                    <strong>Paying back.</strong> {personName(id)} owes {backWord(owed)}; the next{' '}
-                    {periodNoun(saved.repeat) ? `${periodNoun(saved.repeat)} won` : 'win'} pays back{' '}
-                    {backWord(Math.min(saved.amount, owed))}.
-                  </p>
-                ) : (
-                  <p key={id} className="fw-rule__state" data-member={id} data-paused="true">
-                    <strong>{personName(id)} owes nothing:</strong> payback paused, “Nothing owed”.
-                    It starts again on the next miss.
-                  </p>
-                );
-              })
-            ) : (
-              <p className="fw-rule__state" data-paused="true">
-                <strong>When nothing is owed:</strong> payback paused, “Nothing owed”. It starts
-                again on the next miss.
-              </p>
-            )}
-          </>
+            ) : null}
+            <input
+              id="rule-back"
+              className="fw-input fw-input--end"
+              name="paybackAmount"
+              inputMode={money ? 'decimal' : 'numeric'}
+              value={back}
+              onChange={(e) => setBack(e.target.value)}
+              required
+              autoComplete="off"
+            />
+            {money ? null : <span className="fw-unit">points</span>}
+          </FieldRow>
         ) : null}
-      </section>
-
+      </FormGroup>
+      {goal ? (
+        saved ? (
+          (rule?.memberIds ?? []).map((id) => {
+            const owed = rule?.held[id] ?? 0;
+            return owed > 0 ? (
+              <p key={id} className="fw-rule__state fw-callout" data-member={id}>
+                <strong>Paying back.</strong> {personName(id)} owes {backWord(owed)}; the next{' '}
+                {periodNoun(saved.repeat) ? `${periodNoun(saved.repeat)} won` : 'win'} pays back{' '}
+                {backWord(Math.min(saved.amount, owed))}.
+              </p>
+            ) : (
+              <p key={id} className="fw-rule__state fw-callout" data-member={id} data-paused="true">
+                <strong>{personName(id)} owes nothing:</strong> payback paused, “Nothing owed”. It
+                starts again on the next miss.
+              </p>
+            );
+          })
+        ) : (
+          <p className="fw-rule__state fw-callout" data-paused="true">
+            <strong>When nothing is owed:</strong> payback paused, “Nothing owed”. It starts again
+            on the next miss.
+          </p>
+        )
+      ) : null}
       {!on && !stopped ? (
         <Banner kind="notice">Penalties are off. Turn them on to save a rule.</Banner>
       ) : null}
       {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
-      <div className="fw-actions">
-        <Button type="submit" disabled={pending || !on || stopped} icon="check">
-          Save the rule
-        </Button>
-        <Link href="/admin/settings/penalties#rules">Cancel</Link>
-      </div>
     </form>
   );
 }

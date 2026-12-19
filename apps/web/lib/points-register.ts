@@ -299,7 +299,7 @@ export function totalLine(
 
 /** [PTS-08] Under the list: how many it shows of how many. */
 export function shownLine(shown: number, count: number): string {
-  return shown < count ? `Showing the newest ${n(shown)} of ${n(count)}.` : '';
+  return shown < count ? `${n(shown)} of ${n(count)} shown` : '';
 }
 
 /** [PTS-05][PTS-08] A bonus rule's payouts, beside it on Bonus points. */
@@ -310,9 +310,7 @@ export function payoutLine(
 ): FoldLine {
   if (!stat || stat.times === 0) return ['Not paid yet'];
   const when = lower(relativeDay(isoDay(timeZone, new Date(stat.latest)), today));
-  return stat.times === 1
-    ? ['Paid ', { b: 'once' }, `, ${when}`]
-    : ['Paid ', { b: times(stat.times) }, `, latest ${when}`];
+  return stat.times === 1 ? [`Paid once, ${when}`] : [`Paid ${times(stat.times)}, latest ${when}`];
 }
 
 /** The link beside a bonus's payouts. */
@@ -320,12 +318,19 @@ export function seeWords(timesPaid: number): string {
   return timesPaid === 1 ? 'See it' : 'See them';
 }
 
-/** [PTS-08] The More filters fold's header line: the types and the dates chosen. */
-export function moreLine(f: RegisterFilters, dateWords: (d: string) => string): FoldLine {
-  const types = f.types.length ? f.types.map((k) => KIND_LABEL[k]).join(', ') : 'Any type';
+/**
+ * [PTS-08][D-168 (7)] The Filters row's line: the types, the days and the bonus chosen ("Every type ·
+ * any day · every bonus"). `bonus` is the chosen bonus's words.
+ */
+export function moreLine(
+  f: RegisterFilters,
+  dateWords: (d: string) => string,
+  bonus: string | null = null,
+): FoldLine {
+  const types = f.types.length ? f.types.map((k) => KIND_LABEL[k]).join(', ') : 'Every type';
   const days =
     f.from || f.to
       ? `${f.from ? dateWords(f.from) : 'the start'} to ${f.to ? dateWords(f.to) : 'today'}`
       : 'any day';
-  return [{ b: types }, ` · ${days}`];
+  return [`${types} · ${days} · ${f.rule ? (bonus ?? 'a bonus') : 'every bonus'}`];
 }

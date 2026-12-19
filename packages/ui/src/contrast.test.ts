@@ -68,10 +68,26 @@ const FORM_PARTS: [string, string, number, string][] = [
   ['--missed-text', '--missed-tint', 3, 'a missed-red row’s icon on its tint'],
 ];
 
+// [NFR-11-i] Rewards, Goals and Penalties' new parts (WP-136, D-168), from the rules in ui.css.
+const REWARD_PARTS: [string, string, number, string][] = [
+  ['--success', '--surface', 4.5, 'an amount added (+5)'],
+  ['--missed-text', '--surface', 4.5, 'an amount taken away or owed (−60, $1)'],
+  ['--primary', '--bg', 3, 'a bonus’s switch on, against the page'],
+  ['--on-primary', '--primary', 3, 'the switch’s knob, on'],
+  ['--field-edge', '--bg', 3, 'a bonus’s switch off: its edge and knob'],
+  ['--reward-text', '--bg', 4.5, 'Asked for’s amber heading'],
+  ['--missed-text', '--missed-tint', 3, 'a red row’s icon in a ⋯ sheet'],
+  ['--reward-text', '--reward-tint', 4.5, 'the register’s Bonus and Goal payout tags'],
+  ['--missed-text', '--missed-tint', 4.5, 'the register’s Penalty tag'],
+];
+
 describe.each([
   ['Day', day],
   ['Evening', evening],
 ])('%s theme', (_name, tokens) => {
+  it.each(REWARD_PARTS)('[NFR-11-i] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
   it.each(PAIRS)('[NFR-11] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
     expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
   });

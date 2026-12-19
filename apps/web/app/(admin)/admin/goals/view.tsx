@@ -4,7 +4,6 @@ import {
   Banner,
   Button,
   dateWords,
-  Fold,
   GoalMeter,
   Icon,
   type IconName,
@@ -14,11 +13,12 @@ import {
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { fullDay } from '@/lib/format';
+import { day as dayName, isoDay } from '@/lib/format';
 import { bestLine, type Counted, countedLine, makesLine } from '@/lib/goal-perfect';
 import { periodLabel, REPEAT_WORDS } from '@/lib/goal-periods';
 import { goalSteps, stepChips, stepKind, stepNudge } from '@/lib/goal-steps';
 import { describeRule, OPEN_STATUSES, payoutWords, STATUS_WORDS, streakLine } from '@/lib/goals';
+import { RouteSheet, SheetRow } from '../groceries/sheets';
 import { AdminHeader } from '../header';
 import { goalAction } from './actions';
 import type { GoalRow } from './data';
@@ -51,13 +51,21 @@ export interface GoalsViewProps {
 /** "Oct 7" for a household-local date. */
 // [NFR-16][D-128] Dates as the mockups write them: "Mon, Oct 12, 2026" (WP-101).
 const dateLabel = (iso: string) => dateWords(iso);
+/** "Sep 30" for a household-local date, as History says when a goal ended or was cancelled. */
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
 
 export function GoalPicture({
   goal,
   size = 48,
+  tile,
 }: {
   goal: Pick<GoalRow, 'icon' | 'imageUrl'>;
   size?: number;
+  /** [D-168 (8)] On Goals' cards and History: the icon on a row's tile, as the mockup draws it. */
+  tile?: 'primary' | 'plain';
 }) {
   return goal.imageUrl ? (
     <Image
@@ -68,6 +76,10 @@ export function GoalPicture({
       unoptimized
       className="fw-reward__photo"
     />
+  ) : tile ? (
+    <span className="fw-cell__icon fw-goal__tile" data-tone={tile} aria-hidden>
+      <Icon name={goal.icon as IconName} size={24} />
+    </span>
   ) : (
     <span className="fw-reward__icon" aria-hidden>
       <Icon name={goal.icon as IconName} size={28} />
@@ -315,53 +327,82 @@ export function GoalsView({
     }${pays(g)}`;
   };
 
+  // [D-168 (8)] The title's line counts the goals on the page: in play, achieved, needing a look.
+  const inPlay = open.length;
+  const achieved = open.filter((g) => g.status === 'achieved').length;
+  const looks = open.filter((g) => g.needsReview).length;
+  const sub = [
+    `${inPlay} in play`,
+    achieved ? `${achieved} achieved` : null,
+    looks ? `${looks} ${looks === 1 ? 'needs' : 'need'} a look` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const dayGoal = day ? goals.find((g) => g.id === day.goalId) : null;
+
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-plist">
       <AdminHeader current="/admin/goals" />
+      <nav className="fw-pagebar" aria-label="Goals">
+        <span className="fw-pagebar__grow" />
+        <Link
+          href="/admin/goals/new"
+          className="fw-pagebar__btn fw-pagebar__icon fw-press"
+          aria-label="Set a goal"
+        >
+          <Icon name="plus" size={22} />
+        </Link>
+      </nav>
+      <header className="fw-groc__head">
+        <h1 id="goals-heading" className="fw-type-large">
+          Goals
+        </h1>
+        <p className="fw-type-subhead">{sub}</p>
+      </header>
       {error ? (
         <Banner kind="notice">{error}</Banner>
       ) : notice ? (
         <Banner kind="info">{notice}</Banner>
       ) : null}
 
-      {/* [NFR-16][D-127] The mockups' head: the title and Set a goal above the card of goals. */}
-      <div className="fw-goals__head">
-        <h1 id="goals-heading">Goals</h1>
-        <Link href="/admin/goals/new" className="fw-btn fw-btn--primary">
-          <Icon name="plus" className="fw-btn__icon" />
-          <span>Set a goal</span>
-        </Link>
-      </div>
-      <section className="fw-card" aria-labelledby="goals-heading">
-        {open.length === 0 ? (
-          <p>No goals going. Set one to give your family something to aim for.</p>
-        ) : (
-          <ul className="fw-goals" aria-label="Goals in play">
-            {open.map((g) => (
-              <li key={g.id} className="fw-goal" aria-labelledby={`goal-${g.id}`}>
-                <div className="fw-item">
-                  <GoalPicture goal={g} />
-                  <span className="fw-item__body">
-                    <strong id={`goal-${g.id}`}>{g.title}</strong>
-                    <span className="fw-muted">
-                      {g.repeat !== 'none' ? (
-                        repeatLine(g)
-                      ) : g.rules[0]?.type === 'PERIODS_WON' ? (
-                        // [RWD-19] "Maya · counts Homework home every school day · Pays …".
-                        <>
-                          {who(g.memberId)} · counts{' '}
-                          {goals.find((x) => x.id === g.rules[0]!.params.goal_id)?.title ??
-                            'a removed goal'}
-                          {pays(g)}
-                        </>
-                      ) : (
-                        <>
-                          {who(g.memberId)}
-                          {g.eachChild ? ' · every child meets it' : ''} · {dates(g)}
-                          {pays(g)}
-                        </>
-                      )}
-                    </span>
+      {/* [D-168 (8)] Goal cards, two across on a laptop; the head is the way in. */}
+      {open.length === 0 ? (
+        <p className="fw-empty">
+          No goals going. Set one to give your family something to aim for.
+        </p>
+      ) : (
+        <ul className="fw-goalgrid" aria-label="Goals in play">
+          {open.map((g) => (
+            <li key={g.id} className="fw-goal fw-goalcard" aria-labelledby={`goal-${g.id}`}>
+              <Link
+                href={`/admin/goals/${g.id}`}
+                className="fw-goalcard__head fw-press"
+                aria-label={`Change ${g.title}`}
+              >
+                <GoalPicture goal={g} tile="primary" />
+                <span className="fw-goalcard__text">
+                  <strong id={`goal-${g.id}`}>{g.title}</strong>
+                  <span className="fw-goalcard__line">
+                    {g.repeat !== 'none' ? (
+                      repeatLine(g)
+                    ) : g.rules[0]?.type === 'PERIODS_WON' ? (
+                      // [RWD-19] "Maya · counts Homework home every school day · Pays …".
+                      <>
+                        {who(g.memberId)} · counts{' '}
+                        {goals.find((x) => x.id === g.rules[0]!.params.goal_id)?.title ??
+                          'a removed goal'}
+                        {pays(g)}
+                      </>
+                    ) : (
+                      <>
+                        {who(g.memberId)}
+                        {g.eachChild ? ' · every child meets it' : ''} · {dates(g)}
+                        {pays(g)}
+                      </>
+                    )}
+                  </span>
+                  <span className="fw-goalcard__tags">
+                    <GoalStatusPill goal={g} today={today} />
                     {g.needsReview ? (
                       <span className="fw-goal__flag">
                         <Icon name="warning" size={20} />
@@ -369,8 +410,10 @@ export function GoalsView({
                       </span>
                     ) : null}
                   </span>
-                  <GoalStatusPill goal={g} today={today} />
-                </div>
+                </span>
+                <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+              </Link>
+              <div className="fw-goalcard__body">
                 {g.description ? <p className="fw-goal__description">{g.description}</p> : null}
                 {g.pct === null ? (
                   <p className="fw-muted">Working out its progress…</p>
@@ -387,7 +430,7 @@ export function GoalsView({
                     points={g.payout.type === 'points' ? g.payout.amount : null}
                     dayLink={(d) => `/admin/goals?day=${g.id}:${d}`}
                     selectedDay={day?.goalId === g.id ? day.date : null}
-                    dayPanel={day?.goalId === g.id ? <GoalDay {...day} /> : null}
+                    dayPanel={null}
                   >
                     {g.rules.some((r) => r.type !== 'DAYS_DUE') ? (
                       <RuleMeters goal={g} names={allNames} goals={goals} />
@@ -399,87 +442,109 @@ export function GoalsView({
                     {g.eachChild ? <ChildProgress goal={g} who={childNames} /> : null}
                   </>
                 )}
-                <div className="fw-actions">
-                  {g.status === 'achieved' ? (
-                    <form action={goalAction}>
-                      <Button
-                        type="submit"
-                        name="act"
-                        value={`redeem:${g.id}`}
-                        icon="gift"
-                        aria-label={`Mark ${g.title} redeemed`}
-                      >
-                        Mark redeemed
-                      </Button>
-                    </form>
-                  ) : null}
-                  <Link
-                    href={`/admin/goals/${g.id}`}
-                    className="fw-btn fw-btn--ghost"
-                    aria-label={`Change ${g.title}`}
+              </div>
+              {g.status === 'achieved' ? (
+                <form action={goalAction} className="fw-goalcard__btns">
+                  <Button
+                    type="submit"
+                    name="act"
+                    value={`redeem:${g.id}`}
+                    icon="gift"
+                    aria-label={`Mark ${g.title} redeemed`}
                   >
-                    <Icon name="edit" className="fw-btn__icon" />
-                    <span>Change</span>
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                    Mark redeemed
+                  </Button>
+                </form>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* [D-168 (8)] History as a row at the end that opens a sheet; a tap opens the goal's page. */}
+      <section className="fw-group" aria-label="History">
+        <ul className="fw-group__list" role="list">
+          <SheetRow
+            icon="clock"
+            title="History"
+            sub={
+              historySummary.length
+                ? historySummary.join(' · ')
+                : 'Goals that are redeemed, end or are cancelled are kept here.'
+            }
+            end={
+              toLook ? (
+                <span className="fw-goal__flag">
+                  <Icon name="warning" size={18} />
+                  {toLook} {toLook === 1 ? 'needs' : 'need'} a look
+                </span>
+              ) : undefined
+            }
+            sheetTitle="History"
+          >
+            {history.length === 0 ? (
+              <p className="fw-sheetline">
+                Goals that are redeemed, end or are cancelled are kept here.
+              </p>
+            ) : (
+              <section className="fw-group">
+                <ul className="fw-group__list" role="list" aria-labelledby="history-heading">
+                  {history.map((g) => (
+                    <li key={g.id} className="fw-cell fw-cell--icon">
+                      <Link
+                        className="fw-cell__hit fw-press"
+                        href={`/admin/goals/${g.id}`}
+                        aria-label={`Details of ${g.title}`}
+                      >
+                        <GoalPicture goal={g} tile="plain" />
+                        <span className="fw-cell__text">
+                          <span className="fw-cell__title">{g.title}</span>
+                          <span className="fw-cell__sub">
+                            {who(g.memberId)} · {STATUS_WORDS[g.status]}
+                            {g.status === 'redeemed' && g.redeemedAt
+                              ? ` ${dayName(g.redeemedAt, timezone)}${g.redeemedBy && admins.get(g.redeemedBy) ? ` by ${admins.get(g.redeemedBy)}` : ''}`
+                              : g.status === 'expired' && g.endDate
+                                ? ` ${shortDate(g.endDate)}`
+                                : g.status === 'cancelled' && g.archivedAt
+                                  ? ` ${shortDate(isoDay(timezone, new Date(g.archivedAt)))}`
+                                  : ''}
+                          </span>
+                        </span>
+                        {g.needsReview ? (
+                          <span className="fw-cell__end fw-goal__flag">
+                            <Icon name="warning" size={20} />
+                            Needs a look
+                          </span>
+                        ) : null}
+                        <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {history.length ? (
+              <p className="fw-group__foot fw-goal__histfoot">
+                Goals that are redeemed, end or are cancelled are kept here. A tap opens its page.
+              </p>
+            ) : null}
+            <span id="history-heading" className="fw-visually-hidden">
+              History
+            </span>
+          </SheetRow>
+        </ul>
       </section>
 
-      <Fold
-        title="History"
-        headingId="history-heading"
-        summary={
-          historySummary.length
-            ? [<b key="n">{historySummary.join(' · ')}</b>]
-            : ['Goals that are redeemed, end or are cancelled are kept here.']
-        }
-        warning={toLook ? `${toLook} ${toLook === 1 ? 'needs' : 'need'} a look` : undefined}
-      >
-        {history.length === 0 ? (
-          <p className="fw-muted">Goals that are redeemed, end or are cancelled are kept here.</p>
-        ) : (
-          <ul className="fw-list" aria-labelledby="history-heading">
-            {history.map((g) => (
-              <li key={g.id} className="fw-list__row">
-                <span className="fw-item">
-                  <GoalPicture goal={g} />
-                  <span className="fw-item__body">
-                    <strong>{g.title}</strong>
-                    <span className="fw-muted">
-                      {who(g.memberId)} · {STATUS_WORDS[g.status]}
-                      {g.status === 'redeemed' && g.redeemedAt
-                        ? ` ${fullDay(g.redeemedAt, timezone)}${g.redeemedBy && admins.get(g.redeemedBy) ? ` by ${admins.get(g.redeemedBy)}` : ''}`
-                        : g.status === 'expired' && g.endDate
-                          ? ` ${dateLabel(g.endDate)}`
-                          : g.status === 'cancelled' && g.archivedAt
-                            ? ` ${fullDay(g.archivedAt, timezone)}`
-                            : ''}
-                    </span>
-                    {g.needsReview ? (
-                      <span className="fw-goal__flag">
-                        <Icon name="warning" size={20} />
-                        Needs a look
-                      </span>
-                    ) : null}
-                  </span>
-                </span>
-                <span className="fw-actions">
-                  <Link
-                    href={`/admin/goals/${g.id}`}
-                    className="fw-btn fw-btn--ghost"
-                    aria-label={`Details of ${g.title}`}
-                  >
-                    <span>Details</span>
-                  </Link>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Fold>
+      {/* [CHR-24][D-168 (8)] A missed or late day opens as a sheet (WP-117's day, unchanged inside). */}
+      {day && dayGoal ? (
+        <RouteSheet title="A missed or late day" closeHref="/admin/goals" cancelLabel="Close">
+          <p className="fw-sheetline fw-menuline">
+            {dayGoal.title} · {who(dayGoal.memberId)}. Mark a chore done on time if it was done and
+            not checked off.
+          </p>
+          <GoalDay {...day} />
+        </RouteSheet>
+      ) : null}
     </main>
   );
 }

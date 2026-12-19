@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
 import { confirmIn, counts, face, ruleOf, saveOf, whatCounts } from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -18,6 +17,15 @@ import { ownHousehold } from '../support/household';
 // "Trip to the park" (STREAK 5, a miss a week forgiven) is reached on any weekday the seed is loaded:
 // of Maya's seven seeded days only the bed missed 3 days ago is bad (always forgiven: it is the only
 // one), and only the day of the latest homework, waiting for a parent, is open, so at least 5 are good.
+
+/** [RWD-09-c] Goals' History: a row at the end that opens a sheet (WP-136, D-168 (8)). */
+async function openHistory(page: Page) {
+  await page.getByRole('button', { name: /^History/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'History' });
+  await expect(sheet).toBeVisible();
+  return sheet.getByRole('list', { name: 'History' });
+}
+
 const family = ownHousehold('goals');
 const db = process.env.SUPABASE_DB_URL;
 const HOUSEHOLD = family.id;
@@ -187,14 +195,10 @@ test('[RWD-09][US-405] an achieved goal is marked redeemed: it moves to history 
   await admin.getByRole('button', { name: 'Mark Trip to the park redeemed', exact: true }).click();
   await expect(admin.getByRole('status')).toHaveText('Marked redeemed. It’s in the history.');
   await expect(goal('Trip to the park')).toHaveCount(0);
-  // History is folded (D-120, WP-80).
-  await unfold(foldOf(admin, 'History'));
-  await expect(
-    admin
-      .getByRole('list', { name: 'History' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Trip to the park' }),
-  ).toContainText(/Redeemed .* by Alex/);
+  const history = await openHistory(admin);
+  await expect(history.getByRole('listitem').filter({ hasText: 'Trip to the park' })).toContainText(
+    /Redeemed .* by Alex/,
+  );
 });
 
 test('[RWD-09-a][NFR-18] a redeemed goal that needs a look says so on Goals’ folded History', async () => {
@@ -213,16 +217,14 @@ test('[RWD-09-a][NFR-18] a redeemed goal that needs a look says so on Goals’ f
     );
     expect(toLook, 'history goals needing a look, this one included').toBeGreaterThan(0);
     await admin.goto('/admin/goals');
-    // Folded, the warning shows on History's header (D-120).
-    const history = foldOf(admin, 'History');
-    await expect(history).not.toHaveAttribute('open');
-    await expect(history.locator(':scope > summary .fw-fold__flag')).toHaveText(
-      `${toLook} ${toLook === 1 ? 'needs' : 'need'} a look`,
-    );
-    await unfold(history);
+    // The warning shows on History's row (D-120; WP-136, D-168 (8)).
     await expect(
-      admin.getByRole('list', { name: 'History' }).getByRole('listitem').filter({ hasText: look }),
-    ).toContainText('Needs a look');
+      admin.getByRole('button', { name: /^History/ }).locator('.fw-goal__flag'),
+    ).toHaveText(`${toLook} ${toLook === 1 ? 'needs' : 'need'} a look`);
+    const history = await openHistory(admin);
+    await expect(history.getByRole('listitem').filter({ hasText: look })).toContainText(
+      'Needs a look',
+    );
   } finally {
     sql(`delete from public.reward_goal where id = '${id}'`);
   }
@@ -253,8 +255,6 @@ test('[RWD-01][RWD-06] a parent sets a goal through the form, then cancels it', 
   // [RWD-01-c] Cancel is set apart at the bottom, a row that asks first (D-120, WP-135).
   await confirmIn(admin, `Cancel ${BIKE}`, 'Cancel');
   await expect(admin.getByRole('status')).toHaveText('Cancelled. It’s in the history.');
-  await unfold(foldOf(admin, 'History'));
-  await expect(
-    admin.getByRole('list', { name: 'History' }).getByRole('listitem').filter({ hasText: BIKE }),
-  ).toContainText('Cancelled');
+  const history = await openHistory(admin);
+  await expect(history.getByRole('listitem').filter({ hasText: BIKE })).toContainText('Cancelled');
 });

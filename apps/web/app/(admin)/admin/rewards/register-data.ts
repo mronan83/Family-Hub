@@ -109,6 +109,20 @@ export async function loadRegister(
   };
 }
 
+/** [PTS-08][D-168] How many entries the whole register holds, for Rewards' Points register row. */
+export async function loadRegisterCount(db: SupabaseClient, householdId: string): Promise<number> {
+  const { data, error } = await db.rpc('points_register_totals', {
+    p_household: householdId,
+    p_members: null,
+    p_kinds: null,
+    p_rule: null,
+    p_from: null,
+    p_to: null,
+  });
+  if (error) throw new Error(`points register totals: ${error.message}`);
+  return (data as { entries: number }[]).reduce((s, t) => s + t.entries, 0);
+}
+
 /** [PTS-05][PTS-08] How many times each bonus rule has paid, and its latest. */
 export async function loadRulePayouts(
   db: SupabaseClient,

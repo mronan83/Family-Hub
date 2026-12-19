@@ -42,7 +42,7 @@ for (const [device, viewport] of [
   test.describe(`on a ${device}`, () => {
     test.use({ viewport });
     for (const theme of ['day', 'evening'] as const) {
-      test(`[RWD-01][NFR-11] the list and the form fit a ${device} in ${theme}: no sideways scroll, 44 px targets, AA contrast`, async ({
+      test(`[RWD-01][RWD-09-d][NFR-11] the list and the form fit a ${device} in ${theme}: no sideways scroll, 44 px targets, AA contrast`, async ({
         page,
       }) => {
         await page.goto(`/dev/goals?theme=${theme}`);
@@ -127,28 +127,64 @@ test('[RWD-04][RWD-07] goals in play: achieved first, each rule’s meter and wh
   await expect(bike).toContainText('Working out its progress');
 });
 
-test('[RWD-09][US-405] an achieved goal is marked redeemed; history keeps the rest', async ({
+test('[RWD-09][RWD-09-c][US-405] an achieved goal is marked redeemed; History, a row at the end, keeps the rest', async ({
   page,
 }) => {
   await page.goto('/dev/goals');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   await expect(page.getByRole('button', { name: 'Mark Trip to the park redeemed' })).toBeVisible();
   await expect(page.getByRole('button', { name: /redeemed$/ })).toHaveCount(1);
-  // History is folded (D-120) to its counts, with the goal that needs a look on the header.
-  const fold = page.locator('summary').filter({ hasText: 'History' });
-  await expect(fold).toContainText('1 redeemed · 1 ended · 1 cancelled');
-  await expect(fold).toContainText('1 needs a look');
-  await fold.click();
-  const history = page.getByRole('list', { name: 'History' });
+  // [D-168 (8)] History is a row with its counts and the goal that needs a look on it.
+  const row = page.getByRole('button', { name: /^History/ });
+  await expect(row).toContainText('1 redeemed · 1 ended · 1 cancelled');
+  await expect(row).toContainText('1 needs a look');
+  await row.click();
+  const sheet = page.getByRole('dialog', { name: 'History' });
+  const history = sheet.getByRole('list', { name: 'History' });
   await expect(history.getByRole('listitem')).toHaveCount(3);
-  await expect(history.getByRole('listitem').filter({ hasText: 'Zoo trip' })).toContainText(
-    'Redeemed Thu, Oct 1, 2026 by Alex',
-  );
-  await expect(history.getByRole('listitem').filter({ hasText: 'Zoo trip' })).toContainText(
-    'Needs a look',
+  const zoo = history.getByRole('listitem').filter({ hasText: 'Zoo trip' });
+  await expect(zoo).toContainText('Redeemed Thu, Oct 1 by Alex');
+  await expect(zoo).toContainText('Needs a look');
+  await expect(zoo.getByRole('link', { name: 'Details of Zoo trip' })).toHaveAttribute(
+    'href',
+    /^\/admin\/goals\/.+/,
   );
   await expect(history.getByRole('listitem').filter({ hasText: 'New book' })).toContainText(
-    'Ended Wed, Sep 30, 2026',
+    'Ended Sep 30',
   );
+});
+
+test('[RWD-09-b] goal cards: the head opens the goal, its status under the title, Mark redeemed the one filled button; + sets a goal', async ({
+  page,
+}) => {
+  await page.goto('/dev/goals');
+  await expect(page.getByRole('link', { name: 'Set a goal' })).toHaveAttribute(
+    'href',
+    '/admin/goals/new',
+  );
+  const inPlay = page.getByRole('list', { name: 'Goals in play' });
+  const park = inPlay.locator(':scope > li').first();
+  const head = park.getByRole('link', { name: 'Change Trip to the park' });
+  await expect(head).toHaveAttribute('href', /^\/admin\/goals\/.+/);
+  await expect(head.locator('.fw-goal__status')).toContainText('Achieved again');
+  // Change goes: the head is the way in (D-168 (8)).
+  await expect(inPlay.getByRole('link', { name: 'Change', exact: true })).toHaveCount(0);
+  await expect(page.locator('main .fw-btn--primary:visible')).toHaveCount(1);
+  await expect(park.getByRole('button', { name: 'Mark Trip to the park redeemed' })).toHaveClass(
+    /fw-btn--primary/,
+  );
+});
+
+test('[RWD-09-b] on a laptop the cards sit two across, each wider than a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/dev/goals');
+  const cards = page.getByRole('list', { name: 'Goals in play' }).locator(':scope > li');
+  const a = (await cards.nth(0).boundingBox())!;
+  const b = (await cards.nth(1).boundingBox())!;
+  expect(Math.abs(a.y - b.y), 'the first two cards share a row').toBeLessThan(2);
+  expect(a.width).toBeGreaterThan(390);
 });
 
 test('[RWD-02][RWD-03][RWD-01-a] the form: rules added up to five and removed; tags or items to count; all or any', async ({

@@ -272,6 +272,8 @@ export default async function DevPointsRegisterPage({
         today={TODAY}
         moreOpen={f.types.length > 0 || !!f.from || !!f.to || !!f.rule}
         base="/dev/rewards/points"
+        requestId="d0000000-0000-4000-8000-000000000137"
+        changeable={MEMBERS}
       />
     </div>
   );

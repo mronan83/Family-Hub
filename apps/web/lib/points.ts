@@ -152,7 +152,65 @@ export function ledgerLine(entry: LedgerEntry, adminName: (userId: string) => st
   }
 }
 
+const LEDGER_KIND: Record<LedgerEntryType, string> = {
+  earn: 'Earned',
+  reversal: 'Reversed',
+  adjustment: 'By hand',
+  bonus: 'Bonus',
+  spend: 'Spent',
+  refund: 'Refunded',
+  penalty: 'Penalty',
+  penalty_payback: 'Penalty payback',
+};
+
+/**
+ * [PTS-01][D-168 (5)] An entry as a child's Lately draws it: what it was for, then its type and who
+ * gave it ("Movie night" / "Spent · approved by Alex", "Helped with the groceries" / "By hand · by
+ * Alex", "7 good days in a row" / "Bonus · paid automatically").
+ */
+export function ledgerParts(
+  entry: LedgerEntry,
+  adminName: (userId: string) => string,
+): { title: string; kind: string; by: string | null } {
+  const who = entry.by ? adminName(entry.by) : null;
+  const kind =
+    entry.type === 'penalty' && entry.amount > 0 ? 'Penalty taken back' : LEDGER_KIND[entry.type];
+  const by =
+    entry.type === 'bonus'
+      ? 'paid automatically'
+      : !who
+        ? entry.type === 'adjustment'
+          ? 'by an admin'
+          : null
+        : entry.type === 'spend'
+          ? `approved by ${who}`
+          : entry.type === 'refund'
+            ? `cancelled by ${who}`
+            : `by ${who}`;
+  const fallback: Record<LedgerEntryType, string> = {
+    earn: 'A private item',
+    reversal: 'A private item',
+    adjustment: 'Adjusted',
+    bonus: 'Bonus',
+    spend: 'Spent',
+    refund: 'Refunded',
+    penalty: 'A penalty',
+    penalty_payback: 'A goal',
+  };
+  return { title: entry.label ?? fallback[entry.type], kind, by };
+}
+
 /** When an entry was posted, as a day relative to the household's today ("Today", "Yesterday", "Mon, Oct 6"). */
 export function ledgerDay(at: string, timezone: string, today: string): string {
   return relativeDay(isoDay(timezone, new Date(at)), today);
+}
+
+/**
+ * [PTS-12-f] Where Change points comes back to (WP-136, D-168 (6)): Rewards or the register, when it
+ * was changed there, opening that child's points; else null, for the member's own page.
+ */
+export function adjustBack(back: string, memberId: string, amount: number): string | null {
+  return /^\/admin\/rewards(\/points)?$/.test(back)
+    ? `${back}?adjusted=${amount}&who=${memberId}`
+    : null;
 }

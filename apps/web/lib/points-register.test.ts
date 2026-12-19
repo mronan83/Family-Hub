@@ -163,13 +163,24 @@ describe('[PTS-08] the register’s address', () => {
 
   it('[PTS-08-h] More filters says the types and the days chosen', () => {
     const words = (d: string) => `<${d}>`;
-    expect(read(moreLine(parseRegisterQuery({}), words))).toBe('**Any type** · any day');
+    expect(read(moreLine(parseRegisterQuery({}), words))).toBe(
+      'Every type · any day · every bonus',
+    );
     expect(
       read(moreLine(parseRegisterQuery({ type: 'adjustment,spend', from: '2026-10-01' }), words)),
-    ).toBe('**By hand, Spent** · <2026-10-01> to today');
+    ).toBe('By hand, Spent · <2026-10-01> to today · every bonus');
     expect(read(moreLine(parseRegisterQuery({ to: '2026-10-31', type: 'goal' }), words))).toBe(
-      '**Goal payout** · the start to <2026-10-31>',
+      'Goal payout · the start to <2026-10-31> · every bonus',
     );
+    expect(
+      read(
+        moreLine(
+          parseRegisterQuery({ rule: '0f110000-0000-4000-8000-000000000001' }),
+          words,
+          '7 good days',
+        ),
+      ),
+    ).toBe('Every type · any day · 7 good days');
   });
 });
 
@@ -277,13 +288,13 @@ describe('[PTS-08] the total line and a bonus’s payouts', () => {
   it('[PTS-08-j] a bonus’s payouts beside it on Bonus points', () => {
     const z = 'America/Chicago';
     expect(read(payoutLine({ times: 14, latest: '2026-10-27T07:05:00Z' }, z, '2026-10-27'))).toBe(
-      'Paid **14 times**, latest today',
+      'Paid 14 times, latest today',
     );
     expect(read(payoutLine({ times: 1, latest: '2026-10-25T07:05:00Z' }, z, '2026-10-27'))).toBe(
-      'Paid **once**, Sun, Oct 25',
+      'Paid once, Sun, Oct 25',
     );
     expect(read(payoutLine({ times: 2, latest: '2026-10-26T07:05:00Z' }, z, '2026-10-27'))).toBe(
-      'Paid **twice**, latest yesterday',
+      'Paid twice, latest yesterday',
     );
     expect(read(payoutLine(undefined, z, '2026-10-27'))).toBe('Not paid yet');
     expect([seeWords(1), seeWords(14)]).toEqual(['See it', 'See them']);
@@ -300,8 +311,8 @@ describe('[PTS-08] Show older', () => {
       { offset: 1000, limit: 1000 },
       { offset: 2000, limit: 50 },
     ]);
-    expect(shownLine(50, 214)).toBe('Showing the newest 50 of 214.');
-    expect(shownLine(1050, 2140)).toBe('Showing the newest 1,050 of 2,140.');
+    expect(shownLine(50, 214)).toBe('50 of 214 shown');
+    expect(shownLine(1050, 2140)).toBe('1,050 of 2,140 shown');
     expect(shownLine(14, 14)).toBe('');
   });
 });

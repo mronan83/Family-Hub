@@ -6,7 +6,7 @@ import type { FormState } from '@/lib/auth/messages';
 import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { log } from '@/lib/log';
 import { memberSaveMessage, parseMember } from '@/lib/members';
-import { adjustmentMessage, parseAdjustment } from '@/lib/points';
+import { adjustBack, adjustmentMessage, parseAdjustment } from '@/lib/points';
 import { serverClient } from '@/lib/supabase/server';
 
 async function context() {
@@ -89,5 +89,11 @@ export async function adjustPoints(_prev: FormState, form: FormData): Promise<Fo
     return { message: adjustmentMessage(error, member?.display_name ?? 'This member') };
   }
   revalidatePath('/admin/members');
+  // [PTS-12-f] Back where it was changed (WP-136): Rewards or the register open that child's points.
+  const back = adjustBack(String(form.get('back') ?? ''), a.memberId, a.amount);
+  if (back) {
+    revalidatePath('/admin/rewards');
+    redirect(back);
+  }
   redirect(`/admin/members/${a.memberId}?adjusted=${a.amount}#points`);
 }

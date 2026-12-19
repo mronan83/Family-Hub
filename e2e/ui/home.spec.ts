@@ -118,6 +118,11 @@ for (const [width, height, device] of [
           else expect(Math.round(box!.x + box!.width / 2)).toBe(width / 2);
           const f = await fit(page, 'dialog[open]');
           expect(f.wide).toBe(width);
+          // [NFR-16-x] Nothing in the sheet is wider than it (WebKit's fields grew a form, WP-136).
+          const body = dialog.locator('.fw-bsheet__body');
+          expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
+            0,
+          );
           expect(f.small).toEqual([]);
           expect(f.overlaps).toEqual([]);
           await contrastOk(page);
@@ -224,7 +229,8 @@ test.describe('what Home says', () => {
     const give = penalty.getByRole('button', { name: 'Give', exact: true });
     await expect(give).toBeDisabled();
     await expect(penalty.getByRole('button', { name: 'Give the penalty' })).toHaveCount(0);
-    await penalty.getByRole('radio', { name: 'Leo' }).check();
+    await penalty.locator('label', { hasText: 'Leo' }).click();
+    await expect(penalty.getByRole('radio', { name: 'Leo' })).toBeChecked();
     await expect(give).toBeEnabled();
     await penalty.getByRole('button', { name: 'Cancel' }).click();
     await expect(penalty).toBeHidden();

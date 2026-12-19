@@ -104,7 +104,9 @@ test.describe('the board: penalty rules', () => {
 test.describe('the admin app', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('[PTS-09-l] Settings: Penalties on, its reasons, and Add a reason', async ({ page }) => {
+  test('[PTS-09-l][PTS-10-q] Settings: Penalties on, its reasons with ⋯, and Add a reason as a sheet', async ({
+    page,
+  }) => {
     await open(page, '/dev/settings');
     const tile = page
       .getByRole('list', { name: 'Settings', exact: true })
@@ -117,48 +119,68 @@ test.describe('the admin app', () => {
       'aria-checked',
       'true',
     );
-    await expect(page.getByRole('heading', { name: 'Penalties are on' })).toBeVisible();
-    await expect(
-      page.getByRole('list', { name: 'Penalty reasons' }).getByRole('listitem'),
-    ).toHaveText([
-      /Rude to a sibling\s*10 points\s*Remove/,
-      /Screen time after bedtime\s*20 points · used by 1 rule\s*Remove/,
-      /Left bike in the driveway\s*\$1\s*Remove/,
-      /Homework folder not home\s*\$1 · used by 1 rule\s*Remove/,
+    // [D-168] The switch's row says Penalties; on or off is the switch.
+    await expect(page.locator('#penalties-on-heading')).toHaveText('Penalties');
+    const reasons = page.getByRole('list', { name: 'Penalty reasons' }).getByRole('listitem');
+    await expect(reasons).toHaveText([
+      /Rude to a sibling\s*10 points/,
+      /Screen time after bedtime\s*20 points · used by 1 rule/,
+      /Left bike in the driveway\s*\$1/,
+      /Homework folder not home\s*\$1 · used by 1 rule/,
     ]);
-    const add = page.getByRole('form', { name: 'Add a reason' });
-    await add.getByRole('radio', { name: 'Money' }).check();
-    await expect(add.getByLabel('Money')).toBeChecked();
+    // [D-168 (3), (11)] Remove is under a reason's ⋯, in red, saying what it keeps.
+    await reasons.first().getByRole('button', { name: 'More for Rude to a sibling' }).click();
+    const more = page.getByRole('dialog', { name: 'Rude to a sibling' });
+    await expect(more.getByRole('button', { name: 'Remove Rude to a sibling' })).toContainText(
+      'Penalties given with it keep it',
+    );
+    await expect(more.locator('.fw-cell--danger')).toHaveCount(1);
+    await more.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('link', { name: 'Add a reason' })).toHaveAttribute(
+      'href',
+      '/dev/settings/penalties?add=reason',
+    );
+    await open(page, '/dev/settings/penalties?add=reason');
+    const sheet = page.getByRole('dialog', { name: 'Add a reason' });
+    const add = sheet.getByRole('form', { name: 'Add a reason' });
+    // [D-168] Money is chosen to start, as the mockup draws it.
+    await expect(add.getByRole('radio', { name: 'Money' })).toBeChecked();
     await expect(add.getByLabel('Amount')).toHaveAttribute('inputmode', 'decimal');
+    await expect(sheet.getByRole('button', { name: 'Add', exact: true })).toHaveAttribute(
+      'form',
+      'add-reason',
+    );
     await open(page, '/dev/settings/penalties?state=off');
     await expect(page.getByRole('switch', { name: 'Penalties' })).toHaveAttribute(
       'aria-checked',
       'false',
     );
-    await expect(page.getByText('No reasons yet. Add the first one below.')).toBeVisible();
+    await expect(page.getByText('No reasons yet. Add the first one with +.')).toBeVisible();
   });
 
-  test('[PTS-09-l][US-1111] Home: Give a penalty fills the amount from the reason and says what the board will show', async ({
+  test('[PTS-09-l][PTS-09-o][US-1111] Home: Give a penalty, grouped, fills the amount from the reason and says what the board will show', async ({
     page,
   }) => {
     await open(page, '/dev/home');
     await expect(page.getByRole('form', { name: 'Give a penalty' })).toHaveCount(0);
     await open(page, '/dev/home?penalties=1');
-    // [NFR-17] In Give a penalty's sheet (WP-129).
     await page
       .getByRole('list', { name: 'Quick actions' })
       .getByRole('button', { name: 'Give a penalty' })
       .click();
     const sheet = page.getByRole('dialog', { name: 'Give a penalty' });
     const form = sheet.getByRole('form', { name: 'Give a penalty' });
-    // [NFR-13-l] Give is on the sheet's top bar (WP-133, D-165 (10)).
     const give = sheet.getByRole('button', { name: 'Give', exact: true });
-    // Nobody is chosen for them: the parent picks who.
+    // Nobody is chosen for them: the parent picks who, a face.
     await expect(give).toBeDisabled();
-    await form.getByRole('radio', { name: 'Leo' }).check();
+    await expect(form.getByRole('group', { name: 'Who' }).getByRole('radio')).toHaveCount(2);
+    await form.getByText('Leo', { exact: true }).click();
+    await expect(form.getByRole('radio', { name: 'Leo' })).toBeChecked();
     await expect(form.getByLabel(/^Penalty, in/)).toHaveValue('10');
     await expect(form.locator('.fw-penalty__preview')).toContainText('Rude to a sibling −10');
-    await form.getByRole('radio', { name: /^Left bike in the driveway/ }).check();
+    // The reasons are rows with a check and their amount.
+    await form.locator('label.fw-checkrow', { hasText: 'Left bike in the driveway' }).click();
+    await expect(form.getByRole('radio', { name: /^Left bike in the driveway/ })).toBeChecked();
     await expect(form.getByLabel('Penalty, in dollars')).toHaveValue('1');
     await expect(form.locator('.fw-penalty__preview')).toContainText(
       'On the board, Leo sees: Left bike in the driveway $1 owed.',
@@ -166,42 +188,67 @@ test.describe('the admin app', () => {
     await expect(give).toBeEnabled();
   });
 
-  test('[PTS-09-l][US-1111] Maya’s Penalties: what she owes, Record paid on each, the history with Take back', async ({
+  test('[PTS-09-l][PTS-09-n][US-1111] Maya’s Penalties: what she owes, Record paid on each in a sheet, the history with ⋯ → Take back', async ({
     page,
   }) => {
     await open(page, '/dev/members?page=member&penalties=1');
-    await expect(page.locator('.fw-penalty__owes')).toHaveText('Maya owes $3');
-    const owing = page.getByRole('list', { name: 'What Maya owes' }).getByRole('listitem');
+    const pen = page.getByRole('dialog', { name: 'Maya’s penalties' });
+    await expect(pen.locator('.fw-penalty__owes')).toHaveText('Maya owes $3');
+    const owing = pen.getByRole('list', { name: 'What Maya owes' }).getByRole('listitem');
     await expect(owing).toHaveCount(2);
     await expect(owing.first()).toContainText('Left bike in the driveway');
+    await expect(owing.nth(1)).toContainText('Folder home');
+    await pen
+      .getByRole('button', { name: 'Record paid for Left bike in the driveway' })
+      .first()
+      .click();
+    const paid = page.getByRole('dialog', { name: 'Record paid' });
     await expect(
-      page
+      paid
         .getByRole('form', { name: 'Record paid for Left bike in the driveway' })
         .getByLabel('Paid'),
-    ).toHaveValue('1');
-    await expect(owing.nth(1)).toContainText('Folder home');
-    const history = page.getByRole('list', { name: 'Maya’s penalties' }).getByRole('listitem');
-    await expect(history.first()).toContainText('Today Rude to a sibling Penalty by Sam');
+    ).toHaveValue('1.00');
+    await expect(paid).toContainText('Up to $1, what is owed on this penalty.');
+    await paid.getByRole('button', { name: 'Cancel' }).click();
+    await expect(paid).toBeHidden();
+    const history = pen.getByRole('list', { name: 'Maya’s penalties' }).getByRole('listitem');
+    await expect(history.first()).toContainText('Rude to a sibling');
+    await expect(history.first()).toContainText('Today · Penalty by Sam');
     await expect(history.first()).toContainText('−10 pts');
-    // Take back on each penalty not yet taken back, and never on a payment or a take-back.
-    // A rule's misses have Take back too (the owner, 21 November).
-    await expect(page.getByRole('button', { name: 'Take back' })).toHaveCount(4);
+    // ⋯ (Take back) on each penalty not yet taken back, never on a payment or a take-back. A rule's
+    // misses have it too (the owner, 21 November).
+    await expect(
+      pen
+        .getByRole('list', { name: 'Maya’s penalties' })
+        .getByRole('button', { name: /^More for / }),
+    ).toHaveCount(4);
     await expect(history.filter({ hasText: 'Taken back' })).toHaveCount(1);
-    await open(page, '/dev/members?page=member&penalties=give');
+    await history
+      .first()
+      .getByRole('button', { name: /^More for Rude to a sibling/ })
+      .click();
+    const back = page.getByRole('dialog', { name: 'Rude to a sibling' });
+    await expect(back.getByRole('button', { name: /^Take back Rude to a sibling/ })).toContainText(
+      'the board stops showing it',
+    );
+    await back.getByRole('button', { name: 'Close' }).click();
+    // Give a penalty for Maya: no choice of who.
+    await pen.getByRole('button', { name: 'Give Maya a penalty' }).click();
     const give = page.getByRole('form', { name: 'Give a penalty' });
-    await expect(give.getByRole('radiogroup')).toHaveCount(0);
+    await expect(give.getByRole('radio', { name: 'Maya' })).toHaveCount(0);
     await expect(give.locator('input[name="memberId"]')).toHaveValue(/^[0-9a-f-]{36}$/);
+    await expect(give).toContainText('For');
   });
 
   test('[PTS-09-l] the points register lists penalties as their own type', async ({ page }) => {
     await open(page, '/dev/rewards/points?penalties=1&type=penalty');
-    const kinds = page.locator('.fw-kind');
+    const kinds = page.locator('.fw-register .fw-kind');
     await expect(kinds).toHaveText(['Penalty', 'Penalty', 'Penalty', 'Penalty', 'Penalty']);
     await expect(page.getByText('Rude to a sibling')).toBeVisible();
     await expect(page.getByText('Slammed a door, taken back')).toBeVisible();
   });
 
-  test('[PTS-10-k][US-1112] Settings: the penalty rules, each with its line and what it has on each person', async ({
+  test('[PTS-10-k][PTS-10-q][US-1112] Settings: the penalty rules, each with its line and what it has on each person', async ({
     page,
   }) => {
     await open(page, '/dev/settings/penalties');
@@ -225,115 +272,146 @@ test.describe('the admin app', () => {
       '/admin/settings/penalties/rules/new',
     );
     await open(page, '/dev/settings/penalties?state=off');
-    await expect(page.getByText('Turn penalties on to add a rule.')).toBeVisible();
+    await expect(page.getByText(/Turn penalties on to add a rule\./)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Add a rule' })).toHaveCount(0);
   });
 
-  test('[PTS-10-k][US-1112] the rule form: name, reason, for, what counts, dates, each miss and the max', async ({
+  test('[PTS-10-k][PTS-10-r][US-1112] the rule form, grouped: name, reason, for, what counts, when, each miss and the max', async ({
     page,
   }) => {
     await open(page, '/dev/settings/penalties/rule');
-    await expect(page.getByRole('heading', { name: 'Folder home', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Folder home', level: 1 })).toBeAttached();
     const form = page.getByRole('form', { name: 'Penalty rule' });
     await expect(form.getByLabel('Name')).toHaveValue('Folder home');
-    await expect(form.getByLabel('Reason', { exact: true })).toHaveValue(
-      '0de0e000-0000-4000-8000-000000000004',
+    await expect(form.getByRole('button', { name: /^Reason/ })).toContainText(
+      'Homework folder not home',
     );
     await expect(form.getByRole('checkbox', { name: 'Maya' })).toBeChecked();
     await expect(form.getByRole('checkbox', { name: 'Leo' })).not.toBeChecked();
     await expect(form.getByRole('radio', { name: 'Chosen items' })).toBeChecked();
-    const items = form.getByRole('group', { name: 'Items' });
-    await expect(items.getByRole('checkbox', { name: /Homework folder home/ })).toBeChecked();
-    await expect(items).toContainText('Homework folder home · school days');
+    await expect(form.getByRole('checkbox', { name: /Homework folder home/ })).toBeChecked();
+    await expect(form.locator('label', { hasText: 'Homework folder home' })).toContainText(
+      'school days',
+    );
     // Only Maya's chores are listed while only Maya is chosen.
-    await expect(items.getByRole('checkbox')).toHaveCount(2);
+    await expect(form.locator('input[name="choreId"]')).toHaveCount(2);
     await expect(form.getByLabel('Each miss adds')).toHaveValue('1');
     await expect(form.getByLabel('Max owed')).toHaveValue('10');
-    await expect(form.locator('.fw-seg__item[data-on="true"]')).toHaveText('Money');
-    await expect(form.locator('.fw-rule__never li')).toHaveText([
+    const amount = form.locator('.fw-group__foot', { hasText: 'from the reason' });
+    await expect(amount).toContainText('Money, from the reason.');
+    await expect(amount).toContainText(
       'A skipped or covered day, a day off or a no-school day adds nothing.',
-      'Mark done on time on a missed day takes its $1 back.',
+    );
+    await expect(amount).toContainText('Mark done on time on a missed day takes its $1 back.');
+    await expect(amount).toContainText(
       'After the end date nothing is added; what’s owed stays until it’s paid or paid back.',
-    ]);
-    await form.getByRole('radio', { name: 'A tag' }).check();
-    await expect(form.getByLabel('Tag', { exact: true })).toBeVisible();
-    await form.getByRole('radio', { name: 'All their items' }).check();
+    );
+    await form.getByText('A tag', { exact: true }).click();
+    await expect(form.getByRole('button', { name: /^Tag/ })).toBeVisible();
+    await form.getByText('All their items', { exact: true }).click();
     await expect(
       form.getByText('Every chore of theirs counts. A task is never missed.'),
     ).toBeVisible();
-    await expect(form.getByRole('button', { name: 'Save the rule' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveAttribute(
+      'form',
+      'penalty-rule',
+    );
     // Add a rule: a reason fills in the name and the amount, in its unit.
     await open(page, '/dev/settings/penalties/rule?state=new');
-    await expect(page.getByRole('heading', { name: 'Add a rule', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add a rule', level: 1 })).toBeAttached();
     const add = page.getByRole('form', { name: 'Penalty rule' });
-    await add
-      .getByLabel('Reason', { exact: true })
-      .selectOption({ label: 'Screen time after bedtime' });
+    await add.getByRole('button', { name: /^Reason/ }).click();
+    const pick = page.getByRole('dialog', { name: 'Reason' });
+    await pick.locator('label.fw-checkrow', { hasText: 'Screen time after bedtime' }).click();
+    await pick.getByRole('button', { name: 'Done' }).click();
     await expect(add.getByLabel('Name')).toHaveValue('Screen time after bedtime');
     await expect(add.getByLabel('Each miss adds')).toHaveValue('20');
-    await expect(add.locator('.fw-seg__item[data-on="true"]')).toHaveText('Points');
+    await expect(add.locator('.fw-group__foot', { hasText: 'from the reason' })).toContainText(
+      'Points, from the reason.',
+    );
   });
 
   test('[PTS-10-k][US-1112] Maya’s Penalties: a rule’s misses with Record paid, and its history rows tagged Rule', async ({
     page,
   }) => {
     await open(page, '/dev/members?page=member&penalties=1');
-    const rule = page.getByRole('list', { name: 'What Maya owes' }).locator('[data-rule]');
+    const pen = page.getByRole('dialog', { name: 'Maya’s penalties' });
+    const rule = pen.getByRole('list', { name: 'What Maya owes' }).locator('[data-rule]');
     await expect(rule).toContainText('Folder home');
     await expect(rule).toContainText('$2');
     await expect(rule).toContainText(
       '$1 a missed school day · max $10 · Oct 12 to Dec 27 · missed Tue and Wed',
     );
+    await rule.getByRole('button', { name: 'Record paid for Folder home' }).click();
     await expect(
-      page.getByRole('form', { name: 'Record paid for Folder home' }).getByLabel('Paid'),
-    ).toHaveValue('2');
-    const history = page.getByRole('list', { name: 'Maya’s penalties' }).getByRole('listitem');
-    await expect(history.filter({ hasText: 'Folder home, missed' })).toHaveText([
-      /Yesterday Folder home, missed Rule\s*Take back\s*\+\$1 owed/,
-      /Tue, Oct 13 Folder home, missed Rule\s*Take back\s*\+\$1 owed/,
-    ]);
+      page
+        .getByRole('dialog', { name: 'Record paid' })
+        .getByRole('form', { name: 'Record paid for Folder home' })
+        .getByLabel('Paid'),
+    ).toHaveValue('2.00');
+    await page
+      .getByRole('dialog', { name: 'Record paid' })
+      .getByRole('button', { name: 'Cancel' })
+      .click();
+    const history = pen.getByRole('list', { name: 'Maya’s penalties' }).getByRole('listitem');
+    const misses = history.filter({ hasText: 'Folder home, missed' });
+    await expect(misses).toHaveCount(2);
+    await expect(misses.first()).toContainText('Yesterday · Rule');
+    await expect(misses.first()).toContainText('+$1 owed');
+    await expect(misses.nth(1)).toContainText('Tue, Oct 13 · Rule');
   });
 
   test('[PTS-10-k] the points register shows a rule’s miss, naming its rule', async ({ page }) => {
     await open(page, '/dev/rewards/points?penalties=1&type=penalty');
-    const row = page.locator('.fw-row', { hasText: 'Bed by 8, missed Saturday' });
+    const row = page.locator('li.fw-ledger', { hasText: 'Bed by 8, missed Saturday' });
     await expect(row).toContainText('rule Bed by 8');
     await expect(row).toContainText('−5');
   });
 
-  test('[PTS-10-n] Maya’s Penalties: Take back on each rule miss not taken back', async ({
+  test('[PTS-10-n] Maya’s Penalties: Take back on each rule miss not taken back, under ⋯', async ({
     page,
   }) => {
     await open(page, '/dev/members?page=member&penalties=1');
     const misses = page
+      .getByRole('dialog', { name: 'Maya’s penalties' })
       .getByRole('list', { name: 'Maya’s penalties' })
       .getByRole('listitem')
       .filter({ hasText: 'Folder home, missed' });
     await expect(misses).toHaveCount(2);
     for (const row of await misses.all()) {
-      await expect(row.getByRole('button', { name: 'Take back' })).toBeVisible();
+      await expect(
+        row.getByRole('button', { name: /^More for Folder home, missed/ }),
+      ).toBeVisible();
     }
   });
 
-  test('[PTS-10-o][PTS-10-p] the rule page: Stop now, and Remove only while it has added nothing', async ({
+  test('[PTS-10-o][PTS-10-p][PTS-10-r] the rule page: Stop now, and Remove only while it has added nothing, each asking first', async ({
     page,
   }) => {
     await open(page, '/dev/settings/penalties/rule');
-    const stop = page.getByRole('region', { name: 'Stop or remove' });
-    await expect(stop.getByRole('button', { name: 'Stop now' })).toBeVisible();
-    await expect(stop.getByRole('button', { name: 'Remove the rule' })).toHaveCount(0);
-    await expect(stop).toContainText(
-      'It has added 2 misses, so it can’t be removed; stop it instead.',
-    );
-    await open(page, '/dev/settings/penalties/rule?rule=bed');
+    // One way back, ‹ Penalties in the form bar: no ‹ Settings crumb above it.
+    await expect(page.locator('.fw-crumb')).toHaveCount(0);
+    const stop = page.getByRole('button', { name: /^Stop now/ });
+    await expect(stop).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Remove the rule/ })).toHaveCount(0);
+    // The phone shows Stop or remove under the form, the laptop beside it: one of them is shown.
     await expect(
       page
-        .getByRole('region', { name: 'Stop or remove' })
-        .getByRole('button', { name: 'Remove the rule' }),
+        .getByText('It has added 2 misses, so it can’t be removed; stop it instead.')
+        .filter({ visible: true }),
     ).toBeVisible();
+    await stop.click();
+    const ask = page.getByRole('dialog', { name: 'Stop Folder home?' });
+    await expect(ask).toContainText('A stopped rule can’t be started again.');
+    await expect(ask.getByRole('button', { name: 'Stop now' })).toBeVisible();
+    await ask.getByRole('button', { name: 'Cancel' }).click();
+    await open(page, '/dev/settings/penalties/rule?rule=bed');
+    await expect(page.getByRole('button', { name: /^Remove the rule/ })).toBeVisible();
     await open(page, '/dev/settings/penalties/rule?state=stopped');
     await expect(page.getByText(/^Stopped Nov 19\. It adds nothing more/)).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Stop or remove' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Save the rule' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Stop now/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
     // A stopped rule says why it can't be saved once, not that penalties are off.
     await expect(page.getByText('Penalties are off', { exact: false })).toHaveCount(0);
   });
@@ -386,20 +464,26 @@ test.describe('the board: paid back through a goal', () => {
 });
 
 test.describe('the admin app: paid back through a goal', () => {
+  // A phone, where a member's Penalties is a row that opens a sheet.
+  test.use({ viewport: { width: 390, height: 844 } });
   test('[PTS-11-k][US-1113] the rule form: Paid back by, a goal of its people or the family, each win pays back, and its state', async ({
     page,
   }) => {
     await open(page, '/dev/settings/penalties/rule');
     const form = page.getByRole('form', { name: 'Penalty rule' });
     await expect(form.getByRole('heading', { name: 'Paid back by', level: 2 })).toBeVisible();
-    const goal = form.getByLabel('Goal or reward');
-    await expect(goal).toHaveValue('0de0b000-0000-4000-8000-000000000001');
+    const goal = form.getByRole('button', { name: /^Goal or reward/ });
+    await expect(goal).toContainText('Folder home every school day · each week');
     // Maya's goals and the family's; not Leo's.
-    await expect(goal.locator('option')).toHaveText([
+    await goal.click();
+    const goals = page.getByRole('dialog', { name: 'Goal or reward' });
+    await expect(goals.getByRole('radio')).toHaveCount(3);
+    await expect(goals.locator('.fw-checkrow')).toHaveText([
       'Not paid back',
       'Folder home every school day · each week',
       'Pizza night',
     ]);
+    await goals.getByRole('button', { name: 'Done' }).click();
     await expect(form.getByLabel('Each win pays back')).toHaveValue('1');
     await expect(
       form.getByText(
@@ -409,7 +493,12 @@ test.describe('the admin app: paid back through a goal', () => {
     await expect(form.locator('.fw-rule__state')).toHaveText(
       'Paying back. Maya owes $2; the next week won pays back $1.',
     );
-    await goal.selectOption({ label: 'Not paid back' });
+    await goal.click();
+    await page.getByRole('dialog', { name: 'Goal or reward' }).getByText('Not paid back').click();
+    await page
+      .getByRole('dialog', { name: 'Goal or reward' })
+      .getByRole('button', { name: 'Done' })
+      .click();
     await expect(form.getByLabel('Each win pays back')).toHaveCount(0);
     // Leo's rule in points, with nothing owed: paused.
     await open(page, '/dev/settings/penalties/rule?rule=bed');
@@ -444,20 +533,24 @@ test.describe('the admin app: paid back through a goal', () => {
     page,
   }) => {
     await open(page, '/dev/members?page=member&penalties=payback');
-    const rule = page.getByRole('list', { name: 'What Maya owes' }).locator('[data-rule]');
+    const pen = page.getByRole('dialog', { name: 'Maya’s penalties' });
+    const rule = pen.getByRole('list', { name: 'What Maya owes' }).locator('[data-rule]');
     await expect(rule.locator('.fw-penalty__payback')).toHaveText(
       'Paid back $1 for each week won of Folder home every school day',
     );
-    const history = page.getByRole('list', { name: 'Maya’s penalties' }).getByRole('listitem');
-    await expect(history.filter({ hasText: 'week won' })).toHaveText([
-      /Folder home every school day, week won Payback\s*−\$1 owed/,
-    ]);
+    const history = pen.getByRole('list', { name: 'Maya’s penalties' }).getByRole('listitem');
+    await expect(history.filter({ hasText: 'week won' })).toHaveCount(1);
+    await expect(history.filter({ hasText: 'week won' })).toContainText(
+      'Folder home every school day, week won',
+    );
+    await expect(history.filter({ hasText: 'week won' })).toContainText('Payback');
+    await expect(history.filter({ hasText: 'week won' })).toContainText('−$1 owed');
   });
 
   test('[PTS-11-k] the points register has a Penalty payback type', async ({ page }) => {
     await open(page, '/dev/rewards/points?penalties=1&type=penalty_payback');
-    await expect(page.locator('.fw-kind')).toHaveText(['Penalty payback']);
-    const row = page.locator('.fw-row', { hasText: 'Week won: Bed by 8 all week' });
+    await expect(page.locator('.fw-register .fw-kind')).toHaveText(['Penalty payback']);
+    const row = page.locator('li.fw-ledger', { hasText: 'Week won: Bed by 8 all week' });
     await expect(row).toContainText('goal Bed by 8 all week');
     await expect(row).toContainText('+5');
   });

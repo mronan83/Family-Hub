@@ -187,9 +187,9 @@ test('[NFR-16-e][RWD-01-a] a goal’s page: ‹ Goals in the bar, its name and s
   await expect(form.locator('.fw-fcell--read', { hasText: 'Each week' })).toBeVisible();
   await expect(form.getByText('Sep 14, 2026')).toBeVisible();
   await expect(form.getByRole('radio', { name: 'Maya' })).toHaveCount(0);
-  // Goals: the heading and Set a goal above the card of goals.
+  // Goals: the heading above the goal cards, not inside a card.
   await page.goto('/dev/goals');
-  const head = page.locator('.fw-goals__head');
+  const head = page.locator('header.fw-groc__head');
   await expect(head.getByRole('heading', { name: 'Goals', level: 1 })).toBeVisible();
   await expect(head.locator('xpath=..')).not.toHaveClass(/fw-card/);
 });

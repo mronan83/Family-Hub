@@ -115,7 +115,7 @@ export function PenaltyTile({
         reasons.length > 0 ? { label: 'Give', form: 'give-penalty', disabled: !ready } : undefined
       }
     >
-      <div className="fw-sheet-pad">
+      <div className="fw-sheetform">
         <GivePenaltyForm
           people={people}
           reasons={reasons}

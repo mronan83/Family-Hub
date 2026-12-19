@@ -80,8 +80,8 @@ export function describeBonus(
 export function bonusFacts(r: Pick<BonusRule, 'countsFrom' | 'active'>, today: string): string {
   const from =
     r.countsFrom > today
-      ? `starts ${day(`${r.countsFrom}T12:00:00Z`, 'UTC')}`
-      : `counts from ${day(`${r.countsFrom}T12:00:00Z`, 'UTC')}`;
+      ? `Starts ${day(`${r.countsFrom}T12:00:00Z`, 'UTC')}`
+      : `Counts from ${day(`${r.countsFrom}T12:00:00Z`, 'UTC')}`;
   return r.active ? from : `${from} · off`;
 }
 

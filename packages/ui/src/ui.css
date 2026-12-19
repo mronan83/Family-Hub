@@ -11219,3 +11219,459 @@ a.fw-segmented__opt {
     flex: none;
   }
 }
+
+/* [NFR-13][D-168] WP-136: Rewards, the points register, Goals and Penalties with one button
+   hierarchy, as grouped lists and sheets. ------------------------------------------------------- */
+.fw-plist .fw-group {
+  margin-inline: 0;
+}
+.fw-sidecols {
+  display: grid;
+  gap: 0 var(--s-8);
+  align-items: start;
+}
+.fw-sidecols > div {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-sidecols {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+    max-width: 1100px;
+  }
+  .fw-sidecols__side {
+    position: sticky;
+    top: var(--s-4);
+  }
+}
+.fw-group--waiting > .fw-group__title {
+  color: var(--reward-text);
+}
+/* A request that waits on a parent: a face, its words, then its buttons under them (D-168 (1)). */
+.fw-askrow {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  list-style: none;
+}
+.fw-askrow + .fw-askrow {
+  border-top: 0.5px solid var(--sep);
+}
+.fw-askrow > .fw-avatar {
+  flex: none;
+  margin-top: 2px;
+}
+.fw-askrow__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.fw-askrow__main > strong {
+  font: var(--type-headline);
+  font-weight: 600;
+  letter-spacing: var(--track-headline);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.fw-askrow__line {
+  font: var(--type-subhead);
+  letter-spacing: var(--track-subhead);
+  color: var(--text-soft);
+}
+.fw-askrow__btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.fw-askrow__btns .fw-btn {
+  min-height: var(--touch);
+}
+.fw-askrow__btns .fw-inline-form {
+  display: inline-flex;
+}
+.fw-askrow__btns .fw-rowmore {
+  margin-left: auto;
+}
+/* An amount at a row's end: + in green, − and what is owed in plum (D-156 (6)). */
+.fw-amount {
+  flex: none;
+  font: var(--type-headline);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--success-text, var(--success));
+  white-space: nowrap;
+}
+.fw-amount--neg {
+  color: var(--missed-text);
+}
+.fw-cell__photo {
+  object-fit: cover;
+  padding: 0;
+}
+/* A bonus: its words, a switch and ⋯ (D-168 (4)). */
+.fw-bonusrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px 10px 14px;
+  list-style: none;
+}
+.fw-bonusrow + .fw-bonusrow {
+  border-top: 0.5px solid var(--sep);
+}
+.fw-bonusrow > .fw-cell__icon {
+  flex: none;
+}
+.fw-bonusrow__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-bonusrow__text > strong {
+  font: var(--type-body);
+  font-weight: 600;
+  color: var(--text);
+}
+.fw-bonusrow[data-off] .fw-bonusrow__text > strong {
+  color: var(--text-soft);
+}
+.fw-bonusrow__switch {
+  display: contents;
+}
+.fw-swbtn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 56px;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fw-swbtn[aria-checked='true'] .fw-switch {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.fw-swbtn[aria-checked='true'] .fw-switch__knob {
+  left: 22px;
+  background: var(--on-primary);
+}
+.fw-swbtn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-pill);
+}
+/* A child's balance and its line, at the top of their Points (D-168 (5)). */
+.fw-balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: var(--s-2) var(--gutter) 0;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-sidecols__side .fw-balance,
+.fw-formcols__side .fw-balance {
+  margin-inline: 0;
+}
+.fw-plist .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-bsheet__body .fw-groupform > .fw-callout,
+.fw-bsheet__body .fw-groupform > .fw-banner {
+  margin-inline: var(--gutter);
+}
+.fw-groupform .fw-penalty__preview {
+  border: 0;
+  border-left: 4px solid var(--missed);
+  margin-top: var(--s-4);
+}
+.fw-unit {
+  flex: none;
+  color: var(--text-soft);
+  font: var(--type-body);
+}
+.fw-give__for {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* What someone owes, large, at the top of their Penalties (D-168 (9)). */
+.fw-owes {
+  margin: var(--s-2) var(--gutter) 0;
+}
+.fw-formcols__side .fw-owes {
+  margin-inline: 0;
+}
+.fw-owes .fw-penalty__owes {
+  margin: 0;
+  font: var(--type-title);
+  font-weight: 800;
+  letter-spacing: var(--track-title);
+}
+.fw-owes__line {
+  margin: 2px 0 0;
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-penalties > .fw-banner {
+  margin: var(--s-2) var(--gutter) 0;
+}
+.fw-formcols__side .fw-penalties > .fw-banner {
+  margin-inline: 0;
+}
+/* A row whose button sits under its words: Record paid, Mark on time (D-168 (1)). */
+.fw-rowbtn {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px 12px;
+  list-style: none;
+}
+.fw-rowbtn + .fw-rowbtn {
+  border-top: 0.5px solid var(--sep);
+}
+.fw-rowbtn__top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.fw-rowbtn__top > strong {
+  flex: 1;
+  min-width: 0;
+  font: var(--type-headline);
+  font-weight: 600;
+  color: var(--text);
+}
+.fw-rowbtn__line {
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-rowbtn > .fw-btn {
+  justify-self: start;
+  min-height: var(--touch);
+  margin-top: 6px;
+}
+.fw-rowbtn .fw-penalty__payback {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font: var(--type-subhead);
+  color: var(--text);
+}
+.fw-rowbtn .fw-penalty__payback .fw-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary-text);
+}
+.fw-cell__end:has(> .fw-amount) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.fw-penalty__hrow .fw-penalty__tag {
+  vertical-align: 1px;
+}
+.fw-plist .fw-register__total {
+  margin: var(--s-4) 4px 0;
+}
+.fw-plist .fw-older {
+  margin-top: var(--s-4);
+}
+.fw-register__dates .fw-fcell > .fw-btn {
+  min-height: var(--touch);
+}
+/* Goal cards: two across on a laptop, each wider than a phone; the head is the way in (D-168 (8)). */
+.fw-goalgrid {
+  display: grid;
+  gap: var(--s-4);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .fw-goalgrid {
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    align-items: start;
+    max-width: 1100px;
+  }
+}
+.fw-goalcard.fw-goal {
+  margin: 0;
+  padding: 0 0 12px;
+  border: var(--group-edge) solid var(--sep);
+  border-radius: var(--r-group, 14px);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  overflow: hidden;
+}
+.fw-goalcard__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch);
+  padding: 12px 10px 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.fw-goalcard__head > .fw-reward__icon,
+.fw-goalcard__head > .fw-reward__photo {
+  flex: none;
+}
+.fw-goalcard__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.fw-goalcard__text > strong {
+  font: var(--type-headline);
+  font-weight: 600;
+  letter-spacing: var(--track-headline);
+  color: var(--text);
+}
+.fw-goalcard__line {
+  font: var(--type-subhead);
+  color: var(--text-soft);
+}
+.fw-goalcard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+}
+.fw-goalcard__head > .fw-cell__chevron {
+  flex: none;
+  color: var(--tert);
+}
+.fw-goalcard__body {
+  padding: 0 14px;
+}
+.fw-goalcard__btns {
+  display: flex;
+  padding: 10px 14px 0;
+}
+.fw-goalcard__btns .fw-btn {
+  min-height: var(--touch);
+}
+.fw-plist > .fw-group:last-of-type {
+  margin-bottom: var(--s-6);
+}
+/* [NFR-16][WP-136] A grouped form's column is the sheet's or page's width: in WebKit a text field
+   won't shrink below its own width, which grew the grid's one column past an iPhone's screen
+   (Give a penalty's amount row). */
+.fw-groupform {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fw-fcell .fw-input--end {
+  min-width: 0;
+}
+.fw-fcell__label {
+  min-width: 0;
+}
+/* [D-168] Groups in a sheet stand apart, as on the page (a bonus's ⋯: See it, then Archive). */
+.fw-plist .fw-bsheet__body .fw-group + .fw-group {
+  margin-top: var(--s-3);
+}
+/* [PTS-08][D-168 (7)] The register's types the mockup colours: a bonus and a goal payout in the
+   reward's colours, a penalty in the missed colours. Text stays AA on its tint (NFR-11-i). */
+.fw-kind[data-kind='bonus'],
+.fw-kind[data-kind='goal'] {
+  border-color: transparent;
+  background: var(--reward-tint);
+  color: var(--reward-text);
+}
+.fw-kind[data-kind='penalty'],
+.fw-kind[data-kind='penalty_payback'] {
+  border-color: transparent;
+  background: var(--missed-tint);
+  color: var(--missed-text);
+}
+/* A bonus's name in the register opens its payouts; it reads as the entry's title. */
+.fw-ledger .fw-cell__text .fw-ledger__link {
+  color: inherit;
+  text-decoration: none;
+}
+.fw-ledger .fw-cell__text .fw-ledger__link:hover,
+.fw-ledger .fw-cell__text .fw-ledger__link:focus-visible {
+  text-decoration: underline;
+}
+/* [D-168 (8)] Goals' pictures on a row's tile, and how a goal's missed day went. */
+.fw-goalcard__head .fw-goal__tile {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.fw-goal__dayhow--missed {
+  color: var(--missed-text);
+  font-weight: 600;
+}
+.fw-goal__dayhow--late {
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-goal__day .fw-day__row .fw-cell__hit {
+  flex-wrap: wrap;
+}
+.fw-goal__day .fw-cell__end .fw-ontime[open] {
+  flex-basis: 100%;
+}
+/* [D-168 (9)] What someone owes, large, in the page's ink as the mockup draws it. */
+.fw-owes .fw-penalty__owes {
+  color: var(--text);
+}
+/* [D-168 (9)] Record paid in its sheet: the form's group on the sheet, with no box of its own. */
+.fw-groupform.fw-penalty__paid {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* [D-168 (9)] What the board will show (Give a penalty) and how a rule pays back: a teal callout
+   under its group, as the mockup draws it (text on primary-tint is AA, NFR-11). */
+.fw-groupform .fw-penalty__preview,
+.fw-groupform .fw-rule__state {
+  margin: var(--s-2) var(--gutter) var(--s-3);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--text);
+}
+/* [D-168 (8)] A missed day in its sheet: rows on the sheet, no frame of its own; Done on time…
+   under the chore's words, as Record paid sits under a penalty's. */
+.fw-bsheet__body .fw-goal__day {
+  padding: 0;
+  border: 0;
+}
+.fw-bsheet__body .fw-goal__day > h3 {
+  margin-inline: var(--gutter);
+}
+.fw-goal__day .fw-day__row .fw-cell__end {
+  flex-basis: 100%;
+  margin-left: 52px;
+}
+/* [D-168] In a ⋯ sheet, its first line in the page's text, the rest under it in grey. */
+.fw-plist .fw-menuline strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+}
+/* [D-168 (7)] The register's types: plain words, the chosen ones bold with a tick. */
+.fw-group__list a.fw-checkrow {
+  font-weight: 400;
+}
+.fw-group__list a.fw-checkrow[aria-pressed='true'],
+.fw-group__list a.fw-checkrow[aria-current] {
+  font-weight: 600;
+}

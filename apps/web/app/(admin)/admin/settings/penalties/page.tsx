@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Penalties' };
 export default async function PenaltySettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string }>;
+  searchParams: Promise<{ done?: string; add?: string }>;
 }) {
   const db = await serverClient();
   const user = await requireSignedIn(db, '/admin/settings/penalties');
@@ -35,6 +35,7 @@ export default async function PenaltySettingsPage({
       names={Object.fromEntries(members.map((m) => [m.id, m.displayName]))}
       timezone={household.timezone}
       notice={params.done ?? null}
+      addReason={params.add === 'reason'}
     />
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { isoDay } from '@/lib/format';
@@ -21,7 +22,9 @@ export default async function PointsRegisterPage({
   const user = await requireSignedIn(db, '/admin/rewards/points');
   const household = await adminHousehold(db!, user.userId);
   if (!household) redirect('/setup');
-  const filters = parseRegisterQuery(await searchParams);
+  const query = await searchParams;
+  const filters = parseRegisterQuery(query);
+  const adjustedParam = Array.isArray(query.adjusted) ? query.adjusted[0] : query.adjusted;
   const [members, admins, balances, rules, register] = await Promise.all([
     loadMembers(db!, household.id),
     loadAdmins(db!, household.id),
@@ -48,6 +51,9 @@ export default async function PointsRegisterPage({
       adminName={adminName}
       timezone={household.timezone}
       today={isoDay(household.timezone)}
+      requestId={randomUUID()}
+      changeable={members.filter((m) => m.earnsRewards && !m.archivedAt)}
+      adjusted={Number(adjustedParam) || 0}
       moreOpen={filters.types.length > 0 || !!filters.from || !!filters.to || !!filters.rule}
     />
   );

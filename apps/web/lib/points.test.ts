@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adjustBack,
   adjustmentMessage,
   balanceText,
   type LedgerEntry,
   ledgerDay,
   ledgerLine,
+  ledgerParts,
   parseAdjustment,
   pointsWord,
   signed,
@@ -123,5 +125,66 @@ describe('points in words', () => {
     expect(ledgerDay('2026-10-10T01:30:00Z', 'America/Chicago', '2026-10-09')).toBe('Today');
     expect(ledgerDay('2026-10-08T15:00:00Z', 'America/Chicago', '2026-10-09')).toBe('Yesterday');
     expect(ledgerDay('2026-10-05T15:00:00Z', 'America/Chicago', '2026-10-09')).toBe('Mon, Oct 5');
+  });
+});
+
+describe('Change points comes back where it was changed (WP-136)', () => {
+  const MAYA = 'f1000000-0000-4000-8000-000000000001';
+  it('[PTS-12-f] from Rewards or the register, there, opening that child’s points', () => {
+    expect(adjustBack('/admin/rewards', MAYA, 5)).toBe(`/admin/rewards?adjusted=5&who=${MAYA}`);
+    expect(adjustBack('/admin/rewards/points', MAYA, -3)).toBe(
+      `/admin/rewards/points?adjusted=-3&who=${MAYA}`,
+    );
+  });
+
+  it('[PTS-12-f] from anywhere else, or a made-up address, to the member’s page', () => {
+    expect(adjustBack('', MAYA, 5)).toBeNull();
+    expect(adjustBack('/admin/members/x', MAYA, 5)).toBeNull();
+    expect(adjustBack('https://example.com/admin/rewards', MAYA, 5)).toBeNull();
+    expect(adjustBack('/admin/rewards?x=1', MAYA, 5)).toBeNull();
+  });
+});
+
+describe('[PTS-01-c] a child’s Lately, as the redesign draws it', () => {
+  const admin = (id: string) => (id === 'u1' ? 'Alex' : 'Sam');
+  const e = (o: Partial<LedgerEntry>): LedgerEntry => ({
+    id: 'e',
+    type: 'earn',
+    amount: 5,
+    at: '2026-10-15T14:00:00Z',
+    label: 'Make bed',
+    by: null,
+    ...o,
+  });
+  it('[PTS-01-c] what it was for, its type, and who gave it', () => {
+    expect(ledgerParts(e({}), admin)).toEqual({ title: 'Make bed', kind: 'Earned', by: null });
+    expect(
+      ledgerParts(e({ type: 'spend', amount: -60, label: 'Movie night', by: 'u1' }), admin),
+    ).toEqual({
+      title: 'Movie night',
+      kind: 'Spent',
+      by: 'approved by Alex',
+    });
+    expect(
+      ledgerParts(
+        e({ type: 'adjustment', amount: 10, label: 'Helped with the groceries', by: 'u1' }),
+        admin,
+      ),
+    ).toEqual({ title: 'Helped with the groceries', kind: 'By hand', by: 'by Alex' });
+    expect(
+      ledgerParts(e({ type: 'bonus', amount: 20, label: '7 good days in a row' }), admin),
+    ).toEqual({
+      title: '7 good days in a row',
+      kind: 'Bonus',
+      by: 'paid automatically',
+    });
+    expect(
+      ledgerParts(e({ type: 'refund', amount: 30, label: 'Pick the dinner', by: 'u2' }), admin).by,
+    ).toBe('cancelled by Sam');
+    expect(ledgerParts(e({ type: 'penalty', amount: 10, label: 'Rude' }), admin).kind).toBe(
+      'Penalty taken back',
+    );
+    // An item the reader may not see stays private (D-34).
+    expect(ledgerParts(e({ label: null }), admin).title).toBe('A private item');
   });
 });

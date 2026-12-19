@@ -185,7 +185,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | ACC-01 | US-101 | WP-02, WP-03 | ADM, DB | household, household_settings | DB, E2E | DB 14 · E2E 1 |
 | ACC-02 | US-102 | WP-03 | ADM, SAUTH | household_user | E2E, U | U 18 · DB 5 · UI 1 · E2E 4 |
 | ACC-03 | US-103 | WP-03 | ADM, API, SAUTH | invite, household_user | E2E, DB | U 1 · DB 19 · E2E 2 |
-| ACC-04 | US-104 | WP-04, WP-46, WP-95, WP-135 | ADM, DB | member | E2E, DB, U | U 7 · DB 16 · UI 6 · E2E 7 |
+| ACC-04 | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136 | ADM, DB | member | E2E, DB, U | U 7 · DB 16 · UI 6 · E2E 7 |
 | ACC-05 | US-105 | WP-03, WP-32 | DB, ADM | audit_log | DB, E2E | DB 20 |
 | ACC-06 | US-106 | WP-38 | ADM, SAUTH | household_user | E2E | — |
 | ACC-07 | US-108 | WP-55 | ADM, API, VAULT | household_settings | U, DB, E2E | — |
@@ -221,7 +221,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | CHR-20 | US-322 | WP-63, WP-92 | NOTIFY, SCHED, ADM, DB | reminder_preference, reminder_delivery, chore_occurrence, redemption | DB, U, E2E | U 3 · DB 22 · UI 1 · E2E 1 |
 | CHR-21 | US-323 | WP-96, WP-135 | ADM | chore, chore_occurrence | U, E2E | U 21 · UI 6 · E2E 3 |
 | CHR-22 | US-324 | WP-96 | ADM | chore, chore_assignee, chore_tag | U, E2E | U 2 · E2E 1 |
-| CHR-24 | US-326 | WP-117 | ADM, RULES, DB | chore_completion_event, chore_occurrence, points_ledger, reward_goal_progress | U, DB, E2E | U 15 · DB 32 · UI 7 · E2E 1 |
+| CHR-24 | US-326 | WP-117, WP-136 | ADM, RULES, DB | chore_completion_event, chore_occurrence, points_ledger, reward_goal_progress | U, DB, E2E | U 15 · DB 32 · UI 7 · E2E 1 |
 | CHR-23 | US-325 | WP-96, WP-135 | ADM, API, DB | chore, chore_occurrence, chore_completion_event | U, DB, E2E | U 3 · DB 10 · UI 4 · E2E 1 |
 | RWD-01 | US-401 | WP-19, WP-135 | ADM, API | reward_goal | E2E | U 5 · DB 1 · UI 11 · E2E 1 |
 | RWD-02 | US-312, US-401 | WP-15 | RULES, DB | reward_rule, tag | U | U 16 · UI 1 |
@@ -231,7 +231,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | RWD-06 | US-405 | WP-19 | RULES, SCHED, API | reward_goal, reward_goal_event | U, INT | DB 2 · UI 1 · E2E 1 |
 | RWD-07 | US-403 | WP-20, WP-44 | BRD | reward_goal_progress | E2E | U 9 · DB 3 · UI 3 · E2E 1 |
 | RWD-08 | US-404 | WP-11, WP-20 | BRD | reward_goal | E2E | U 3 · DB 9 · UI 5 · E2E 1 |
-| RWD-09 | US-405 | WP-19, WP-95 | ADM, API | reward_goal, reward_goal_event | E2E | U 1 · DB 2 · UI 1 · E2E 2 |
+| RWD-09 | US-405 | WP-19, WP-95, WP-136 | ADM, API | reward_goal, reward_goal_event | E2E | U 1 · DB 2 · UI 4 · E2E 2 |
 | RWD-10 | US-406 | WP-39 | ADM, RULES | reward_goal, reward_rule | U, E2E | U 3 · DB 2 · UI 1 · E2E 1 |
 | RWD-11 | US-408 | WP-15, WP-17, WP-119 | DB, SCHED, RULES | member_daily_summary, streak_segment | U, DB, INT, E2E | U 21 · DB 3 · E2E 2 |
 | RWD-12 | US-408 | WP-17, WP-97, WP-119 | ADM, RULES | member_daily_summary, streak_segment | E2E, U, DB | U 7 · DB 6 · UI 3 · E2E 1 |
@@ -320,19 +320,19 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | NFR-08 | US-909 | WP-01, WP-41, WP-42 | CICD, OBS | private.usage_sample | U, DB, E2E, REV | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | US-101, US-901 | WP-02 | DB | all tables | DB | DB 4 |
 | NFR-10 | US-903 | WP-24 | DB | — | REV | — |
-| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 28 · UI 35 |
-| PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 12 · DB 42 · UI 1 · E2E 6 |
+| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 29 · UI 35 |
+| PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | US-1102 | WP-11, WP-16, WP-20, WP-119 | BRD, DB | v_points_balance, points_ledger | E2E | U 4 · DB 11 · E2E 2 |
-| PTS-03 | US-1103 | WP-18, WP-95, WP-135 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 7 · DB 6 · UI 8 · E2E 1 |
-| PTS-04 | US-1104, US-1105 | WP-18, WP-20, WP-95, WP-110 | BRD, ADM, API, DB, OUTBOX | redemption, points_ledger, reward_catalog_item | E2E, DB, INT | U 12 · DB 17 · UI 12 · E2E 3 |
-| PTS-05 | US-1107 | WP-30, WP-95 | SCHED, RULES, ADM, DB | points_rule, points_ledger, streak_segment, member_daily_summary | U, DB, E2E | U 8 · DB 4 · UI 3 · E2E 1 |
+| PTS-03 | US-1103 | WP-18, WP-95, WP-135, WP-136 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 7 · DB 6 · UI 8 · E2E 1 |
+| PTS-04 | US-1104, US-1105 | WP-18, WP-20, WP-95, WP-110, WP-136 | BRD, ADM, API, DB, OUTBOX | redemption, points_ledger, reward_catalog_item | E2E, DB, INT | U 12 · DB 17 · UI 13 · E2E 3 |
+| PTS-05 | US-1107 | WP-30, WP-95, WP-136 | SCHED, RULES, ADM, DB | points_rule, points_ledger, streak_segment, member_daily_summary | U, DB, E2E | U 8 · DB 4 · UI 5 · E2E 1 |
 | PTS-06 | US-1108 | WP-30 | BRD, API, ADM, DB | wishlist_pin, reward_catalog_item, v_points_balance | U, DB, E2E | U 5 · DB 2 · UI 7 · E2E 2 |
 | PTS-07 | US-1109 | WP-02, WP-04, WP-16 | ADM, DB, RULES | member, points_ledger | DB, E2E | U 2 · DB 15 · E2E 3 |
-| PTS-08 | US-1110 | WP-115 | ADM, DB | points_ledger, points_rule, reward_goal | U, DB, UI | U 12 · DB 17 · UI 5 |
-| PTS-09 | US-1111 | WP-120 | ADM, BRD, DB | points_ledger, household_settings, penalty_reason, penalty, penalty_payment | U, DB, UI, E2E | U 10 · DB 45 · UI 7 · E2E 1 |
-| PTS-10 | US-1112 | WP-121 | ADM, RULES, DB | chore_occurrence, points_ledger, member_daily_summary | U, DB, E2E | U 11 · DB 59 · UI 7 · E2E 1 |
+| PTS-08 | US-1110 | WP-115, WP-136 | ADM, DB | points_ledger, points_rule, reward_goal | U, DB, UI | U 12 · DB 17 · UI 6 |
+| PTS-09 | US-1111 | WP-120, WP-136 | ADM, BRD, DB | points_ledger, household_settings, penalty_reason, penalty, penalty_payment | U, DB, UI, E2E | U 12 · DB 45 · UI 7 · E2E 1 |
+| PTS-10 | US-1112 | WP-121, WP-136 | ADM, RULES, DB | chore_occurrence, points_ledger, member_daily_summary | U, DB, E2E | U 12 · DB 59 · UI 8 · E2E 1 |
 | PTS-11 | US-1113 | WP-122 | ADM, RULES, DB | reward_goal, reward_goal_progress, points_ledger | U, DB, E2E | U 8 · DB 43 · UI 6 · E2E 1 |
-| PTS-12 | US-1114 | WP-123 | BRD, ADM | points_ledger | U, UI | U 1 · DB 1 · UI 2 |
+| PTS-12 | US-1114 | WP-123, WP-136 | BRD, ADM | points_ledger | U, UI | U 3 · DB 1 · UI 4 |
 | NFR-12 | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128 | all | — | CI | U 20 · DB 5 |
 | NFR-13 | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 39 · UI 64 · E2E 7 |
 | NFR-14 | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | CICD | — | CI, REV | U 46 · DB 14 · UI 1 · E2E 19 |
@@ -356,7 +356,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 
 - Requirements: **159** · with at least one story: **159** · stories: **141** (P0: 12 · P1: 52 · P2: 30 · P3: 47).
 - With at least one work package: **159** · work packages: **137**.
-- Tests: **3682** (3112 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
+- Tests: **3693** (3123 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
 - Generated by `check_traceability.py --fix`; do not edit by hand.
 
 ---
@@ -521,6 +521,7 @@ Work packages (`05-backlog.md`) are assigned to these milestones. A milestone is
 
 | Version | Changes |
 |---|---|
+| 0.8.197 | WP-136 The redesign of the admin app's Rewards, Goals and Penalties (NFR-11, NFR-13, NFR-16, PTS-01, PTS-03, PTS-04, PTS-05, PTS-08, PTS-09, PTS-10, PTS-12, RWD-09, CHR-24, ACC-04, D-168), from the mockup the owner approved on 19 December: no migration. One button hierarchy; Rewards with what waits first, the shop as rows, Points, Bonus points and Lately as rows that open sheets on a phone and a column on a laptop, a bonus's switch and ⋯, Add a bonus as a sheet; a child's Points sheet with Change points and Give a penalty as pages; Change points its own sheet, also from the register's +, coming back where it was changed (`adjustBack`); the register's Filters as a sheet or a column; Goals as cards two across, History and a missed day as sheets; a member's Points and Penalties as rows or the column, Record paid and Take back as sheets; Give a penalty grouped (Home too); Settings' Penalties and a rule's page grouped, Stop now and Remove asking first. Test cases NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e. |
 | 0.8.196 | WP-135 The redesign of the admin app's Chores and forms (NFR-11, NFR-13, NFR-16, CHR-01, CHR-21, CHR-23, RWD-01, PTS-03, MEAL-02, ACC-04, D-167), from the mockup the owner approved on 18 December: no migration. Chores as grouped lists with one +, the faces in a row, Filters, a row's ⋯, Do again, Completed and Archived as sheets; an item's page as its form with Coming up and Last 7 days; the chore, task, goal, reward, meal and member forms as groups with Save in the bar, pickers and the icon as sheets. CHR-21 reworded: Completed and Archived open as sheets from rows. Test cases NFR-11-h, NFR-13-y, NFR-13-z, CHR-21-j, CHR-23-d, CHR-01-a to CHR-01-c, RWD-01-a to RWD-01-c, PTS-03-d, MEAL-02-a, ACC-04-c, NFR-16-z. |
 | 0.8.195 | WP-134 The redesign of the admin app's Groceries and Meals (NFR-11, NFR-13, NFR-16, D-166), from the mockup the owner approved on 18 December: no migration. Groceries opens on the list: a row's circle gets a thing; Asked for and Running low? counted on rows that open sheets on a phone, a column beside the list on a laptop; an item's ⋯, Edit, Move to…, Store… and Brand… as sheets; Select's bar of tools at the foot; For later, Got recently, Bought before and Staples as rows that open sheets; List settings with the grown-up's OK, New items go to, and Categories, Stores and Brands. Meals' week as one grouped list with each day's meals as its line and today open, an entry's ⋯ sheet, Plan's sheets and Add this week to groceries on the foundation's sheet; School lunch beside the week on a laptop, whose lunches a segmented control, Usual week a sheet; the Meal library and School menus as grouped lists with sheets. Tests: Vitest `contrast.test.ts` (NFR-11-g), `lib/meals.test.ts` (NFR-13-u), `lib/grocery-bought.test.ts` (NFR-13-o); the UI suite's grocery, meal, lunch, menu and Home specs (NFR-13-n to NFR-13-x, NFR-16-y). |
 | 0.8.194 | WP-133 The redesign of the admin app's Home and Today (NFR-11, NFR-13, NFR-16, D-165), from the mockup the owner approved on 17 December: no migration. Today: a row's circle marks it done (a shared item asks Who did it? in a sheet), unchecks it or puts it back; ⋯ holds Skip, Uncheck, Put back and Done on time…; Approve and Send back only in Waiting for you; Select for Not actually done; the day's title with ‹ ›, Today, its count and a ring; the day and Waiting for you side by side on a laptop; My tasks on the same rows (`lib/day-row.ts`, `today/item-row.tsx`, `today/row-parts.tsx`, `today/view.tsx`). Home: Needs you, Heads-up and Groceries as grouped rows, the tiles three across, Give a penalty, Add a meal and School today on the foundation's `Sheet`, Give on top (`home-view.tsx`, `groceries-quick.tsx`, `quick-sheet.tsx`). `packages/ui`: `Sheet`'s named submit action and Tab kept inside, `Fold`'s group variant, `Group`'s list name. Tests: Vitest `day-row.test.ts`, `contrast.test.ts` (NFR-11-f); the UI suite's `admin-day.spec.ts`, `home.spec.ts` and the Home and Today specs brought to the new rows; five nightly specs (NFR-13-e to NFR-13-m, NFR-16-x). |

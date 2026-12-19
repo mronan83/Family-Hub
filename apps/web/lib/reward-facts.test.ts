@@ -39,9 +39,9 @@ const rule = (o: Partial<BonusRule>): BonusRule => ({
 
 describe('Rewards', () => {
   it('[PTS-03-a] the shop’s Archived: its count, or none', () => {
-    expect(read(shopArchivedLine(3))).toBe('**3 archived**');
-    expect(read(shopArchivedLine(1))).toBe('**1 archived**');
-    expect(read(shopArchivedLine(0))).toBe('None archived');
+    expect(read(shopArchivedLine(['Old prize']))).toBe('1 · Old prize');
+    expect(read(shopArchivedLine(['A', 'B', 'C', 'D']))).toBe('4 · A, B and 2 more');
+    expect(read(shopArchivedLine([]))).toBe('None archived');
     // An archived reward's line says the month it left the shop, in the household's zone.
     expect(archivedWhen('2026-09-14T15:00:00Z', NY)).toBe('Archived in September');
     expect(archivedWhen('2026-10-01T02:00:00Z', NY)).toBe('Archived in September');
@@ -73,22 +73,25 @@ describe('Rewards', () => {
       'Perfect day +5',
     );
     const perfect = rule({ ruleType: 'all_done_bonus', streakDays: null, bonusPoints: 5 });
-    expect(read(bonusLine([rule({}), perfect]))).toBe(
-      '**2 on** · 7 days in a row +20, Perfect day +5',
+    const paid = { times: 15, latest: '2026-10-15T14:00:00Z' };
+    // [D-168] How many are on, and what they have paid together.
+    expect(read(bonusLine([rule({}), { ...perfect, active: false }], paid, NY, TODAY))).toBe(
+      '1 on · paid 15 times, latest today',
     );
+    expect(read(bonusLine([rule({})], { ...paid, times: 1 }, NY, TODAY))).toBe(
+      '1 on · paid once, today',
+    );
+    expect(read(bonusLine([rule({}), perfect], undefined, NY, TODAY))).toBe('2 on · not paid yet');
+    expect(read(bonusLine([rule({ active: false })], undefined, NY, TODAY))).toBe(
+      'None on · 1 off · not paid yet',
+    );
+    expect(read(bonusLine([], undefined, NY, TODAY))).toBe('No bonuses yet');
     expect(
-      read(
-        bonusLine([
-          rule({}),
-          { ...perfect, active: false },
-          rule({ streakDays: 3, archivedAt: '2026-09-30T00:00:00Z' }),
-        ]),
-      ),
-    ).toBe('**1 on**, 1 off · 7 days in a row +20');
-    expect(read(bonusLine([rule({ active: false })]))).toBe('**None on** · 1 off');
-    expect(read(bonusLine([]))).toBe('No bonuses yet');
-    expect(read(bonusLine([rule({ archivedAt: '2026-09-30T00:00:00Z' })]))).toBe('No bonuses yet');
-    expect(read(archivedBonusesLine(1))).toBe('1 archived');
+      read(bonusLine([rule({ archivedAt: '2026-09-30T00:00:00Z' })], undefined, NY, TODAY)),
+    ).toBe('No bonuses yet');
+    expect(read(archivedBonusesLine(['2 points for 3 good days in a row']))).toBe(
+      '1 · 2 points for 3 good days in a row',
+    );
   });
 });
 
@@ -109,7 +112,7 @@ describe('Lately', () => {
 
   it('[PTS-04-b] the latest settled request in words, its day, and how many', () => {
     expect(line([ask({}), ask({ status: 'denied' })])).toBe(
-      '**Last:** Movie night given to Maya, today · 2 settled',
+      'Movie night given to Maya, today · 2 settled',
     );
     expect(
       line([
@@ -120,9 +123,9 @@ describe('Lately', () => {
           decidedAt: '2026-10-14T15:00:00Z',
         }),
       ]),
-    ).toBe('**Last:** Ice cream trip not this time for Leo, yesterday · 1 settled');
+    ).toBe('Ice cream trip not this time for Leo, yesterday · 1 settled');
     expect(line([ask({ status: 'cancelled', cancelledAt: '2026-10-12T15:00:00Z' })])).toBe(
-      '**Last:** Movie night cancelled for Maya, Mon, Oct 12 · 1 settled',
+      'Movie night cancelled for Maya, Mon, Oct 12 · 1 settled',
     );
     expect(line([])).toBe('Nothing settled yet');
   });
@@ -161,18 +164,20 @@ describe('Members', () => {
   });
 
   it('[PTS-01-a] Points is open again after a change of points, not otherwise', () => {
-    expect(memberOpen({ adjusted: '5' })).toEqual({ points: true });
-    expect(memberOpen({ adjusted: '-3' })).toEqual({ points: true });
-    expect(memberOpen({ adjusted: '0' })).toEqual({ points: false });
-    expect(memberOpen({ adjusted: 'x' })).toEqual({ points: false });
-    expect(memberOpen({})).toEqual({ points: false });
+    expect(memberOpen({ adjusted: '5' }).points).toBe(true);
+    expect(memberOpen({ adjusted: '-3' }).points).toBe(true);
+    expect(memberOpen({ adjusted: '0' }).points).toBe(false);
+    expect(memberOpen({ adjusted: 'x' }).points).toBe(false);
+    expect(memberOpen({}).points).toBe(false);
   });
 
-  it('[ACC-04-c] Points’ sheet opens for a penalty’s notice or open=penalties, as penalties are in it', () => {
-    expect(memberOpen({ penalty: 'given' })).toEqual({ points: true });
-    expect(memberOpen({ open: 'penalties' })).toEqual({ points: true });
-    expect(memberOpen({ open: 'points-register' })).toEqual({ points: false });
-    expect(memberOpen({ penalty: '' })).toEqual({ points: false });
+  it('[ACC-04-e] Points opens after a change or open=points; Penalties after a penalty’s notice or open=penalties', () => {
+    expect(memberOpen({ open: 'points' })).toEqual({ points: true, penalties: false });
+    expect(memberOpen({ adjusted: '5' })).toEqual({ points: true, penalties: false });
+    expect(memberOpen({ penalty: 'given' })).toEqual({ points: false, penalties: true });
+    expect(memberOpen({ open: 'penalties' })).toEqual({ points: false, penalties: true });
+    expect(memberOpen({ open: 'points-register' })).toEqual({ points: false, penalties: false });
+    expect(memberOpen({ penalty: '' })).toEqual({ points: false, penalties: false });
   });
 
   it('[ACC-04-a] Members’ Archived: how many and who', () => {
