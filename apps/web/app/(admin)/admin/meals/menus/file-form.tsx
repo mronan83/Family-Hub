@@ -21,7 +21,17 @@ export function MenuFileForm({
 }) {
   const [state, onSubmit, pending] = useFormAction(loadMenuFile, initial ?? ({} as CsvState));
   return (
-    <form onSubmit={onSubmit} className="fw-form" aria-label={`Load a file into ${name}`}>
+    <form
+      onSubmit={(e) => {
+        // [MENU-03-a][NFR-18-i] Both steps answer in the menu's sheet: the preview, a problem with the
+        // file, and the loaded days. The sheet a form sits in closes as it is sent (D-166 (5)), which
+        // hid the preview (WP-142).
+        e.stopPropagation();
+        onSubmit(e);
+      }}
+      className="fw-form"
+      aria-label={`Load a file into ${name}`}
+    >
       <input type="hidden" name="id" value={id} />
       <FileField
         label="Menu file (CSV)"

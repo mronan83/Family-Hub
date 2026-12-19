@@ -65,8 +65,7 @@ test('[MEAL-15][US-701][NFR-14-f][NFR-13-u] done-when: Alex edits a planned dinn
   test.setTimeout(60_000);
   const slot = admin.locator(`[id="${day}-dinner"]`);
   // [NFR-13-u] The second dinner's ⋯ opens its sheet, titled with its name, holding its form. The
-  // sheet stays open across the save (the save's redirect is a client-side navigation, and the entry
-  // stays), so it is closed with Cancel before the plan is read.
+  // sheet closes as its Save is sent (D-166 (5)).
   const sheet = (name: string) => admin.getByRole('dialog', { name: new RegExp(`^${name} · `) });
   const form = sheet('Pasta e2e-edit').getByRole('form', { name: 'Edit Pasta e2e-edit' });
 
@@ -98,7 +97,7 @@ test('[MEAL-15][US-701][NFR-14-f][NFR-13-u] done-when: Alex edits a planned dinn
     await expect(admin.getByRole('status')).toHaveText('Saved.');
     // The sheet now carries the saved name; the old one's form is gone.
     await expect(form).toHaveCount(0);
-    await sheet(MEAL).getByRole('button', { name: 'Cancel' }).click();
+    // [MEAL-15] The sheet is closed after the save, so Saved. is in view (D-166 (5), WP-142).
     await expect(sheet(MEAL)).toBeHidden();
     await expect(slot.getByRole('listitem').nth(1)).toContainText(`${MEAL}AlexSam`);
     await expect(slot.getByRole('listitem').nth(1)).toContainText('Edited');

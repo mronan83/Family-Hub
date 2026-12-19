@@ -65,6 +65,14 @@ function render(source, ctx) {
       return `<blockquote class="callout callout--${kind.toLowerCase()}"><p><strong>${kind}:</strong>`;
     })
     .replace(IMG, (_, src, alt, title) => picture(src, alt, title));
+  // [D-72] A picture shares its paragraph when no blank line follows it in 07: it would be left a link
+  // to a file the page doesn't carry, and a list step after it plain text (WP-142).
+  const left = html.match(/<img src="(guide\/img\/[^"]+)"/);
+  if (left) {
+    throw new Error(
+      `docs-site: 07 shows ${left[1]} inside a paragraph; give it a blank line before and after`,
+    );
+  }
   return linkify(html, ctx);
 }
 

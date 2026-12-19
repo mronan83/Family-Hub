@@ -42,7 +42,15 @@ import {
 import { type GoalItem, type ItemChoice, itemGroups, type ItemsFor } from '@/lib/goal-items';
 import { LIVE_PATH, liveFrom } from '@/lib/goal-live';
 import { type GoalFormState, type GoalPreviewView, saveGoal } from './actions';
-import { CheckRows, Faces, FieldRow, FormGroup, PickRow, ReadRow } from '../form-parts';
+import {
+  CheckRows,
+  Faces,
+  FieldRow,
+  FormGroup,
+  type HeldSheet,
+  PickRow,
+  ReadRow,
+} from '../form-parts';
 import { EndDateField } from './end-date-field';
 
 /** The form's id: the bar's Save (outside the form) submits it. */
@@ -950,6 +958,8 @@ interface RuleRowProps {
   summary: string | null;
   onChange: (patch: Partial<Omit<Row, 'key'>>) => void;
   onRemove: () => void;
+  /** [RWD-01-a] Its Counts sheet, held by RuleRow so a change of kind keeps it open (WP-142). */
+  countsSheet?: HeldSheet;
 }
 
 /**
@@ -961,6 +971,17 @@ interface RuleRowProps {
  */
 function RuleRow(props: RuleRowProps) {
   const { row, n, weight, only, locked, names, open, onOpen, onChange } = props;
+  // [RWD-01-a] Weeks won is drawn by CountedRule, the others by OpenRule: choosing it, or leaving
+  // it, draws the rule again, so its Counts sheet is held here and stays open until Done or Cancel
+  // as every other choice's does (WP-142; it closed by itself, and Cancel couldn't undo it).
+  const [counts, setCounts] = useState<{ open: boolean; atOpen: string | string[] }>({
+    open: false,
+    atOpen: row.type,
+  });
+  const countsSheet: HeldSheet = {
+    ...counts,
+    set: (on, atOpen) => setCounts((s) => ({ open: on, atOpen: atOpen ?? s.atOpen })),
+  };
   if (locked) {
     // A finished goal's rules stay as they are; they are sent back unchanged.
     return <RuleFields row={row} />;
@@ -999,8 +1020,9 @@ function RuleRow(props: RuleRowProps) {
       </section>
     );
   }
-  if (row.type === 'PERIODS_WON') return <CountedRule {...props} problem={problem} />;
-  return <OpenRule {...props} problem={problem} />;
+  if (row.type === 'PERIODS_WON')
+    return <CountedRule {...props} countsSheet={countsSheet} problem={problem} />;
+  return <OpenRule {...props} countsSheet={countsSheet} problem={problem} />;
 }
 
 /** [NFR-16][D-128] A summary line's words, each item with its picture beside its name. */
@@ -1197,6 +1219,7 @@ function OpenRule({
   onRemove,
   countable,
   problem,
+  countsSheet,
 }: RuleRowProps & { problem: string | null }) {
   const name = (field: string) => `rule-${row.key}-${field}`;
   const onChoice = !row.onTime ? 'any' : row.onTime === 'due_time' ? 'due_time' : 'by';
@@ -1254,6 +1277,7 @@ function OpenRule({
       <ul className="fw-group__list" role="list">
         <PickRow
           label="Counts"
+          held={countsSheet}
           name={name('type')}
           choices={RULE_TYPES.filter(
             (t) =>
@@ -1537,6 +1561,7 @@ function CountedRule({
   summary,
   onChange,
   onRemove,
+  countsSheet,
 }: RuleRowProps & { problem: string | null }) {
   const name = (field: string) => `rule-${row.key}-${field}`;
   const source = countable.find((c) => c.id === row.source) ?? countable[0];
@@ -1547,6 +1572,7 @@ function CountedRule({
       <ul className="fw-group__list" role="list">
         <PickRow
           label="Counts"
+          held={countsSheet}
           name={name('type')}
           choices={RULE_TYPES.filter((t) => t !== 'DAYS_DUE').map((t) => ({
             value: t,
