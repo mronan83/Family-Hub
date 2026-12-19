@@ -44,10 +44,12 @@ test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, 
       const toggle = page.getByRole('switch', { name: 'Penalties' });
       await expect(toggle).toHaveAttribute('aria-checked', 'true');
       await toggle.click();
-      await expect(page.getByText('Penalties are off', { exact: true })).toBeVisible();
+      await expect(page.getByText('Penalties are off. The history stays.')).toBeVisible();
       await expect.poll(penaltiesOn).toBe('f');
       await page.getByRole('switch', { name: 'Penalties' }).click();
-      await expect(page.getByText('Penalties are on', { exact: true })).toBeVisible();
+      await expect(
+        page.getByText('Penalties are on. Give one from Home or a child’s page.'),
+      ).toBeVisible();
       await expect.poll(penaltiesOn).toBe('t');
       // [PTS-10-q] + on Penalty reasons opens Add a reason as a sheet (WP-136, D-168 (11)).
       await page.getByRole('link', { name: 'Add a reason' }).click();

@@ -3,10 +3,8 @@
 // row's end, and the way to all of them in the register. The same on Rewards' sheet and a member's
 // page (a sheet on a phone, the right-hand column on a laptop).
 import { Banner, Icon, PointsChip } from '@familywise/ui';
-import { ledgerDay, ledgerLine, type LedgerEntry, pointsWord, signed } from '@/lib/points';
+import { ledgerDay, ledgerParts, type LedgerEntry, pointsWord, signed } from '@/lib/points';
 import { registerHref } from '@/lib/points-register';
-import { pointsLine } from '@/lib/reward-facts';
-import { Line } from '../fold-line';
 import { Amount } from '../rewards/rows';
 
 type PointsProps = {
@@ -37,15 +35,11 @@ export function PointsHead({
     <>
       <div className="fw-balance">
         <PointsChip points={points.balance} size="admin" />
+        {/* [D-168 (5)] Beside the balance, the last change: "Last: today, Make bed +5". */}
         <span className="fw-balance__line">
-          <Line
-            line={pointsLine(
-              points.balance,
-              last ? { ...last, what: ledgerLine(last, adminName) } : null,
-              timezone,
-              today,
-            )}
-          />
+          {last
+            ? `Last: ${ledgerDay(last.at, timezone, today).toLowerCase()}, ${ledgerParts(last, adminName).title} ${signed(last.amount)}`
+            : 'No points yet'}
         </span>
       </div>
       {adjusted ? (
@@ -83,19 +77,26 @@ export function PointsList({ name, memberId, points, adminName, timezone, today 
               </div>
             </li>
           ) : (
-            points.entries.map((e) => (
-              <li key={e.id} className="fw-cell">
-                <div className="fw-cell__hit">
-                  <span className="fw-cell__text">
-                    <span className="fw-cell__title">{ledgerLine(e, adminName)}</span>
-                    <span className="fw-cell__sub">{ledgerDay(e.at, timezone, today)}</span>
-                  </span>
-                  <span className="fw-cell__end">
-                    <Amount label={signed(e.amount)} negative={e.amount < 0} />
-                  </span>
-                </div>
-              </li>
-            ))
+            points.entries.map((e) => {
+              const part = ledgerParts(e, adminName);
+              return (
+                <li key={e.id} className="fw-cell">
+                  <div className="fw-cell__hit">
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">{part.title}</span>
+                      <span className="fw-cell__sub">
+                        {[ledgerDay(e.at, timezone, today), part.kind, part.by]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                    <span className="fw-cell__end">
+                      <Amount label={signed(e.amount)} negative={e.amount < 0} />
+                    </span>
+                  </div>
+                </li>
+              );
+            })
           )}
           {points.entries.length > 0 ? (
             <li className="fw-cell fw-cell--icon">

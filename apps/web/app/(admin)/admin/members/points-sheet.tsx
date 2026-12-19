@@ -4,7 +4,7 @@
 // Back), the latest entries and the way to the register. On a laptop's column the same rows open
 // sheets of their own. The forms are the server's own, so each sends what it sent before.
 import { Avatar, Icon, type IconName, Sheet } from '@familywise/ui';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
 import type { PenaltyReason } from '@/lib/penalties';
 import { GivePenaltyForm, type PenaltyPerson } from '../penalties/give-form';
 import { type Direction, PointsForm } from './points-form';
@@ -31,8 +31,10 @@ function OpenRow({
   expanded,
   tone = 'primary',
   phoneOnly = false,
+  rowRef,
 }: {
   phoneOnly?: boolean;
+  rowRef?: Ref<HTMLLIElement>;
   icon?: IconName;
   lead?: ReactNode;
   title: ReactNode;
@@ -44,7 +46,7 @@ function OpenRow({
   tone?: 'primary' | 'plain' | 'reward';
 }) {
   return (
-    <li className={`fw-cell fw-cell--icon${phoneOnly ? ' fw-groc__phone' : ''}`}>
+    <li ref={rowRef} className={`fw-cell fw-cell--icon${phoneOnly ? ' fw-groc__phone' : ''}`}>
       <button
         type="button"
         className="fw-cell__hit fw-press"
@@ -96,7 +98,7 @@ function ActionRows({
         {give ? (
           <OpenRow
             icon="minus-circle"
-            tone="plain"
+            tone="primary"
             title="Give a penalty"
             sub="From the family’s reasons, in points or money"
             label={`Give ${person.displayName} a penalty`}
@@ -201,16 +203,27 @@ export function PointsSheetRow({
 }) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<PointsPage>(pageAtFirst);
+  const row = useRef<HTMLLIElement>(null);
   useEffect(() => {
     const laptop = matchMedia('(min-width: 900px)').matches;
     if (!openAtFirst || (phoneOnly && laptop) || (lapOnly && !laptop)) return;
-    const frame = requestAnimationFrame(() => setOpen(true));
+    // [PTS-01][WP-136] A child's row inside another sheet (Rewards' Points on a phone) opens its own
+    // sheet once that one is open, so it lands on top of it; React runs the inner effect first.
+    let frame = 0;
+    let tries = 0;
+    const tick = () => {
+      const host = row.current?.closest('dialog');
+      if (host && !host.open && tries++ < 30) frame = requestAnimationFrame(tick);
+      else setOpen(true);
+    };
+    frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [openAtFirst, phoneOnly, lapOnly]);
   const form = usePageForm(props, page, 'sheet');
   return (
     <>
       <OpenRow
+        rowRef={row}
         lead={lead}
         icon={icon}
         tone="reward"

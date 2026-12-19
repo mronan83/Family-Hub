@@ -11565,3 +11565,97 @@ a.fw-segmented__opt {
 .fw-plist > .fw-group:last-of-type {
   margin-bottom: var(--s-6);
 }
+/* [NFR-16][WP-136] A grouped form's column is the sheet's or page's width: in WebKit a text field
+   won't shrink below its own width, which grew the grid's one column past an iPhone's screen
+   (Give a penalty's amount row). */
+.fw-groupform {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fw-fcell .fw-input--end {
+  min-width: 0;
+}
+.fw-fcell__label {
+  min-width: 0;
+}
+/* [D-168] Groups in a sheet stand apart, as on the page (a bonus's ⋯: See it, then Archive). */
+.fw-plist .fw-bsheet__body .fw-group + .fw-group {
+  margin-top: var(--s-3);
+}
+/* [PTS-08][D-168 (7)] The register's types the mockup colours: a bonus and a goal payout in the
+   reward's colours, a penalty in the missed colours. Text stays AA on its tint (NFR-11-i). */
+.fw-kind[data-kind='bonus'],
+.fw-kind[data-kind='goal'] {
+  border-color: transparent;
+  background: var(--reward-tint);
+  color: var(--reward-text);
+}
+.fw-kind[data-kind='penalty'],
+.fw-kind[data-kind='penalty_payback'] {
+  border-color: transparent;
+  background: var(--missed-tint);
+  color: var(--missed-text);
+}
+/* A bonus's name in the register opens its payouts; it reads as the entry's title. */
+.fw-ledger .fw-cell__text .fw-ledger__link {
+  color: inherit;
+  text-decoration: none;
+}
+.fw-ledger .fw-cell__text .fw-ledger__link:hover,
+.fw-ledger .fw-cell__text .fw-ledger__link:focus-visible {
+  text-decoration: underline;
+}
+/* [D-168 (8)] Goals' pictures on a row's tile, and how a goal's missed day went. */
+.fw-goalcard__head .fw-goal__tile {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.fw-goal__dayhow--missed {
+  color: var(--missed-text);
+  font-weight: 600;
+}
+.fw-goal__dayhow--late {
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-goal__day .fw-day__row .fw-cell__hit {
+  flex-wrap: wrap;
+}
+.fw-goal__day .fw-cell__end .fw-ontime[open] {
+  flex-basis: 100%;
+}
+/* [D-168 (9)] What someone owes, large, in the page's ink as the mockup draws it. */
+.fw-owes .fw-penalty__owes {
+  color: var(--text);
+}
+/* [D-168 (9)] Record paid in its sheet: the form's group on the sheet, with no box of its own. */
+.fw-groupform.fw-penalty__paid {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* [D-168 (9)] What the board will show (Give a penalty) and how a rule pays back: a teal callout
+   under its group, as the mockup draws it (text on primary-tint is AA, NFR-11). */
+.fw-groupform .fw-penalty__preview,
+.fw-groupform .fw-rule__state {
+  margin: var(--s-2) var(--gutter) var(--s-3);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--text);
+}
+/* [D-168 (8)] A missed day in its sheet: rows on the sheet, no frame of its own; Done on time…
+   under the chore's words, as Record paid sits under a penalty's. */
+.fw-bsheet__body .fw-goal__day {
+  padding: 0;
+  border: 0;
+}
+.fw-bsheet__body .fw-goal__day > h3 {
+  margin-inline: var(--gutter);
+}
+.fw-goal__day .fw-day__row .fw-cell__end {
+  flex-basis: 100%;
+  margin-left: 52px;
+}

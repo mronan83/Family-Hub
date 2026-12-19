@@ -77,13 +77,13 @@ describe('a bonus in words', () => {
 
   it('[PTS-05] says from when it counts, or when it starts, and whether it is off', () => {
     expect(bonusFacts({ countsFrom: '2026-10-01', active: true }, TODAY)).toBe(
-      'counts from Thu, Oct 1',
+      'Counts from Thu, Oct 1',
     );
     expect(bonusFacts({ countsFrom: '2026-10-12', active: true }, TODAY)).toBe(
-      'starts Mon, Oct 12',
+      'Starts Mon, Oct 12',
     );
     expect(bonusFacts({ countsFrom: TODAY, active: false }, TODAY)).toBe(
-      'counts from Sat, Oct 10 · off',
+      'Counts from Sat, Oct 10 · off',
     );
   });
 

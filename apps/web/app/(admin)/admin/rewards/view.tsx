@@ -10,9 +10,9 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { bonusFacts, describeBonus, type BonusRule } from '@/lib/bonus';
-import { dayAndTime } from '@/lib/format';
+import { day, dayAndTime } from '@/lib/format';
 import type { PenaltyReason } from '@/lib/penalties';
-import { ledgerDay, ledgerLine, type LedgerEntry, pointsWord, signed } from '@/lib/points';
+import { ledgerDay, ledgerParts, type LedgerEntry, pointsWord, signed } from '@/lib/points';
 import { payoutLine, registerHref, seeWords } from '@/lib/points-register';
 import {
   archivedBonusesLine,
@@ -21,9 +21,10 @@ import {
   latelyLine,
   type RewardsOpen,
   settledAt,
+  settledWords,
   shopArchivedLine,
 } from '@/lib/reward-facts';
-import { itemFacts, STATUS_WORDS } from '@/lib/rewards';
+import { itemFacts } from '@/lib/rewards';
 import { Line } from '../fold-line';
 import { ItemMenu, RouteSheet, SheetRow } from '../groceries/sheets';
 import { AdminHeader } from '../header';
@@ -51,6 +52,8 @@ export interface RewardsViewProps {
   pointsPeople?: (Person & { earnsRewards?: boolean; archivedAt?: string | null })[];
   /** [PTS-08] How many times each bonus rule has paid, and its latest (WP-115). */
   payouts?: Map<string, { times: number; latest: string }>;
+  /** [D-168] How many entries the register holds, for its row. */
+  registerCount?: number;
   /** [PTS-06] What each child is saving for: member id to reward id. */
   wishes: Map<string, string>;
   /** [PTS-01-c] Each child's latest points, for their Points sheet (WP-136). */
@@ -107,6 +110,7 @@ export function RewardsView({
   bonusRules,
   pointsPeople = [],
   payouts = new Map(),
+  registerCount,
   wishes,
   points = new Map(),
   penalties = { on: false, reasons: [] },
@@ -124,6 +128,19 @@ export function RewardsView({
   const item = (id: string) => catalog.find((c) => c.id === id);
   const waiting = redemptions.filter((r) => r.status === 'requested').reverse();
   const toGive = redemptions.filter((r) => r.status === 'approved');
+  // A balance as a number, below zero with a true minus (D-156): "has 120", "has −8".
+  const balanceNumber = (b: number) => (b < 0 ? `−${-b}` : `${b}`);
+  // [D-168] The Bonus points row says what every bonus has paid together.
+  const paidTogether = [...payouts.values()].reduce<{ times: number; latest: string } | undefined>(
+    (all, p) =>
+      p.times
+        ? {
+            times: (all?.times ?? 0) + p.times,
+            latest: all && all.latest > p.latest ? all.latest : p.latest,
+          }
+        : all,
+    undefined,
+  );
   // Newest settled first, so Lately's row says the last one (WP-95).
   const lately = redemptions
     .filter((r) => r.status === 'fulfilled' || r.status === 'denied' || r.status === 'cancelled')
@@ -160,7 +177,7 @@ export function RewardsView({
         title={m.displayName}
         sub={
           last
-            ? `Last: ${ledgerDay(last.at, timezone, today).toLowerCase()}, ${ledgerLine(last, adminName)} ${signed(last.amount)}`
+            ? `Last: ${ledgerDay(last.at, timezone, today).toLowerCase()}, ${ledgerParts(last, adminName).title} ${signed(last.amount)}`
             : 'No points yet'
         }
         end={<PointsChip points={balances.get(m.id) ?? p.balance} size="admin" />}
@@ -209,7 +226,9 @@ export function RewardsView({
         <span className="fw-cell__text">
           <span className="fw-cell__title">Points register</span>
           <span className="fw-cell__sub">
-            Every points change for every child: earned, bonuses, goals, by hand, spent and refunded
+            {registerCount === undefined
+              ? 'Every points change, newest first'
+              : `${registerCount.toLocaleString('en-US')} ${registerCount === 1 ? 'entry' : 'entries'} · every change, newest first`}
           </span>
         </span>
         <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
@@ -218,7 +237,7 @@ export function RewardsView({
   );
 
   // [PTS-05][D-168 (4)] A bonus: its words, a switch, and ⋯ with See it and Archive.
-  const bonusRows = (
+  const bonusRows = (where: 'phone' | 'laptop') => (
     <ul className="fw-group__list" role="list" aria-label="Bonus points">
       {rules.length === 0 ? (
         <li className="fw-cell">
@@ -279,7 +298,12 @@ export function RewardsView({
               </form>
               <ItemMenu title={words} label={`More for ${words}`}>
                 <p className="fw-sheetline fw-menuline">
-                  {bonusFacts(r, today)} · <Line line={payoutLine(pay, timezone, today)} />
+                  <strong>
+                    {bonusFacts(r, today)}
+                    {r.active ? ' · on' : ''}
+                  </strong>
+                  <br />
+                  <Line line={payoutLine(pay, timezone, today)} />
                 </p>
                 {pay?.times ? (
                   <section className="fw-group">
@@ -317,53 +341,53 @@ export function RewardsView({
           );
         })
       )}
+      {where === 'laptop' ? bonusEnd(where) : null}
     </ul>
   );
+  // [D-168 (4)] Pay bonuses now and Archived bonuses: the bonuses' last rows, as the mockup draws
+  // them. Pay bonuses now sends its own form, outside the list (a bonus's row holds forms).
   const bonusEnd = (where: 'phone' | 'laptop') => (
     <>
       {rules.some((r) => r.active) ? (
-        <form action={applyBonusesNow} className="fw-group">
-          <ul className="fw-group__list" role="list">
-            <ActRow
-              icon={<Icon name="sync" size={20} />}
-              title="Pay bonuses now"
-              sub="For the days already over, as tonight would"
-              label="Pay bonuses now"
-            />
-          </ul>
-        </form>
+        <ActRow
+          icon={<Icon name="sync" size={20} />}
+          title="Pay bonuses now"
+          sub="For the days already over, as tonight would"
+          label="Pay bonuses now"
+          form={`pay-bonuses-${where}`}
+        />
       ) : null}
       {oldRules.length > 0 ? (
-        <section className="fw-group">
-          <ul className="fw-group__list" role="list">
-            <SheetRow
-              icon="archive"
-              title="Archived bonuses"
-              sub={<Line line={archivedBonusesLine(oldRules.length)} />}
-              sheetTitle="Archived bonuses"
-              open={open.archivedBonuses}
-              phoneOnly={where === 'phone'}
-              lapOnly={where === 'laptop'}
-            >
-              <section className="fw-group">
-                <ul className="fw-group__list" role="list" aria-label="Archived bonuses">
-                  {oldRules.map((r) => (
-                    <li key={r.id} className="fw-cell">
-                      <div className="fw-cell__hit">
-                        <span className="fw-cell__text">
-                          <span className="fw-cell__title">{describeBonus(r)}</span>
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </SheetRow>
-          </ul>
-        </section>
+        <SheetRow
+          icon="archive"
+          title="Archived bonuses"
+          sub={<Line line={archivedBonusesLine(oldRules.map(describeBonus))} />}
+          sheetTitle="Archived bonuses"
+          open={open.archivedBonuses}
+          phoneOnly={where === 'phone'}
+          lapOnly={where === 'laptop'}
+        >
+          <section className="fw-group">
+            <ul className="fw-group__list" role="list" aria-label="Archived bonuses">
+              {oldRules.map((r) => (
+                <li key={r.id} className="fw-cell">
+                  <div className="fw-cell__hit">
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">{describeBonus(r)}</span>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </SheetRow>
       ) : null}
     </>
   );
+  const payForm = (where: 'phone' | 'laptop') =>
+    rules.some((r) => r.active) ? (
+      <form id={`pay-bonuses-${where}`} action={applyBonusesNow} hidden />
+    ) : null;
   const addBonusLink = (
     <Link
       href={`${base}?add=bonus`}
@@ -381,7 +405,7 @@ export function RewardsView({
           key={r.id}
           who={person(r.memberId)}
           title={`${name(r.memberId)}: ${item(r.itemId)?.title ?? 'A reward'}`}
-          line={`${STATUS_WORDS[r.status]}, ${dayAndTime(settledAt(r), timezone)}`}
+          line={settledWords(r, timezone, today)}
         />
       ))}
     </ul>
@@ -441,7 +465,7 @@ export function RewardsView({
                         line={
                           r.goalTitle
                             ? `Reached ${r.goalTitle}, ${dayAndTime(r.requestedAt, timezone)}`
-                            : `${pointsWord(r.cost)} · asked ${dayAndTime(r.requestedAt, timezone)} · has ${pointsWord(balances.get(r.memberId) ?? 0)}`
+                            : `${pointsWord(r.cost)} · asked ${dayAndTime(r.requestedAt, timezone)} · has ${balanceNumber(balances.get(r.memberId) ?? 0)}`
                         }
                       >
                         <Button
@@ -492,7 +516,7 @@ export function RewardsView({
                       line={
                         r.goalTitle
                           ? `Reached ${r.goalTitle}, ${dayAndTime(r.requestedAt, timezone)}`
-                          : `${pointsWord(r.cost)} · approved ${dayAndTime(r.decidedAt ?? r.requestedAt, timezone)}`
+                          : `${pointsWord(r.cost)} · approved ${day(r.decidedAt ?? r.requestedAt, timezone)}`
                       }
                     >
                       <form action={redemptionAction} className="fw-inline-form">
@@ -513,9 +537,13 @@ export function RewardsView({
                         label={`More for ${title} for ${who}`}
                       >
                         <p className="fw-sheetline fw-menuline">
-                          {r.goalTitle
-                            ? `Reached ${r.goalTitle}. It spent no points.`
-                            : `Approved ${dayAndTime(r.decidedAt ?? r.requestedAt, timezone)} · ${pointsWord(r.cost)} spent. Mark it given when ${who} has had it.`}
+                          <strong>
+                            {r.goalTitle
+                              ? `Reached ${r.goalTitle} · no points spent`
+                              : `Approved ${day(r.decidedAt ?? r.requestedAt, timezone)} · ${pointsWord(r.cost)} spent`}
+                          </strong>
+                          <br />
+                          Mark it given when {who} has had it.
                         </p>
                         <form action={redemptionAction} className="fw-group">
                           <ul className="fw-group__list" role="list">
@@ -537,6 +565,9 @@ export function RewardsView({
                               danger
                             />
                           </ul>
+                          <p className="fw-group__foot">
+                            A reward reached by a goal says Cancel: it spent no points.
+                          </p>
                         </form>
                       </ItemMenu>
                     </AskRow>
@@ -597,15 +628,12 @@ export function RewardsView({
                   );
                 })
               )}
-            </ul>
-          </section>
-          {archived.length > 0 ? (
-            <section className="fw-group">
-              <ul className="fw-group__list" role="list">
+              {/* [D-168] Archived is the shop's last row, as the mockup draws it. */}
+              {archived.length > 0 ? (
                 <SheetRow
                   icon="archive"
                   title="Archived"
-                  sub={<Line line={shopArchivedLine(archived.length)} />}
+                  sub={<Line line={shopArchivedLine(archived.map((a) => a.title))} />}
                   sheetTitle="Archived rewards"
                   open={open.archived}
                 >
@@ -641,9 +669,9 @@ export function RewardsView({
                     </ul>
                   </section>
                 </SheetRow>
-              </ul>
-            </section>
-          ) : null}
+              ) : null}
+            </ul>
+          </section>
 
           {/* [D-168 (2)] On a phone, Points, Bonus points and Lately are rows that open sheets. */}
           <div className="fw-phone-only">
@@ -673,7 +701,7 @@ export function RewardsView({
                   icon="flame"
                   tone="reward"
                   title="Bonus points"
-                  sub={<Line line={bonusLine(bonusRules)} />}
+                  sub={<Line line={bonusLine(bonusRules, paidTogether, timezone, today)} />}
                   sheetTitle="Bonus points"
                   open={open.bonus}
                   phoneOnly
@@ -683,8 +711,16 @@ export function RewardsView({
                     Extra points paid automatically, overnight once a day is over. Each bonus is
                     paid once.
                   </p>
-                  <section className="fw-group">{bonusRows}</section>
-                  {bonusEnd('phone')}
+                  <section className="fw-group">{bonusRows('phone')}</section>
+                  {/* On a phone, as the mockup draws it: a card of their own under the bonuses. */}
+                  {rules.some((r) => r.active) || oldRules.length > 0 ? (
+                    <section className="fw-group">
+                      <ul className="fw-group__list" role="list">
+                        {bonusEnd('phone')}
+                      </ul>
+                    </section>
+                  ) : null}
+                  {payForm('phone')}
                 </SheetRow>
                 {lately.length > 0 ? (
                   <SheetRow
@@ -728,13 +764,13 @@ export function RewardsView({
               <span>Bonus points</span>
               <span className="fw-group__aside">{addBonusLink}</span>
             </h2>
-            {bonusRows}
+            {bonusRows('laptop')}
             <p className="fw-group__foot">
               Extra points paid automatically, overnight once a day is over. Each bonus is paid
               once.
             </p>
           </section>
-          {bonusEnd('laptop')}
+          {payForm('laptop')}
           {lately.length > 0 ? (
             <section className="fw-group" aria-labelledby="lately-heading">
               <h2 className="fw-group__title" id="lately-heading">

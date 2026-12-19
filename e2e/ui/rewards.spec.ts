@@ -55,7 +55,7 @@ test('[PTS-04-c][US-1105] what waits first: Asked for, oldest first, Approve fil
   const asked = page.getByRole('list', { name: 'Asked for' });
   await expect(asked.getByRole('listitem')).toHaveCount(2);
   await expect(asked.getByRole('listitem').first()).toContainText('Maya: Movie night');
-  await expect(asked.getByRole('listitem').first()).toContainText('has 120 points');
+  await expect(asked.getByRole('listitem').first()).toContainText('has 120');
   const approve = asked.getByRole('button', { name: 'Approve Pick the dinner for Leo' });
   await expect(approve).toHaveClass(/fw-btn--primary/);
   await expect(
@@ -101,7 +101,7 @@ test('[PTS-04-d][RWD-13] To give’s ⋯: what was approved, and Cancel and refu
   await expect(
     goal.getByRole('button', { name: 'Cancel Pick the dinner for Leo', exact: true }),
   ).toHaveAttribute('value', 'cancel:a6');
-  await expect(goal).toContainText('It spent no points');
+  await expect(goal).toContainText('Reached Tidy week · no points spent');
 });
 
 test('[PTS-03-e][PTS-06][US-1103] the shop as rows to each reward, its cost, limit and who is saving; + to add; Archived a row with Put back', async ({
@@ -109,7 +109,9 @@ test('[PTS-03-e][PTS-06][US-1103] the shop as rows to each reward, its cost, lim
 }) => {
   await hydrated(page, '/dev/rewards');
   const shop = page.getByRole('list', { name: 'The shop' });
-  await expect(shop.getByRole('listitem')).toHaveCount(4);
+  // Four rewards, then Archived as the shop's last row (D-168).
+  await expect(shop.getByRole('listitem')).toHaveCount(5);
+  await expect(shop.getByRole('listitem').last()).toContainText('1 · Old prize');
   await expect(shop.getByRole('link', { name: 'Edit Pick the dinner' })).toHaveAttribute(
     'href',
     '/admin/rewards/r3',
@@ -148,14 +150,16 @@ test.describe('on a laptop', () => {
   }) => {
     await hydrated(page, '/dev/rewards');
     const rules = page.getByRole('list', { name: 'Bonus points' });
-    await expect(rules.getByRole('listitem')).toHaveCount(2);
+    // Two bonuses, then Pay bonuses now and Archived bonuses as the card's last rows (D-168).
+    await expect(rules.locator('li.fw-bonusrow')).toHaveCount(2);
+    await expect(rules.getByRole('listitem')).toHaveCount(4);
     await expect(
       rules.getByRole('switch', { name: '20 points for 7 good days in a row' }),
     ).toHaveAttribute('aria-checked', 'true');
     const off = rules.getByRole('switch', { name: '5 points for each day with everything done' });
     await expect(off).toHaveAttribute('aria-checked', 'false');
     await expect(off).toHaveAttribute('value', 'on:b2');
-    await expect(rules.getByRole('listitem').first()).toContainText('counts from Thu, Oct 1');
+    await expect(rules.getByRole('listitem').first()).toContainText('Counts from Thu, Oct 1');
     await rules
       .getByRole('button', { name: 'More for 20 points for 7 good days in a row' })
       .click();

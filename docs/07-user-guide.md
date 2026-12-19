@@ -668,7 +668,7 @@ To change a reward, tap it on **Rewards**: its page is the same form, with **Sav
 
 ![Movie night's page on a phone: ‹ Rewards, Movie night and Save on the bar; Name and its description; In the shop with Cost in points 300, How many there are Any, Times each child may ask in a week 1 and In the shop now; Picture with Icon clapperboard, the photo with Remove photo and A new photo; then Archive Movie night.](guide/img/admin-reward-form-phone.jpg "A reward's page, on a phone")
 
-A reward with none left shows "All gone for now" on the board. **Archive**, the last row on a reward's page, asks first, then takes it out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, the row below the shop: it opens a sheet with each one and the month it left; **Put back** returns one to the shop.
+A reward with none left shows "All gone for now" on the board. **Archive**, the last row on a reward's page, asks first, then takes it out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, the shop's last row ("1 · Old prize"): it opens a sheet with each one and the month it left; **Put back** returns one to the shop.
 
 #### A child asks for a reward
 
@@ -714,9 +714,9 @@ Set the **Bonus points** (1 to 1,000) and **Counts from** (days before it never 
 Every points change for every child, in one list: on **Rewards**, choose **Points register** under **Points** (each child's balance). **+** in its bar opens **Change points**, with a face for whose. Newest first, under each day ("Today", "Yesterday", "Sun, Oct 25"), each entry shows the child, the time, what it was for, its type (**Earned**, **Bonus**, **Goal payout**, **By hand**, **Spent**, **Refunded**, **Reversed**, **Penalty**), the points, and who or what gave them: "by Sam" for points changed by hand, "paid automatically" for a bonus, the goal for a goal payout, who approved a reward or cancelled it. An item someone else keeps private shows as "A private item", as it does everywhere else for you.
 
 - Tap a child's face to see only theirs (tap more than one to see several); **Clear** shows everyone again.
-- **Filters** (a row that opens a sheet on a phone, a column beside the list on a laptop): tap one or more types, and choose **From** and **To** days, then **Show these days**. **Any day** takes the dates off; **Clear** takes every filter off.
+- **Filters** (a row that opens a sheet on a phone, a column beside the list on a laptop; its line says what is chosen, "Every type · any day · every bonus"): tap one or more types, and choose **From** and **To** days, then **Show these days**. **Any day** takes the dates off. **Bonus** opens a sheet to show one bonus's payouts, or **Every bonus**. **Clear** takes every filter off.
 - A line over the list says how many entries match and what they add up to ("4 entries · +10 · −155 · net −145").
-- It shows the newest 50. **Show older** adds the next 50 below, back to the first points ever.
+- It shows the newest 50 ("50 of 95 shown"). **Show older** adds the next 50 below, back to the first points ever.
 
 Each bonus on **Bonus points** says how many times it has paid and when last ("Paid 14 times, latest today"); its **⋯**, **See it in the register**, opens the register with only that bonus's payouts, how many times and how much, to whom. A bonus's name in the register does the same. A child's **Points** on **Members** has **All of Maya's points**, the register for that child.
 
@@ -772,7 +772,7 @@ Add one: in **Settings**, choose **Penalties**, then **Add a rule** under **Pena
 - **The max** is the most the rule has on a child at once: in money, what is owed on it; in points, the points it took. Once it's paid down, new misses add again.
 - **Mark done on time** on a missed day (on **Today** or the child's **Missed or late**) takes back what that day added. **Uncheck** it and the miss counts again.
 - **Edit** changes a rule from the next day close; what it already added stays. Settings lists each rule with what it has on each child ("Maya owes $2", "Leo: 10 of 25 points taken").
-- **Stop now**, under **Stop or remove** on the rule's page (beside the form on a laptop), asks first, then ends it at once: nothing more is added, and what it added stays until it's paid or taken back. A stopped rule can't be changed or started again; add a new one instead. **Remove the rule** is there only while it hasn't added anything.
+- **Stop now**, under **Stop or remove** on the rule's page (beside the form on a laptop), asks first (**Cancel**, or **Stop now** in red), then ends it at once: nothing more is added, and what it added stays until it's paid or taken back. A stopped rule can't be changed or started again; add a new one instead. **Remove the rule** is there only while it hasn't added anything.
 
 ![Penalty rules in Settings on a phone: Folder home, Maya · Homework folder home · $1 a missed school day · max $10 · Nov 16 to Jan 31, Maya owes $2 · paid back $1 a week won; Bed by 8, Leo · tag Bedtime · 5 points a miss · max 25 points, Nothing owed · payback paused; each opens the rule; and Add a rule.](guide/img/admin-penalty-rules-phone.jpg "Penalty rules, on a phone")
 

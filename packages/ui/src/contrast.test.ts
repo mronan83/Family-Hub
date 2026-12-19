@@ -77,6 +77,8 @@ const REWARD_PARTS: [string, string, number, string][] = [
   ['--field-edge', '--bg', 3, 'a bonus’s switch off: its edge and knob'],
   ['--reward-text', '--bg', 4.5, 'Asked for’s amber heading'],
   ['--missed-text', '--missed-tint', 3, 'a red row’s icon in a ⋯ sheet'],
+  ['--reward-text', '--reward-tint', 4.5, 'the register’s Bonus and Goal payout tags'],
+  ['--missed-text', '--missed-tint', 4.5, 'the register’s Penalty tag'],
 ];
 
 describe.each([

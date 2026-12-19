@@ -26,74 +26,94 @@ export interface GoalDayProps {
  */
 export function GoalDay({ date, rows, onTime, people, request }: GoalDayProps) {
   const title = `${weekday(date)}, ${monthDay(date)}`;
+  // [D-168 (8)] As the mockup draws it: each chore a row, its time and how it went under its name,
+  // Done on time… at the row's end; then the day on Today as a row.
   return (
     <section className="fw-goal__day" aria-label={title}>
-      <h3>{title}</h3>
-      {rows.length === 0 ? (
-        <p className="fw-muted">Nothing on this day can be marked on time.</p>
-      ) : (
-        <ul className="fw-list">
-          {rows.map((item) => {
-            // Marked on time: done, with its trace. Done but late (by its time, or the goal's own):
-            // its tick. Otherwise missed.
-            const trace = isDoneStatus(item.status) ? onTimeTrace(item.checkOff) : null;
-            const state = trace
-              ? 'marked'
-              : item.checkOff && isDoneStatus(item.status)
-                ? 'late'
-                : 'missed';
-            return (
-              <li key={item.id} className="fw-list__row fw-day__row">
-                <span className="fw-item">
-                  <Icon name={iconOf(item.icon)} size={24} />
-                  <span className="fw-item__body">
-                    <strong>{item.title}</strong>
-                    {item.dueTime ? (
-                      <span className="fw-muted fw-item__people">{clock(item.dueTime)}</span>
-                    ) : null}
-                    {state === 'marked' ? (
-                      <>
-                        <span className="fw-history fw-history--done">
-                          <Icon name="check-circle" size={20} />
-                          Done
-                        </span>
-                        <span className="fw-ontime__trace">
+      <h3 className="fw-group__title">
+        <span>{title}</span>
+      </h3>
+      <section className="fw-group">
+        <ul className="fw-group__list" role="list">
+          {rows.length === 0 ? (
+            <li className="fw-cell">
+              <div className="fw-cell__hit">
+                <span className="fw-cell__text">
+                  <span className="fw-cell__sub">Nothing on this day can be marked on time.</span>
+                </span>
+              </div>
+            </li>
+          ) : (
+            rows.map((item) => {
+              // Marked on time: done, with its trace. Done but late (by its time, or the goal's
+              // own): its tick. Otherwise missed.
+              const trace = isDoneStatus(item.status) ? onTimeTrace(item.checkOff) : null;
+              const state = trace
+                ? 'marked'
+                : item.checkOff && isDoneStatus(item.status)
+                  ? 'late'
+                  : 'missed';
+              const how =
+                state === 'marked'
+                  ? 'Done'
+                  : state === 'late' && item.checkOff
+                    ? lateWords(item, item.checkOff).replace(/^done late/, 'Done late')
+                    : 'Missed';
+              return (
+                <li key={item.id} className="fw-cell fw-cell--icon fw-day__row" data-state={state}>
+                  <div className="fw-cell__hit">
+                    <span className="fw-cell__icon" data-tone="plain">
+                      <Icon name={iconOf(item.icon)} size={20} />
+                    </span>
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">{item.title}</span>
+                      <span className="fw-cell__sub">
+                        {item.dueTime ? `${clock(item.dueTime)} · ` : ''}
+                        <span className={`fw-goal__dayhow fw-goal__dayhow--${state}`}>{how}</span>
+                      </span>
+                      {trace ? (
+                        <span className="fw-cell__sub fw-ontime__trace">
                           <Icon name="clock" size={18} />
                           {trace}
                         </span>
-                      </>
-                    ) : state === 'late' && item.checkOff ? (
-                      <span className="fw-history fw-history--late">
-                        <Icon name="clock" size={20} />
-                        {lateWords(item, item.checkOff).replace(/^done late/, 'Done late')}
-                      </span>
-                    ) : (
-                      <span className="fw-history fw-history--missed">
-                        <Icon name="minus-circle" size={20} />
-                        Missed
+                      ) : null}
+                    </span>
+                    {state === 'marked' ? null : (
+                      <span className="fw-cell__end fw-actions">
+                        <OnTimePanel
+                          item={item}
+                          people={people}
+                          doers={doersFor(item)}
+                          returnTo={onTime.returnTo}
+                          confirm={onTime.confirm?.item === item.id ? onTime.confirm : null}
+                          open={onTime.open === item.id}
+                          form={{ request }}
+                        />
                       </span>
                     )}
-                  </span>
-                </span>
-                {state === 'marked' ? null : (
-                  <span className="fw-actions">
-                    <OnTimePanel
-                      item={item}
-                      people={people}
-                      doers={doersFor(item)}
-                      returnTo={onTime.returnTo}
-                      confirm={onTime.confirm?.item === item.id ? onTime.confirm : null}
-                      open={onTime.open === item.id}
-                      form={{ request }}
-                    />
-                  </span>
-                )}
-              </li>
-            );
-          })}
+                  </div>
+                </li>
+              );
+            })
+          )}
         </ul>
-      )}
-      <Link href={`/admin/today?date=${date}`}>Open the day</Link>
+      </section>
+      <section className="fw-group">
+        <ul className="fw-group__list" role="list">
+          <li className="fw-cell fw-cell--icon">
+            <Link className="fw-cell__hit fw-press" href={`/admin/today?date=${date}`}>
+              <span className="fw-cell__icon" data-tone="primary">
+                <Icon name="calendar" size={20} />
+              </span>
+              <span className="fw-cell__text">
+                <span className="fw-cell__title">Open the day</span>
+                <span className="fw-cell__sub">{weekday(date)} on Today</span>
+              </span>
+              <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+            </Link>
+          </li>
+        </ul>
+      </section>
     </section>
   );
 }

@@ -1,12 +1,13 @@
-import { Banner, Button } from '@familywise/ui';
+import { Banner, Button, Icon } from '@familywise/ui';
 import type { PenaltyReason } from '@/lib/penalties';
-import { type PenaltyRule, type RuleChore, ruleLine, stoppedWords } from '@/lib/penalty-rules';
+import { type PenaltyRule, type RuleChore, ruleHeadLine, stoppedWords } from '@/lib/penalty-rules';
 import { removeRule, stopRule } from '../../../penalties/actions';
 import { AdminHeader } from '../../../header';
 import type { NavWho } from '../../../nav';
 import type { PaybackGoal } from '@/lib/paybacks';
 import { FormBar, FormGroup } from '../../../form-parts';
 import { SheetRow } from '../../../groceries/sheets';
+import { ActRow } from '../../../rewards/rows';
 import { RULE_FORM, RuleForm, type RulePerson } from './rule-form';
 
 /**
@@ -60,19 +61,26 @@ export function RuleView({
           title="Stop now"
           sub="Nothing more is added, from today. What it added stays until it’s paid or taken back."
           sheetTitle={`Stop ${rule.name}?`}
+          cancelLabel="Cancel"
         >
-          <div className="fw-sheetpad">
-            <p className="fw-muted">
-              Nothing more is added, from today. What it added stays until it’s paid or taken back.
-              A stopped rule can’t be started again.
-            </p>
-            <form action={stopRule}>
-              <input type="hidden" name="ruleId" value={rule.id} />
-              <Button type="submit" variant="danger" icon="close">
-                Stop now
-              </Button>
-            </form>
-          </div>
+          {/* [D-168] As the mockup draws it: what happens, then Stop now as a red row. */}
+          <p className="fw-sheetline fw-menuline">
+            <strong>Nothing more is added, from today.</strong>
+            <br />
+            What it added stays until it’s paid or taken back. A stopped rule can’t be started
+            again.
+          </p>
+          <form action={stopRule} className="fw-group">
+            <input type="hidden" name="ruleId" value={rule.id} />
+            <ul className="fw-group__list" role="list">
+              <ActRow
+                icon={<Icon name="close" size={20} />}
+                title="Stop now"
+                label="Stop now"
+                danger
+              />
+            </ul>
+          </form>
         </SheetRow>
         {(rule.added ?? 0) === 0 ? (
           <SheetRow
@@ -102,7 +110,7 @@ export function RuleView({
       <AdminHeader current="/admin/settings/penalties" waiting={waiting} who={who} crumb={false} />
       <FormBar
         title={rule ? rule.name : 'Add a rule'}
-        sub={rule ? ruleLine(rule, name) : undefined}
+        sub={rule ? ruleHeadLine(rule, name) : undefined}
         back={{ href: '/admin/settings/penalties#rules', label: 'Penalties' }}
         cancel={rule ? undefined : { href: '/admin/settings/penalties#rules' }}
         save={{ label: rule ? 'Save' : 'Add', disabled: !on || Boolean(stopped) }}

@@ -204,9 +204,12 @@ test('[PTS-03][PTS-03-c][PTS-04][US-1103][US-1104][US-1105] a reward with a phot
     ).toBe('0');
     await archiveReward(admin, title);
     await expect(admin.getByRole('status')).toHaveText('Archived. It’s out of the shop.');
-    await expect(admin.getByRole('list', { name: 'The shop', exact: true })).not.toContainText(
-      title,
-    );
+    // Out of the shop's rewards; the shop's last row, Archived, names it (D-168).
+    await expect(
+      admin
+        .getByRole('list', { name: 'The shop', exact: true })
+        .getByRole('link', { name: `Edit ${title}` }),
+    ).toHaveCount(0);
   });
 
   await test.step('[PTS-03-c] put back from the shop’s Archived: in the shop again, Archived open', async () => {

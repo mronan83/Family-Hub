@@ -143,14 +143,14 @@ test('[RWD-09][RWD-09-c][US-405] an achieved goal is marked redeemed; History, a
   const history = sheet.getByRole('list', { name: 'History' });
   await expect(history.getByRole('listitem')).toHaveCount(3);
   const zoo = history.getByRole('listitem').filter({ hasText: 'Zoo trip' });
-  await expect(zoo).toContainText('Redeemed Thu, Oct 1, 2026 by Alex');
+  await expect(zoo).toContainText('Redeemed Thu, Oct 1 by Alex');
   await expect(zoo).toContainText('Needs a look');
   await expect(zoo.getByRole('link', { name: 'Details of Zoo trip' })).toHaveAttribute(
     'href',
     /^\/admin\/goals\/.+/,
   );
   await expect(history.getByRole('listitem').filter({ hasText: 'New book' })).toContainText(
-    'Ended Wed, Sep 30, 2026',
+    'Ended Sep 30',
   );
 });
 

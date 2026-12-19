@@ -131,6 +131,10 @@ export default async function EditMemberPage({
       penalties={
         showPenalties
           ? {
+              owes:
+                owedTotal(memberPenalties.penalties) > 0
+                  ? money(owedTotal(memberPenalties.penalties))
+                  : null,
               title: `Penalties · ${owedTotal(memberPenalties.penalties) > 0 ? `owes ${money(owedTotal(memberPenalties.penalties))}` : 'nothing owed'}`,
               sub: penaltiesLine(memberPenalties.penalties),
               open: memberOpen(query).penalties,

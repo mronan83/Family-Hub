@@ -150,6 +150,8 @@ export interface MemberViewProps {
     title: string;
     sub: string;
     open: boolean;
+    /** What they owe ("$3"), for the subtitle; null when nothing is owed. */
+    owes?: string | null;
   } | null;
   /** [PTS-09][D-168 (5)] Give a penalty in Points too, while penalties are on (WP-136). */
   give?: { reasons: PenaltyReason[] } | null;
@@ -210,7 +212,7 @@ export function MemberView({
       <AdminHeader current="/admin/members" />
       <FormBar
         title={member.displayName}
-        sub={`${member.role === 'child' ? 'Child' : 'Adult'}${member.earnsRewards ? ` · earns rewards · ${pointsWord(points.balance)}` : ''}`}
+        sub={`${member.role === 'child' ? 'Child' : 'Adult'}${member.earnsRewards ? ` · earns rewards · ${pointsWord(points.balance)}` : ''}${penalties?.owes ? ` · owes ${penalties.owes}` : ''}`}
         back={{ href: '/admin/members', label: 'Members' }}
         save={{ label: 'Save' }}
         form={MEMBER_FORM}

@@ -146,7 +146,7 @@ test('[PTS-05][US-1107] a streak bonus pays once for a run that reaches it, payi
       'Bonus added. It pays overnight, once a day is over.',
     );
     await expect(rules.getByRole('listitem').filter({ hasText: RULE })).toContainText(
-      'counts from',
+      'Counts from',
     );
     ruleId = sql(`select id from public.points_rule where household_id = '${HOUSEHOLD}'
                     and archived_at is null and streak_days = 3 and bonus_points = 7`);

@@ -291,7 +291,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3691** tests: Unit 1158 · DB 1957 · UI 426 · E2E 150. 3167 name at least one ID; 524 name none.
+**3693** tests: Unit 1160 · DB 1957 · UI 426 · E2E 150. 3169 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -315,7 +315,7 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Area | Unit | DB | UI | E2E | Total |
 |---|---|---|---|---|---|
 | Chores | 144 | 234 | 53 | 35 | 466 |
-| Points | 91 | 257 | 49 | 14 | 411 |
+| Points | 93 | 257 | 49 | 14 | 413 |
 | Goals and rewards | 198 | 140 | 48 | 8 | 394 |
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 50 | 1 | 4 | 65 |
@@ -326,7 +326,7 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Admin and members | 28 | 87 | 11 | 15 | 141 |
 | Platform | 254 | 172 | 74 | 19 | 519 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1158** | **1957** | **426** | **150** | **3691** |
+| **Total** | **1160** | **1957** | **426** | **150** | **3693** |
 
 ### 9.3 By requirement
 
@@ -473,7 +473,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
 | NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i | U 29 · UI 35 |
-| PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 12 · DB 42 · UI 3 · E2E 6 |
+| PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
 | PTS-04 | M | Covered | US-1104, US-1105 | WP-18, WP-20, WP-95, WP-110, WP-136 | PTS-04-b, PTS-04-a, PTS-04-c, PTS-04-d | U 12 · DB 17 · UI 13 · E2E 3 |
@@ -482,7 +482,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-07 | M | Covered | US-1109 | WP-02, WP-04, WP-16 | — | U 2 · DB 15 · E2E 3 |
 | PTS-08 | S | Covered | US-1110 | WP-115, WP-136 | PTS-08-a, PTS-08-b, PTS-08-c, PTS-08-d, PTS-08-e, PTS-08-f, PTS-08-g, PTS-08-h, PTS-08-i, PTS-08-j, PTS-08-k, PTS-08-l, PTS-08-m, PTS-08-n | U 12 · DB 17 · UI 6 |
 | PTS-09 | S | Covered | US-1111 | WP-120, WP-136 | PTS-09-a, PTS-09-b, PTS-09-c, PTS-09-d, PTS-09-e, PTS-09-f, PTS-09-g, PTS-09-h, PTS-09-i, PTS-09-j, PTS-09-k, PTS-09-l, PTS-09-m, PTS-09-n, PTS-09-o, PTS-09-p | U 12 · DB 45 · UI 7 · E2E 1 |
-| PTS-10 | S | Covered | US-1112 | WP-121, WP-136 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p, PTS-10-q, PTS-10-r | U 11 · DB 59 · UI 8 · E2E 1 |
+| PTS-10 | S | Covered | US-1112 | WP-121, WP-136 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p, PTS-10-q, PTS-10-r | U 12 · DB 59 · UI 8 · E2E 1 |
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
 | NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
@@ -617,7 +617,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-118 | Done | NFR-16-u, NFR-16-v, NFR-16-w | 3 of 3 | — |
 | WP-119 | Done | CHR-12-e, CHR-14-c, CHR-16-a, PTS-02-a, RWD-11-a, RWD-12-c, MEAL-29-m, NFR-12-f, NFR-12-g | 9 of 9 | — |
 | WP-120 | Done | PTS-09-a, PTS-09-b, PTS-09-c, PTS-09-d, PTS-09-e, PTS-09-f, PTS-09-g, PTS-09-h, PTS-09-i, PTS-09-j, PTS-09-k, PTS-09-l, PTS-09-m | 13 of 13 | U 2 |
-| WP-121 | Done | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p | 16 of 16 | U 10 |
+| WP-121 | Done | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p | 16 of 16 | U 11 |
 | WP-122 | Done | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | 13 of 13 | U 8 |
 | WP-123 | Done | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d | 4 of 4 | — |
 | WP-124 | Done | DEV-05-a, DEV-05-c, DEV-05-d, DEV-05-e, NFR-12-h | 5 of 5 | — |
@@ -1121,7 +1121,7 @@ Test cases and the tests that prove them:
 | PTS-03-f | WP-136 | Rewards, its sheets and the points register, on a phone and a laptop, Day and Evening: nothing scrolls sideways; every control at least 44 px; AA contrast | UI | UI `e2e/ui/rewards.spec.ts`: `on a ${device} › [PTS-03-f][NFR-11] fits a ${device} in ${theme}: no sideways scroll, 44 px controls, AA contrast` |
 | PTS-05-b | WP-136 | Bonus points: each bonus with a switch for on and off and ⋯ with See it in the register and Archive; Pay bonuses now and Archived bonuses as rows; on a phone a row that opens a sheet, on a laptop beside the list | UI | UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [PTS-03-b][PTS-04-c][PTS-05-b] Rewards: Asked for, To give and the shop open; Archived, Points, Bonus points and Lately rows that open…`<br>UI `e2e/ui/rewards.spec.ts`: `on a laptop › [PTS-05-b][US-1107] Bonus points beside the list: each bonus with its switch and ⋯, Pay bonuses now, Archived bonuses`<br>UI `e2e/ui/rewards.spec.ts`: `on a phone › [PTS-05-b][PTS-01-c] Points, Bonus points and Lately are rows at the end that open sheets` |
 | PTS-05-c | WP-136 | Add a bonus is a sheet from +: Pays for segmented, Good days in a row only for a streak, Bonus points, Counts from; Add on its bar | UI | UI `e2e/ui/rewards.spec.ts`: `[PTS-05-c][US-1107] Add a bonus is a sheet: a streak asks how long, a perfect day doesn’t; Add on its bar` |
-| PTS-01-c | WP-136 | A child's balance on Rewards opens their Points sheet: the balance and last change, Change points and Give a penalty as pages with Back, the latest entries with the amount at the row's end, All of their points | UI | UI `e2e/ui/rewards.spec.ts`: `on a laptop › [PTS-01-c][PTS-12-e] a child’s balance opens their Points: Change points and Give a penalty as pages with Back, the latest, the register`<br>UI `e2e/ui/rewards.spec.ts`: `on a phone › [PTS-05-b][PTS-01-c] Points, Bonus points and Lately are rows at the end that open sheets` |
+| PTS-01-c | WP-136 | A child's balance on Rewards opens their Points sheet: the balance and last change, Change points and Give a penalty as pages with Back, the latest entries with the amount at the row's end, All of their points | UI | Unit `apps/web/lib/points.test.ts`: `[PTS-01-c] a child’s Lately, as the redesign draws it › [PTS-01-c] what it was for, its type, and who gave it`<br>UI `e2e/ui/rewards.spec.ts`: `on a laptop › [PTS-01-c][PTS-12-e] a child’s balance opens their Points: Change points and Give a penalty as pages with Back, the latest, the register`<br>UI `e2e/ui/rewards.spec.ts`: `on a phone › [PTS-05-b][PTS-01-c] Points, Bonus points and Lately are rows at the end that open sheets` |
 | PTS-12-e | WP-136 | Change points is its own sheet: Add and Take away segmented, Points, Why with its line that the board shows it (D-155); Add or Take away on its bar; from the register's +, Whose as faces first | UI | UI `e2e/ui/points-register.spec.ts`: `[PTS-08-n][PTS-12-e] on a phone: ‹ Rewards and + in the bar, a Filters row that opens a sheet, entries grouped by day`<br>UI `e2e/ui/reward-folds.spec.ts`: `take away points › [PTS-12-d][PTS-12-e] Change points says the reason shows on the board; Take away on the sheet’s bar`<br>UI `e2e/ui/rewards.spec.ts`: `on a laptop › [PTS-01-c][PTS-12-e] a child’s balance opens their Points: Change points and Give a penalty as pages with Back, the latest, the register` |
 | PTS-12-f | WP-136 | After a change from Rewards or the register, the page comes back there for that child; from anywhere else, to the member's page | Unit | Unit `apps/web/lib/points.test.ts`: `Change points comes back where it was changed (WP-136) › [PTS-12-f] from Rewards or the register, there, opening that child’s points`<br>Unit `apps/web/lib/points.test.ts`: `Change points comes back where it was changed (WP-136) › [PTS-12-f] from anywhere else, or a made-up address, to the member’s page` |
 | PTS-08-n | WP-136 | The register: ‹ Rewards and + in the page bar; the faces in one scrolling row; a Filters row on a phone that opens a sheet with Type, Dates and a bonus and Clear on its bar; on a laptop the filters beside the list; entries grouped by day with the amount at the row's end | UI | UI `e2e/ui/points-register.spec.ts`: `[PTS-08-n][PTS-12-e] on a phone: ‹ Rewards and + in the bar, a Filters row that opens a sheet, entries grouped by day` |
@@ -1135,7 +1135,7 @@ Test cases and the tests that prove them:
 | PTS-09-o | WP-136 | Give a penalty grouped, on Home and a member's page: Who as faces (Home) or For fixed, the reasons as rows with a check and their amount, the amount, the board's preview; Give on the sheet's bar | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-09-o][US-1111] Home: Give a penalty, grouped, fills the amount from the reason and says what the board will show` |
 | PTS-09-p | WP-136 | A member's Penalties row says what is owed by name, else how many are in the history | Unit | Unit `apps/web/lib/penalties.test.ts`: `a member’s Penalties row (WP-136) › [PTS-09-p] says what is owed by name, the first two and how many more`<br>Unit `apps/web/lib/penalties.test.ts`: `a member’s Penalties row (WP-136) › [PTS-09-p] with nothing owed, how many are in the history, or none given` |
 | PTS-10-q | WP-136 | Settings, Penalties: the switch; the reasons with ⋯ (Remove in red); the rules as rows to their page; + on each heading; Add a reason a sheet with Name, Amount and Points or Money; on a laptop the rules beside the reasons | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-10-q] Settings: Penalties on, its reasons with ⋯, and Add a reason as a sheet`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-q][US-1112] Settings: the penalty rules, each with its line and what it has on each person` |
-| PTS-10-r | WP-136 | A penalty rule's page grouped: Reason and Goal or reward as pickers, For as faces, Counts a miss of segmented, items with a check, When and Amount as rows; Save on the bar; Stop now and Remove the rule as red rows that ask first in a sheet | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-r][US-1112] the rule form, grouped: name, reason, for, what counts, when, each miss and the max`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-o][PTS-10-p][PTS-10-r] the rule page: Stop now, and Remove only while it has added nothing, each asking first` |
+| PTS-10-r | WP-136 | A penalty rule's page grouped: Reason and Goal or reward as pickers, For as faces, Counts a miss of segmented, items with a check, When and Amount as rows; Save on the bar; Stop now and Remove the rule as red rows that ask first in a sheet | UI | Unit `apps/web/lib/penalty-rules.test.ts`: `penalty rules in words (WP-121) › [PTS-10-r] a rule page’s line: who, what each miss adds, and what it has on them`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-r][US-1112] the rule form, grouped: name, reason, for, what counts, when, each miss and the max`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-o][PTS-10-p][PTS-10-r] the rule page: Stop now, and Remove only while it has added nothing, each asking first` |
 
 ### 9.5 By user story
 
@@ -2528,11 +2528,12 @@ Unit · 10 tests
 
 #### `apps/web/lib/penalty-rules.test.ts`
 
-Unit · 10 tests
+Unit · 11 tests
 
 | Test | Names |
 |---|---|
 | `penalty rules in words (WP-121) › [PTS-10-j] a rule's line, as the mockup writes it` | PTS-10-j, WP-121 |
+| `penalty rules in words (WP-121) › [PTS-10-r] a rule page’s line: who, what each miss adds, and what it has on them` | PTS-10-r, WP-121 |
 | `penalty rules in words (WP-121) › [PTS-10-j] what a rule has on each person: owed in money, points taken, or nothing` | PTS-10-j, WP-121 |
 | `penalty rules in words (WP-121) › [PTS-10-j] the days missed: a weekday this week, a date before it` | PTS-10-j, WP-121 |
 | `penalty rules in words (WP-121) › [PTS-10-j] a rule's misses on a child's page: grouped by rule, oldest first, only what is owed` | PTS-10-j, WP-121 |
@@ -2564,7 +2565,7 @@ Unit · 12 tests
 
 #### `apps/web/lib/points.test.ts`
 
-Unit · 12 tests
+Unit · 13 tests
 
 | Test | Names |
 |---|---|
@@ -2580,6 +2581,7 @@ Unit · 12 tests
 | `points in words › [PTS-01] dates each entry by the household's day` | PTS-01 |
 | `Change points comes back where it was changed (WP-136) › [PTS-12-f] from Rewards or the register, there, opening that child’s points` | PTS-12-f, WP-136 |
 | `Change points comes back where it was changed (WP-136) › [PTS-12-f] from anywhere else, or a made-up address, to the member’s page` | PTS-12-f, WP-136 |
+| `[PTS-01-c] a child’s Lately, as the redesign draws it › [PTS-01-c] what it was for, its type, and who gave it` | PTS-01-c |
 
 #### `apps/web/lib/recipe-read.test.ts`
 

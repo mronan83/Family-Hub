@@ -16,7 +16,7 @@ export const REASON_FORM = 'add-reason';
  */
 export function AddReasonForm({ formId }: { formId?: string }) {
   const [state, onSubmit, pending] = useFormAction(addReason, {} as FormState);
-  const [unit, setUnit] = useState<PenaltyUnit>('points');
+  const [unit, setUnit] = useState<PenaltyUnit>('money');
   return (
     <form
       id={formId}

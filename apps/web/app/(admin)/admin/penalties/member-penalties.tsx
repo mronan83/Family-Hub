@@ -39,6 +39,16 @@ export const PENALTY_NOTICES: Record<string, { kind: 'info' | 'notice'; text: st
  * saying what it does first (D-156 (3), D-168 (3)). A sheet on a phone, the right-hand column on a
  * laptop: the page draws the row or the column around it.
  */
+/**
+ * [PTS-09][D-168 (9)] What Take back does, in the entry's own terms: "Gives Maya the 10 points
+ * back", or for money "Maya owes nothing on it".
+ */
+function takeBackWords(amount: string, name: string): string {
+  const pts = /^−(\d[\d,]*) pts?$/.exec(amount);
+  if (pts) return `Gives ${name} the ${pts[1]} ${pts[1] === '1' ? 'point' : 'points'} back`;
+  return `${name} owes nothing on it`;
+}
+
 export function MemberPenalties({
   person,
   on,
@@ -207,7 +217,7 @@ export function MemberPenalties({
                     <span className="fw-cell__text">
                       <span className="fw-cell__title">{e.what}</span>
                       <span className="fw-cell__sub">
-                        {day} · <span className="fw-penalty__tag">{e.tag}</span>
+                        {day} · {e.tag}
                         {e.by ? ` by ${adminName(e.by)}` : null}
                       </span>
                     </span>
@@ -223,7 +233,8 @@ export function MemberPenalties({
                         <ItemMenu title={e.what} label={`More for ${e.what}, ${day}`}>
                           <p className="fw-sheetline fw-menuline">
                             {day} · {e.tag}
-                            {e.by ? ` by ${adminName(e.by)}` : ''} · {e.amount}
+                            {e.by ? ` by ${adminName(e.by)}` : ''} ·{' '}
+                            {e.amount.replace(/ pts$/, ' points').replace(/ pt$/, ' point')}
                           </p>
                           <form action={takeBackPenalty} className="fw-group">
                             <input type="hidden" name="penaltyId" value={e.takeBack} />
@@ -232,7 +243,7 @@ export function MemberPenalties({
                               <ActRow
                                 icon={<Icon name="undo" size={20} />}
                                 title="Take back"
-                                sub={`It no longer counts against ${name}; the board stops showing it. Nothing is deleted.`}
+                                sub={`${takeBackWords(e.amount, name)}; the board stops showing it. Nothing is deleted.`}
                                 label={`Take back ${e.what}, ${day}`}
                                 danger
                               />

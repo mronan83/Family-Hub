@@ -4,7 +4,7 @@ import { Banner, Button, Sheet } from '@familywise/ui';
 import { useState } from 'react';
 import type { FormState } from '@/lib/auth/messages';
 import { useFormAction } from '@/lib/forms';
-import { amountInput, money } from '@/lib/penalties';
+import { money } from '@/lib/penalties';
 import { FieldRow, FormGroup } from '../form-parts';
 import { recordPaid, recordRulePaid } from './actions';
 
@@ -57,7 +57,7 @@ export function PaidForm({
       <input type="hidden" name="requestId" value={requestId} />
       <input type="hidden" name="back" value={back} />
       <FormGroup
-        foot={`Up to ${money(owed)}, what is owed on this ${ruleId ? 'rule' : 'penalty'}.`}
+        foot={`Up to ${money(owed)}, what is owed on this ${ruleId ? 'rule' : 'penalty'}. Any amount from $0.01.`}
       >
         <FieldRow label="Paid" htmlFor={`${formId ?? 'paid'}-amount`}>
           <span className="fw-unit" aria-hidden>
@@ -68,7 +68,7 @@ export function PaidForm({
             className="fw-input fw-input--end"
             name="amount"
             inputMode="decimal"
-            defaultValue={amountInput('money', owed)}
+            defaultValue={(owed / 100).toFixed(2)}
             required
             autoComplete="off"
           />
@@ -115,7 +115,9 @@ export function RecordPaid({
         action={{ label: 'Record', form: formId }}
       >
         <p className="fw-sheetline fw-menuline">
-          {props.reason} · {props.who} owes {money(props.owed)} on it.
+          <strong>{props.reason}</strong>
+          <br />
+          {props.who} owes {money(props.owed)} on it.
         </p>
         <PaidForm {...props} formId={formId} />
       </Sheet>

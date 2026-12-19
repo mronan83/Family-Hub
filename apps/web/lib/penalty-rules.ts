@@ -122,6 +122,23 @@ export function ruleLine(rule: PenaltyRule, name: (memberId: string) => string):
 }
 
 /**
+ * [PTS-10][D-168] A rule page's line under its name: who, what each miss adds, and what it has on
+ * them ("Maya · $1 a missed school day · owes $2"; with several people, each by name).
+ */
+export function ruleHeadLine(rule: PenaltyRule, name: (memberId: string) => string): string {
+  const held = rule.memberIds.filter((id) => (rule.held[id] ?? 0) > 0);
+  const what = (id: string) =>
+    rule.unit === 'money' ? `owes ${money(rule.held[id]!)}` : `${rule.held[id]} points taken`;
+  const status =
+    held.length === 0
+      ? 'nothing owed'
+      : rule.memberIds.length === 1
+        ? what(held[0]!)
+        : held.map((id) => `${name(id)} ${what(id)}`).join(', ');
+  return [rule.memberIds.map(name).join(', '), perMiss(rule), status].join(' · ');
+}
+
+/**
  * What a rule has on each of its people: "Maya owes $2"; "Leo: 10 of 25 points taken"; with nothing,
  * "Nothing owed". [PTS-11] Paid back by a goal: "Maya owes $2 · paid back $1 a week won"; with
  * nothing owed, "Nothing owed · payback paused" (WP-122).

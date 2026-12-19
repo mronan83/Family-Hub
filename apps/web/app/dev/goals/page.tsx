@@ -426,10 +426,17 @@ const GOALS: GoalRow[] = [
     redeemedBy: 'u1',
     needsReview: true,
   }),
-  goal({ id: 'g6', title: 'New book', status: 'expired', endDate: '2026-09-30' }),
+  goal({
+    id: 'g6',
+    title: 'New book',
+    icon: 'book-open',
+    status: 'expired',
+    endDate: '2026-09-30',
+  }),
   goal({
     id: 'g7',
     title: 'Sleepover',
+    icon: 'moon',
     memberId: MAYA,
     status: 'cancelled',
     archivedAt: '2026-09-20T09:00:00Z',

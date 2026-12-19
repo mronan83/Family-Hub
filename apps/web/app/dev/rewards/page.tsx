@@ -124,6 +124,7 @@ export default async function DevRewardsPage({
     who?: string;
     adjusted?: string;
     sheet?: string;
+    notice?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -223,8 +224,9 @@ export default async function DevRewardsPage({
             : null
         }
         addBonus={params.add === 'bonus'}
+        registerCount={95}
         base="/dev/rewards"
-        notice="Approved. The points are spent."
+        notice={params.notice ? 'Approved. The points are spent.' : null}
         error={null}
         open={rewardsOpen(params)}
       />

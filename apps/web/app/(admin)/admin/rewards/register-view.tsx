@@ -116,7 +116,9 @@ export function RegisterView({
           <span className="fw-cell__text">
             <span className="fw-cell__title">
               {e.kind === 'bonus' && e.ruleId ? (
-                <Link href={href({ rule: e.ruleId })}>{what}</Link>
+                <Link className="fw-ledger__link" href={href({ rule: e.ruleId })}>
+                  {what}
+                </Link>
               ) : (
                 what
               )}
@@ -129,7 +131,7 @@ export function RegisterView({
               {e.kind === 'goal' && e.goalId ? (
                 <>
                   {' · goal '}
-                  <Link href={`/admin/goals/${e.goalId}`}>
+                  <Link className="fw-ledger__link" href={`/admin/goals/${e.goalId}`}>
                     {e.goalTitle ?? e.reason ?? 'a goal'}
                   </Link>
                 </>
@@ -212,35 +214,48 @@ export function RegisterView({
           action={base}
         />
       </section>
-      {f.rule ? (
-        <section className="fw-group" aria-labelledby="register-bonus-heading">
-          <h2 className="fw-group__title" id="register-bonus-heading">
-            <span>Bonus</span>
-          </h2>
-          <ul className="fw-group__list" role="list" aria-label="Bonus">
-            <li className="fw-cell fw-cell--icon">
-              <Link
-                className="fw-cell__hit fw-press"
-                role="button"
-                aria-pressed="true"
-                aria-label={`Bonus: ${rule ? describeBonus(rule) : 'a bonus'}. Show every bonus`}
-                href={href({ ...f, rule: null, older: 0 })}
-              >
-                <span className="fw-cell__icon" data-tone="reward">
-                  <Icon name={rule?.ruleType === 'streak_bonus' ? 'flame' : 'sparkles'} size={20} />
-                </span>
-                <span className="fw-cell__text">
-                  <span className="fw-cell__title">
-                    {rule ? describeBonus(rule) : 'A bonus no longer here'}
-                  </span>
-                  <span className="fw-cell__sub">Tap to show every bonus</span>
-                </span>
-                <Icon name="close" size={18} className="fw-cell__chevron" />
-              </Link>
-            </li>
-          </ul>
-        </section>
-      ) : null}
+      {/* [D-168 (7)] Bonus: every bonus, or one, chosen in its sheet. */}
+      <section className="fw-group" aria-labelledby="register-bonus-heading">
+        <h2 className="fw-group__title" id="register-bonus-heading">
+          <span>Bonus</span>
+        </h2>
+        <ul className="fw-group__list" role="list" aria-label="Bonus">
+          <SheetRow
+            icon={rule?.ruleType === 'streak_bonus' ? 'flame' : 'sparkles'}
+            tone="reward"
+            title="Bonus"
+            sub={f.rule ? (rule ? describeBonus(rule) : 'A bonus no longer here') : 'Every bonus'}
+            sheetTitle="Bonus"
+          >
+            <section className="fw-group">
+              <ul className="fw-group__list" role="list" aria-label="Bonuses">
+                {[null, ...rules].map((r) => {
+                  const on = r ? f.rule === r.id : !f.rule;
+                  return (
+                    <li key={r?.id ?? 'every'} className="fw-cell">
+                      <Link
+                        className="fw-checkrow fw-press"
+                        aria-current={on || undefined}
+                        href={`${href({ ...f, rule: r?.id ?? null, older: 0 })}#more-filters`}
+                        scroll={false}
+                      >
+                        <span>{r ? describeBonus(r) : 'Every bonus'}</span>
+                        {on ? (
+                          <Icon
+                            name="check"
+                            size={22}
+                            className="fw-checkrow__mark fw-checkrow__mark--on"
+                          />
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </SheetRow>
+        </ul>
+      </section>
     </>
   );
 
@@ -310,7 +325,7 @@ export function RegisterView({
                 <SheetRow
                   icon="settings"
                   title="Filters"
-                  sub={<Line line={moreLine(f, dateWords)} />}
+                  sub={<Line line={moreLine(f, dateWords, rule ? describeBonus(rule) : null)} />}
                   sheetTitle="Filters"
                   open={moreOpen}
                   phoneOnly

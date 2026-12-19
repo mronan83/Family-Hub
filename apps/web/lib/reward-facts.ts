@@ -15,9 +15,16 @@ function dayWords(at: string, timezone: string, today: string): string {
   return words === 'Today' || words === 'Yesterday' ? words.toLowerCase() : words;
 }
 
-/** [PTS-03] The shop's Archived, folded: "3 archived", or nothing archived. */
-export function shopArchivedLine(count: number): FoldLine {
-  return count === 0 ? ['None archived'] : [{ b: `${count} archived` }];
+/** Up to two names, then how many more: "Old prize", "A, B and 2 more". */
+function someNames(names: string[]): string {
+  return names.length > 2
+    ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`
+    : andList(names);
+}
+
+/** [PTS-03][D-168] The shop's Archived row: how many and which ("1 · Old prize"), or none. */
+export function shopArchivedLine(names: string[]): FoldLine {
+  return names.length === 0 ? ['None archived'] : [`${names.length} · ${someNames(names)}`];
 }
 
 /** [PTS-03] When an archived reward left the shop: "Archived in September", in the household's zone. */
@@ -32,26 +39,29 @@ export function bonusName(r: Pick<BonusRule, 'ruleType' | 'streakDays' | 'bonusP
 }
 
 /**
- * [PTS-05] Bonus points, folded: how many are on and off, and the ones on by name and points
- * ("2 on, 1 off · 7 days in a row +20, Perfect day +5"). Archived ones aren't counted.
+ * [PTS-05][D-168] The Bonus points row: how many are on, and what they have paid all together
+ * ("1 on · paid 15 times, latest today"). Archived ones aren't counted.
  */
 export function bonusLine(
-  rules: Pick<BonusRule, 'ruleType' | 'streakDays' | 'bonusPoints' | 'active' | 'archivedAt'>[],
+  rules: Pick<BonusRule, 'active' | 'archivedAt'>[],
+  paid: { times: number; latest: string } | undefined,
+  timezone: string,
+  today: string,
 ): FoldLine {
   const live = rules.filter((r) => !r.archivedAt);
   if (live.length === 0) return ['No bonuses yet'];
-  const on = live.filter((r) => r.active);
-  const off = live.length - on.length;
-  if (on.length === 0) return [{ b: 'None on' }, ` · ${off} off`];
+  const on = live.filter((r) => r.active).length;
+  const head = on === 0 ? `None on · ${live.length} off` : `${on} on`;
+  if (!paid || paid.times === 0) return [`${head} · not paid yet`];
+  const when = dayWords(paid.latest, timezone, today);
   return [
-    { b: `${on.length} on` },
-    `${off ? `, ${off} off` : ''} · ${on.map(bonusName).join(', ')}`,
+    `${head} · paid ${paid.times === 1 ? 'once' : `${paid.times} times`}${paid.times === 1 ? `, ${when}` : `, latest ${when}`}`,
   ];
 }
 
-/** [PTS-05] Archived bonuses, folded: "1 archived". */
-export function archivedBonusesLine(count: number): FoldLine {
-  return [`${count} archived`];
+/** [PTS-05][D-168] Archived bonuses' row: how many and which ("1 · 2 points for 3 good days in a row"). */
+export function archivedBonusesLine(names: string[]): FoldLine {
+  return [`${names.length} · ${someNames(names)}`];
 }
 
 export interface Settled {
@@ -92,9 +102,19 @@ export function latelyLine(
   const last = settled[0];
   if (!last) return ['Nothing settled yet'];
   return [
-    { b: 'Last:' },
-    ` ${title(last.itemId)} ${SETTLED_WORDS[last.status] ?? 'for'} ${name(last.memberId)}, ${dayWords(settledAt(last), timezone, today)} · ${settled.length} settled`,
+    `${title(last.itemId)} ${SETTLED_WORDS[last.status] ?? 'for'} ${name(last.memberId)}, ${dayWords(settledAt(last), timezone, today)} · ${settled.length} settled`,
   ];
+}
+
+const LATELY_WORDS: Partial<Record<RedemptionStatus, string>> = {
+  fulfilled: 'Given',
+  denied: 'Not this time,',
+  cancelled: 'Cancelled,',
+};
+
+/** [PTS-04][D-168] A settled request's line in Lately: "Given today", "Not this time, yesterday". */
+export function settledWords(r: Settled, timezone: string, today: string): string {
+  return `${LATELY_WORDS[r.status] ?? 'Settled,'} ${dayWords(settledAt(r), timezone, today)}`;
 }
 
 /**

@@ -123,24 +123,24 @@ test.describe('rows that open sheets', () => {
       words!.y + words!.height - 1,
     );
     await expect(page.getByRole('button', { name: /^Archived(?! bonuses)/ })).toContainText(
-      '1 archived',
+      '1 · Old prize',
     );
     const more = page.getByRole('list', { name: 'More on Rewards' });
     await expect(more.getByRole('button', { name: /^Bonus points/ })).toContainText(
-      '1 on, 1 off · 7 days in a row +20',
+      '1 on · paid 15 times, latest today',
     );
     await expect(more.getByRole('button', { name: /^Lately/ })).toContainText(
-      'Last: Stay up late given to Leo, today · 2 settled',
+      'Stay up late given to Leo, today · 2 settled',
     );
     await expect(page.getByRole('button', { name: /Pay bonuses now/ })).toBeHidden();
     await more.getByRole('button', { name: /^Bonus points/ }).click();
     const bonus = page.getByRole('dialog', { name: 'Bonus points' });
     await expect(
-      bonus.getByRole('list', { name: 'Bonus points' }).getByRole('listitem'),
+      bonus.getByRole('list', { name: 'Bonus points' }).locator('li.fw-bonusrow'),
     ).toHaveCount(2);
     await expect(bonus.getByRole('button', { name: /Pay bonuses now/ })).toBeVisible();
     await expect(bonus.getByRole('button', { name: /^Archived bonuses/ })).toContainText(
-      '1 archived',
+      '1 · 2 points for 3 good days in a row',
     );
   });
 

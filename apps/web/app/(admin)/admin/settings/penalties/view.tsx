@@ -106,7 +106,7 @@ export function PenaltySettingsView({
                   <div className="fw-cell__hit">
                     <span className="fw-cell__text">
                       <span className="fw-cell__title" id="penalties-on-heading">
-                        Penalties are {on ? 'on' : 'off'}
+                        Penalties
                       </span>
                     </span>
                     <button
@@ -184,7 +184,7 @@ export function PenaltySettingsView({
             </ul>
             <p className="fw-group__foot">
               What you pick from when you give a penalty. The amount fills in and can be changed
-              each time. Removing a reason keeps the penalties already given.
+              each time.
             </p>
           </section>
         </div>

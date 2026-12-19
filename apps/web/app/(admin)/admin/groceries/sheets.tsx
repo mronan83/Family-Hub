@@ -65,8 +65,11 @@ export function SheetRow({
   name,
   keepOpen = false,
   danger = false,
+  cancelLabel = 'Close',
   children,
 }: {
+  /** [D-168] The sheet's left button: Close, or Cancel where it asks first (Stop a rule). */
+  cancelLabel?: string;
   icon: IconName;
   tone?: 'primary' | 'reward' | 'plain';
   /** [CHR-01-b][D-167] In missed red: Archive, Cancel a goal (WP-135). */
@@ -142,7 +145,7 @@ export function SheetRow({
         open={open}
         onClose={() => setOpen(false)}
         title={sheetTitle}
-        cancelLabel="Close"
+        cancelLabel={cancelLabel}
         action={
           action
             ? {

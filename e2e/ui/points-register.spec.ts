@@ -125,17 +125,23 @@ test.describe('on a laptop', () => {
         /^Paid \d+ times · \+\d+ · Maya \d+ times, Leo \d+ · latest today$/,
       );
       await expect(entries(page).filter({ hasNotText: 'Everything done' })).toHaveCount(0);
-      await page
-        .getByRole('button', { name: /^Bonus: 5 points for each day with everything done/ })
+      // [D-168 (7)] Bonus is a row with the chosen bonus; its sheet has Every bonus.
+      const side = page.locator('.fw-sidecols__side');
+      await side
+        .getByRole('button', { name: /^Bonus 5 points for each day with everything done/ })
         .click();
-      await expect(page).toHaveURL(new RegExp(`${REGISTER}$`));
+      await page
+        .getByRole('dialog', { name: 'Bonus' })
+        .getByRole('link', { name: 'Every bonus' })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`${REGISTER}#more-filters$`));
     });
   });
 
   test('[PTS-08-k] Show older adds the next 50 below, until the first entry', async ({ page }) => {
     await open(page, REGISTER);
     await expect(entries(page)).toHaveCount(50);
-    await expect(page.getByText('Showing the newest 50 of 95.')).toBeVisible();
+    await expect(page.getByText('50 of 95 shown')).toBeVisible();
     const fiftieth = await entries(page).nth(49).getAttribute('id');
     await page.getByRole('link', { name: 'Show older' }).click();
     await expect(page).toHaveURL(/\?older=1#e-/);
@@ -206,7 +212,7 @@ test('[PTS-08-n][PTS-12-e] on a phone: ‹ Rewards and + in the bar, a Filters r
   );
   await expect(page.getByRole('group', { name: 'Whose' }).getByRole('button')).toHaveCount(2);
   const row = page.getByRole('list', { name: 'Filters' }).getByRole('button', { name: /^Filters/ });
-  await expect(row).toContainText('Any type · any day');
+  await expect(row).toContainText('Every type · any day · every bonus');
   await expect(page.getByRole('list', { name: 'Type' })).toBeHidden();
   await row.click();
   const sheet = page.getByRole('dialog', { name: 'Filters' });

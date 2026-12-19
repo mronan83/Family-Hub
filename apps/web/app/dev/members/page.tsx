@@ -222,6 +222,7 @@ export default async function DevMembersPage({
           penalties={
             p.penalties
               ? {
+                  owes: money(owedTotal(mayaPenalties('2026-10-15').penalties)),
                   title: `Penalties · owes ${money(owedTotal(mayaPenalties('2026-10-15').penalties))}`,
                   sub: penaltiesLine(mayaPenalties('2026-10-15').penalties),
                   open: p.penalties !== 'none',

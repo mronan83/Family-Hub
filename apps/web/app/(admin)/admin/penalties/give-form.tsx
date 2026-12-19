@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, type AvatarKey, Banner, Button, type MemberColor } from '@familywise/ui';
+import { Avatar, type AvatarKey, Banner, Button, Icon, type MemberColor } from '@familywise/ui';
 import { CheckRows, Faces, FieldRow, FormGroup } from '../form-parts';
 import { useEffect, useState } from 'react';
 import type { FormState } from '@/lib/auth/messages';
@@ -99,6 +99,8 @@ export function GivePenaltyForm({
                 ) : null}
                 {person?.displayName ?? ''}
               </span>
+              {/* Fixed on a child's page: who it's for doesn't change here. */}
+              <Icon name="lock" size={16} className="fw-fcell__lock" />
             </li>
           </FormGroup>
         </>

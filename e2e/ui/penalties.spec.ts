@@ -119,7 +119,8 @@ test.describe('the admin app', () => {
       'aria-checked',
       'true',
     );
-    await expect(page.getByText('Penalties are on', { exact: true })).toBeVisible();
+    // [D-168] The switch's row says Penalties; on or off is the switch.
+    await expect(page.locator('#penalties-on-heading')).toHaveText('Penalties');
     const reasons = page.getByRole('list', { name: 'Penalty reasons' }).getByRole('listitem');
     await expect(reasons).toHaveText([
       /Rude to a sibling\s*10 points/,
@@ -142,7 +143,7 @@ test.describe('the admin app', () => {
     await open(page, '/dev/settings/penalties?add=reason');
     const sheet = page.getByRole('dialog', { name: 'Add a reason' });
     const add = sheet.getByRole('form', { name: 'Add a reason' });
-    await add.getByText('Money', { exact: true }).click();
+    // [D-168] Money is chosen to start, as the mockup draws it.
     await expect(add.getByRole('radio', { name: 'Money' })).toBeChecked();
     await expect(add.getByLabel('Amount')).toHaveAttribute('inputmode', 'decimal');
     await expect(sheet.getByRole('button', { name: 'Add', exact: true })).toHaveAttribute(
@@ -206,7 +207,7 @@ test.describe('the admin app', () => {
       paid
         .getByRole('form', { name: 'Record paid for Left bike in the driveway' })
         .getByLabel('Paid'),
-    ).toHaveValue('1');
+    ).toHaveValue('1.00');
     await expect(paid).toContainText('Up to $1, what is owed on this penalty.');
     await paid.getByRole('button', { name: 'Cancel' }).click();
     await expect(paid).toBeHidden();
@@ -348,7 +349,7 @@ test.describe('the admin app', () => {
         .getByRole('dialog', { name: 'Record paid' })
         .getByRole('form', { name: 'Record paid for Folder home' })
         .getByLabel('Paid'),
-    ).toHaveValue('2');
+    ).toHaveValue('2.00');
     await page
       .getByRole('dialog', { name: 'Record paid' })
       .getByRole('button', { name: 'Cancel' })
@@ -404,7 +405,7 @@ test.describe('the admin app', () => {
     const ask = page.getByRole('dialog', { name: 'Stop Folder home?' });
     await expect(ask).toContainText('A stopped rule can’t be started again.');
     await expect(ask.getByRole('button', { name: 'Stop now' })).toBeVisible();
-    await ask.getByRole('button', { name: 'Close' }).click();
+    await ask.getByRole('button', { name: 'Cancel' }).click();
     await open(page, '/dev/settings/penalties/rule?rule=bed');
     await expect(page.getByRole('button', { name: /^Remove the rule/ })).toBeVisible();
     await open(page, '/dev/settings/penalties/rule?state=stopped');

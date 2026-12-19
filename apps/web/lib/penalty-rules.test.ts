@@ -8,6 +8,7 @@ import {
   parseRule,
   perMiss,
   ruleArgs,
+  ruleHeadLine,
   ruleLine,
   ruleMessage,
   ruleOwing,
@@ -100,6 +101,14 @@ describe('penalty rules in words (WP-121)', () => {
     );
     expect(perMiss({ ...folderHome, scope: 'all' })).toBe('$1 a miss');
     expect(monthDay('2027-01-05')).toBe('Jan 5');
+  });
+
+  it('[PTS-10-r] a rule page’s line: who, what each miss adds, and what it has on them', () => {
+    expect(ruleHeadLine(folderHome, name)).toBe('Maya · $1 a missed school day · owes $2');
+    expect(ruleHeadLine(bedBy8, name)).toBe('Leo · 5 points a miss · nothing owed');
+    expect(ruleHeadLine({ ...bedBy8, held: { [LEO]: 10 } }, name)).toBe(
+      'Leo · 5 points a miss · 10 points taken',
+    );
   });
 
   it('[PTS-10-j] what a rule has on each person: owed in money, points taken, or nothing', () => {

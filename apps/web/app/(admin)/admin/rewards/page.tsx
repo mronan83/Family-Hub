@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { loadAdmins, loadBalances, loadMembers, loadPoints } from '../members/data';
 import { loadPenaltySettings } from '../penalties/data';
 import { loadBonusRules, loadCatalog, loadRedemptions, loadWishes } from './data';
-import { loadRulePayouts } from './register-data';
+import { loadRegisterCount, loadRulePayouts } from './register-data';
 import { RewardsView } from './view';
 
 export const metadata: Metadata = { title: 'Rewards' };
@@ -70,9 +70,10 @@ export default async function RewardsPage({
   const pointsPeople = members.filter(
     (m) => (m.earnsRewards && !m.archivedAt) || balances.has(m.id),
   );
-  const [admins, penaltySettings, ...ledgers] = await Promise.all([
+  const [admins, penaltySettings, registerCount, ...ledgers] = await Promise.all([
     loadAdmins(db!, household.id),
     loadPenaltySettings(db!, household.id),
+    loadRegisterCount(db!, household.id),
     ...pointsPeople.map((m) => loadPoints(db!, m.id)),
   ]);
   const adminName = (userId: string) =>
@@ -118,6 +119,7 @@ export default async function RewardsPage({
       adminName={adminName}
       adjusted={adjusted}
       addBonus={params.add === 'bonus'}
+      registerCount={registerCount as number}
       payouts={payouts}
       wishes={wishes}
       notice={notice}

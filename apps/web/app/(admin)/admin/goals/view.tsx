@@ -13,7 +13,7 @@ import {
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { fullDay } from '@/lib/format';
+import { day as dayName, isoDay } from '@/lib/format';
 import { bestLine, type Counted, countedLine, makesLine } from '@/lib/goal-perfect';
 import { periodLabel, REPEAT_WORDS } from '@/lib/goal-periods';
 import { goalSteps, stepChips, stepKind, stepNudge } from '@/lib/goal-steps';
@@ -51,13 +51,21 @@ export interface GoalsViewProps {
 /** "Oct 7" for a household-local date. */
 // [NFR-16][D-128] Dates as the mockups write them: "Mon, Oct 12, 2026" (WP-101).
 const dateLabel = (iso: string) => dateWords(iso);
+/** "Sep 30" for a household-local date, as History says when a goal ended or was cancelled. */
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
 
 export function GoalPicture({
   goal,
   size = 48,
+  tile,
 }: {
   goal: Pick<GoalRow, 'icon' | 'imageUrl'>;
   size?: number;
+  /** [D-168 (8)] On Goals' cards and History: the icon on a row's tile, as the mockup draws it. */
+  tile?: 'primary' | 'plain';
 }) {
   return goal.imageUrl ? (
     <Image
@@ -68,6 +76,10 @@ export function GoalPicture({
       unoptimized
       className="fw-reward__photo"
     />
+  ) : tile ? (
+    <span className="fw-cell__icon fw-goal__tile" data-tone={tile} aria-hidden>
+      <Icon name={goal.icon as IconName} size={24} />
+    </span>
   ) : (
     <span className="fw-reward__icon" aria-hidden>
       <Icon name={goal.icon as IconName} size={28} />
@@ -315,9 +327,10 @@ export function GoalsView({
     }${pays(g)}`;
   };
 
-  const inPlay = open.filter((g) => g.status !== 'scheduled').length;
+  // [D-168 (8)] The title's line counts the goals on the page: in play, achieved, needing a look.
+  const inPlay = open.length;
   const achieved = open.filter((g) => g.status === 'achieved').length;
-  const looks = goals.filter((g) => g.needsReview).length;
+  const looks = open.filter((g) => g.needsReview).length;
   const sub = [
     `${inPlay} in play`,
     achieved ? `${achieved} achieved` : null,
@@ -366,7 +379,7 @@ export function GoalsView({
                 className="fw-goalcard__head fw-press"
                 aria-label={`Change ${g.title}`}
               >
-                <GoalPicture goal={g} />
+                <GoalPicture goal={g} tile="primary" />
                 <span className="fw-goalcard__text">
                   <strong id={`goal-${g.id}`}>{g.title}</strong>
                   <span className="fw-goalcard__line">
@@ -483,26 +496,26 @@ export function GoalsView({
                         href={`/admin/goals/${g.id}`}
                         aria-label={`Details of ${g.title}`}
                       >
-                        <GoalPicture goal={g} />
+                        <GoalPicture goal={g} tile="plain" />
                         <span className="fw-cell__text">
                           <span className="fw-cell__title">{g.title}</span>
                           <span className="fw-cell__sub">
                             {who(g.memberId)} · {STATUS_WORDS[g.status]}
                             {g.status === 'redeemed' && g.redeemedAt
-                              ? ` ${fullDay(g.redeemedAt, timezone)}${g.redeemedBy && admins.get(g.redeemedBy) ? ` by ${admins.get(g.redeemedBy)}` : ''}`
+                              ? ` ${dayName(g.redeemedAt, timezone)}${g.redeemedBy && admins.get(g.redeemedBy) ? ` by ${admins.get(g.redeemedBy)}` : ''}`
                               : g.status === 'expired' && g.endDate
-                                ? ` ${dateLabel(g.endDate)}`
+                                ? ` ${shortDate(g.endDate)}`
                                 : g.status === 'cancelled' && g.archivedAt
-                                  ? ` ${fullDay(g.archivedAt, timezone)}`
+                                  ? ` ${shortDate(isoDay(timezone, new Date(g.archivedAt)))}`
                                   : ''}
                           </span>
-                          {g.needsReview ? (
-                            <span className="fw-goal__flag">
-                              <Icon name="warning" size={20} />
-                              Needs a look
-                            </span>
-                          ) : null}
                         </span>
+                        {g.needsReview ? (
+                          <span className="fw-cell__end fw-goal__flag">
+                            <Icon name="warning" size={20} />
+                            Needs a look
+                          </span>
+                        ) : null}
                         <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
                       </Link>
                     </li>
@@ -510,6 +523,11 @@ export function GoalsView({
                 </ul>
               </section>
             )}
+            {history.length ? (
+              <p className="fw-group__foot fw-goal__histfoot">
+                Goals that are redeemed, end or are cancelled are kept here. A tap opens its page.
+              </p>
+            ) : null}
             <span id="history-heading" className="fw-visually-hidden">
               History
             </span>

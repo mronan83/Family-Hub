@@ -158,6 +158,10 @@ export function RuleForm({
             label: r.name,
             hint: penaltyAmount(r.unit, r.amount),
           }))}
+          rowLabel={(() => {
+            const r = reasons.find((x) => x.id === reasonId);
+            return r ? `${r.name} · ${penaltyAmount(r.unit, r.amount)}` : undefined;
+          })()}
         />
       </FormGroup>
       <FormGroup
@@ -190,9 +194,6 @@ export function RuleForm({
             listed.map((c) => (
               <li key={c.id} className="fw-cell">
                 <label className="fw-checkrow">
-                  <span className="fw-checkrow__box" aria-hidden="true">
-                    <Icon name="check" size={16} />
-                  </span>
                   <input
                     className="fw-visually-hidden"
                     type="checkbox"
@@ -205,6 +206,8 @@ export function RuleForm({
                     {c.title}
                     {c.schoolDays ? <small>school days</small> : null}
                   </span>
+                  {/* [D-168] A tick at the row's end, as Give a penalty's reasons have it. */}
+                  <Icon name="check" size={22} className="fw-checkrow__mark" />
                 </label>
               </li>
             ))

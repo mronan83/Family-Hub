@@ -57,6 +57,7 @@ export function ActRow({
   value,
   label,
   danger = false,
+  form,
 }: {
   icon: ReactNode;
   title: ReactNode;
@@ -65,6 +66,8 @@ export function ActRow({
   value?: string;
   label?: string;
   danger?: boolean;
+  /** The id of a form elsewhere on the page, for a row in a list that holds forms of its own. */
+  form?: string;
 }) {
   return (
     <li className={`fw-cell fw-cell--icon${danger ? ' fw-cell--danger' : ''}`}>
@@ -72,6 +75,7 @@ export function ActRow({
         type="submit"
         name={name}
         value={value}
+        form={form}
         aria-label={label}
         className="fw-cell__hit fw-press"
       >
