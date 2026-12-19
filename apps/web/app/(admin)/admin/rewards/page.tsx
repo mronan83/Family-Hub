@@ -4,7 +4,9 @@ import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { isoDay } from '@/lib/format';
 import { rewardsOpen } from '@/lib/reward-facts';
 import { serverClient } from '@/lib/supabase/server';
-import { loadBalances, loadMembers } from '../members/data';
+import { randomUUID } from 'node:crypto';
+import { loadAdmins, loadBalances, loadMembers, loadPoints } from '../members/data';
+import { loadPenaltySettings } from '../penalties/data';
 import { loadBonusRules, loadCatalog, loadRedemptions, loadWishes } from './data';
 import { loadRulePayouts } from './register-data';
 import { RewardsView } from './view';
@@ -45,6 +47,9 @@ export default async function RewardsPage({
     posted?: string;
     open?: string;
     restored?: string;
+    adjusted?: string;
+    who?: string;
+    add?: string;
   }>;
 }) {
   const db = await serverClient();
@@ -61,6 +66,26 @@ export default async function RewardsPage({
     loadWishes(db!, household.id),
     loadRulePayouts(db!, household.id),
   ]);
+  // [PTS-01-c] Each child's latest points, for their Points sheet (WP-136, D-168 (5)).
+  const pointsPeople = members.filter(
+    (m) => (m.earnsRewards && !m.archivedAt) || balances.has(m.id),
+  );
+  const [admins, penaltySettings, ...ledgers] = await Promise.all([
+    loadAdmins(db!, household.id),
+    loadPenaltySettings(db!, household.id),
+    ...pointsPeople.map((m) => loadPoints(db!, m.id)),
+  ]);
+  const adminName = (userId: string) =>
+    members.find((m) => m.userId === userId)?.displayName ??
+    admins.find((a) => a.userId === userId)?.email ??
+    'a parent';
+  const adjustedBy = Number(params.adjusted);
+  const adjusted =
+    Number.isInteger(adjustedBy) &&
+    adjustedBy !== 0 &&
+    pointsPeople.some((m) => m.id === params.who)
+      ? { who: params.who!, amount: adjustedBy }
+      : null;
   const posted = Number(params.posted ?? 0);
   const notice = params.bonus
     ? params.bonus === 'paid'
@@ -86,7 +111,13 @@ export default async function RewardsPage({
       timezone={household.timezone}
       today={isoDay(household.timezone)}
       bonusRules={bonusRules}
-      pointsPeople={members.filter((m) => (m.earnsRewards && !m.archivedAt) || balances.has(m.id))}
+      pointsPeople={pointsPeople}
+      points={new Map(pointsPeople.map((m, i) => [m.id, ledgers[i]!]))}
+      penalties={{ on: penaltySettings.on, reasons: penaltySettings.reasons }}
+      requestId={randomUUID()}
+      adminName={adminName}
+      adjusted={adjusted}
+      addBonus={params.add === 'bonus'}
       payouts={payouts}
       wishes={wishes}
       notice={notice}

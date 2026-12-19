@@ -1,14 +1,6 @@
-import { Avatar, Banner, Button, Fold, Icon, PointsChip } from '@familywise/ui';
+import { Avatar, Banner, Button, Fold, Icon } from '@familywise/ui';
 import Link from 'next/link';
-import {
-  balanceText,
-  ledgerDay,
-  ledgerLine,
-  type LedgerEntry,
-  pointsWord,
-  signed,
-} from '@/lib/points';
-import { registerHref } from '@/lib/points-register';
+import { balanceText, ledgerLine, type LedgerEntry, pointsWord } from '@/lib/points';
 import { membersArchivedLine, pointsLine } from '@/lib/reward-facts';
 import { Line } from '../fold-line';
 import { FormBar, FormGroup } from '../form-parts';
@@ -18,7 +10,9 @@ import { linkMe } from '../link-actions';
 import { setArchived } from './actions';
 import type { MemberRow } from './data';
 import { type AdminOption, MEMBER_FORM, MemberForm } from './member-form';
-import { PointsForm } from './points-form';
+import type { PenaltyReason } from '@/lib/penalties';
+import { PointsHead, PointsList } from './points-list';
+import { PointsActions, PointsSheetRow } from './points-sheet';
 import type { DayItem } from '@/lib/admin-day';
 import type { MissedOrLateRow } from '@/lib/on-time';
 import type { OnTimeRow } from '../today/item-row';
@@ -147,8 +141,18 @@ export interface MemberViewProps {
   pointsOpen: boolean;
   /** A fresh id for the points form, so a double tap posts once. */
   requestId: string;
-  /** [PTS-09] Penalties (WP-120), drawn by the page: what they owe, Give a penalty, the history. */
-  penalties?: React.ReactNode;
+  /**
+   * [PTS-09] Penalties (WP-120), drawn by the page: what they owe, Give a penalty, the history; with
+   * its row's words and whether it opens at first (WP-136, D-168 (9)).
+   */
+  penalties?: {
+    node: (where: 'phone' | 'laptop') => React.ReactNode;
+    title: string;
+    sub: string;
+    open: boolean;
+  } | null;
+  /** [PTS-09][D-168 (5)] Give a penalty in Points too, while penalties are on (WP-136). */
+  give?: { reasons: PenaltyReason[] } | null;
   /** [CHR-24] Missed or late (WP-117): the rows, and what Done on time… needs. */
   late?: {
     rows: MissedOrLateRow<DayItem>[];
@@ -180,13 +184,29 @@ export function MemberView({
   pointsOpen,
   requestId,
   penalties = null,
+  give = null,
   late = null,
 }: MemberViewProps) {
+  const giveHere = give
+    ? { reasons: give.reasons, requestId, back: `/admin/members/${member.id}` }
+    : null;
   const showPoints = member.earnsRewards || points.entries.length > 0;
   const canChange = member.earnsRewards && !member.archivedAt;
   const last = points.entries[0];
+  const pp = {
+    name: member.displayName,
+    memberId: member.id,
+    points,
+    adminName,
+    timezone,
+    today,
+    adjusted,
+    canChange,
+  };
+  const pointsHead = <PointsHead {...pp} />;
+  const pointsList = <PointsList {...pp} />;
   return (
-    <main className="fw-page">
+    <main className="fw-page fw-page--wide fw-plist">
       <AdminHeader current="/admin/members" />
       <FormBar
         title={member.displayName}
@@ -200,131 +220,107 @@ export function MemberView({
       ) : linkError ? (
         <Banner kind="notice">{linkError}</Banner>
       ) : null}
-      <div className="fw-formcol">
-        <section aria-label={`About ${member.displayName}`}>
-          <MemberForm id={member.id} initial={member} admins={admins} elsewhere={elsewhere} />
-        </section>
-        {offerMe || showPoints ? (
-          <FormGroup label={`More for ${member.displayName}`}>
-            {offerMe ? (
-              <SheetRow
-                icon="person"
-                tone="primary"
-                title="Is this you?"
-                sub="Link your sign-in here, so your own tasks and reminders find you"
-                sheetTitle="Is this you?"
-              >
-                <div className="fw-sheetpad">
-                  <p className="fw-muted">
-                    {offerMe.mine
-                      ? `Your sign-in is on ${offerMe.mine}, who is archived. Move it here, and your own tasks and reminders will find you.`
-                      : 'Your sign-in isn’t linked to anyone yet. Link it here, and your own tasks and reminders will find you.'}
-                  </p>
-                  <form action={linkMe}>
-                    <input type="hidden" name="member" value={member.id} />
-                    <input type="hidden" name="back" value={`/admin/members/${member.id}`} />
-                    <Button type="submit" variant="secondary" icon="person">
-                      This is me
-                    </Button>
-                  </form>
-                </div>
-              </SheetRow>
-            ) : null}
-            {showPoints ? (
-              <SheetRow
-                icon="star"
-                tone="reward"
-                title={`Points · ${points.balance.toLocaleString('en-US')}`}
-                sub={
-                  <Line
-                    line={pointsLine(
-                      points.balance,
-                      last ? { ...last, what: ledgerLine(last, adminName) } : null,
-                      timezone,
-                      today,
-                    )}
-                  />
-                }
-                sheetTitle="Points"
-                open={pointsOpen}
-              >
-                <div className="fw-sheetpad fw-points-sheet">
-                  <div className="fw-bar">
-                    <PointsChip points={points.balance} size="admin" />
+      <div className="fw-formcols">
+        <div className="fw-formcol">
+          <section aria-label={`About ${member.displayName}`}>
+            <MemberForm id={member.id} initial={member} admins={admins} elsewhere={elsewhere} />
+          </section>
+          {offerMe || showPoints || penalties ? (
+            <FormGroup label={`More for ${member.displayName}`}>
+              {offerMe ? (
+                <SheetRow
+                  icon="person"
+                  tone="primary"
+                  title="Is this you?"
+                  sub="Link your sign-in here, so your own tasks and reminders find you"
+                  sheetTitle="Is this you?"
+                >
+                  <div className="fw-sheetpad">
+                    <p className="fw-muted">
+                      {offerMe.mine
+                        ? `Your sign-in is on ${offerMe.mine}, who is archived. Move it here, and your own tasks and reminders will find you.`
+                        : 'Your sign-in isn’t linked to anyone yet. Link it here, and your own tasks and reminders will find you.'}
+                    </p>
+                    <form action={linkMe}>
+                      <input type="hidden" name="member" value={member.id} />
+                      <input type="hidden" name="back" value={`/admin/members/${member.id}`} />
+                      <Button type="submit" variant="secondary" icon="person">
+                        This is me
+                      </Button>
+                    </form>
                   </div>
-                  {adjusted ? (
-                    <Banner kind="info">
-                      {adjusted > 0 ? 'Added' : 'Took away'} {pointsWord(Math.abs(adjusted))}.
-                    </Banner>
-                  ) : null}
-                  {canChange ? (
-                    <Fold
-                      variant="inner"
-                      id="change-points"
-                      title="Change points"
-                      headingId="change-points-heading"
-                      button={{ label: 'Change points', icon: 'plus' }}
-                      open={Boolean(adjusted)}
-                    >
-                      <PointsForm
-                        memberId={member.id}
-                        name={member.displayName}
-                        requestId={requestId}
-                      />
-                    </Fold>
-                  ) : (
-                    <p className="fw-muted">
-                      {member.displayName} doesn&rsquo;t earn rewards now, so their points
-                      can&rsquo;t be changed. What they earned stays.
-                    </p>
-                  )}
-                  {points.entries.length === 0 ? (
-                    <p className="fw-muted">
-                      No points yet. They arrive as {member.displayName} checks off chores.
-                    </p>
-                  ) : (
-                    <ul className="fw-list" aria-label={`${member.displayName}’s points`}>
-                      {points.entries.map((e) => (
-                        <li key={e.id} className="fw-list__row">
-                          <span>
-                            <strong>{ledgerDay(e.at, timezone, today)}</strong>{' '}
-                            {ledgerLine(e, adminName)}
-                          </span>
-                          <strong>{signed(e.amount)}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {points.entries.length > 0 ? (
-                    <>
-                      <div className="fw-actions">
-                        <Link
-                          href={registerHref({ who: [member.id] })}
-                          className="fw-btn fw-btn--secondary"
-                        >
-                          <Icon name="list-check" className="fw-btn__icon" />
-                          <span>All of {member.displayName}&rsquo;s points</span>
-                        </Link>
-                      </div>
-                      <p className="fw-muted">
-                        The last 30 here; every one in the points register.
-                      </p>
-                    </>
-                  ) : null}
-                  <p className="fw-muted">
-                    Points are earned when a chore is done and given back if it&rsquo;s unchecked.
-                    Nothing here is ever edited or deleted: to correct a mistake, add or take away
-                    points.
-                  </p>
-                  {/* [ACC-04-c] Penalties sit in Points' sheet, as the approved mockup draws it. */}
-                  {penalties}
-                </div>
-              </SheetRow>
+                </SheetRow>
+              ) : null}
+              {/* [D-168 (9)] On a phone, Points and Penalties are rows that open sheets. */}
+              {showPoints ? (
+                <PointsSheetRow
+                  key={requestId}
+                  person={member}
+                  icon="star"
+                  title={`Points · ${points.balance.toLocaleString('en-US')}`}
+                  sub={
+                    <Line
+                      line={pointsLine(
+                        points.balance,
+                        last ? { ...last, what: ledgerLine(last, adminName) } : null,
+                        timezone,
+                        today,
+                      )}
+                    />
+                  }
+                  sheetTitle="Points"
+                  open={pointsOpen}
+                  phoneOnly
+                  change={canChange ? { requestId } : null}
+                  give={giveHere}
+                  head={pointsHead}
+                >
+                  {pointsList}
+                </PointsSheetRow>
+              ) : null}
+              {penalties ? (
+                <SheetRow
+                  icon="minus-circle"
+                  title={penalties.title}
+                  sub={penalties.sub}
+                  sheetTitle={`${member.displayName}’s penalties`}
+                  open={penalties.open}
+                  phoneOnly
+                >
+                  {penalties.node('phone')}
+                </SheetRow>
+              ) : null}
+            </FormGroup>
+          ) : null}
+        </div>
+        {/* [D-168 (9)] On a laptop, Points and Penalties stand open beside the form. */}
+        {showPoints || penalties ? (
+          <div className="fw-formcols__side fw-lap-only">
+            {showPoints ? (
+              <>
+                <h2 className="fw-type-title fw-formsec">Points</h2>
+                {pointsHead}
+                <PointsActions
+                  key={requestId}
+                  person={member}
+                  change={canChange ? { requestId } : null}
+                  give={giveHere}
+                  where="points"
+                />
+                {pointsList}
+              </>
             ) : null}
-          </FormGroup>
+            {penalties ? (
+              <>
+                <h2 className="fw-type-title fw-formsec" id="penalties">
+                  Penalties
+                </h2>
+                {penalties.node('laptop')}
+              </>
+            ) : null}
+          </div>
         ) : null}
       </div>
-      {showPoints ? null : penalties}
       {late ? (
         <>
           {late.notice ? <Banner kind="info">{late.notice}</Banner> : null}

@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
-import { foldOf, unfold } from '../support/fold';
-import { setChecked, sheetOf } from '../support/forms';
+import { sheetOf } from '../support/forms';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -41,16 +40,32 @@ async function asAlex(page: Page) {
 }
 
 /**
- * Opens a member's Points sheet (unless a save brought it back open) and Change points in it,
- * folded until a change (D-120, WP-95, WP-135).
+ * Opens a member's Points sheet (unless a save brought it back open) and Change points, a page of it
+ * with Back (WP-136, D-168 (6)).
  */
-async function openPoints(page: Page) {
+async function openPoints(page: Page, name: string) {
   if (!(await pointsSheet(page).isVisible())) await pointsRow(page).click();
   await expect(pointsSheet(page)).toBeVisible();
-  await unfold(foldOf(page, 'Change points'));
+  await pointsSheet(page)
+    .getByRole('button', { name: `Change ${name}’s points`, exact: true })
+    .click();
+  await expect(page.getByRole('form', { name: `Change ${name}’s points` })).toBeVisible();
+}
+
+/** [PTS-12-e] Add or Take away, then the sheet's own Add or Take away on its bar. */
+async function submitChange(page: Page, name: string, direction: 'Add' | 'Take away') {
+  const form = page.getByRole('form', { name: `Change ${name}’s points` });
+  await form.getByText(direction, { exact: true }).click();
+  await expect(form.getByRole('radio', { name: direction, exact: true })).toBeChecked();
+  return page.getByRole('button', {
+    name: direction === 'Add' ? `Add points for ${name}` : `Take away points from ${name}`,
+    exact: true,
+  });
 }
 
 test.describe.configure({ mode: 'serial' });
+// [ACC-04-d] On a phone a member's Points is a row that opens its sheet (WP-136, D-168 (9)).
+test.use({ viewport: { width: 390, height: 844 } });
 test.skip(!db || !process.env.VERCEL_AUTOMATION_BYPASS_SECRET, 'runs in the e2e workflow');
 
 test("[PTS-02][PTS-02-a] Members shows each child's balance; their page shows where it came from", async ({
@@ -78,11 +93,12 @@ test("[PTS-02][PTS-02-a] Members shows each child's balance; their page shows wh
   // ones may be further back. Each says where its points came from: the item's title for a check-off,
   // the reason for anything else, as the database has them (a private item may show as private, so it
   // isn't checked). Who made an adjustment is checked below.
-  const history = section.getByRole('list', { name: 'Leo’s points' });
+  const history = section.getByRole('list', { name: 'Leo’s points', exact: true });
   const entries = Number(
     sql(`select count(*) from public.points_ledger where member_id = '${leo}'`),
   );
-  await expect(history.getByRole('listitem')).toHaveCount(Math.min(entries, 30));
+  // The entries, then All of Leo's points (WP-136).
+  await expect(history.getByRole('listitem')).toHaveCount(Math.min(entries, 30) + 1);
   const sources = sql(`select string_agg(distinct label, E'\n') from (
                          select case when l.occurrence_id is null then l.reason
                                      when c.visibility = 'family' then c.title end as label
@@ -109,30 +125,35 @@ test('[PTS-01] a parent adds and takes away points with a reason; each is kept, 
   const reason = `Tidied the garage ${Date.now()}`;
   await asAlex(page);
   await page.getByRole('link', { name: 'Edit Leo' }).click();
-  await openPoints(page);
+  await openPoints(page, 'Leo');
 
   let form = page.getByRole('form', { name: 'Change Leo’s points' });
-  await setChecked(form.getByLabel('Add', { exact: true }));
+  let send = await submitChange(page, 'Leo', 'Add');
   await form.getByLabel('Points', { exact: true }).fill('5');
   await form.getByLabel('Why').fill(reason);
-  await form.getByRole('button', { name: 'Add points' }).click();
+  await send.click();
   // The page comes back with the Points sheet open (WP-135).
   const section = pointsSheet(page);
   await expect(section).toContainText('Added 5 points.');
   await expect(shown(page)).toHaveText((before + 5).toLocaleString('en-US'));
-  const newest = section.getByRole('list', { name: 'Leo’s points' }).getByRole('listitem').first();
-  await expect(newest).toContainText(`Today ${reason} · by Alex`);
+  const newest = section
+    .getByRole('list', { name: 'Leo’s points', exact: true })
+    .getByRole('listitem')
+    .first();
+  await expect(newest).toContainText(`${reason} · by Alex`);
+  await expect(newest).toContainText('Today');
   await expect(newest).toContainText('+5');
   expect(
     sql(`select entry_type || ':' || amount || ':' || created_by_type || ':' || created_by
            from public.points_ledger where member_id = '${leo}' and reason = '${reason}'`),
   ).toBe(`adjustment:5:admin:${ALEX}`);
 
+  await openPoints(page, 'Leo');
   form = page.getByRole('form', { name: 'Change Leo’s points' });
-  await setChecked(form.getByLabel('Take away', { exact: true }));
+  send = await submitChange(page, 'Leo', 'Take away');
   await form.getByLabel('Points', { exact: true }).fill('3');
   await form.getByLabel('Why').fill(`${reason}, but left the rake out`);
-  await form.getByRole('button', { name: 'Take away points' }).click();
+  await send.click();
   await expect(section).toContainText('Took away 3 points.');
   expect(balance(leo)).toBe(before + 2);
   // The first adjustment is still there as it was.
@@ -157,29 +178,29 @@ test('[PTS-01-b][NFR-18] Alex changes Maya’s points and finds Points open afte
   await expect(pointsRow(page)).toContainText(
     `${before < 0 ? '−' : ''}${Math.abs(before)} ${Math.abs(before) === 1 ? 'point' : 'points'} · last:`,
   );
-  await openPoints(page);
   const change = async (direction: 'Add' | 'Take away', why: string) => {
+    await openPoints(page, 'Maya');
     const form = page.getByRole('form', { name: 'Change Maya’s points' });
-    await setChecked(form.getByLabel(direction, { exact: true }));
+    const send = await submitChange(page, 'Maya', direction);
     await form.getByLabel('Points', { exact: true }).fill('4');
     await form.getByLabel('Why').fill(why);
-    await form.getByRole('button', { name: `${direction} points` }).click();
+    await send.click();
   };
   try {
     await change('Add', reason);
-    // The page comes back with the Points sheet open, and Change points in it; Archive's sheet
-    // stays closed.
+    // The page comes back with the Points sheet open; Archive's sheet stays closed.
     await expect(pointsSheet(page)).toContainText('Added 4 points.');
-    await expect(foldOf(page, 'Change points')).toHaveAttribute('open', '');
     await expect(sheetOf(page, 'Archive')).toBeHidden();
     await expect(shown(page)).toHaveText((before + 4).toLocaleString('en-US'));
     await expect(
-      pointsSheet(page).getByRole('list', { name: 'Maya’s points' }).getByRole('listitem').first(),
-    ).toContainText(`Today ${reason} · by Alex`);
+      pointsSheet(page)
+        .getByRole('list', { name: 'Maya’s points', exact: true })
+        .getByRole('listitem')
+        .first(),
+    ).toContainText(`${reason} · by Alex`);
   } finally {
     // Maya's balance as it was: the ledger is never edited, so the 4 points are taken away again.
     if (balance(maya) === before + 4) {
-      await openPoints(page);
       await change('Take away', `${reason}, put back`);
       await expect(pointsSheet(page)).toContainText('Took away 4 points.');
     }
@@ -194,11 +215,12 @@ test('[PTS-01] a reason is required, and an empty one is caught before anything 
   const before = balance(leo);
   await asAlex(page);
   await page.getByRole('link', { name: 'Edit Leo' }).click();
-  await openPoints(page);
+  await openPoints(page, 'Leo');
   const form = page.getByRole('form', { name: 'Change Leo’s points' });
+  const send = await submitChange(page, 'Leo', 'Add');
   await form.getByLabel('Points', { exact: true }).fill('4');
   await form.getByLabel('Why').fill('   ');
-  await form.getByRole('button', { name: 'Add points' }).click();
+  await send.click();
   await expect(form).toContainText('Say why, in up to 200 characters.');
   expect(balance(leo)).toBe(before);
 });

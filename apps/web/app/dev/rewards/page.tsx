@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import type { BonusRule } from '@/lib/bonus';
+import type { PenaltyReason } from '@/lib/penalties';
+import type { LedgerEntry } from '@/lib/points';
 import { rewardsOpen } from '@/lib/reward-facts';
 import type { RedemptionRow, RewardRow } from '../../(admin)/admin/rewards/data';
 import { RewardsView } from '../../(admin)/admin/rewards/view';
@@ -76,6 +78,39 @@ const BONUSES: BonusRule[] = [
   },
 ];
 
+// [PTS-01-c] A child's latest points, for their Points sheet (WP-136).
+const ENTRIES: LedgerEntry[] = [
+  { id: 'e1', type: 'earn', amount: 5, label: 'Make bed', by: null, at: '2026-10-10T11:10:00Z' },
+  {
+    id: 'e2',
+    type: 'spend',
+    amount: -60,
+    label: 'Movie night',
+    by: 'u1',
+    at: '2026-10-09T22:00:00Z',
+  },
+  {
+    id: 'e3',
+    type: 'adjustment',
+    amount: 10,
+    label: 'Helped with the groceries',
+    by: 'u1',
+    at: '2026-10-09T20:00:00Z',
+  },
+  {
+    id: 'e4',
+    type: 'bonus',
+    amount: 20,
+    label: '7 good days in a row',
+    by: null,
+    at: '2026-10-05T07:05:00Z',
+  },
+];
+const REASONS: PenaltyReason[] = [
+  { id: 'p1', name: 'Rude to a sibling', unit: 'points', amount: 10 },
+  { id: 'p2', name: 'Left bike in the driveway', unit: 'money', amount: 100 },
+];
+
 export default async function DevRewardsPage({
   searchParams,
 }: {
@@ -85,6 +120,10 @@ export default async function DevRewardsPage({
     restored?: string;
     bonus?: string;
     error?: string;
+    add?: string;
+    who?: string;
+    adjusted?: string;
+    sheet?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -161,6 +200,30 @@ export default async function DevRewardsPage({
           ])
         }
         wishes={new Map([[MAYA, 'r1']])}
+        points={
+          new Map([
+            [MAYA, { balance: 120, entries: ENTRIES }],
+            [
+              LEO,
+              { balance: 64, entries: ENTRIES.slice(0, 2).map((e) => ({ ...e, id: `l${e.id}` })) },
+            ],
+          ])
+        }
+        penalties={{ on: true, reasons: REASONS }}
+        requestId="d0000000-0000-4000-8000-000000000136"
+        adminName={() => 'Alex'}
+        adjusted={
+          params.who === 'maya' || params.who === 'leo'
+            ? {
+                who: params.who === 'maya' ? MAYA : LEO,
+                amount: Number(params.adjusted ?? 0),
+                page:
+                  params.sheet === 'change' || params.sheet === 'give' ? params.sheet : 'points',
+              }
+            : null
+        }
+        addBonus={params.add === 'bonus'}
+        base="/dev/rewards"
         notice="Approved. The points are spent."
         error={null}
         open={rewardsOpen(params)}

@@ -158,10 +158,12 @@ export function rewardsOpen(params: {
  */
 export function memberOpen(params: { adjusted?: string; penalty?: string; open?: string }): {
   points: boolean;
+  penalties: boolean;
 } {
   const n = Number(params.adjusted);
+  // [D-168 (9)] Points and Penalties are each their own row and sheet (WP-136).
   return {
-    points:
-      (Number.isInteger(n) && n !== 0) || Boolean(params.penalty) || params.open === 'penalties',
+    points: (Number.isInteger(n) && n !== 0) || params.open === 'points',
+    penalties: Boolean(params.penalty) || params.open === 'penalties',
   };
 }

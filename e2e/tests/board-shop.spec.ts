@@ -88,9 +88,15 @@ test.afterAll(async () => {
   if (approved) {
     await admin.goto('/admin/rewards');
     for (let n = approved.split(',').length; n > 0; n--) {
+      // [PTS-04-d] Cancel and refund is under the request's ⋯ (WP-136, D-168 (3)).
       await admin
-        .getByRole('button', { name: `Cancel ${STAY_UP_TITLE} for Maya and refund`, exact: true })
+        .getByRole('list', { name: 'To give', exact: true })
+        .getByRole('button', { name: `More for ${STAY_UP_TITLE} for Maya`, exact: true })
         .first()
+        .click();
+      await admin
+        .getByRole('dialog', { name: `${STAY_UP_TITLE} for Maya` })
+        .getByRole('button', { name: `Cancel ${STAY_UP_TITLE} for Maya and refund`, exact: true })
         .click();
       await expect(admin.getByRole('status')).toHaveText(
         'Cancelled. Any points spent on it are back.',

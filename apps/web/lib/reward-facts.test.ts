@@ -161,18 +161,20 @@ describe('Members', () => {
   });
 
   it('[PTS-01-a] Points is open again after a change of points, not otherwise', () => {
-    expect(memberOpen({ adjusted: '5' })).toEqual({ points: true });
-    expect(memberOpen({ adjusted: '-3' })).toEqual({ points: true });
-    expect(memberOpen({ adjusted: '0' })).toEqual({ points: false });
-    expect(memberOpen({ adjusted: 'x' })).toEqual({ points: false });
-    expect(memberOpen({})).toEqual({ points: false });
+    expect(memberOpen({ adjusted: '5' }).points).toBe(true);
+    expect(memberOpen({ adjusted: '-3' }).points).toBe(true);
+    expect(memberOpen({ adjusted: '0' }).points).toBe(false);
+    expect(memberOpen({ adjusted: 'x' }).points).toBe(false);
+    expect(memberOpen({}).points).toBe(false);
   });
 
-  it('[ACC-04-c] Points’ sheet opens for a penalty’s notice or open=penalties, as penalties are in it', () => {
-    expect(memberOpen({ penalty: 'given' })).toEqual({ points: true });
-    expect(memberOpen({ open: 'penalties' })).toEqual({ points: true });
-    expect(memberOpen({ open: 'points-register' })).toEqual({ points: false });
-    expect(memberOpen({ penalty: '' })).toEqual({ points: false });
+  it('[ACC-04-e] Points opens after a change or open=points; Penalties after a penalty’s notice or open=penalties', () => {
+    expect(memberOpen({ open: 'points' })).toEqual({ points: true, penalties: false });
+    expect(memberOpen({ adjusted: '5' })).toEqual({ points: true, penalties: false });
+    expect(memberOpen({ penalty: 'given' })).toEqual({ points: false, penalties: true });
+    expect(memberOpen({ open: 'penalties' })).toEqual({ points: false, penalties: true });
+    expect(memberOpen({ open: 'points-register' })).toEqual({ points: false, penalties: false });
+    expect(memberOpen({ penalty: '' })).toEqual({ points: false, penalties: false });
   });
 
   it('[ACC-04-a] Members’ Archived: how many and who', () => {

@@ -1,65 +1,74 @@
 'use client';
 
-import { Banner, Button } from '@familywise/ui';
+import { Banner, Button, Segmented } from '@familywise/ui';
+import { FieldRow, FormGroup } from '../../form-parts';
 import { useState } from 'react';
 import type { FormState } from '@/lib/auth/messages';
 import { useFormAction } from '@/lib/forms';
 import { MAX_REASON_NAME, type PenaltyUnit } from '@/lib/penalties';
 import { addReason } from '../../penalties/actions';
 
-/** [PTS-09] Add a reason: its name, its amount, and points or money. */
-export function AddReasonForm() {
+export const REASON_FORM = 'add-reason';
+
+/**
+ * [PTS-09] Add a reason: its name, its amount, and points or money. [D-168 (11)] Grouped, in a sheet
+ * from + on Penalty reasons (WP-136); Add on the sheet's bar.
+ */
+export function AddReasonForm({ formId }: { formId?: string }) {
   const [state, onSubmit, pending] = useFormAction(addReason, {} as FormState);
   const [unit, setUnit] = useState<PenaltyUnit>('points');
   return (
-    <form onSubmit={onSubmit} className="fw-form" aria-label="Add a reason">
-      <label className="fw-field">
-        <span className="fw-field__label">Add a reason</span>
-        <input
-          className="fw-input"
-          name="name"
-          maxLength={MAX_REASON_NAME}
-          placeholder="Like “Left the lights on”"
-          required
-          autoComplete="off"
-        />
-      </label>
-      <div className="fw-penalty__add">
-        <label className="fw-field fw-penalty__num">
-          <span className="fw-field__label">Amount</span>
+    <form
+      id={formId}
+      onSubmit={onSubmit}
+      className="fw-form fw-groupform"
+      aria-label="Add a reason"
+    >
+      <FormGroup title="Name">
+        <FieldRow>
           <input
-            className="fw-input"
+            className="fw-input fw-input--plain"
+            name="name"
+            aria-label="Add a reason"
+            maxLength={MAX_REASON_NAME}
+            placeholder="Like “Left the lights on”"
+            required
+            autoComplete="off"
+          />
+        </FieldRow>
+      </FormGroup>
+      <FormGroup foot="What you pick from when you give a penalty; the amount can be changed each time.">
+        <FieldRow label="Amount" htmlFor="reason-amount">
+          <input
+            id="reason-amount"
+            className="fw-input fw-input--end"
             name="amount"
             inputMode={unit === 'money' ? 'decimal' : 'numeric'}
             required
             autoComplete="off"
           />
-        </label>
-        <fieldset className="fw-field fw-fieldset">
-          <legend className="fw-field__label">In</legend>
-          <div className="fw-seg">
-            {(['points', 'money'] as const).map((u) => (
-              <label key={u} className="fw-seg__item">
-                <input
-                  className="fw-seg__input"
-                  type="radio"
-                  name="unit"
-                  value={u}
-                  checked={unit === u}
-                  onChange={() => setUnit(u)}
-                />
-                {u === 'points' ? 'Points' : 'Money'}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </div>
+        </FieldRow>
+        <li className="fw-cell fw-fcell fw-fcell--seg">
+          <Segmented
+            label="In"
+            name="unit"
+            options={[
+              { value: 'points', label: 'Points' },
+              { value: 'money', label: 'Money' },
+            ]}
+            value={unit}
+            onChange={(v) => setUnit(v as PenaltyUnit)}
+          />
+        </li>
+      </FormGroup>
       {state.message ? <Banner kind="notice">{state.message}</Banner> : null}
-      <div className="fw-actions">
-        <Button type="submit" disabled={pending} icon="plus">
-          Add
-        </Button>
-      </div>
+      {formId ? null : (
+        <div className="fw-formend">
+          <Button type="submit" disabled={pending} icon="plus">
+            Add
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

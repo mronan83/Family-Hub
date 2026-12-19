@@ -54,8 +54,11 @@ export async function AdminHeader({
   waiting,
   asks,
   who,
+  crumb = true,
 }: {
   current: string;
+  /** [NFR-13] False on a form page whose own bar has the way back (a penalty rule, WP-136). */
+  crumb?: boolean;
   waiting?: number;
   /** [MEAL-22] Grocery asks waiting for a parent (WP-107). */
   asks?: number;
@@ -63,7 +66,7 @@ export async function AdminHeader({
 }) {
   const facts =
     waiting === undefined ? await headerFacts() : { waiting, asks: asks ?? 0, who: who ?? null };
-  const back = settingsPage(current);
+  const back = crumb ? settingsPage(current) : null;
   return (
     <>
       <AdminNav

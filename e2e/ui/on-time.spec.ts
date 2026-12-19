@@ -132,7 +132,9 @@ for (const theme of ['day', 'evening'] as const) {
     await fits(page);
   });
 
-  test(`[CHR-24-k] a goal’s missed day opens, with Done on time… (${theme})`, async ({ page }) => {
+  test(`[CHR-24-k][CHR-24-o] a goal’s missed day opens as a sheet, with Done on time… (${theme})`, async ({
+    page,
+  }) => {
     await open(page, `/dev/goals?day=open&theme=${theme}`);
     const goal = page.getByRole('listitem', { name: 'Homework home every school day' });
     const wednesday = goal.getByRole('link', { name: 'Wed: missed. Open the day' });
@@ -140,7 +142,9 @@ for (const theme of ['day', 'evening'] as const) {
     await expect(wednesday).toHaveAttribute('href', '/admin/goals?day=g8:2026-10-14');
     // A done day and today are not links.
     await expect(goal.getByRole('link', { name: /^Mon: / })).toHaveCount(0);
-    const day = page.getByRole('region', { name: 'Wednesday, Oct 14' });
+    const day = page
+      .getByRole('dialog', { name: 'A missed or late day' })
+      .getByRole('region', { name: 'Wednesday, Oct 14' });
     await expect(day).toContainText('Homework folder home');
     await expect(day).toContainText('Missed');
     await expect(day.locator('details.fw-ontime')).toHaveAttribute('open', '');

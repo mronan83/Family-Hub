@@ -2,6 +2,7 @@
 
 import { Button, DatePick } from '@familywise/ui';
 import { useState } from 'react';
+import { FieldRow } from '../form-parts';
 
 /**
  * [PTS-08] The register's date range (WP-115): From and To, the household's own days, both kept with
@@ -27,9 +28,8 @@ export function RegisterDates({
       {Object.entries(keep).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <div className="fw-filters">
-        <label className="fw-field">
-          <span className="fw-field__label">From</span>
+      <ul className="fw-group__list" role="list" aria-label="Dates">
+        <FieldRow label="From">
           <DatePick
             type="date"
             name="from"
@@ -38,10 +38,10 @@ export function RegisterDates({
             initial={from ?? ''}
             onValue={setStart}
             empty="Any day"
+            className="fw-pick--row"
           />
-        </label>
-        <label className="fw-field">
-          <span className="fw-field__label">To</span>
+        </FieldRow>
+        <FieldRow label="To">
           <DatePick
             type="date"
             name="to"
@@ -50,14 +50,15 @@ export function RegisterDates({
             initial={to ?? ''}
             onValue={setEnd}
             empty="Any day"
+            className="fw-pick--row"
           />
-        </label>
-      </div>
-      <div className="fw-actions">
-        <Button type="submit" variant="secondary" icon="search">
-          Show these days
-        </Button>
-      </div>
+        </FieldRow>
+        <li className="fw-cell fw-fcell">
+          <Button type="submit" variant="secondary" icon="search">
+            Show these days
+          </Button>
+        </li>
+      </ul>
     </form>
   );
 }

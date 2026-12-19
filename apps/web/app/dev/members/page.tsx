@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { money, owedTotal, penaltiesLine } from '@/lib/penalties';
 import type { MemberRow } from '../../(admin)/admin/members/data';
 import { MembersView, MemberView } from '../../(admin)/admin/members/view';
 import type { LedgerEntry } from '@/lib/points';
@@ -214,28 +215,36 @@ export default async function DevMembersPage({
           timezone="America/New_York"
           today="2026-10-15"
           adjusted={Number(p.adjusted)}
-          pointsOpen={memberOpen({ ...p, open: p.penalties ? 'penalties' : undefined }).points}
+          pointsOpen={memberOpen(p).points}
           requestId="d0000000-0000-4000-8000-000000000001"
           late={p.late ? lateFixture(maya.id, p.late) : null}
+          give={p.penalties ? { reasons: PENALTY_REASONS } : null}
           penalties={
-            p.penalties ? (
-              <MemberPenalties
-                person={{ ...PENALTY_PEOPLE[0]!, id: maya.id }}
-                on
-                canGive
-                {...mayaPenalties('2026-10-15')}
-                reasons={PENALTY_REASONS}
-                requestId="d0000000-0000-4000-8000-000000000002"
-                adminName={(id) => PENALTY_ADMINS[id] ?? 'Sam'}
-                timezone="America/New_York"
-                today="2026-10-15"
-                notice={null}
-                open
-                giveOpen={p.penalties === 'give'}
-                rules={penaltyRules('2026-10-15')}
-                paybacks={p.penalties === 'payback' ? mayaPaybacks('2026-10-15') : []}
-              />
-            ) : null
+            p.penalties
+              ? {
+                  title: `Penalties · owes ${money(owedTotal(mayaPenalties('2026-10-15').penalties))}`,
+                  sub: penaltiesLine(mayaPenalties('2026-10-15').penalties),
+                  open: p.penalties !== 'none',
+                  node: (where: 'phone' | 'laptop') => (
+                    <MemberPenalties
+                      where={where}
+                      person={{ ...PENALTY_PEOPLE[0]!, id: maya.id }}
+                      on
+                      canGive
+                      {...mayaPenalties('2026-10-15')}
+                      reasons={PENALTY_REASONS}
+                      requestId="d0000000-0000-4000-8000-000000000002"
+                      adminName={(id) => PENALTY_ADMINS[id] ?? 'Sam'}
+                      timezone="America/New_York"
+                      today="2026-10-15"
+                      notice={null}
+                      giveOpen={p.penalties === 'give'}
+                      rules={penaltyRules('2026-10-15')}
+                      paybacks={p.penalties === 'payback' ? mayaPaybacks('2026-10-15') : []}
+                    />
+                  ),
+                }
+              : null
           }
         />
       ) : (

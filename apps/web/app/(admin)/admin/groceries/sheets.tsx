@@ -207,10 +207,13 @@ export function RouteSheet({
   title,
   closeHref,
   action,
+  cancelLabel,
   children,
 }: {
   title: string;
   closeHref: string;
+  /** Its top start's words: Cancel (a form), or Close (WP-136: a goal's missed day). */
+  cancelLabel?: string;
   /** Its action on the bar: submits the form with this id (Save, Move, Done). */
   action?: { label: string; form: string; ariaLabel?: string };
   children: ReactNode;
@@ -226,6 +229,7 @@ export function RouteSheet({
       }}
       title={title}
       action={action}
+      cancelLabel={cancelLabel}
     >
       {children}
     </Sheet>

@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.63: Rewards, Goals and Penalties on the redesign (WP-136, D-168): **Rewards** with **Asked for**, **To give** and **The shop** as groups, a reward's **⋯** for **Cancel and refund**; on a phone **Points**, **Bonus points** and **Lately** are rows that open sheets, a column beside the lists on a laptop; a child's points sheet with **Change points** and **Give a penalty**; a bonus's switch and **⋯**; the points register's **Filters** as a row on a phone and a column on a laptop, **+** for **Change points**; **Goals** as cards, **History** a row that opens a sheet; a member's **Points** and **Penalties** rows (a column on a laptop), **Record paid** and **Give a penalty** as sheets, **Take back** under a penalty's **⋯**; **Settings**, **Penalties** with **Add a reason** and a reason's **⋯**, the rule form as groups with **Stop now** asking first (A6, A7, B1.6 to B1.8).
 > v0.62: Chores and every add and edit form on the redesign (WP-135, D-167): **+** on **Chores** opens the form on **Chore** or **Task**; the faces in a row; on a phone **Filters** is a row that opens a sheet, on a laptop a column beside the list; **Completed** and **Archived** rows that open sheets; a row's **⋯** and **Do again** as sheets; an item's page with **Coming up** and **Last 7 days** as rows (a column on a laptop); every form (chore, task, goal, reward, meal, member) as groups with **Save** in its bar, pickers and the **Icon** as sheets, a points stepper and tag chips; a goal's **What counts** and **Counts only when done** sheets; a member's **Points** row, penalties inside (A1, A4, A6, A7 to A7c, A15's meal library, B1.5 to B1.8).
 > v0.61: Groceries and Meals on the redesign (WP-134, D-166): **Groceries** opens on the list, a row's circle gets a thing; on a phone **Asked for** and **Running low?** are rows above the list that open sheets, beside the list on a laptop; an item's **⋯**, **Edit**, **Move to…**, **Store…** and **Brand…** as sheets; **Select**'s tools in the bar at the foot; **For later**, **Got recently**, **Bought before** and **Staples** as rows at the end; **List settings** (the **⋯** above the title) with **Wait for a grown-up's OK**, **New items go to**, **Categories**, **Stores** and **Brands**. **Meals**: each day's meals on its row, today open, **+** and **⋯** on a day's meals, **Plan**'s **Add a meal** and **Copy last week** as sheets; **School lunch**'s **Usual week** a sheet; the **Meal library** and **School menus** as lists with sheets (A15, A16, A17).
 > v0.60: Home and Today on the redesign (WP-133, D-165): on **Today** a row's circle marks it done (a shared item asks **Who did it?**), unchecks it or puts it back; **⋯** holds **Skip**, **Uncheck**, **Put back** and **Done on time…**; **Approve** and **Send back** only in **Waiting for you**; **Select** for **Not actually done**; ‹ › and **Today** above the day's name, with its count and a ring; **My tasks** has the same rows. **Home**'s alerts and **Groceries** as grouped rows, the tiles three to a row, its sheets with **Close** or **Cancel** and **Give** on top (A2, A6, B1.1 to B1.3).
@@ -646,14 +647,14 @@ flowchart LR
 
 #### Give or take away points by hand
 
-On **Members**, open a child and tap the **Points** row (it shows their balance and the last change). A sheet opens with their points; tap **Change points**:
+On **Members**, open a child and tap the **Points** row (it shows their balance and the last change; on a laptop their points are in the column beside the form). Or, on **Rewards**, tap the child under **Points**. Their points open with **Change points** and, while penalties are on, **Give a penalty**. Tap **Change points**:
 
 1. Choose **Add** or **Take away**.
 2. Enter the **Points** (1 to 10,000).
 3. Say **Why** (up to 200 characters).
-4. Choose **Add points** or **Take away points**.
+4. Choose **Add** or **Take away** at the top of the sheet.
 
-The page comes back with the **Points** sheet open, saying what changed, the change on top of the history. The board's points list shows the reason with the points, added or taken away ("Left the iPad on the couch −5"), so word it for the family. Points taken away before 19 November show their reason too.
+The page comes back with the child's points open, saying what changed, the change on top of the history. A balance below zero shows as "−8 to earn back". The board's points list shows the reason with the points, added or taken away ("Left the iPad on the couch −5"), so word it for the family. Points taken away before 19 November show their reason too.
 
 #### Build the shop
 
@@ -667,7 +668,7 @@ To change a reward, tap it on **Rewards**: its page is the same form, with **Sav
 
 ![Movie night's page on a phone: ‹ Rewards, Movie night and Save on the bar; Name and its description; In the shop with Cost in points 300, How many there are Any, Times each child may ask in a week 1 and In the shop now; Picture with Icon clapperboard, the photo with Remove photo and A new photo; then Archive Movie night.](guide/img/admin-reward-form-phone.jpg "A reward's page, on a phone")
 
-A reward with none left shows "All gone for now" on the board. **Archive**, the last row on a reward's page, asks first, then takes it out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, below the shop, each with the month it left; **Put back** returns one to the shop.
+A reward with none left shows "All gone for now" on the board. **Archive**, the last row on a reward's page, asks first, then takes it out of the shop; requests already made keep the cost they had. Archived rewards wait under **Archived**, the row below the shop: it opens a sheet with each one and the month it left; **Put back** returns one to the shop.
 
 #### A child asks for a reward
 
@@ -682,7 +683,7 @@ The request shows at once under **Asked for** as "Waiting for a grown-up". While
 
 #### Decide a request
 
-On **Rewards**, under **Asked for**, each request shows the child, the reward, its cost and the child's points:
+On **Rewards**, under **Asked for** (in amber while anything waits), each request shows the child, the reward, its cost and the child's points:
 
 ```mermaid
 flowchart LR
@@ -695,31 +696,31 @@ flowchart LR
 
 - **Approve** spends the points and moves it to **To give**. The board says "Yes! It's coming".
 - **Not this time** spends nothing. The board says "Not this time".
-- Under **To give**: **Given** once it has happened ("You got it!"), or **Cancel and refund** to give the points back. A reward already given can't be cancelled.
+- Under **To give**: **Given** once it has happened ("You got it!"), or the row's **⋯**, then **Cancel and refund**, to give the points back. A reward already given can't be cancelled.
 
-![The Rewards page on a laptop: Asked for with Approve and Not this time, To give with Given and Cancel and refund, the shop with Archived folded, then Bonus points and Lately folded to their headers.](guide/img/admin-rewards-laptop.jpg "Rewards, on a laptop")
+![The Rewards page on a laptop: Asked for with Approve and Not this time, To give with Given and ⋯, the shop with its Archived row, and beside them a column with Points, Bonus points and Lately.](guide/img/admin-rewards-laptop.jpg "Rewards, on a laptop")
 
 #### Bonus points
 
-Bonuses pay extra points automatically, overnight once a day is over. On **Rewards**, open **Bonus points** (folded to how many are on and off, and the ones on: "1 on, 1 off · 7 days in a row +20"), then **Add a bonus**:
+Bonuses pay extra points automatically, overnight once a day is over. On **Rewards**, **Bonus points** is a row on a phone (it says how many are on and off, and the ones on: "1 on, 1 off · 7 days in a row +20") that opens a sheet, and a group in the column on a laptop. Choose **Add** (on a laptop, **Add a bonus**):
 
 - **A streak**: points once for each run of **Good days in a row** (2 to 365) that reaches the length. A run that goes on pays nothing more; a new run pays again.
 - **A perfect day**: points for each day with everything on the list done.
 
-Set the **Bonus points** (1 to 1,000) and **Counts from** (days before it never pay), then **Add bonus**. **Turn off** pauses a bonus; **Turn on** counts again from that day, so a pause never pays a backlog. **Archive** retires it to **Archived bonuses**; bonuses it paid stay. After any of these the page comes back with **Bonus points** open. **Pay bonuses now** pays, for the days already over, what tonight would. A bonus once paid is never taken back.
+Set the **Bonus points** (1 to 1,000) and **Counts from** (days before it never pay), then **Add** at the top of the sheet. Each bonus has a switch: off pauses it; on counts again from that day, so a pause never pays a backlog. Its **⋯** holds **See it in the register** and **Archive**, which retires it to **Archived bonuses** (a row that opens a sheet); bonuses it paid stay. After any of these the page comes back with **Bonus points** open. **Pay bonuses now** pays, for the days already over, what tonight would. A bonus once paid is never taken back.
 
 #### The points register
 
-Every points change for every child, in one list: on **Rewards**, choose **Points register** on the **Points** card (each child's balance). Newest first, under each day ("Today", "Yesterday", "Sun, Oct 25"), each entry shows the child, the time, what it was for, its type (**Earned**, **Bonus**, **Goal payout**, **By hand**, **Spent**, **Refunded**, **Reversed**, **Penalty**), the points, and who or what gave them: "by Sam" for points changed by hand, "paid automatically" for a bonus, the goal for a goal payout, who approved a reward or cancelled it. An item someone else keeps private shows as "A private item", as it does everywhere else for you.
+Every points change for every child, in one list: on **Rewards**, choose **Points register** under **Points** (each child's balance). **+** in its bar opens **Change points**, with a face for whose. Newest first, under each day ("Today", "Yesterday", "Sun, Oct 25"), each entry shows the child, the time, what it was for, its type (**Earned**, **Bonus**, **Goal payout**, **By hand**, **Spent**, **Refunded**, **Reversed**, **Penalty**), the points, and who or what gave them: "by Sam" for points changed by hand, "paid automatically" for a bonus, the goal for a goal payout, who approved a reward or cancelled it. An item someone else keeps private shows as "A private item", as it does everywhere else for you.
 
 - Tap a child's face to see only theirs (tap more than one to see several); **Clear** shows everyone again.
-- Under **More filters**: tap one or more types, and choose **From** and **To** days, then **Show these days**. **Any day** takes the dates off.
+- **Filters** (a row that opens a sheet on a phone, a column beside the list on a laptop): tap one or more types, and choose **From** and **To** days, then **Show these days**. **Any day** takes the dates off; **Clear** takes every filter off.
 - A line over the list says how many entries match and what they add up to ("4 entries · +10 · −155 · net −145").
 - It shows the newest 50. **Show older** adds the next 50 below, back to the first points ever.
 
-Each bonus on **Bonus points** says how many times it has paid and when last ("Paid 14 times, latest today"); **See them** opens the register with only that bonus's payouts, how many times and how much, to whom. A bonus's name in the register does the same. A child's **Points** on **Members** has **All of Maya's points**, the register for that child.
+Each bonus on **Bonus points** says how many times it has paid and when last ("Paid 14 times, latest today"); its **⋯**, **See it in the register**, opens the register with only that bonus's payouts, how many times and how much, to whom. A bonus's name in the register does the same. A child's **Points** on **Members** has **All of Maya's points**, the register for that child.
 
-![The points register on an iPhone: Maya and Leo's faces, More filters folded, "95 entries" with what they add up to, then Today's entries: Feed the dog +5 for Leo, Movie night −100 for Maya approved by Alex, Helped carry the groceries +10 by Sam, and two bonuses paid automatically.](guide/img/admin-points-register-phone.jpg "The points register, on an iPhone")
+![The points register on an iPhone: Maya and Leo's faces, the Filters row, "95 entries" with what they add up to, then Today's entries: Feed the dog +5 for Leo, Movie night −100 for Maya approved by Alex, Helped carry the groceries +10 by Sam, and two bonuses paid automatically.](guide/img/admin-points-register-phone.jpg "The points register, on an iPhone")
 
 #### Penalties
 <!-- covers: US-1111 -->
@@ -728,24 +729,24 @@ Each bonus on **Bonus points** says how many times it has paid and when last ("P
 
 Turn them on: in **Settings**, choose **Penalties**, then the switch beside **Penalties are off**. They are off for a new family. Turning them off again hides **Give a penalty** and what's owed on the board; the history stays.
 
-![Settings, Penalties on a phone: Penalties are on with its switch; Penalty reasons lists Rude to a sibling (10 points), Screen time after bedtime (20 points), Left bike in the driveway ($1) and Homework folder not home ($1, used by 1 rule), each with Remove; then Add a reason with Amount, Points or Money, and Add.](guide/img/admin-penalties-settings-phone.jpg "Settings, Penalties, on a phone")
+![Settings, Penalties on a phone: Penalties are on with its switch; Penalty reasons lists Rude to a sibling (10 points), Screen time after bedtime (20 points), Left bike in the driveway ($1) and Homework folder not home ($1, used by 1 rule), each with ⋯; then Penalty rules with Add a rule.](guide/img/admin-penalties-settings-phone.jpg "Settings, Penalties, on a phone")
 
-**Penalty reasons.** What you pick from: each has a name, an amount, and **Points** or **Money**. Under **Add a reason**, type the name, the amount (points, or dollars such as 1.50) and choose **Add**. **Remove** takes a reason off the list; penalties already given with it keep it.
+**Penalty reasons.** What you pick from: each has a name, an amount, and **Points** or **Money**. **Add a reason** opens a sheet: type the name, the amount (points, or dollars such as 1.50), choose **Points** or **Money**, then **Add** at its top. A reason's **⋯**, then **Remove**, takes it off the list; penalties already given with it keep it.
 
-**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's page has it under **Penalties**, in the **Points** sheet, too). After **Give** (at the top of Home's sheet; **Give the penalty** on a child's page), Home says "Penalty given. It shows on the board with its reason."
+**Give a penalty.** On **Home**, the **Give a penalty** tile opens the form while penalties are on (a child's points, on their page or on **Rewards**, and their **Penalties** have it too, as a sheet for that child). After **Give** at the top of the sheet, Home says "Penalty given. It shows on the board with its reason."
 
 1. Choose **Who** (only those who earn rewards).
 2. Choose the **Reason**. Its amount fills in; change it for this one if you need to.
-3. Check the line saying what the board will show, then choose **Give** at the top (on a child's page, **Give the penalty**).
+3. Check the line saying what the board will show, then choose **Give** at the top.
 
 ![Give a penalty on Home, on a phone: Who with Maya and Leo; Reason with the four reasons and their amounts; Penalty, in points, 10; and the line "On the board, they see: Rude to a sibling −10. Points are taken at once, so their points can go below 0."](guide/img/admin-penalty-give-phone.jpg "Give a penalty, on Home")
 
 - **In points**, the points are taken at once, and the board's points list shows the penalty with its reason ("Penalty · Rude to a sibling −10"). A balance can go below zero; the board shows that as points to earn back. Nothing more is owed.
 - **In money**, it adds to what the child owes. FamilyWise doesn't hold money: it's paid outside the app (cash, or however you pay), and you record it.
 
-**What a child owes.** On **Members**, open the child and tap the **Points** row; in its sheet, under their points, **Penalties** is folded to "Owes $3" or "Nothing owed". It lists each money penalty still owed, with **Paid** filled in with what's owed on it: change it for part of it, then **Record paid**. **History** lists every penalty, take-back and payment, newest first, and who did it. **Take back** undoes a penalty given by mistake: in points it gives the points back, in money nothing is owed on it, and the board stops showing it. Nothing is ever edited or deleted.
+**What a child owes.** On **Members**, open the child: on a phone, the **Penalties** row ("Penalties · owes $3" or "nothing owed") opens a sheet; on a laptop they are in the column beside the form, under **Points**. It says what they owe and lists each money penalty still owed; **Record paid** opens a sheet with **Paid** filled in with what's owed on it: change it for part of it, then **Record**. **History** lists every penalty, take-back and payment, newest first, and who did it. A penalty's **⋯**, then **Take back**, undoes a penalty given by mistake: in points it gives the points back, in money nothing is owed on it, and the board stops showing it. Nothing is ever edited or deleted.
 
-![Maya's Penalties in the Points sheet on a laptop: Maya owes $3; Left bike in the driveway $1 with Paid and Record paid; Folder home $2, $1 a missed school day, missed Tue and Wed, paid back $1 for each week won of Folder home every school day, with Record paid; and Give a penalty.](guide/img/admin-member-penalties-laptop.jpg "A child's Penalties, on a laptop")
+![Maya's Penalties in the column of her page on a laptop: Maya owes $3; Left bike in the driveway $1 with Record paid; Folder home $2, $1 a missed school day, missed Tue and Wed, paid back $1 for each week won of Folder home every school day, with Record paid; and Give a penalty.](guide/img/admin-member-penalties-laptop.jpg "A child's Penalties, on a laptop")
 
 **On the board.** A child's own screen shows each penalty in their points list, tagged **Penalty** with its reason, and an **Owes** card with each money penalty still owed, its reason and the total. Everyone's view shows "Owes $3" under their points in the rail. The points register lists penalties as their own type, **Penalty**.
 
@@ -763,17 +764,17 @@ Add one: in **Settings**, choose **Penalties**, then **Add a rule** under **Pena
 3. Choose who it's **For** (those who earn rewards).
 4. Choose what **Counts a miss of**: **Chosen items** (tick the chores), **A tag**, or **All their items**. Only chores count; a task is never missed.
 5. Choose when it **Starts** (today or later) and **Ends**.
-6. Check **Each miss adds** and set **Max owed**, then **Save the rule**.
+6. Check **Each miss adds** and set **Max owed**, then **Add** in the bar (**Save** on a rule already added).
 
-![The rule form on a phone: Name Folder home; Reason Homework folder not home; For with Maya chosen; Counts a miss of with Chosen items and Homework folder home ticked (school days); Starts and Ends; Each miss adds $1, Money; Max owed $10; what never adds; Save the rule.](guide/img/admin-penalty-rule-phone.jpg "A penalty rule, on a phone")
+![The rule form on a phone: Name Folder home; Reason Homework folder not home; For with Maya chosen; Counts a miss of with Chosen items and Homework folder home ticked (school days); Starts and Ends; Each miss adds $1; Max owed $10; what never adds; Add in the bar.](guide/img/admin-penalty-rule-phone.jpg "A penalty rule, on a phone")
 
 - **What never adds:** a day the chore was skipped or done by someone else, a day off or a no-school day, a day before the start or after the end date, and any day while penalties are off.
 - **The max** is the most the rule has on a child at once: in money, what is owed on it; in points, the points it took. Once it's paid down, new misses add again.
 - **Mark done on time** on a missed day (on **Today** or the child's **Missed or late**) takes back what that day added. **Uncheck** it and the miss counts again.
 - **Edit** changes a rule from the next day close; what it already added stays. Settings lists each rule with what it has on each child ("Maya owes $2", "Leo: 10 of 25 points taken").
-- **Stop now**, under **Stop or remove** on the rule's page, ends it at once: nothing more is added, and what it added stays until it's paid or taken back. A stopped rule can't be changed or started again; add a new one instead. **Remove the rule** is there only while it hasn't added anything.
+- **Stop now**, under **Stop or remove** on the rule's page (beside the form on a laptop), asks first, then ends it at once: nothing more is added, and what it added stays until it's paid or taken back. A stopped rule can't be changed or started again; add a new one instead. **Remove the rule** is there only while it hasn't added anything.
 
-![Penalty rules in Settings on a phone: Folder home, Maya · Homework folder home · $1 a missed school day · max $10 · Nov 16 to Jan 31, Maya owes $2 · paid back $1 a week won, Edit; Bed by 8, Leo · tag Bedtime · 5 points a miss · max 25 points, Nothing owed · payback paused, Edit; and Add a rule.](guide/img/admin-penalty-rules-phone.jpg "Penalty rules, on a phone")
+![Penalty rules in Settings on a phone: Folder home, Maya · Homework folder home · $1 a missed school day · max $10 · Nov 16 to Jan 31, Maya owes $2 · paid back $1 a week won; Bed by 8, Leo · tag Bedtime · 5 points a miss · max 25 points, Nothing owed · payback paused; each opens the rule; and Add a rule.](guide/img/admin-penalty-rules-phone.jpg "Penalty rules, on a phone")
 
 **What a child owes on a rule.** Under the child's **Penalties**, a rule's misses are one line: its name, what's owed, and the days missed ("missed Tue and Wed"), with **Record paid** for all or part of it (oldest days first). **History** lists each miss ("Folder home, missed", tagged **Rule**) on the day it was for, with **Take back** to undo one given by mistake. On the board, the **Owes** card shows it on one line, "Folder home: missed Tue and Wed $2". In points, each miss is taken at once and shows in the points list and the register as a **Penalty** ("Bed by 8, missed Saturday", "rule Bed by 8").
 
@@ -782,11 +783,11 @@ Add one: in **Settings**, choose **Penalties**, then **Add a rule** under **Pena
 
 **What this is.** A rule's penalty that a goal pays back: "Folder home every school day" pays back $1 of what Maya owes on "Folder home" each week she wins it. **When.** To let a good week earn back a bad day. **How.** On the rule's page, under **Paid back by**, choose the goal and what each win pays back.
 
-1. Open the rule in **Settings**, **Penalties** (**Edit**), or add one.
-2. Under **Paid back by**, choose the **Goal or reward**: a goal of the people the rule is for, or a family goal. A goal's prize can be a reward from the shop; a shop reward on its own is bought, not won, so it isn't listed.
-3. Set what **Each win pays back** (points or money, as the rule is), then **Save the rule**.
+1. Open the rule in **Settings**, **Penalties** (tap it), or add one.
+2. Under **Paid back by**, tap **Goal or reward** and choose one in its sheet (or **Not paid back**): a goal of the people the rule is for, or a family goal. A goal's prize can be a reward from the shop; a shop reward on its own is bought, not won, so it isn't listed.
+3. Set what **Each win pays back** (points or money, as the rule is), then **Save** in the bar.
 
-![Paid back by on a phone: Goal or reward, Folder home every school day · each week; Each win pays back $1; never more than is owed, the goal keeps its own prize; Paying back. Maya owes $2; the next week won pays back $1.](guide/img/admin-penalty-payback-phone.jpg "Paid back by, on a phone")
+![Paid back by on a phone: Goal or reward, Folder home every school day · each week; Each win pays back $1; never more than is owed, and the goal keeps its own prize.](guide/img/admin-penalty-payback-phone.jpg "Paid back by, on a phone")
 
 - **Each win** is a week (or month, or term) the goal is won, or a goal that doesn't repeat being reached. It pays back the amount, never more than the child owes on the rule. The goal still gives its own prize.
 - **Nothing owed:** the payback pauses ("Nothing owed · payback paused") until a new miss adds to what's owed; then the next win pays back again. While penalties are off, a win pays back nothing.
@@ -846,11 +847,11 @@ As you fill it in, the form says what it means for this week, under the rule: "T
 
 #### Follow a goal
 
-**Goals** lists the goals in play, each with a meter per rule and its state: **Starts later**, **Going**, **Achieved** (or **Achieved again**). Progress follows the check-offs: if one is undone, the goal follows it, and an achieved goal can go back to going. Progress is worked out again within about five minutes of any change, and every time you open **Goals**.
+**Goals** lists the goals in play as cards (two or three side by side on a laptop), each with its picture, a meter per rule and its state: **Starts later**, **Going**, **Achieved** (or **Achieved again**). Progress follows the check-offs: if one is undone, the goal follows it, and an achieved goal can go back to going. Progress is worked out again within about five minutes of any change, and every time you open **Goals**.
 
 On the board, goals show as meters on the home screen's **Goals** card and on a child's own screen; the family's goals also sit under **Chores**. A nudge names a goal that is nearly there: one thing or one day to go, a few points to go, or "Almost there with" the goal at 90%.
 
-![The Goals page on a laptop: Trip to the park achieved again with Mark redeemed, Movie night and Pizza night going, Bike ride starting later.](guide/img/admin-goals-laptop.jpg "Goals, on a laptop")
+![The Goals page on a laptop: goal cards side by side, Trip to the park achieved again with Mark redeemed, Movie night and Pizza night going, Bike ride starting later, and the History row.](guide/img/admin-goals-laptop.jpg "Goals, on a laptop")
 
 #### When a goal is reached
 
@@ -858,7 +859,7 @@ The board celebrates it full-screen, once, on whichever board shows it first: "L
 
 ![The board celebrating: "Leo reached Bike ride!", "Well done! A grown-up will sort out the reward." and a Yay! button.](guide/img/board-celebrate.jpg "A goal reached, celebrated once")
 
-What it pays is paid at the same moment, once, however often its progress is worked out: the points show in the child's points, or the reward from the shop is on **Rewards** under **To give**, marked "Reached" and the goal's name. Then, on **Goals**, give the reward in real life and choose **Mark redeemed**. The goal moves to **History**.
+What it pays is paid at the same moment, once, however often its progress is worked out: the points show in the child's points, or the reward from the shop is on **Rewards** under **To give**, marked "Reached" and the goal's name. Then, on **Goals**, give the reward in real life and choose **Mark redeemed**. The goal moves to **History**, the row under the cards that opens a sheet.
 
 If a check-off the goal needed is undone, the goal goes back to going and what it paid is undone too, once: its points are taken back (the balance can go below zero), and a reward from the shop not yet given is called off. Reached again, it pays again. A reward already marked given stays given, and the goal is marked **Needs a look**.
 
@@ -866,7 +867,7 @@ A child's own check-offs celebrate too, in a small way: when a check-off earns p
 
 #### Change or cancel a goal
 
-Choose **Change** to open a goal's page: its form, with **Save** in the bar and a line under its name saying how it stands. Before it starts, everything can change. Once it has started, who it's for, how it repeats and its start date stay as they are, shown with a lock under **Who and how often**; changing its rules or end date works its progress out again from every check-off. What it pays can change, and applies the next time it is reached.
+Tap a goal's card (its picture and name) to open its page: its form, with **Save** in the bar and a line under its name saying how it stands. Before it starts, everything can change. Once it has started, who it's for, how it repeats and its start date stay as they are, shown with a lock under **Who and how often**; changing its rules or end date works its progress out again from every check-off. What it pays can change, and applies the next time it is reached.
 
 To take an end date off, switch off **Ends on a date**, or choose **Clear** under the date, and save: the goal has no end date and keeps going. To change the date, tap it and choose another day; a goal that has started ends today or later. A goal with no end date can be given one the same way: switch on **Ends on a date** and choose the day. This works on an iPhone too.
 
@@ -1606,7 +1607,8 @@ If a device can no longer get notifications, it is removed and the page says so,
 |---|---|
 | The form | As groups: **Name** (up to 40), **Who they are** (**Child** / **Adult**), **Avatar** and **Color** as circles with **Color name**, **Birth year (optional)** and **Earns rewards**, and **Their sign-in** (for an adult a row that opens a sheet: **Not linked**, or an admin's email). |
 | **Is this you?** | A row that opens a sheet with **This is me**: links your own sign-in to this adult. Shown when your sign-in isn't on anyone still here. |
-| **Points** | A row with the balance and the last change ("142 points · last: +5 Make bed, today 7:10 am") that opens a sheet: the balance, **Change points** (folded to its button: **Add** / **Take away**, **Points**, **Why**), the history (day, what it was for, and who for a change by hand, amount), **All of (name)'s points** (the points register for them), and **Penalties** (see [Penalties](#penalties)). Open again, with **Change points**, after a change; open after a penalty is given, paid or taken back. |
+| **Points** | On a phone a row with the balance and the last change ("142 points · last: +5 Make bed, today 7:10 am") that opens a sheet; on a laptop the column beside the form. The balance ("−8 to earn back" below zero), **Change points** (a sheet: **Add** / **Take away**, **Points**, **Why**), **Give a penalty** while penalties are on (a sheet), the history (day, what it was for, and who for a change by hand, amount), and **All of (name)'s points** (the points register for them). Open again after a change. |
+| **Penalties** | While penalties are on: on a phone a row ("Penalties · owes $3", with what is owed) that opens a sheet; on a laptop under **Points** in the column. What they owe, each penalty still owed with **Record paid** (a sheet: **Paid**, **Record**), **Give a penalty**, and **History** with **Take back** under each penalty's **⋯** (see [Penalties](#penalties)). Open after a penalty is given, paid or taken back. |
 | **Missed or late** (folded) | For a child or anyone who earns rewards: their chores of the last 14 days that were missed, are open past their time, or were ticked late, newest first, each with **Done on time…**; one already marked on time shows "Marked on time by …". Folded to how many there are to look at ("2 to look at"). See [Mark a chore done on time](#mark-a-chore-done-on-time). |
 | **Archive** (the last row) | **Archive** (name), in red: a sheet saying it goes off the board, chores and goals stop showing, history kept, with **Archive** (name). |
 
@@ -1617,12 +1619,13 @@ A member who doesn't earn rewards can't be given points; what they earned before
 
 | Part | What it shows or does |
 |---|---|
+| The title | **Rewards**, with how many are asked for, to give and in the shop; **Add a reward** in the bar. |
 | **Asked for** | Marked in amber while anything waits. Waiting requests: the child's avatar, child, reward, cost, when, the child's points. **Approve** (spends the points) or **Not this time**. |
-| **To give** | Approved rewards: **Given** or **Cancel and refund**. |
-| **Points** | Each child's balance, and **Points register**: every points change for every child, filtered by child, type, bonus and days (A6). |
-| **The shop** | Rewards with cost, how many are left, the weekly limit, "not in the shop now", and who is saving for it; **Edit**; **Add a reward**; **Archived**, folded to its count ("1 archived"): each reward with the month it left and **Put back**; open after an archive or a put back. |
-| **Bonus points** (folded) | Folded to how many are on and off and the ones on, by name and points. Open: each bonus with when it counts from and how many times it has paid (**See them** opens the points register for it); **Turn off** / **Turn on**, **Archive**; **Pay bonuses now**; **Add a bonus** (folded to its button); **Archived bonuses** (folded to its count). Open after a bonus is added, turned on or off, archived or paid. |
-| **Lately** (folded) | Folded to the last settled request and how many ("Last: Movie night given to Maya, today · 10 settled"). Open: the last ten settled requests, given, not this time, or cancelled. |
+| **To give** | Approved rewards: **Given**, and **⋯** with **Cancel and refund**. |
+| **The shop** | Rewards with cost, how many are left, the weekly limit, "not in the shop now", and who is saving for it; tap one to edit it; **Add a reward to the shop**; **Archived**, a row with its count that opens a sheet: each reward with the month it left and **Put back**; open after an archive or a put back. |
+| **Points** | On a phone a row that opens a sheet, on a laptop a group in the column beside the lists. Each child's balance, tapping one opens their points with **Change points** and **Give a penalty**; and **Points register**: every points change for every child, filtered by child, type, bonus and days (A6). |
+| **Bonus points** | On a phone a row with how many are on and off and the ones on, that opens a sheet with **Add**; on a laptop a group in the column with **Add a bonus**. Each bonus with when it counts from and how many times it has paid, its switch (on or off), and **⋯** with **See it in the register** and **Archive**; **Pay bonuses now**; **Archived bonuses**, a row that opens a sheet. Open after a bonus is added, turned on or off, archived or paid. |
+| **Lately** | On a phone a row with the last settled request and how many ("Last: Movie night given to Maya, today · 10 settled") that opens a sheet; on a laptop a group in the column. The last ten settled requests, given, not this time, or cancelled. |
 
 **The reward form**, as groups: **Name** (the name, up to 80, and **Description (optional)**, up to 300); **In the shop** (**Cost in points** 1 to 100,000, **How many there are (optional)**, blank for as many as are asked for, **Times each child may ask in a week (optional)** 1 to 100, and the **In the shop now** switch); **Picture** (**Icon**, a row that opens the icon picker, and **Photo (optional)**, JPEG, PNG or WebP, up to 2 MB). **Add reward** or **Save** in the bar. A reward's page also has **Remove photo** beside its photo, and **Archive** / **Put back** as its last row, asking first.
 
@@ -1631,10 +1634,10 @@ A member who doesn't earn rewards can't be given points; what they earned before
 
 | Part | What it shows or does |
 |---|---|
-| **Set a goal** | Opens the goal form. |
-| Goals in play | Each goal: picture, name, who and dates, what it pays ("Pays 10 points", "Pays Ice cream from the shop"), **Needs a look** if flagged, state (**Starts later**, **Going**, **Achieved**, **Achieved again**), a meter per rule, **Mark redeemed** when achieved, **Change**. "Working out its progress…" before its first evaluation. |
-| A repeating goal | How it repeats, misses allowed and what each week pays; **Going**, **Missed this week** or **Won this week**; this week's days and a mark for each; the lost week's line; its last weeks as marks with "Won 3 of the last 4 weeks"; **Change**. See [A7a](#a7a-goals-that-repeat). |
-| **History** (folded) | Folded to how many are redeemed, ended and cancelled, and "needs a look". Open: goals **Redeemed** (when and by whom), **Ended**, or **Cancelled**; **Needs a look** if flagged; **Details**. |
+| **Set a goal** | In the bar; opens the goal form. The title says how many are in play, achieved and need a look. |
+| Goals in play | Cards, side by side on a laptop. Each goal: picture, name, who and dates, what it pays ("Pays 10 points", "Pays Ice cream from the shop"), **Needs a look** if flagged, state (**Starts later**, **Going**, **Achieved**, **Achieved again**), a meter per rule, **Mark redeemed** when achieved; tap its picture or name to change it. "Working out its progress…" before its first evaluation. |
+| A repeating goal | How it repeats, misses allowed and what each week pays; **Going**, **Missed this week** or **Won this week**; this week's days and a mark for each; the lost week's line; its last weeks as marks with "Won 3 of the last 4 weeks"; a missed or late day opens a sheet with **Done on time…**. See [A7a](#a7a-goals-that-repeat). |
+| **History** | A row with how many are redeemed, ended and cancelled, and "needs a look", that opens a sheet: goals **Redeemed** (when and by whom), **Ended**, or **Cancelled**; **Needs a look** if flagged; **Details**. |
 
 **The goal form**, as groups: **Name** (up to 80) and **Description (optional)** (up to 300), **Who it's for** (a face each and **The whole family**, with the **Every child meets it** switch on a family goal; fixed once it starts), **Repeats** (**Doesn't repeat**, **Each week**, **Each month**, **Each school term**; fixed once it starts), **Dates**: **Starts**, **Ends on a date** (a switch, then the **End date** and **Clear**); once it starts, who, how it repeats and the start show locked under **Who and how often**; one to five rules, each a group (**Counts**, a row that opens a sheet, **Target** 1 to 100,000, **Misses forgiven a week** for a streak, **Every day it's due** with **Misses allowed each week** 0 to 3 for a goal that repeats, **Weeks won of a repeating goal** with **Which goal** and **How** (**In total**, **In a row**), **What counts**, a sheet, **Counts only when done**, a sheet: **Any time that day**, **By each chore's due time** or **By a time** with its **Time**; **Weight (%)** on a goal with two or more rules in steps; with two or more rules, each folds to its line, **Done** folding it), **Add a rule**, **It's reached when**, **What reaching it pays** (**What each week pays** for a goal that repeats) (rows with a check: **Points** with its points 1 to 10,000 and **Pay in steps**, a switch then a row per step, **A reward from the shop** with **Reward**, or **Something else**), **Picture**: **Icon**, a row that opens the icon picker, and **Photo (optional)** with **Choose a photo**. **Set the goal** (with **Cancel**) or **Save** in the bar; **Preview** shows what saving would do, and saves nothing.
 

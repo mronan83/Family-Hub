@@ -1,6 +1,7 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.198: WP-136 (the redesign of the admin app's Rewards, Goals and Penalties) done (NFR-11, NFR-13, NFR-16, PTS-01, PTS-03, PTS-04, PTS-05, PTS-08, PTS-09, PTS-10, PTS-12, RWD-09, CHR-24, ACC-04, D-168, confirmed by the owner), from the mockup the owner approved on 19 December: one button hierarchy; Rewards, a child's Points and Change points, the register, Goals, a member's Points and Penalties, Give a penalty, Settings' Penalties and a rule's page as grouped lists and sheets. No migration. Test cases NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e.
 > v0.8.197: D-167 (WP-135, Chores and forms on the redesign) confirmed by the owner on 18 December ("Confirm D167 and approve 233").
 > v0.8.196: WP-135 (the redesign of the admin app's Chores and forms) done (NFR-11, NFR-13, NFR-16, CHR-01, CHR-21, CHR-23, RWD-01, PTS-03, MEAL-02, ACC-04, D-167), from the mockup the owner approved on 18 December: Chores as grouped lists with one +, the faces in a row, Filters a sheet on a phone and a column on a laptop, a row's ⋯, Do again, Completed and Archived as sheets; an item's page as its form with Coming up and Last 7 days beside it on a laptop; every add and edit form (chore, task, goal, reward, meal, member) as groups with Save in the form's bar, pickers, the icon and a rule's What counts and Counts only when done as sheets, segmented controls, faces, day circles, a points stepper and tag chips. No migration. CHR-21 reworded (Completed and Archived open as sheets). Test cases NFR-11-h, NFR-13-y, NFR-13-z, CHR-21-j, CHR-23-d, CHR-01-a to CHR-01-c, RWD-01-a to RWD-01-c, PTS-03-d, MEAL-02-a, ACC-04-c and NFR-16-z.
 > v0.8.195: WP-134 (the redesign of the admin app's Groceries and Meals) done (NFR-11, NFR-13, NFR-16, D-166), from the mockup the owner approved on 18 December: Groceries opens on the list, with Asked for and Running low? as sheets on a phone and a column on a laptop, an item's ⋯ and its pickers as sheets, Select's bar of tools, the four rows of what's not on the list, and List settings; Meals' week as one grouped list with today open, its sheets, School lunch beside it on a laptop, Usual week a sheet, and the Meal library and School menus as grouped lists. No migration. Test cases NFR-11-g, NFR-13-n to NFR-13-x and NFR-16-y.
@@ -375,7 +376,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-133 | The redesign of the admin app's Home and Today | P3 | M | WP-132 | Done |
 | WP-134 | The redesign of the admin app's Groceries and Meals | P3 | L | WP-132 | Done |
 | WP-135 | The redesign of the admin app's Chores and forms | P3 | L | WP-132 | Done |
-| WP-136 | The redesign of the admin app's Rewards, Goals and Penalties | P3 | M | WP-132 | Queued |
+| WP-136 | The redesign of the admin app's Rewards, Goals and Penalties | P3 | M | WP-132 | Done |
 | WP-137 | The redesign of the admin app's Settings and set-up | P3 | M | WP-132 | Queued |
 | WP-138 | The redesign of the admin app's menu and laptop shell | P3 | S | WP-132 | Queued |
 | WP-139 | The redesign of the board's Home and rail | P3 | M | WP-132 | Queued |
@@ -3102,12 +3103,43 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - **Deferred:** none. The nightly e2e specs that fill these forms are updated in this PR and run in the next nightly run (D-108). #224's test (the household tag, `chores.spec.ts`) is touched: it now ticks the tag's chip and filters by the Tag link; the cause of #224 is not fixed here.
 
 ### WP-136 — The redesign of the admin app's Rewards, Goals and Penalties
-**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
-- Added at the owner's request on 16 December: item 5 of SPIKE-09's rollout (D-164). Recorded only; not started.
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16, PTS-01, PTS-03, PTS-04, PTS-05, PTS-08, PTS-09, PTS-10, PTS-12, RWD-09, CHR-24, ACC-04
+- Added at the owner's request on 16 December: item 5 of SPIKE-09's rollout (D-164); started by the owner in the planner session on 18 December ("Archive 135 and start WP-136").
 - **What it changes:** One button hierarchy; goal cards laid out wider; the points register.
 - **Test impact:** About 6 UI specs (rewards, reward-folds, points-register, penalties, streak, goals).
 - Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Its mockup:** [WP-136 Rewards, Goals and Penalties mockup](https://claude.ai/artifact/PYPaK5n2rgej7Q2k1eUxbQ) (Rewards, To give's ⋯, Bonus points, a bonus's ⋯, Add a bonus, a child's Points, Change points, the points register and its Filters, Change points from the register, Goals, a missed day, Goals' history, a member's page, Penalties, Record paid, Give a penalty, Take back, Settings' Penalties, Add a reason, a reason's ⋯, a penalty rule and Stop; iPhone at 390 px and a laptop, Day and Evening, next to `main`'s screen-shots, with where each action went), approved by the owner on 19 December ("Approve d168 - all questions as suggested. Approve mockup") with each of its eleven questions as recommended (D-168).
+- **D-168 confirmed** by the owner on 19 December, in this item's worker session, with the mockup's approval ("Approve d168 - all questions as suggested. Approve mockup").
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+- Test cases:
+
+| Case | Test case | Layer |
+|---|---|---|
+| NFR-11-i | The new parts' contrast, Day and Evening: an amount added and taken away, a bonus's switch on and off, Asked for's amber heading, a red row in a ⋯ sheet | Unit |
+| PTS-04-c | Rewards: Asked for first, in amber, each request's face and words with Approve filled and Not this time as text under them; To give with Given filled and ⋯ | UI |
+| PTS-04-d | To give's ⋯ is a sheet: when it was approved and what it spent, and Cancel and refund in red saying what it does (Cancel for a goal's reward); it posts the same cancel | UI |
+| PTS-03-e | The shop as rows that open each reward's page, with its cost, limits, not in the shop now and who is saving for it; + in the page bar and on its heading; Archived a row that opens a sheet with Put back | UI |
+| PTS-03-f | Rewards, its sheets and the points register, on a phone and a laptop, Day and Evening: nothing scrolls sideways; every control at least 44 px; AA contrast | UI |
+| PTS-05-b | Bonus points: each bonus with a switch for on and off and ⋯ with See it in the register and Archive; Pay bonuses now and Archived bonuses as rows; on a phone a row that opens a sheet, on a laptop beside the list | UI |
+| PTS-05-c | Add a bonus is a sheet from +: Pays for segmented, Good days in a row only for a streak, Bonus points, Counts from; Add on its bar | UI |
+| PTS-01-c | A child's balance on Rewards opens their Points sheet: the balance and last change, Change points and Give a penalty as pages with Back, the latest entries with the amount at the row's end, All of their points | UI |
+| PTS-12-e | Change points is its own sheet: Add and Take away segmented, Points, Why with its line that the board shows it (D-155); Add or Take away on its bar; from the register's +, Whose as faces first | UI |
+| PTS-12-f | After a change from Rewards or the register, the page comes back there for that child; from anywhere else, to the member's page | Unit |
+| PTS-08-n | The register: ‹ Rewards and + in the page bar; the faces in one scrolling row; a Filters row on a phone that opens a sheet with Type, Dates and a bonus and Clear on its bar; on a laptop the filters beside the list; entries grouped by day with the amount at the row's end | UI |
+| RWD-09-b | Goals as cards, two across on a laptop: the head opens the goal's page (Change goes), its status under the title, Mark redeemed the card's one filled button when achieved; + in the bar sets a goal | UI |
+| RWD-09-c | Goals' History is a row at the end with what it holds and Needs a look, opening a sheet whose rows open each goal's page | UI |
+| RWD-09-d | Goals on a phone and a laptop, Chrome and iPhone WebKit, Day and Evening: nothing scrolls sideways; every control at least 44 px; AA contrast | UI |
+| CHR-24-o | A goal's missed or late day opens as a sheet: each chore missed or done late with Done on time…, and Open the day | UI |
+| ACC-04-d | A member's page: Points and Penalties are two rows that open sheets on a phone; on a laptop both stand open beside the form; a change of points opens Points, a penalty's notice Penalties | UI |
+| ACC-04-e | Points opens after a change of points or open=points; Penalties after a penalty's notice or open=penalties | Unit |
+| PTS-09-n | A member's Penalties: what they owe, large; Give a penalty for them; each thing owed with Record paid opening a sheet filled in with what is owed; the history with ⋯ → Take back saying what it does | UI |
+| PTS-09-o | Give a penalty grouped, on Home and a member's page: Who as faces (Home) or For fixed, the reasons as rows with a check and their amount, the amount, the board's preview; Give on the sheet's bar | UI |
+| PTS-09-p | A member's Penalties row says what is owed by name, else how many are in the history | Unit |
+| PTS-10-q | Settings, Penalties: the switch; the reasons with ⋯ (Remove in red); the rules as rows to their page; + on each heading; Add a reason a sheet with Name, Amount and Points or Money; on a laptop the rules beside the reasons | UI |
+| PTS-10-r | A penalty rule's page grouped: Reason and Goal or reward as pickers, For as faces, Counts a miss of segmented, items with a check, When and Amount as rows; Save on the bar; Stop now and Remove the rule as red rows that ask first in a sheet | UI |
+
+- **As built:** no migration; nothing new reaches the server but where Change points comes back to (`adjustBack` in `lib/points.ts`: Rewards or the register, else the member's page). `rewards/rows.tsx` (`AskRow`, `ActRow`, `Amount`); `rewards/view.tsx`, `rewards/bonus-form.tsx`, `rewards/register-view.tsx`, `rewards/register-dates.tsx`; `members/points-sheet.tsx` (`PointsSheetRow`, `PointsActions`, `ChangePointsButton`), `members/points-list.tsx`, `members/points-form.tsx`, `members/view.tsx`; `penalties/member-penalties.tsx`, `penalties/paid-form.tsx` (`RecordPaid`), `penalties/give-form.tsx`; `settings/penalties/view.tsx`, `reason-form.tsx`, `rules/view.tsx`, `rules/rule-form.tsx`; `goals/view.tsx`; `lib/penalties.ts` (`penaltiesLine`), `lib/reward-facts.ts` (`memberOpen` opens Points or Penalties); `RouteSheet` takes `cancelLabel`; the WP-136 block of `packages/ui/src/ui.css`. Tests: Vitest `contrast.test.ts` (NFR-11-i), `lib/points.test.ts` (PTS-12-f), `lib/penalties.test.ts` (PTS-09-p), `lib/reward-facts.test.ts` (ACC-04-e); the UI suite's `rewards`, `reward-folds`, `points-register`, `penalties`, `goals` and `on-time` specs; the nightly `rewards`, `points`, `penalties`, `penalty-rules`, `penalty-paybacks`, `wishlist`, `board-shop` and `goals` specs brought to the new screens (they run in the next nightly run, D-108). `scripts/screen-shots.mjs` lists the item's 27 screens for the side-by-side.
+- **Deferred:** none.
 
 ### WP-137 — The redesign of the admin app's Settings and set-up
 **Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16

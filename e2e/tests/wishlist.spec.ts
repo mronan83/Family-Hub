@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '../support/test';
 import { addBoardForm, pairingCode, retireBoard } from '../support/board';
 import { addDays } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -133,16 +132,16 @@ test('[PTS-05][US-1107] a streak bonus pays once for a run that reaches it, payi
     const before = balance(leo);
 
     await admin.goto('/admin/rewards');
-    // Bonus points is folded, and Add a bonus inside it (D-120, WP-95).
-    await unfold(foldOf(admin, 'Bonus points'));
-    await unfold(foldOf(admin, 'Add a bonus'));
-    const form = admin.getByRole('form', { name: 'Add a bonus', exact: true });
-    await form.getByRole('radio', { name: 'A streak', exact: true }).check();
+    // [PTS-05-c] Bonus points stands beside the list on a laptop; + opens Add a bonus as a sheet
+    // (WP-136, D-168 (4)).
+    await admin.getByRole('link', { name: 'Add a bonus', exact: true }).click();
+    const sheet = admin.getByRole('dialog', { name: 'Add a bonus' });
+    const form = sheet.getByRole('form', { name: 'Add a bonus', exact: true });
+    await expect(form.getByRole('radio', { name: 'A streak', exact: true })).toBeChecked();
     await form.getByLabel('Good days in a row', { exact: true }).fill('3');
     await form.getByLabel('Bonus points', { exact: true }).fill('7');
-    // (Its label also holds the help line.)
-    await form.getByLabel('Counts from').fill(countsFrom);
-    await form.getByRole('button', { name: 'Add bonus', exact: true }).click();
+    await form.locator('input[name="countsFrom"]').fill(countsFrom);
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(admin.getByRole('status')).toHaveText(
       'Bonus added. It pays overnight, once a day is over.',
     );
@@ -194,7 +193,8 @@ test('[PTS-05][US-1107] a streak bonus pays once for a run that reaches it, payi
 
   await test.step('[PTS-05] a bonus turned off pays nothing; back on it counts from today; archived, its bonuses stay', async () => {
     const paid = balance(leo);
-    await rules.getByRole('button', { name: `Turn off: ${RULE}`, exact: true }).click();
+    // [PTS-05-b] A bonus's on and off is its switch (WP-136, D-168 (4)).
+    await rules.getByRole('switch', { name: RULE, exact: true }).click();
     await expect(admin.getByRole('status')).toHaveText(
       'Turned off. It pays nothing until it’s back on.',
     );
@@ -203,20 +203,24 @@ test('[PTS-05][US-1107] a streak bonus pays once for a run that reaches it, payi
 
     // "Today" is the app's at the tap: the household's day just before or just after it.
     const before = householdToday();
-    await rules.getByRole('button', { name: `Turn on: ${RULE}`, exact: true }).click();
+    await rules.getByRole('switch', { name: RULE, exact: true }).click();
     await expect(admin.getByRole('status')).toHaveText('Turned on. It counts from today.');
     expect([before, householdToday()]).toContain(
       sql(`select counts_from from public.points_rule where id = '${ruleId}'`),
     );
 
-    await rules.getByRole('button', { name: `Archive: ${RULE}`, exact: true }).click();
+    // Archive is under its ⋯, in red (D-168 (3)).
+    await rules.getByRole('button', { name: `More for ${RULE}`, exact: true }).click();
+    await admin
+      .getByRole('dialog', { name: RULE })
+      .getByRole('button', { name: `Archive: ${RULE}`, exact: true })
+      .click();
     await expect(admin.getByRole('status')).toHaveText('Archived. Bonuses it paid stay.');
-    // Archived ones are in their own fold, open after an archive (WP-95).
-    await expect(foldOf(admin, 'Bonus points')).toHaveAttribute('open', '');
-    await expect(foldOf(admin, 'Archived bonuses')).toHaveAttribute('open', '');
-    await expect(admin.getByRole('list', { name: 'Archived bonuses', exact: true })).toContainText(
-      RULE,
-    );
+    // Archived ones open in their own sheet after an archive (WP-95, WP-136).
+    const archived = admin.getByRole('dialog', { name: 'Archived bonuses' });
+    await expect(
+      archived.getByRole('list', { name: 'Archived bonuses', exact: true }),
+    ).toContainText(RULE);
     expect(
       sql(`select archived_at is not null from public.points_rule where id = '${ruleId}'`),
     ).toBe('t');

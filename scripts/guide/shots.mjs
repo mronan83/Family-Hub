@@ -374,14 +374,9 @@ const SHOTS = [
   {
     name: 'admin-member-penalties-laptop',
     device: 'laptop',
-    // [ACC-04-c] In Points' sheet since WP-135 (D-167), which the address opens.
+    // [ACC-04-d] In the column beside the form on a laptop since WP-136 (D-168).
     url: '/dev/members?page=member&penalties=1',
-    act: async (page) => {
-      await page
-        .locator('#penalties-heading')
-        .evaluate((h) => h.scrollIntoView({ block: 'start' }));
-    },
-    element: 'dialog[open] .fw-bsheet__panel',
+    element: '.fw-formcols__side .fw-penalties',
   },
   // [PTS-10] Penalty rules (WP-121): Settings' Penalty rules, and the rule form.
   {
@@ -396,7 +391,7 @@ const SHOTS = [
     name: 'admin-penalty-payback-phone',
     device: 'phone',
     url: '/dev/settings/penalties/rule',
-    element: 'section:has(#payback-heading)',
+    element: 'section.fw-group:has(> h2:has-text("Paid back by"))',
   },
   {
     name: 'board-penalty-payback',

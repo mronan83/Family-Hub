@@ -10,13 +10,15 @@ export const metadata: Metadata = { title: 'Penalties', robots: { index: false }
 export default async function DevPenaltySettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; state?: string; notice?: string }>;
+  searchParams: Promise<{ theme?: string; state?: string; notice?: string; add?: string }>;
 }) {
   const p = await searchParams;
   const off = p.state === 'off';
   return (
     <div className={`admin ${p.theme === 'evening' ? 'theme-evening' : 'theme-day'}`}>
       <PenaltySettingsView
+        base="/dev/settings/penalties"
+        addReason={p.add === 'reason'}
         on={!off}
         reasons={off ? [] : PENALTY_REASONS}
         rules={off ? [] : penaltyRules('2026-11-19')}

@@ -329,3 +329,17 @@ export function penaltyHistory(
   }
   return events.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : a.key < b.key ? 1 : -1));
 }
+
+/**
+ * [PTS-09-c] A member's Penalties row, under "Penalties · owes $3" (WP-136, D-168 (9)): what is still
+ * owed, by name ("Left bike in the driveway, Folder home"), else how many are in the history.
+ */
+export function penaltiesLine(penalties: { reason: string; owed: number }[]): string {
+  const owing = [...new Set(penalties.filter((p) => p.owed > 0).map((p) => p.reason))];
+  if (owing.length > 0) {
+    return owing.length > 2
+      ? `${owing.slice(0, 2).join(', ')} and ${owing.length - 2} more`
+      : owing.join(', ');
+  }
+  return penalties.length === 0 ? 'None given' : `${penalties.length} in the history`;
+}

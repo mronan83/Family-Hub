@@ -156,3 +156,13 @@ export function ledgerLine(entry: LedgerEntry, adminName: (userId: string) => st
 export function ledgerDay(at: string, timezone: string, today: string): string {
   return relativeDay(isoDay(timezone, new Date(at)), today);
 }
+
+/**
+ * [PTS-12-f] Where Change points comes back to (WP-136, D-168 (6)): Rewards or the register, when it
+ * was changed there, opening that child's points; else null, for the member's own page.
+ */
+export function adjustBack(back: string, memberId: string, amount: number): string | null {
+  return /^\/admin\/rewards(\/points)?$/.test(back)
+    ? `${back}?adjusted=${amount}&who=${memberId}`
+    : null;
+}

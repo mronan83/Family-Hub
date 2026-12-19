@@ -44,16 +44,20 @@ test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, 
       const toggle = page.getByRole('switch', { name: 'Penalties' });
       await expect(toggle).toHaveAttribute('aria-checked', 'true');
       await toggle.click();
-      await expect(page.getByRole('heading', { name: 'Penalties are off' })).toBeVisible();
+      await expect(page.getByText('Penalties are off', { exact: true })).toBeVisible();
       await expect.poll(penaltiesOn).toBe('f');
       await page.getByRole('switch', { name: 'Penalties' }).click();
-      await expect(page.getByRole('heading', { name: 'Penalties are on' })).toBeVisible();
+      await expect(page.getByText('Penalties are on', { exact: true })).toBeVisible();
       await expect.poll(penaltiesOn).toBe('t');
-      const add = page.getByRole('form', { name: 'Add a reason' });
+      // [PTS-10-q] + on Penalty reasons opens Add a reason as a sheet (WP-136, D-168 (11)).
+      await page.getByRole('link', { name: 'Add a reason' }).click();
+      const sheet = page.getByRole('dialog', { name: 'Add a reason' });
+      const add = sheet.getByRole('form', { name: 'Add a reason' });
       await add.getByLabel('Add a reason').fill(REASON);
-      await add.getByRole('radio', { name: 'Money' }).check();
+      await add.getByText('Money', { exact: true }).click();
+      await expect(add.getByRole('radio', { name: 'Money' })).toBeChecked();
       await add.getByLabel('Amount').fill('1.50');
-      await add.getByRole('button', { name: 'Add' }).click();
+      await sheet.getByRole('button', { name: 'Add', exact: true }).click();
       await expect(page.getByText('Reason added.')).toBeVisible();
       await expect(
         page
@@ -76,8 +80,10 @@ test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, 
           .click();
         const sheet = page.getByRole('dialog', { name: 'Give a penalty' });
         const form = sheet.getByRole('form', { name: 'Give a penalty' });
-        await form.getByRole('radio', { name: 'Leo' }).check();
-        await form.getByRole('radio', { name: new RegExp(`^${reason}`) }).check();
+        // [PTS-09-o] Who as faces, the reasons as rows with a check (WP-136, D-168 (10)).
+        await form.getByText('Leo', { exact: true }).click();
+        await form.getByText(reason, { exact: true }).click();
+        await expect(form.getByRole('radio', { name: new RegExp(`^${reason}`) })).toBeChecked();
         await expect(form.getByLabel(/^Penalty, in/)).toHaveValue(amount);
         // [NFR-13-l] Give is on the sheet's top bar (WP-133, D-165 (10)).
         await sheet.getByRole('button', { name: 'Give', exact: true }).click();
@@ -91,23 +97,33 @@ test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, 
     });
 
     await test.step('Leo’s page: part paid, and the points penalty taken back', async () => {
+      // [PTS-09-n] On a laptop Leo's Penalties stand open beside the form (WP-136, D-168 (9)).
       await page.goto(`/admin/members/${leoId}?open=penalties`);
-      await expect(page.locator('.fw-penalty__owes')).toHaveText('Leo owes $1.50');
-      const paid = page.getByRole('form', { name: `Record paid for ${REASON}` });
-      await paid.getByLabel('Paid').fill('1');
-      await paid.getByRole('button', { name: 'Record paid' }).click();
-      await expect(page.getByText('Payment recorded.')).toBeVisible();
+      const side = page.locator('.fw-formcols__side');
+      await expect(side.locator('.fw-penalty__owes')).toHaveText('Leo owes $1.50');
+      await side.getByRole('button', { name: `Record paid for ${REASON}` }).click();
+      const sheet = page.getByRole('dialog', { name: 'Record paid' });
+      await sheet
+        .getByRole('form', { name: `Record paid for ${REASON}` })
+        .getByLabel('Paid')
+        .fill('1');
+      await sheet.getByRole('button', { name: 'Record', exact: true }).click();
+      await expect(side.getByText('Payment recorded.')).toBeVisible();
       await expect.poll(() => owed(leoId)).toBe('50');
-      await expect(page.locator('.fw-penalty__owes')).toHaveText('Leo owes $0.50');
-      await page
+      await expect(side.locator('.fw-penalty__owes')).toHaveText('Leo owes $0.50');
+      await side
         .getByRole('list', { name: 'Leo’s penalties' })
         .getByRole('listitem')
         .filter({ hasText: 'Rude to a sibling' })
         .filter({ hasText: 'Penalty' })
-        .getByRole('button', { name: 'Take back' })
+        .getByRole('button', { name: /^More for Rude to a sibling/ })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Rude to a sibling' })
+        .getByRole('button', { name: /^Take back Rude to a sibling/ })
         .click();
       await expect(
-        page.getByText('Penalty taken back. The board no longer shows it.'),
+        side.getByText('Penalty taken back. The board no longer shows it.'),
       ).toBeVisible();
       await expect.poll(() => balance(leoId)).toBe(before);
     });

@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
 import { LINK_ERRORS } from '@/lib/link-me';
+import { money, owedTotal, penaltiesLine } from '@/lib/penalties';
 import { memberOpen } from '@/lib/reward-facts';
 import { serverClient } from '@/lib/supabase/server';
 import { addDays } from '@/lib/board-sleep';
@@ -122,25 +123,37 @@ export default async function EditMemberPage({
       adjusted={Number(query.adjusted)}
       pointsOpen={memberOpen(query).points}
       requestId={requestId}
+      give={
+        penaltySettings.on && member.earnsRewards && !member.archivedAt
+          ? { reasons: penaltySettings.reasons }
+          : null
+      }
       penalties={
-        showPenalties ? (
-          <MemberPenalties
-            person={member}
-            on={penaltySettings.on}
-            canGive={member.earnsRewards && !member.archivedAt}
-            penalties={memberPenalties.penalties}
-            payments={memberPenalties.payments}
-            reasons={penaltySettings.reasons}
-            requestId={requestId}
-            adminName={adminName}
-            timezone={household.timezone}
-            today={today}
-            notice={query.penalty ?? null}
-            open={Boolean(query.penalty) || query.open === 'penalties'}
-            rules={penaltyRules}
-            paybacks={memberPenalties.paybacks}
-          />
-        ) : null
+        showPenalties
+          ? {
+              title: `Penalties · ${owedTotal(memberPenalties.penalties) > 0 ? `owes ${money(owedTotal(memberPenalties.penalties))}` : 'nothing owed'}`,
+              sub: penaltiesLine(memberPenalties.penalties),
+              open: memberOpen(query).penalties,
+              node: (where: 'phone' | 'laptop') => (
+                <MemberPenalties
+                  where={where}
+                  person={member}
+                  on={penaltySettings.on}
+                  canGive={member.earnsRewards && !member.archivedAt}
+                  penalties={memberPenalties.penalties}
+                  payments={memberPenalties.payments}
+                  reasons={penaltySettings.reasons}
+                  requestId={requestId}
+                  adminName={adminName}
+                  timezone={household.timezone}
+                  today={today}
+                  notice={query.penalty ?? null}
+                  rules={penaltyRules}
+                  paybacks={memberPenalties.paybacks}
+                />
+              ),
+            }
+          : null
       }
       late={
         late

@@ -224,7 +224,8 @@ test.describe('what Home says', () => {
     const give = penalty.getByRole('button', { name: 'Give', exact: true });
     await expect(give).toBeDisabled();
     await expect(penalty.getByRole('button', { name: 'Give the penalty' })).toHaveCount(0);
-    await penalty.getByRole('radio', { name: 'Leo' }).check();
+    await penalty.locator('label', { hasText: 'Leo' }).click();
+    await expect(penalty.getByRole('radio', { name: 'Leo' })).toBeChecked();
     await expect(give).toBeEnabled();
     await penalty.getByRole('button', { name: 'Cancel' }).click();
     await expect(penalty).toBeHidden();

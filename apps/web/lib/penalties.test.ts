@@ -9,6 +9,7 @@ import {
   parseReason,
   penaltyAmount,
   penaltyHistory,
+  penaltiesLine,
   penaltyMessage,
   type PenaltyReason,
   withOwed,
@@ -245,5 +246,34 @@ describe('[PTS-09] penalties in words and money', () => {
         () => 'Sam',
       ),
     ).toEqual({ what: 'Rude to a sibling', by: 'by Sam' });
+  });
+});
+
+describe('a member’s Penalties row (WP-136)', () => {
+  it('[PTS-09-p] says what is owed by name, the first two and how many more', () => {
+    expect(penaltiesLine([{ reason: 'Left bike in the driveway', owed: 100 }])).toBe(
+      'Left bike in the driveway',
+    );
+    expect(
+      penaltiesLine([
+        { reason: 'Folder home', owed: 100 },
+        { reason: 'Folder home', owed: 100 },
+        { reason: 'Left bike in the driveway', owed: 100 },
+        { reason: 'Rude to a sibling', owed: 0 },
+      ]),
+    ).toBe('Folder home, Left bike in the driveway');
+    expect(
+      penaltiesLine([
+        { reason: 'A', owed: 1 },
+        { reason: 'B', owed: 1 },
+        { reason: 'C', owed: 1 },
+        { reason: 'D', owed: 1 },
+      ]),
+    ).toBe('A, B and 2 more');
+  });
+
+  it('[PTS-09-p] with nothing owed, how many are in the history, or none given', () => {
+    expect(penaltiesLine([{ reason: 'Rude to a sibling', owed: 0 }])).toBe('1 in the history');
+    expect(penaltiesLine([])).toBe('None given');
   });
 });
