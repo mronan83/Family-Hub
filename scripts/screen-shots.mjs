@@ -169,7 +169,7 @@ export const ADMIN = [
   ['p-points', '/dev/rewards?who=maya'],
   ['p-change', '/dev/rewards?who=maya&sheet=change'],
   ['p-register', '/dev/rewards/points'],
-  ['p-filters', '/dev/rewards/points?type=adjustment&type=spend&from=2026-10-01'],
+  ['p-filters', '/dev/rewards/points?type=adjustment,spend&from=2026-10-01'],
   ['p-who', '/dev/rewards/points', 'Change points'],
   ['g-list', '/dev/goals'],
   ['g-day', '/dev/goals?day=1'],

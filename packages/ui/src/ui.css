@@ -11659,3 +11659,19 @@ a.fw-segmented__opt {
   flex-basis: 100%;
   margin-left: 52px;
 }
+/* [D-168] In a ⋯ sheet, its first line in the page's text, the rest under it in grey. */
+.fw-plist .fw-menuline strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+}
+/* [D-168 (7)] The register's types: plain words, the chosen ones bold with a tick. */
+.fw-group__list a.fw-checkrow {
+  font-weight: 400;
+}
+.fw-group__list a.fw-checkrow[aria-pressed='true'],
+.fw-group__list a.fw-checkrow[aria-current] {
+  font-weight: 600;
+}

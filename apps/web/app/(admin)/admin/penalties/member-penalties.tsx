@@ -232,9 +232,11 @@ export function MemberPenalties({
                       {e.takeBack ? (
                         <ItemMenu title={e.what} label={`More for ${e.what}, ${day}`}>
                           <p className="fw-sheetline fw-menuline">
-                            {day} · {e.tag}
-                            {e.by ? ` by ${adminName(e.by)}` : ''} ·{' '}
-                            {e.amount.replace(/ pts$/, ' points').replace(/ pt$/, ' point')}
+                            <strong>
+                              {day} · {e.tag}
+                              {e.by ? ` by ${adminName(e.by)}` : ''} ·{' '}
+                              {e.amount.replace(/ pts$/, ' points').replace(/ pt$/, ' point')}
+                            </strong>
                           </p>
                           <form action={takeBackPenalty} className="fw-group">
                             <input type="hidden" name="penaltyId" value={e.takeBack} />
