@@ -164,7 +164,7 @@ export const ADMIN = [
   ['r-list', '/dev/rewards'],
   ['r-give', '/dev/rewards', 'More for Ice cream trip'],
   ['r-bonus', '/dev/rewards?bonus=on'],
-  ['r-bonusmore', '/dev/rewards', 'More for 20 points'],
+  ['r-bonusmore', '/dev/rewards?bonus=on', 'More for 20 points'],
   ['r-addbonus', '/dev/rewards?add=bonus'],
   ['p-points', '/dev/rewards?who=maya'],
   ['p-change', '/dev/rewards?who=maya&sheet=change'],
