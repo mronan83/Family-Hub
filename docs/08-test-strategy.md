@@ -1,7 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
-> v0.8.29: WP-143's test cases, NFR-12-n to NFR-12-u (D-169): node:test for e2e on a pull request (what runs, what is refused, the line it waits in, the comment, the measurements, the workflow's shape and the deliver skill's rule) and for `e2e-run.mjs --results`; §5 notes the run on request; the catalogue regenerated (WP-143).
+> v0.8.29: WP-143's test cases, NFR-12-n to NFR-12-v (D-169): node:test for e2e on a pull request (what runs, what is refused, the line it waits in, the comment, the measurements, the workflow's shape and the deliver skill's rule) and for `e2e-run.mjs --results`; §5 notes the run on request; the catalogue regenerated (WP-143).
 > v0.8.28: WP-136's test cases, NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d and ACC-04-e (D-168): Vitest for the new parts' contrast, where Change points comes back to, a member's Penalties row and which sheet opens; the UI suite's Rewards, register, penalties and Goals specs (§9, regenerated).
 > v0.8.27: WP-133's test cases, NFR-11-f, NFR-13-e to NFR-13-m and NFR-16-x (D-165): Vitest for a row's circle and ⋯ and the day's count, and the new parts' contrast; the UI suite's `admin-day.spec.ts` and `home.spec.ts`, Chrome and iPhone WebKit (§9, regenerated).
 > v0.8.26: WP-132's test cases, NFR-11-a to NFR-11-e and NFR-13-a to NFR-13-d (D-164): Vitest for the tokens' contrast and fallbacks, the spring and the raw-colour guard, and the UI suite's `brand-parts.spec.ts` (§9, regenerated).
@@ -292,7 +292,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3708** tests: Unit 1175 · DB 1957 · UI 426 · E2E 150. 3184 name at least one ID; 524 name none.
+**3709** tests: Unit 1176 · DB 1957 · UI 426 · E2E 150. 3185 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -301,7 +301,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 502 (with a test: 502) |
+| Test cases | 503 (with a test: 503) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -325,9 +325,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 28 | 87 | 11 | 15 | 141 |
-| Platform | 269 | 172 | 74 | 19 | 534 |
+| Platform | 270 | 172 | 74 | 19 | 535 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1175** | **1957** | **426** | **150** | **3708** |
+| **Total** | **1176** | **1957** | **426** | **150** | **3709** |
 
 ### 9.3 By requirement
 
@@ -486,7 +486,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-10 | S | Covered | US-1112 | WP-121, WP-136 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p, PTS-10-q, PTS-10-r | U 12 · DB 59 · UI 8 · E2E 1 |
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
-| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u | U 35 · DB 5 |
+| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | U 36 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-13-y, NFR-13-z | U 39 · UI 64 · E2E 7 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x, NFR-16-y, NFR-16-z | U 23 · DB 10 · UI 42 |
@@ -638,7 +638,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-139 | Queued | — | — | — |
 | WP-140 | Queued | — | — | — |
 | WP-141 | Queued | — | — | — |
-| WP-143 | Done | NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u | 8 of 8 | — |
+| WP-143 | Done | NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | 9 of 9 | — |
 
 Test cases and the tests that prove them:
 
@@ -1146,6 +1146,7 @@ Test cases and the tests that prove them:
 | NFR-12-s | WP-143 | `scripts/e2e-run.mjs --results` gives each test one outcome: pass (first time, or on its one infrastructure re-run, with that cause), infra (red after its re-run), fail (an assertion, never re-run) or not run | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-s] each test has one outcome: pass, pass on its infrastructure re-run, infra, fail or not run` |
 | NFR-12-t | WP-143 | Only someone who can push starts it (`workflow_dispatch`, no `pull_request` trigger); the job that runs the PR's code holds no GitHub write token and checks out the planned commit without stored credentials; a preview environment holding the Supabase secret key or the job signing secret is refused | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-t] a preview environment holding the secret key or the job secret is refused`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-t] only someone who can push starts it, never a pull_request trigger, and the PR’s code gets no write token` |
 | NFR-12-u | WP-143 | The deliver skill has a worker whose PR changes a spec under `e2e/tests/` start **e2e on a PR** and wait for its result before asking for approval | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-u] the deliver skill has a worker start it, and wait, when its PR changes a nightly spec` |
+| NFR-12-v | WP-143 | A named spec, or a spec and line on a re-run, runs that file only: `meals.spec.ts` no longer also runs `board-meals.spec.ts` (found by the dry run; the nightly burn-in and re-runs had the same fault) | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-v] a named spec runs that file only: meals.spec.ts is not board-meals.spec.ts` |
 
 ### 9.5 By user story
 
@@ -4613,7 +4614,7 @@ Unit · 1 tests
 
 #### `scripts/e2e-pr.test.mjs`
 
-Unit · 15 tests
+Unit · 16 tests
 
 | Test | Names |
 |---|---|
@@ -4632,6 +4633,7 @@ Unit · 15 tests
 | `[NFR-12-t] only someone who can push starts it, never a pull_request trigger, and the PR’s code gets no write token` | NFR-12-t |
 | `[NFR-12-u] the deliver skill has a worker start it, and wait, when its PR changes a nightly spec` | NFR-12-u |
 | `[NFR-12-s] each test has one outcome: pass, pass on its infrastructure re-run, infra, fail or not run` | NFR-12-s |
+| `[NFR-12-v] a named spec runs that file only: meals.spec.ts is not board-meals.spec.ts` | NFR-12-v |
 
 #### `scripts/e2e-run-fixture/assertion.spec.ts`
 

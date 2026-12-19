@@ -19,7 +19,7 @@ import {
   specsOf,
 } from './e2e-pr.mjs';
 import { refusal } from './e2e-guard.mjs';
-import { outcomesOf } from './e2e-run.mjs';
+import { exact, outcomesOf } from './e2e-run.mjs';
 
 const root = join(import.meta.dirname, '..');
 const workflow = readFileSync(join(root, '.github/workflows/e2e.yml'), 'utf8');
@@ -339,4 +339,14 @@ test('[NFR-12-s] each test has one outcome: pass, pass on its infrastructure re-
   assert.equal(got[2].then, 'failed again: database statement timeout');
   assert.match(got[3].cause, /toHaveText at 4/);
   assert.equal(got[3].then, 'red: not re-run');
+});
+
+test('[NFR-12-v] a named spec runs that file only: meals.spec.ts is not board-meals.spec.ts', () => {
+  const files = ['/w/e2e/tests/meals.spec.ts', '/w/e2e/tests/board-meals.spec.ts'];
+  const hits = (filter) => files.filter((f) => new RegExp(filter).test(f));
+  assert.deepEqual(hits('meals.spec.ts').length, 2); // what Playwright did with the bare name
+  assert.deepEqual(hits(exact('meals.spec.ts')), ['/w/e2e/tests/meals.spec.ts']);
+  assert.equal(exact('meals.spec.ts:40'), '/meals.spec.ts:40');
+  assert.equal(exact('/meals.spec.ts'), '/meals.spec.ts');
+  assert.equal(exact('--repeat-each=5'), '--repeat-each=5');
 });

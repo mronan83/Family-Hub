@@ -378,7 +378,8 @@ async function plan() {
     verdict: 'run',
     sha,
     url,
-    specs: specs.join(' '),
+    // Anchored for a PR whose scripts/e2e-run.mjs predates exact() (NFR-12-v).
+    specs: specs.map((x) => `/${x}`).join(' '),
     plan: { verdict: 'run', ref: REF, sha, specs, notRun, mainPending, prPending },
   });
 }

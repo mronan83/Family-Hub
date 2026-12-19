@@ -243,12 +243,21 @@ export function startProbe({
   };
 }
 
+/**
+ * [NFR-12-v] A spec, or a spec:line, as a Playwright filter that names that file only. Playwright
+ * matches a filter anywhere in a file's path, so `meals.spec.ts` alone also ran `board-meals.spec.ts`
+ * (WP-143's dry run); a leading `/` anchors it at the file name. Flags pass through.
+ */
+export function exact(arg) {
+  return arg.startsWith('-') || arg.startsWith('/') ? arg : `/${arg}`;
+}
+
 /** Runs Playwright; resolves with its JSON report (or null if it wrote none). */
 function playwright(args, label, dir) {
   const json = join(dir, `${label}.json`);
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn('pnpm', ['exec', 'playwright', 'test', '-c', CONFIG, ...args], {
+    const child = spawn('pnpm', ['exec', 'playwright', 'test', '-c', CONFIG, ...args.map(exact)], {
       cwd: ROOT,
       stdio: 'inherit',
       env: { ...process.env, E2E_JSON: json },
