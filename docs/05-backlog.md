@@ -384,6 +384,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-140 | The redesign of the board's Calendar and person screens | P3 | M | WP-132 | Queued |
 | WP-141 | The redesign of the board's Groceries, Meals and sheets | P3 | M | WP-132 | Queued |
 | WP-142 | The e2e reds of 15 to 18 December, Groceries and Meals first | P3 | M | WP-128, WP-134 | Done |
+| WP-143 | An e2e run on a pull request, on request | P3 | M | WP-142 | Queued |
 | WP-85 | The test strategy and the Test catalogue | P3 | M | — | Done |
 | WP-86 | Close the known test gaps | P3 | L | WP-85 | Ready |
 | WP-36 | Closure import | P3 | M | WP-22 | Queued |
@@ -636,6 +637,7 @@ flowchart LR
     WP132 --> WP141[WP-141 Redesign: Board Groceries Meals sheets]
     WP128 --> WP142[WP-142 e2e reds of 15 to 18 December]
     WP134 --> WP142
+    WP142 --> WP143[WP-143 e2e run on a PR on request]
     WP90 --> SP07[SPIKE-07 e2e specs audited by layer]
     WP90 --> WP98[WP-98 e2e findings log]
     SP07 --> WP99[WP-99 Lean e2e]
@@ -3214,7 +3216,7 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
   - (a) **Help's pictures** (#231): the fit test scrolled to each of the guide's 113 pictures and waited for it to load, in four runs. Help now writes each picture's width and height, read from the JPEG when the app is built (`jpegSize()`), so the page is laid out before a picture loads; the test checks every picture has its size and its file answers (fetched together), and that the first in view shows. Locally on the same build 22 s → 11 s a run, and no longer growing with the guide (NFR-11-j).
   - (b) **Three guide pictures written as links** (admin-goal-items-, -summary- and -rules-phone.jpg): in `07` none had a blank line after it, so each shared its paragraph with the next line, and the docs build only turns a picture alone in its paragraph into one. Two of those lines were a list's steps 6 and 7, shown as plain text. `07` fixed; the build now fails on a picture left in a paragraph.
   - (c) **The board offline test's one local failure** (#243, "Make bed: done for Maya" not on the dashboard after the simulated day): not reproduced. 30 runs in a row, 4 at a time, passed, and 24 runs with the simulated day starting at each hour of a day passed, so the time of day is ruled out. Cause not found.
-- **The process gap (D-169, confirmed by the owner on 19 December, "Approve D169"; built as its own item, not here):** WP-133 to WP-136 each rewrote nightly specs that first ran only after the item shipped, and three nights in a row went red. Recommended: a manual workflow, **e2e on a PR**, run by the worker once before asking for approval when its PR changes a spec under `e2e/tests/`: it builds the PR's preview with the test database, runs only the changed specs once through `scripts/e2e-run.mjs`, and posts the result on the PR. It is never a required check and never blocks a merge or a deploy (D-108); it never resets the test database (each spec makes its own household, D-137) and waits behind a nightly run (the same `demo-family` group). A PR with a migration runs it only after the owner says so, since it would apply that migration to the test database before the nightly reset. A red is fixed or explained in the PR before approval.
+- **The process gap (D-169, confirmed by the owner on 19 December, "Approve D169"; built as its own item, WP-143, not here):** WP-133 to WP-136 each rewrote nightly specs that first ran only after the item shipped, and three nights in a row went red. Recommended: a manual workflow, **e2e on a PR**, run by the worker once before asking for approval when its PR changes a spec under `e2e/tests/`: it builds the PR's preview with the test database, runs only the changed specs once through `scripts/e2e-run.mjs`, and posts the result on the PR. It is never a required check and never blocks a merge or a deploy (D-108); it never resets the test database (each spec makes its own household, D-137) and waits behind a nightly run (the same `demo-family` group). A PR with a migration runs it only after the owner says so, since it would apply that migration to the test database before the nightly reset. A red is fixed or explained in the PR before approval.
 - **Done when:** a cause for each issue with its evidence and its fix in the app or the spec; the menus bug fixed with a test that fails without it; (a), (b) and (c) done or ruled out with evidence; D-169 put to the owner (confirmed); the item's test cases are written here (D-107) and each has a test; the fast checks are green; the first nightly run after the deploy says which of the issues passed, and each is closed by D-161's rule.
 - Test cases:
 
@@ -3225,3 +3227,12 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 
 - **As built:** no migration. `apps/web/app/(admin)/admin/meals/menus/file-form.tsx` (the form's send no longer closes its sheet); `apps/web/lib/help.ts` (`jpegSize()`, `renderHelp()`'s sizes, `loadHelp()`); `scripts/docs-site/pages/user-guide.mjs` (fails on a picture left in a paragraph); `docs/07-user-guide.md` (the three pictures). Tests: `e2e/ui/menus.spec.ts` (MENU-03-a), `apps/web/lib/help.test.ts` and `e2e/ui/help.spec.ts` (NFR-11-j); the nightly specs `groceries`, `grocery-brands`, `home-groceries`, `staples`, `grocery-bought`, `meals`, `meal-days`, `meal-edit` and `chores` as in the table.
 - **Proving it:** e2e doesn't run on a pull request (D-108). The first nightly runs after the deploy say which of the issues passed; each is closed after 5 first-try greens in a row (D-161).
+
+### WP-143 — An e2e run on a pull request, on request
+**Phase:** P3 · **Size:** M · **Depends on:** WP-142 · **Reqs:** NFR-12
+- Added at the owner's request on 19 December, in WP-142's worker session ("Approve D169"), as D-169. Recorded only; not started.
+- **Why:** WP-133 to WP-136 each rewrote nightly specs that first ran against a real database only after the item had shipped, and three nights in a row went red (WP-142).
+- **Scope (D-169):** a manual workflow, **e2e on a PR**, run on request for a PR that changes a spec under `e2e/tests/`: it builds the PR's preview with the test database, runs only the changed specs once through `scripts/e2e-run.mjs`, and posts the result on the PR. Never a required check; never blocks a merge or a deploy (D-108); never resets the test database (each spec makes its own household, D-137); waits behind a nightly run (the `demo-family` group). A PR with a migration runs it only when the owner says so. A red is fixed or explained in the PR before approval. Free plans only.
+- **For the owner to confirm when it starts:** under the deliver skill, a worker whose PR changes a nightly spec asks for the run and waits for its result before asking for approval, so that "on request" actually happens.
+- **Done when:** the workflow runs a PR's changed specs on its preview and posts the result; the deliver skill says when a worker runs it; the item's test cases are written here (D-107) and each has a test; the fast checks are green.
+
