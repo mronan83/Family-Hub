@@ -82,6 +82,9 @@ async function saveWeek(today: string, outcome: 'won' | 'missed') {
 test('[PTS-11-m][US-1113] a rule paid back by a weekly goal: a won week pays back, undone it is owed again', async ({
   page,
 }) => {
+  // [D-110] 59.9 s of the default 90 s on its first green run (PR #244's run 320, the preview 2.7 to
+  // 3.5 s from the test database meanwhile): three times that (WP-142).
+  test.setTimeout(180_000);
   const today = householdToday(db!, HOUSEHOLD);
   const yesterday = addDays(today, -1);
   const mayaId = maya();
