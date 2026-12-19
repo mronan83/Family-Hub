@@ -43,7 +43,7 @@ The planner follows `.claude/skills/planner/SKILL.md`. A worker follows `.claude
 - Free plans only (Vercel Hobby, Supabase Free, GitHub Actions). No Docker, anywhere.
 - Board: text at least 28 px, buttons at least 56 px, works by touch and by mouse. Admin: works on a 13" laptop.
 - Validate locally and run the format check before every push. One validated push beats three speculative ones.
-- e2e runs nightly only and never blocks a PR or a deploy (D-108). A PR is ready when the fast checks are green; a red nightly run opens an issue.
+- e2e runs nightly and never blocks a PR or a deploy (D-108). A PR is ready when the fast checks are green; a red nightly run opens an issue. The one exception, on request: a PR that changes a spec under `e2e/tests/` runs **e2e on a PR** once before asking for approval (D-169, deliver step 8).
 
 **Tests** (the test standard, D-110; build tests with the same care as the code, so they fail only when the app is wrong)
 - No sleeps or fixed waits. Wait on a readiness signal: a role or text, `aria-busy`, a status, a response, or `expect.poll` on the database. To show something did *not* happen, wait for a control that did. After a page load, `e2e/support/test.ts` waits until React has hydrated the page (`<html data-hydrated>`): a form used before then reloads the page and saves nothing.
@@ -53,7 +53,7 @@ The planner follows `.claude/skills/planner/SKILL.md`. A worker follows `.claude
 - Time limits come from measured runs on the free test database, with at least 3× headroom. The run summary lists any test that used more than a third of its limit. Latency budgets that are requirements stay exact, timed from the server's confirmation.
 - Prefer Vitest and the UI suite. e2e only for what needs the real database and a preview.
 - Test cases first (D-107). Before building, write the item's test cases in its `05` §5 section (`MEAL-11-a`: a requirement on its Reqs line plus a letter). Every case gets a test whose name carries its ID. Then regenerate the catalogue with `python3 docs/check_traceability.py --docs docs --fix`. CI fails a new test gap or a test naming an unknown ID (`08` §6). Test each change by its type (`08` §4, D-106).
-- No e2e and no burn-in on a PR (D-108). A new or changed spec runs in the next nightly run; it may be burnt in there (`node scripts/e2e-run.mjs --burn-in <spec>`, 5 runs in a row).
+- No e2e and no burn-in on a PR (D-108), except **e2e on a PR** (D-169): a changed spec runs once on the PR's preview before approval, and again in the next nightly run; it may be burnt in there (`node scripts/e2e-run.mjs --burn-in <spec>`, 5 runs in a row).
 - No blind retries. The nightly run re-runs a failed test once only on evidence the infrastructure failed (a statement timeout, a refused or reset connection, a Supabase or Auth 5xx, the preview not ready, the test database slow while it ran) and labels the cause. Anything else is an assertion failure: find the cause in the app or the test.
 
 **Secrets and data**

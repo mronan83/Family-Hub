@@ -16,13 +16,15 @@
 //    or on its one infrastructure re-run.
 //
 //   node scripts/e2e-run.mjs [--specs "a.spec.ts b.spec.ts"] [--burn-in "a.spec.ts"] [--summary FILE]
-//                            [--reds FILE] [--findings FILE]
+//                            [--reds FILE] [--findings FILE] [--results FILE]
 //
 // --reds writes each spec that ended red, with each red test's kind (infra or assertion) and cause,
 // as JSON ([{ spec, tests: [{ test, kind, cause, then }] }]): the nightly run opens or updates one
 // "E2E red on main: <spec>" issue from each (.github/workflows/e2e.yml). A run error or a pass that
 // wrote no report is listed as the spec "set-up". --findings writes every failed test, those that
 // passed on their re-run included, as the findings log's entries (scripts/e2e-findings.mjs, WP-98).
+// --results writes every test's outcome, in run order, as JSON ([{ test, outcome, cause, then }],
+// outcome pass, fail, infra or not run): the run on a pull request posts them on the PR (WP-143, D-169).
 //
 // Reads SUPABASE_DB_URL and E2E_BASE_URL (both optional: no probe without them),
 // VERCEL_AUTOMATION_BYPASS_SECRET and GITHUB_STEP_SUMMARY.
@@ -241,12 +243,21 @@ export function startProbe({
   };
 }
 
+/**
+ * [NFR-12-v] A spec, or a spec:line, as a Playwright filter that names that file only. Playwright
+ * matches a filter anywhere in a file's path, so `meals.spec.ts` alone also ran `board-meals.spec.ts`
+ * (WP-143's dry run); a leading `/` anchors it at the file name. Flags pass through.
+ */
+export function exact(arg) {
+  return arg.startsWith('-') || arg.startsWith('/') ? arg : `/${arg}`;
+}
+
 /** Runs Playwright; resolves with its JSON report (or null if it wrote none). */
 function playwright(args, label, dir) {
   const json = join(dir, `${label}.json`);
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn('pnpm', ['exec', 'playwright', 'test', '-c', CONFIG, ...args], {
+    const child = spawn('pnpm', ['exec', 'playwright', 'test', '-c', CONFIG, ...args.map(exact)], {
       cwd: ROOT,
       stdio: 'inherit',
       env: { ...process.env, E2E_JSON: json },
@@ -431,6 +442,37 @@ export function causeOf(f) {
   return waiting ? `${first}; ${waiting}` : first;
 }
 
+/**
+ * [NFR-12-s] Every test's outcome, once each, in the order the run met it (WP-143, D-169): `pass`
+ * (first time, or on its one infrastructure re-run, whose cause `then` names), `fail` (an assertion
+ * failure, red), `infra` (red after its infrastructure re-run) or `not run`. Causes go through redact().
+ */
+export function outcomesOf(results, failures, reds, skipped) {
+  const key = (r) => `${r.file}:${r.line} ${r.title}`;
+  const out = new Map();
+  for (const r of results) {
+    if (!out.has(key(r))) out.set(key(r), { test: key(r), outcome: 'pass', cause: '', then: '' });
+  }
+  const red = new Set(reds.map(key));
+  for (const f of [...failures, ...reds]) {
+    const cause = redact(causeOf(f));
+    out.set(
+      key(f),
+      red.has(key(f))
+        ? {
+            test: key(f),
+            outcome: f.verdict.kind === 'infra' ? 'infra' : 'fail',
+            cause,
+            then: f.after ?? 'red: not re-run',
+          }
+        : { test: key(f), outcome: 'pass', cause, then: f.after ?? '' },
+    );
+  }
+  for (const r of skipped)
+    out.set(key(r), { test: key(r), outcome: 'not run', cause: 'did not run', then: '' });
+  return [...out.values()];
+}
+
 async function main() {
   const specs = words(arg('--specs'));
   const burnIn = words(arg('--burn-in'));
@@ -594,6 +636,9 @@ async function main() {
     }
     writeFileSync(redsFile, JSON.stringify([...bySpec].map(([spec, tests]) => ({ spec, tests }))));
   }
+  const resultsFile = arg('--results');
+  if (resultsFile)
+    writeFileSync(resultsFile, JSON.stringify(outcomesOf(results, failures, reds, skipped)));
   const findingsFile = arg('--findings');
   if (findingsFile) {
     const entries = entriesOf({
