@@ -88,7 +88,8 @@ async function add(
     // The week's page is loaded only when it is not the one showing: after an add it stays on it.
     if (!admin.url().includes(`/admin/meals?week=${week}`))
       await admin.goto(`/admin/meals?week=${week}`);
-    // [NFR-13-v] Add to the plan is a sheet from + (WP-134); it stays open after an add.
+    // [NFR-13-v] Add to the plan is a sheet from + (WP-134); it closes as its Add is sent, so the
+    // notice is in view (D-166 (5)), and + opens it again for the next.
     const sheet = admin.getByRole('dialog', { name: 'Add to the plan', exact: true });
     if (!(await sheet.isVisible())) {
       await admin
@@ -114,14 +115,17 @@ async function add(
     await expect(people.getByRole('checkbox', { name: 'Everyone', exact: true })).toBeChecked({
       checked: who.length === 0,
     });
-    // The form carries its entry's id; once added, the week comes back with a new, empty form (a
-    // new id). That is the sign this add is saved and the next can start: the status alone reads
-    // "Added to the plan." from the add before.
-    const id = form.locator('input[name="id"]');
-    const sent = await id.inputValue();
+    // The form carries its entry's id; once added, the week comes back with that entry in its day
+    // and meal. That is the sign this add is saved and the next can start: the status alone reads
+    // "Added to the plan." from the add before (WP-142: the spec waited for the closed sheet's form).
+    const sent = await form.locator('input[name="id"]').inputValue();
     // The sheet's bar's Add sends the form.
     await sheet.getByRole('button', { name: 'Add', exact: true }).click();
-    await expect(id, `the form after adding (it was entry ${sent})`).not.toHaveValue(sent);
+    await expect(sheet).toBeHidden();
+    await expect(
+      admin.locator(`[id="entry-${sent}"]`),
+      `entry ${sent} on the week after adding`,
+    ).toHaveCount(1);
     await expect(admin.getByRole('status')).toHaveText('Added to the plan.');
   });
 }
@@ -170,13 +174,12 @@ test('[MEAL-02][MEAL-01][MEAL-08][US-701][MEAL-03][US-702][NFR-13-u][NFR-13-v][N
     // [MEAL-14] A day of another week is closed at first; the moved entry's day comes back open.
     await unfold(mealDay(admin, wed));
     const snack = admin.locator(`[id="${wed}-snack"]`);
-    // [NFR-13-u] The entry's ⋯ opens its sheet with Move earlier (WP-134). The sheet stays open
-    // over the page after the move, so it is closed before the page is read.
+    // [NFR-13-u] The entry's ⋯ opens its sheet with Move earlier (WP-134); the sheet is closed
+    // after the move, so the notice is in view (D-166 (5), WP-142).
     await snack.getByRole('button', { name: /^Change Apple, / }).click();
     const apple = admin.getByRole('dialog', { name: /^Apple · / });
     await apple.getByRole('button', { name: 'Move Apple earlier' }).click();
     await expect(admin.getByRole('status')).toHaveText('Moved.');
-    await apple.getByRole('button', { name: 'Cancel' }).click();
     await expect(apple).toBeHidden();
     await expect(admin.locator(`[id="${wed}-snack"]`).getByRole('listitem').first()).toContainText(
       'AppleMaya',
@@ -245,8 +248,7 @@ test('[MEAL-02][MEAL-01][MEAL-08][US-701][MEAL-03][US-702][NFR-13-u][NFR-13-v][N
         .map((row) => `${addDays(row.slice(0, 10), 7)}${row.slice(10)}`)
         .join('; '),
     );
-    // The copy sheet stays open over the page after its copy: closed before the page is tapped.
-    await copySheet.getByRole('button', { name: 'Close' }).click();
+    // The copy sheet is closed after its copy, so the notice is in view (D-166 (5), WP-142).
     await expect(copySheet).toBeHidden();
     await unfold(mealDay(admin, second));
     const dinner = admin.locator(`[id="${second}-dinner"]`);

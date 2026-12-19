@@ -9,6 +9,40 @@ import { Marked, type Tokens } from 'marked';
 /** Sections left out of the app, by heading. */
 const LEFT_OUT = ['How this guide is kept current', 'B8 Stories this guide covers'];
 
+/** A picture's size in pixels. */
+export interface PictureSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * [D-72] A JPEG's size, read from its frame header (SOF0 to SOF15, not DHT, JPG or DAC), or null
+ * when the bytes are not a JPEG with one. Help writes it on each picture, so the page is laid out
+ * before a picture loads (WP-142).
+ */
+export function jpegSize(bytes: Uint8Array): PictureSize | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < bytes.length) {
+    if (bytes[i] !== 0xff) return null;
+    const marker = bytes[i + 1]!;
+    // Fill bytes before a marker.
+    if (marker === 0xff) {
+      i += 1;
+      continue;
+    }
+    const length = (bytes[i + 2]! << 8) | bytes[i + 3]!;
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      const height = (bytes[i + 5]! << 8) | bytes[i + 6]!;
+      const width = (bytes[i + 7]! << 8) | bytes[i + 8]!;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    if (length < 2) return null;
+    i += 2 + length;
+  }
+  return null;
+}
+
 export interface HelpPage {
   version: string;
   html: string;
@@ -55,7 +89,11 @@ function dropSection(md: string, title: string): string {
 }
 
 /** [D-72] The guide as Help shows it. */
-export function renderHelp(md: string): HelpPage {
+export function renderHelp(
+  md: string,
+  /** [D-72] A picture's size by its file name (`admin-home-phone.jpg`), or null if unknown. */
+  sizeOf: (file: string) => PictureSize | null = () => null,
+): HelpPage {
   const version = md.match(/^> Version ([0-9.]+)/m)?.[1] ?? '';
   let body = md
     // The title, then the version lines: the page has its own heading and says the version once.
@@ -99,7 +137,10 @@ export function renderHelp(md: string): HelpPage {
         const src = href.replace(/^guide\/img\//, '/guide/img/');
         const phone = /-phone\.jpg$/.test(src) ? ' fw-help__shot--phone' : '';
         const caption = title ? `<figcaption>${escape(title)}</figcaption>` : '';
-        return `<figure class="fw-help__shot${phone}"><img src="${escape(src)}" alt="${escape(text)}" loading="lazy" decoding="async">${caption}</figure>`;
+        // [D-72] Its size, so the page is laid out before the picture loads (WP-142).
+        const size = sizeOf(src.split('/').pop() ?? '');
+        const wh = size ? ` width="${size.width}" height="${size.height}"` : '';
+        return `<figure class="fw-help__shot${phone}"><img src="${escape(src)}" alt="${escape(text)}"${wh} loading="lazy" decoding="async">${caption}</figure>`;
       },
       table(token: Tokens.Table) {
         const cell = (c: Tokens.TableCell) => this.parser.parseInline(c.tokens);
@@ -130,5 +171,10 @@ export function renderHelp(md: string): HelpPage {
 
 /** Reads and renders the guide; called while the page is built. */
 export function loadHelp(): HelpPage {
-  return renderHelp(readFileSync(guidePath(), 'utf8'));
+  const guide = guidePath();
+  const pictures = join(dirname(guide), 'guide/img');
+  return renderHelp(readFileSync(guide, 'utf8'), (file) => {
+    const path = join(pictures, file);
+    return /^[\w.-]+\.jpe?g$/i.test(file) && existsSync(path) ? jpegSize(readFileSync(path)) : null;
+  });
 }

@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.29: WP-142's test cases, MENU-03-a and NFR-11-j: the UI suite for School menus' file form keeping its sheet open, Vitest and the UI suite for Help's picture sizes; the catalogue regenerated (WP-142).
 > v0.8.28: WP-136's test cases, NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d and ACC-04-e (D-168): Vitest for the new parts' contrast, where Change points comes back to, a member's Penalties row and which sheet opens; the UI suite's Rewards, register, penalties and Goals specs (§9, regenerated).
 > v0.8.27: WP-133's test cases, NFR-11-f, NFR-13-e to NFR-13-m and NFR-16-x (D-165): Vitest for a row's circle and ⋯ and the day's count, and the new parts' contrast; the UI suite's `admin-day.spec.ts` and `home.spec.ts`, Chrome and iPhone WebKit (§9, regenerated).
 > v0.8.26: WP-132's test cases, NFR-11-a to NFR-11-e and NFR-13-a to NFR-13-d (D-164): Vitest for the tokens' contrast and fallbacks, the spring and the raw-colour guard, and the UI suite's `brand-parts.spec.ts` (§9, regenerated).
@@ -291,7 +292,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3693** tests: Unit 1160 · DB 1957 · UI 426 · E2E 150. 3169 name at least one ID; 524 name none.
+**3696** tests: Unit 1162 · DB 1957 · UI 427 · E2E 150. 3172 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -300,7 +301,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 494 (with a test: 494) |
+| Test cases | 496 (with a test: 496) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -320,13 +321,13 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Calendar | 67 | 92 | 19 | 5 | 183 |
 | School year | 10 | 50 | 1 | 4 | 65 |
 | Meals and lunch | 179 | 229 | 105 | 22 | 535 |
-| School menu | 30 | 14 | 8 | 3 | 55 |
+| School menu | 30 | 14 | 9 | 3 | 56 |
 | Board | 29 | 68 | 34 | 11 | 142 |
 | Boards and devices | 70 | 113 | 14 | 13 | 210 |
 | Admin and members | 28 | 87 | 11 | 15 | 141 |
-| Platform | 254 | 172 | 74 | 19 | 519 |
+| Platform | 256 | 172 | 74 | 19 | 521 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1160** | **1957** | **426** | **150** | **3693** |
+| **Total** | **1162** | **1957** | **427** | **150** | **3696** |
 
 ### 9.3 By requirement
 
@@ -447,7 +448,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MEAL-33 | S | Covered | US-726 | WP-131 | MEAL-33-a, MEAL-33-b, MEAL-33-c, MEAL-33-d, MEAL-33-e, MEAL-33-f, MEAL-33-g, MEAL-33-h, MEAL-33-i | U 23 · DB 6 · UI 2 |
 | MENU-01 | M | Covered | US-801 | WP-27 | — | U 3 · DB 1 · UI 2 · E2E 1 |
 | MENU-02 | M | Covered | US-801 | WP-27 | — | U 4 · DB 2 · UI 2 · E2E 1 |
-| MENU-03 | M | Covered | US-802 | WP-27 | — | U 6 · DB 3 · UI 2 · E2E 1 |
+| MENU-03 | M | Covered | US-802 | WP-27, WP-142 | MENU-03-a | U 6 · DB 3 · UI 3 · E2E 1 |
 | MENU-04 | M | Covered | US-803 | WP-27 | — | U 4 · DB 1 · UI 2 · E2E 1 |
 | MENU-05 | S | Covered | US-803 | WP-27 | — | U 5 · DB 3 · E2E 1 |
 | MENU-06 | S | Covered | US-804 | WP-64, WP-78 | — | U 10 · DB 4 · UI 1 · E2E 1 |
@@ -472,7 +473,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i | U 29 · UI 35 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-j | U 31 · UI 35 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -485,7 +486,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-10 | S | Covered | US-1112 | WP-121, WP-136 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p, PTS-10-q, PTS-10-r | U 12 · DB 59 · UI 8 · E2E 1 |
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
-| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
+| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m | U 20 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-13-y, NFR-13-z | U 39 · UI 64 · E2E 7 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x, NFR-16-y, NFR-16-z | U 23 · DB 10 · UI 42 |
@@ -637,6 +638,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-139 | Queued | — | — | — |
 | WP-140 | Queued | — | — | — |
 | WP-141 | Queued | — | — | — |
+| WP-142 | Done | MENU-03-a, NFR-11-j | 2 of 2 | — |
 
 Test cases and the tests that prove them:
 
@@ -1136,6 +1138,8 @@ Test cases and the tests that prove them:
 | PTS-09-p | WP-136 | A member's Penalties row says what is owed by name, else how many are in the history | Unit | Unit `apps/web/lib/penalties.test.ts`: `a member’s Penalties row (WP-136) › [PTS-09-p] says what is owed by name, the first two and how many more`<br>Unit `apps/web/lib/penalties.test.ts`: `a member’s Penalties row (WP-136) › [PTS-09-p] with nothing owed, how many are in the history, or none given` |
 | PTS-10-q | WP-136 | Settings, Penalties: the switch; the reasons with ⋯ (Remove in red); the rules as rows to their page; + on each heading; Add a reason a sheet with Name, Amount and Points or Money; on a laptop the rules beside the reasons | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-10-q] Settings: Penalties on, its reasons with ⋯, and Add a reason as a sheet`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-q][US-1112] Settings: the penalty rules, each with its line and what it has on each person` |
 | PTS-10-r | WP-136 | A penalty rule's page grouped: Reason and Goal or reward as pickers, For as faces, Counts a miss of segmented, items with a check, When and Amount as rows; Save on the bar; Stop now and Remove the rule as red rows that ask first in a sheet | UI | Unit `apps/web/lib/penalty-rules.test.ts`: `penalty rules in words (WP-121) › [PTS-10-r] a rule page’s line: who, what each miss adds, and what it has on them`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-r][US-1112] the rule form, grouped: name, reason, for, what counts, when, each miss and the max`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-o][PTS-10-p][PTS-10-r] the rule page: Stop now, and Remove only while it has added nothing, each asking first` |
+| MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
+| NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
 
 ### 9.5 By user story
 
@@ -1244,7 +1248,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-725 | MEAL-32 | Covered | UI 6 · E2E 1 |
 | US-726 | MEAL-33 | Covered | UI 2 |
 | US-801 | MENU-01, MENU-02 | Covered | U 3 · UI 2 |
-| US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 2 · E2E 1 |
+| US-802 | MENU-03 | Covered | U 4 · DB 2 · UI 3 · E2E 1 |
 | US-803 | MENU-04, MENU-05 | Covered | U 3 · DB 1 · UI 1 · E2E 1 |
 | US-804 | MENU-06 | Covered | U 7 · UI 1 · E2E 1 |
 | US-901 | NFR-04, NFR-09 | Gap | — |
@@ -2098,7 +2102,7 @@ Unit · 6 tests
 
 #### `apps/web/lib/help.test.ts`
 
-Unit · 7 tests
+Unit · 9 tests
 
 | Test | Names |
 |---|---|
@@ -2106,6 +2110,8 @@ Unit · 7 tests
 | `Help › [D-72] every link inside the guide lands on one of the page's headings` | — |
 | `Help › [D-72] keeps out what is only for the people building FamilyWise` | — |
 | `Help › [D-72] shows every picture from the guide, each one there to show` | — |
+| `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads` | NFR-11-j |
+| `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes` | NFR-11-j |
 | `Help › [D-72] keeps diagrams as source for the browser to draw, and wraps tables to scroll` | — |
 | `Help › uses GitHub's heading anchors` | — |
 | `Help › marks tips and notes, and escapes code` | — |
@@ -3833,7 +3839,7 @@ UI · 4 tests
 
 | Test | Names |
 |---|---|
-| `on ${device} › [D-72][NFR-11] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` | NFR-11 |
+| `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` | NFR-11-j |
 | `[D-72] the contents lead to their sections` | — |
 | `[D-72] Help leaves out what is only for the people building FamilyWise` | — |
 | `[D-72] the admin menu, sign-in and setup lead to Help` | — |
@@ -3982,7 +3988,7 @@ UI · 15 tests
 
 #### `e2e/ui/menus.spec.ts`
 
-UI · 8 tests
+UI · 9 tests
 
 | Test | Names |
 |---|---|
@@ -3992,6 +3998,7 @@ UI · 8 tests
 | `[MENU-04][US-803] a feed that can’t fetch says why and keeps its menus` | MENU-04, US-803 |
 | `[MENU-02][US-801] adding a Nutrislice menu: find the district’s schools, then pick the school and its menu` | MENU-02, US-801 |
 | `[MENU-03][US-802] a file is looked at before it loads: how many days, from when to when, the first few` | MENU-03, US-802 |
+| `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` | MENU-03-a, US-802 |
 | `School menus as a grouped list on a ${device} › [NFR-18-g][US-111][MENU-04][D-120][NFR-13-x][NFR-16-y] each menu a row with its facts; a row opens its sheet, +…` | NFR-13-x, NFR-16-y, NFR-18-g, MENU-04, US-111 |
 | `[NFR-18-i][D-120][NFR-13-x] a menu just saved in comes back with its sheet open, the others closed; with none, Add a school menu’s sheet is open` | NFR-13-x, NFR-18-i |
 

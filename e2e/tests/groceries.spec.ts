@@ -87,10 +87,11 @@ test('[MEAL-18-f][MEAL-23-e] done-when: add, tick, untick; then move several at 
         name: new RegExp(`^(Untick ${names.quince}|Add ${names.quince} again)$`),
       })
       .click();
+    // [MEAL-18-f] The sheet closes as its Untick is sent, so the notice is in view (D-166 (5),
+    // WP-142: the spec tapped a Close no longer there).
+    await expect(got).toBeHidden();
     await expect(admin.getByText('Back on the list.')).toBeVisible();
     await expect.poll(() => stored(names.quince)).toBe('open Produce');
-    await got.getByRole('button', { name: 'Close' }).click();
-    await expect(got).toBeHidden();
     await expect(admin.getByRole('button', { name: `Got ${names.quince}` })).toBeVisible();
   });
 

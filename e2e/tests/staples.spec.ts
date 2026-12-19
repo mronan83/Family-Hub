@@ -68,7 +68,9 @@ test.beforeAll(async ({ browser }) => {
     names.oats,
     [28, 21, 14, 7].map((n) => addDays(today, -n)),
   );
-  admin = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  // [NFR-13-p] A laptop, where Running low? sits open beside the list; on a phone it is a sheet
+  // (WP-134, D-166 (2)). WP-142: the page was a phone's, where that column is hidden.
+  admin = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await signIn(admin, 'Alex');
 });
 test.afterAll(async () => {
