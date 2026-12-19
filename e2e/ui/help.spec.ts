@@ -30,27 +30,41 @@ for (const [width, height, device] of [
   test.describe(`on ${device}`, () => {
     test.use({ viewport: { width, height } });
     for (const scheme of ['light', 'dark'] as const) {
-      test(`[D-72][NFR-11] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast`, async ({
+      test(`[D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast`, async ({
         page,
       }) => {
-        // [D-110] Measured on CI: 18 s before WP-133, 21 to 24 s after its pictures, and over the
-        // default 30 s on a slower runner (#231), as the guide's pictures each load and the whole
-        // page gets axe's contrast scan. 100 s keeps 3× the slowest; it grows with the guide.
+        // [D-110] Measured on CI: 18 s before WP-133, 21 to 24 s after its pictures, over 30 s on a
+        // slower runner (#231), when each of the guide's pictures was scrolled to and loaded in turn.
+        // Since WP-142 each has its size, so the page is laid out without them, and their files are
+        // fetched at once: the test no longer grows with the guide. 100 s keeps 3× the slowest
+        // before that; set again from the next measured runs.
         test.setTimeout(100_000);
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto('/help');
         await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
         await drawn(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-        // Every picture loads (lazily, so each is brought into view first).
-        const pictures = page.locator('.fw-help__shot img');
-        expect(await pictures.count()).toBeGreaterThan(20);
-        for (const img of await pictures.all()) {
-          await img.scrollIntoViewIfNeeded();
-          await expect
-            .poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
-            .toBeGreaterThan(0);
-        }
+        // [NFR-11-j] Every picture has its size (laid out before it loads) and its file answers.
+        const pictures = await page
+          .locator('.fw-help__shot img')
+          .evaluateAll((imgs: HTMLImageElement[]) =>
+            imgs.map((i) => ({ src: i.getAttribute('src')!, w: i.width, h: i.height })),
+          );
+        expect(pictures.length).toBeGreaterThan(20);
+        expect(pictures.filter((p) => !(p.w > 0 && p.h > 0)).map((p) => p.src)).toEqual([]);
+        const answers = await Promise.all(
+          [...new Set(pictures.map((p) => p.src))].map(async (src) => {
+            const res = await page.request.get(src);
+            return `${src} ${res.status()} ${res.headers()['content-type']}`;
+          }),
+        );
+        expect(answers.filter((a) => !a.endsWith(' 200 image/jpeg'))).toEqual([]);
+        // The pictures on the first screen load and show.
+        const inView = page.locator('.fw-help__shot img').filter({ visible: true }).first();
+        await inView.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => inView.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
+          .toBeGreaterThan(0);
         // Each diagram is drawn at a size its words can be read at: at least 60% of its own size.
         const shrunk = await page.evaluate(() =>
           [...document.querySelectorAll<SVGSVGElement>('.fw-help__diagram svg')]

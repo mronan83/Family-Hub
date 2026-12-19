@@ -1,3 +1,4 @@
+import { setChecked } from '../support/forms';
 import { expect, test } from '../support/test';
 import { sql as query } from '../support/db';
 import { signIn } from '../support/session';
@@ -84,7 +85,9 @@ test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, 
         const form = sheet.getByRole('form', { name: 'Give a penalty' });
         // [PTS-09-o] Who as faces, the reasons as rows with a check (WP-136, D-168 (10)).
         await form.getByText('Leo', { exact: true }).click();
-        await form.getByText(reason, { exact: true }).click();
+        // [PTS-09-o] A reason's row holds its name and its amount in one line ("Late for dinner$1.50"),
+        // so it is chosen by its radio's name, as a tap on the row (WP-142: its words alone match nothing).
+        await setChecked(form.getByRole('radio', { name: new RegExp(`^${reason}`) }));
         await expect(form.getByRole('radio', { name: new RegExp(`^${reason}`) })).toBeChecked();
         await expect(form.getByLabel(/^Penalty, in/)).toHaveValue(amount);
         // [NFR-13-l] Give is on the sheet's top bar (WP-133, D-165 (10)).

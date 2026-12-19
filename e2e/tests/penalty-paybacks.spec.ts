@@ -1,3 +1,4 @@
+import { done, setChecked } from '../support/forms';
 import { expect, test } from '../support/test';
 import { serviceRpc, sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
@@ -81,6 +82,9 @@ async function saveWeek(today: string, outcome: 'won' | 'missed') {
 test('[PTS-11-m][US-1113] a rule paid back by a weekly goal: a won week pays back, undone it is owed again', async ({
   page,
 }) => {
+  // [D-110] 59.9 s of the default 90 s on its first green run (PR #244's run 320, the preview 2.7 to
+  // 3.5 s from the test database meanwhile): three times that (WP-142).
+  test.setTimeout(180_000);
   const today = householdToday(db!, HOUSEHOLD);
   const yesterday = addDays(today, -1);
   const mayaId = maya();
@@ -102,8 +106,11 @@ test('[PTS-11-m][US-1113] a rule paid back by a weekly goal: a won week pays bac
       // [PTS-10-r] Reason and Goal or reward are rows that open a picker (WP-136, D-168 (11)).
       await form.getByRole('button', { name: /^Reason/ }).click();
       const reasons = page.getByRole('dialog', { name: 'Reason' });
-      await reasons.getByText('Homework folder not home', { exact: true }).click();
-      await reasons.getByRole('button', { name: 'Done' }).click();
+      // [PTS-10-r] Chosen by its radio's name: its row holds the reason and its amount (WP-142).
+      await setChecked(reasons.getByRole('radio', { name: /^Homework folder not home/ }));
+      // The page takes typing only once the sheet has gone: done() waits for it (WP-142: the name typed
+      // at once was lost, so the rule was saved by its reason's name).
+      await done(reasons);
       await form.getByLabel('Name').fill(RULE);
       await form.locator('label.fw-faces__one', { hasText: 'Maya' }).click();
       await expect(form.getByRole('checkbox', { name: 'Maya' })).toBeChecked();
@@ -115,7 +122,7 @@ test('[PTS-11-m][US-1113] a rule paid back by a weekly goal: a won week pays bac
       await form.getByRole('button', { name: /^Goal or reward/ }).click();
       const goals = page.getByRole('dialog', { name: 'Goal or reward' });
       await goals.getByText(`${GOAL_TITLE} · each week`, { exact: true }).click();
-      await goals.getByRole('button', { name: 'Done' }).click();
+      await done(goals);
       await form.getByLabel('Each win pays back').fill('1');
       // Save is on the form's bar: Add on a new rule (WP-136).
       await page.getByRole('button', { name: 'Add', exact: true }).click();

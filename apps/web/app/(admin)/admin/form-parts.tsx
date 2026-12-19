@@ -174,6 +174,16 @@ export interface Choice {
  * drop-down or ticks they replace, so the form sends the same; Done closes it, Cancel puts back what
  * was chosen when it opened.
  */
+/**
+ * A row's sheet held by a parent that outlives the row (WP-142): a goal's rule changing kind draws its
+ * Counts row again, and the sheet stays open, Cancel still going back to the value it opened with.
+ */
+export interface HeldSheet {
+  open: boolean;
+  atOpen: string | string[];
+  set: (open: boolean, atOpen?: string | string[]) => void;
+}
+
 export function PickRow({
   label,
   name,
@@ -184,6 +194,7 @@ export function PickRow({
   foot,
   none = 'None',
   rowLabel,
+  held,
 }: {
   label: string;
   name: string;
@@ -198,9 +209,15 @@ export function PickRow({
   none?: string;
   /** The row's words when they should differ from the chosen choice's label. */
   rowLabel?: string;
+  /** Its sheet's state, held by a parent that outlives this row. */
+  held?: HeldSheet;
 }) {
-  const [open, setOpen] = useState(false);
-  const [atOpen, setAtOpen] = useState(value);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const [ownAtOpen, setOwnAtOpen] = useState(value);
+  const open = held ? held.open : ownOpen;
+  const atOpen = held ? held.atOpen : ownAtOpen;
+  const setOpen = (on: boolean) => (held ? held.set(on) : setOwnOpen(on));
+  const setAtOpen = (v: string | string[]) => (held ? held.set(held.open, v) : setOwnAtOpen(v));
   const chosen = Array.isArray(value) ? value : [value];
   const shown =
     rowLabel ??
@@ -218,8 +235,11 @@ export function PickRow({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => {
-          setAtOpen(value);
-          setOpen(true);
+          if (held) held.set(true, value);
+          else {
+            setAtOpen(value);
+            setOpen(true);
+          }
         }}
       >
         <span className="fw-fcell__label">{label}</span>

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { sheetOf } from '../support/forms';
 import { signIn } from '../support/session';
+import { openFromMenu } from '../support/settings';
 import { ownHousehold } from '../support/household';
 
 // [PTS-01][PTS-02][PTS-07] Points on the preview, as Alex of the demo family (WP-16): each child's
@@ -32,10 +33,9 @@ const shown = (page: Page) => pointsSheet(page).locator('.fw-points__value').fir
 
 async function asAlex(page: Page) {
   await signIn(page);
-  await page
-    .getByRole('navigation', { name: 'Admin' })
-    .getByRole('link', { name: 'Members' })
-    .click();
+  // [NFR-15] On a phone the admin menu waits behind Menu (WP-142: the spec, at 390 px since WP-136,
+  // tapped a Members link that is hidden there).
+  await openFromMenu(page, 'Members');
   await expect(page.getByRole('heading', { name: 'Members', level: 1 })).toBeVisible();
 }
 
@@ -140,8 +140,9 @@ test('[PTS-01] a parent adds and takes away points with a reason; each is kept, 
     .getByRole('list', { name: 'Leo’s points', exact: true })
     .getByRole('listitem')
     .first();
-  await expect(newest).toContainText(`${reason} · by Alex`);
-  await expect(newest).toContainText('Today');
+  // [PTS-12] The reason, then "Today · By hand · by Alex" under it (WP-136, D-168).
+  await expect(newest).toContainText(reason);
+  await expect(newest).toContainText('Today · By hand · by Alex');
   await expect(newest).toContainText('+5');
   expect(
     sql(`select entry_type || ':' || amount || ':' || created_by_type || ':' || created_by
@@ -192,12 +193,13 @@ test('[PTS-01-b][NFR-18] Alex changes Maya’s points and finds Points open afte
     await expect(pointsSheet(page)).toContainText('Added 4 points.');
     await expect(sheetOf(page, 'Archive')).toBeHidden();
     await expect(shown(page)).toHaveText((before + 4).toLocaleString('en-US'));
-    await expect(
-      pointsSheet(page)
-        .getByRole('list', { name: 'Maya’s points', exact: true })
-        .getByRole('listitem')
-        .first(),
-    ).toContainText(`${reason} · by Alex`);
+    const newest = pointsSheet(page)
+      .getByRole('list', { name: 'Maya’s points', exact: true })
+      .getByRole('listitem')
+      .first();
+    // The reason, then "Today · By hand · by Alex" under it (WP-136, D-168).
+    await expect(newest).toContainText(reason);
+    await expect(newest).toContainText('By hand · by Alex');
   } finally {
     // Maya's balance as it was: the ledger is never edited, so the 4 points are taken away again.
     if (balance(maya) === before + 4) {

@@ -93,8 +93,7 @@ test('[MEAL-14][US-711][NFR-13-u] done-when: every day folded, 2 of 4 set, the o
       if (after) await expect(head).toContainText(after);
       else await expect(head.getByRole('img', { name: 'All set' })).toBeVisible();
       await expect(theDay).toHaveAttribute('open', '');
-      // The sheet stays open over the page after an add: closed before the page is tapped again.
-      await add.getByRole('button', { name: 'Close' }).click();
+      // [MEAL-14] The sheet closes as its Add is sent, so the notice is in view (D-166 (5), WP-142).
       await expect(add).toBeHidden();
     });
   }
@@ -108,8 +107,7 @@ test('[MEAL-14][US-711][NFR-13-u] done-when: every day folded, 2 of 4 set, the o
     await edit.getByRole('textbox', { name: 'Note (optional)' }).fill('Edited e2e-days');
     await sheet.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(admin.getByRole('status')).toHaveText('Saved.');
-    // The entry stays, so its sheet stays open over the page: Cancel closes it and its form.
-    await sheet.getByRole('button', { name: 'Cancel' }).click();
+    // The sheet is closed after the save, so Saved. is in view (D-166 (5), WP-142).
     await expect(sheet).toBeHidden();
     await expect(edit).toHaveCount(0);
     await expect(theDay).toHaveAttribute('open', '');

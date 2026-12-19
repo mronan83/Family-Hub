@@ -509,9 +509,10 @@ test('[CHR-11] the list filters by time of day, person and kind', async ({ page 
 });
 
 test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', async ({ page }) => {
-  // About 15 server round trips (a tag, three saves, a rename, an archive, six page loads): up to
-  // about 40 s on a slow preview, so 3x that.
-  test.setTimeout(120_000);
+  // [D-110] About 15 server round trips (a tag, three saves, a rename, an archive, six page loads):
+  // 27 to 45 s in runs 312 to 315, and 118.9 s on 12 December (run 309), when the test database
+  // answered a probe in 4.7 s and its saves took 3 to 7 s each. Three times that worst (WP-142).
+  test.setTimeout(360_000);
   const tidy = `Tidy toys ${RUN}`;
   const shoes = `Put shoes away ${RUN}`;
   fixture({ title: tidy, people: ['Leo'], icon: 'chore-toys', time: '19:00' });
@@ -577,9 +578,12 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
   await expect(page.getByRole('list', { name: 'Archived tags' })).toContainText('Tidy-up time');
   await page.goto('/admin/chores');
   await openItem(page, tidy);
-  await expect(
-    page.getByRole('form', { name: 'Edit item' }).getByRole('checkbox', { name: 'Tidy-up time' }),
-  ).toHaveCount(0);
+  // [CHR-10] The item's page first, so the tag's absence is read on its form, not on the list
+  // before the page came (WP-142, #224: the check passed at once and the line after it was left the
+  // whole page load).
+  const itemForm = page.getByRole('form', { name: 'Edit item' });
+  await expect(itemForm).toBeVisible();
+  await expect(itemForm.getByRole('checkbox', { name: 'Tidy-up time' })).toHaveCount(0);
   await expect(page.getByText('Also tagged Tidy-up time (archived)')).toBeVisible();
   expect(
     sql(`select count(*) from public.chore_tag ct join public.tag t on t.id = ct.tag_id

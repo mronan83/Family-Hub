@@ -81,7 +81,9 @@ test('[MEAL-29-l] done-when: a new brand is saved with its item, filled in next 
   });
 
   await test.step('it is among Brands', async () => {
-    await admin.goto('/admin/groceries?open=places#brands');
+    // [MEAL-29-l] Brands is a page of List settings, opened by ?open=brands (WP-134, D-166 (4));
+    // ?open=places now opens Categories (WP-142).
+    await admin.goto('/admin/groceries?open=brands');
     await expect(admin.getByRole('list', { name: 'Brands', exact: true })).toContainText(
       names.brand,
     );
