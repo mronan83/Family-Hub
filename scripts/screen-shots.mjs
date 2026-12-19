@@ -176,9 +176,9 @@ export const ADMIN = [
   ['g-history', '/dev/goals', 'History'],
   ['m-page', '/dev/members?page=member&penalties=none'],
   ['m-penalties', '/dev/members?page=member&penalties=1'],
-  ['m-paid', '/dev/members?page=member&penalties=none', 'Record paid for Left bike'],
-  ['m-give', '/dev/members?page=member&penalties=none', 'Give Maya a penalty'],
-  ['m-takeback', '/dev/members?page=member&penalties=none', 'More for Rude to a sibling'],
+  ['m-paid', '/dev/members?page=member&penalties=1', 'Record paid for Left bike'],
+  ['m-give', '/dev/members?page=member&penalties=1', 'Give Maya a penalty'],
+  ['m-takeback', '/dev/members?page=member&penalties=1', 'More for Rude to a sibling'],
   ['s-penalties', '/dev/settings/penalties'],
   ['s-reason', '/dev/settings/penalties?add=reason'],
   ['s-reasonmore', '/dev/settings/penalties', 'More for Screen time'],
@@ -366,12 +366,17 @@ async function shoot(context, url, file, person, whole = false, then = null) {
   if (!person && then) {
     // [NFR-13-z][D-167] A form's row that opens a sheet (the icon, a picker, What counts; WP-135):
     // tapped by the start of its words, the first one shown, then its sheet waited for.
-    await page
+    // [D-168] A row a phone opens as a sheet (the register's Filters, WP-136) is part of the page
+    // on a laptop, with no row to tap: the laptop's picture is the page as it stands.
+    const row = page
       .getByRole('button', { name: new RegExp(`^${then}`) })
       .filter({ visible: true })
-      .first()
-      .click();
-    await page.locator('dialog[open]').first().waitFor();
+      .first();
+    const inPlace = (await page.evaluate(() => innerWidth >= 900)) && (await row.count()) === 0;
+    if (!inPlace) {
+      await row.click();
+      await page.locator('dialog[open]').first().waitFor();
+    }
   }
   await page.evaluate(() => document.fonts.ready);
   // [NFR-13] A sheet the address opens (WP-134) opens a frame after hydration, then slides in: the
