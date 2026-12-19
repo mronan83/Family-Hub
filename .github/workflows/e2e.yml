@@ -15,18 +15,43 @@
 # exactly as the night's run does, and starts only when no other e2e run is queued or going
 # (scripts/e2e-guard.mjs): the concurrency group keeps one waiting run and GitHub cancels it when a
 # newer one joins, so a run by hand never joins while another could be displaced.
+#
+# e2e on a pull request, on request (WP-143, D-169): Run workflow with a PR's number runs only the
+# specs that PR adds or changes under e2e/tests/, on the Vercel preview of its head, once, through
+# scripts/e2e-run.mjs (the same infrastructure rules: no blind retries, D-110, D-153), and posts the
+# result as one comment on the PR, updated in place on a re-run. It is never a required check and
+# never blocks a merge or a deploy (D-108). Only someone who can push can start it (workflow_dispatch);
+# `pr-plan` (scripts/e2e-pr.mjs) runs none of the PR's code, refuses a fork's PR, a closed one, a
+# head with no ready preview, a preview environment holding a key it must not, and a PR whose own
+# migration the test database lacks unless the owner said so (`apply_migrations`). It never resets the
+# test database (each spec makes its own household, D-137); main's migrations merged since the last
+# nightly reset are applied. It waits until every e2e run started before it has finished, then joins
+# the same `demo-family` group as the nightly run, so the two never run at once and neither cancels
+# the other. A worker whose PR changes a nightly spec starts it before asking for approval (deliver).
 name: e2e
 
 on:
   schedule:
     - cron: '17 7 * * *'
   workflow_dispatch:
+    inputs:
+      pr:
+        description: 'A pull request number: run only the specs it changes, on its preview (D-169). Empty: the nightly run, by hand, on main.'
+        required: false
+        type: string
+        default: ''
+      apply_migrations:
+        description: "Only on the owner's word (D-169): apply the PR's own migrations to the test database first."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   guard:
+    if: ${{ !inputs.pr }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -47,6 +72,7 @@ jobs:
 
   nightly:
     needs: guard
+    if: ${{ !inputs.pr }}
     runs-on: ubuntu-24.04
     concurrency:
       group: demo-family
@@ -181,3 +207,149 @@ jobs:
         run: |
           SHA=$(git rev-parse HEAD) node scripts/e2e-findings.mjs \
             --findings "$RUNNER_TEMP/e2e-findings.json" --reds "$RUNNER_TEMP/e2e-reds.json"
+
+  # ---- e2e on a pull request (WP-143, D-169) ----
+
+  # Decides what runs, from GitHub's API and the test database's migration history only, then waits
+  # in line behind every earlier e2e run. Nothing of the PR's runs here.
+  pr-plan:
+    if: ${{ inputs.pr }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      actions: read
+      contents: read
+      deployments: read
+      pull-requests: read
+    outputs:
+      verdict: ${{ steps.plan.outputs.verdict }}
+      sha: ${{ steps.plan.outputs.sha }}
+      url: ${{ steps.plan.outputs.url }}
+      specs: ${{ steps.plan.outputs.specs }}
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: What runs, or why nothing does; then in line behind earlier e2e runs
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr }}
+          RUN_ID: ${{ github.run_id }}
+          REF: ${{ github.ref }}
+          APPLY_MIGRATIONS: ${{ inputs.apply_migrations }}
+          SUPABASE_DB_URL: ${{ secrets.TEST_SUPABASE_DB_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: node scripts/e2e-pr.mjs plan
+
+  # The PR's changed specs on its preview, in the nightly run's group: one at a time, never cancelled.
+  pr-e2e:
+    needs: pr-plan
+    if: ${{ needs.pr-plan.outputs.verdict == 'run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    concurrency:
+      group: demo-family
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    outputs:
+      results: ${{ steps.measure.outputs.results }}
+      summary: ${{ steps.measure.outputs.summary }}
+      measured: ${{ steps.measure.outputs.measured }}
+    env:
+      E2E_BASE_URL: ${{ needs.pr-plan.outputs.url }}
+      E2E_SHA: ${{ needs.pr-plan.outputs.sha }}
+      SPECS: ${{ needs.pr-plan.outputs.specs }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      SUPABASE_DB_URL: ${{ secrets.TEST_SUPABASE_DB_URL }}
+      TEST_PROJECT_REF: puoctwssryisuzakhzxj
+    steps:
+      # The head pr-plan checked: a commit on one of this repository's branches, never a fork's.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.pr-plan.outputs.sha }}
+          persist-credentials: false
+      # This workflow's own scripts, for the migrations and the measurements.
+      - uses: actions/checkout@v7
+        with:
+          path: .trusted
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The test database's activity before
+        run: node .trusted/scripts/e2e-pr.mjs load > "$RUNNER_TEMP/load-before.txt" || true
+      # Pending migrations only, never a reset: main's merged since the last nightly reset, and the
+      # PR's own only where pr-plan let them (the owner's word, D-169).
+      - name: Apply the head's pending migrations
+        run: MIGRATIONS_DIR="$GITHUB_WORKSPACE/supabase/migrations" bash .trusted/scripts/db-migrate.sh
+      - name: Wait for the preview to answer, on this commit
+        run: bash .trusted/scripts/e2e-ready.sh
+      - run: npm install --global vercel@59.23.2
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: e2e, the changed specs once
+        id: e2e
+        run: |
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          node scripts/e2e-run.mjs --specs "$SPECS" --summary "$RUNNER_TEMP/e2e-summary.md" --results "$RUNNER_TEMP/e2e-results.json"
+        env:
+          E2E_REPORT: ${{ runner.temp }}/e2e-report.txt
+      - name: Results and measurements
+        id: measure
+        if: always()
+        env:
+          STARTED: ${{ steps.e2e.outputs.started }}
+        run: |
+          node .trusted/scripts/e2e-pr.mjs load > "$RUNNER_TEMP/load-after.txt" || true
+          measured=$(node .trusted/scripts/e2e-pr.mjs measure "$RUNNER_TEMP/load-before.txt" "$RUNNER_TEMP/load-after.txt" "${STARTED:-}")
+          echo "measured=$measured" >> "$GITHUB_OUTPUT"
+          echo "$measured" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -s "$RUNNER_TEMP/e2e-results.json" ]; then
+            echo "results=$(jq -c . "$RUNNER_TEMP/e2e-results.json")" >> "$GITHUB_OUTPUT"
+          elif [ -s "$RUNNER_TEMP/e2e-summary.md" ]; then
+            { echo 'summary<<E2E_SUMMARY_END'; head -c 20000 "$RUNNER_TEMP/e2e-summary.md"; echo; echo 'E2E_SUMMARY_END'; } >> "$GITHUB_OUTPUT"
+          fi
+
+  # One comment on the PR, from this workflow, updated in place: what ran and each test's result,
+  # or why nothing ran. Runs whatever happened above, cancelled included.
+  pr-comment:
+    needs: [pr-plan, pr-e2e]
+    if: ${{ always() && inputs.pr }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Post or update the result on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PLAN: ${{ needs.pr-plan.outputs.plan }}
+          E2E: ${{ needs.pr-e2e.result }}
+          RESULTS: ${{ needs.pr-e2e.outputs.results }}
+          MEASURED: ${{ needs.pr-e2e.outputs.measured }}
+          SUMMARY: ${{ needs.pr-e2e.outputs.summary }}
+        run: node scripts/e2e-pr.mjs comment

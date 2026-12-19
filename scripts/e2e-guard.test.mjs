@@ -1,7 +1,7 @@
 // [NFR-14][WP-98] A run of e2e by hand (scripts/e2e-guard.mjs and .github/workflows/e2e.yml).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { refusal } from './e2e-guard.mjs';
 
@@ -62,6 +62,10 @@ test('[NFR-14-n] e2e.yml can be run by hand, guarded, in the one demo-family gro
     /- name: Findings log\n\s+if: always\(\) && steps\.checkout\.outcome == 'success'/,
   );
   assert.match(nightly, /issues: write/);
-  // The group holds e2e alone: no other workflow can be cancelled by it.
-  assert.equal((workflow.match(/group: demo-family/g) ?? []).length, 1);
+  // The group holds e2e alone: the nightly job and the run on a PR (WP-143, D-169), and no other
+  // workflow, so nothing else can be cancelled by it.
+  assert.equal((workflow.match(/group: demo-family/g) ?? []).length, 2);
+  const dir = join(import.meta.dirname, '../.github/workflows');
+  for (const f of readdirSync(dir).filter((f) => f !== 'e2e.yml'))
+    assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /demo-family/, f);
 });
