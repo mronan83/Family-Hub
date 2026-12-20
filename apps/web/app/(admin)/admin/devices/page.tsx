@@ -25,7 +25,13 @@ interface DeviceRow {
 export default async function DevicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ did?: string; name?: string; error?: string; board?: string }>;
+  searchParams: Promise<{
+    did?: string;
+    name?: string;
+    error?: string;
+    board?: string;
+    keep?: string;
+  }>;
 }) {
   const db = await serverClient();
   const user = await requireSignedIn(db, '/admin/devices');
@@ -71,7 +77,7 @@ export default async function DevicesPage({
       open={
         params.did === 'disconnected'
           ? 'disconnected'
-          : params.error === 'layout' && params.board === 'household'
+          : params.board === 'household' && (params.error === 'layout' || params.keep === '1')
             ? 'household'
             : null
       }

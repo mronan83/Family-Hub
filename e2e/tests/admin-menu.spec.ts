@@ -64,7 +64,11 @@ test('[NFR-15][NFR-15-a][US-107] the menu, Today’s count, and Settings with Ta
   await openSetting(page, 'Tags');
   await expect(page.getByRole('heading', { name: 'Tags', level: 1 })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
-  await page.locator('.fw-crumb').click();
+  // ‹ Settings in Tags' page bar (WP-137).
+  await page
+    .getByRole('navigation', { name: 'Tags' })
+    .getByRole('link', { name: 'Settings' })
+    .click();
   await expect(page).toHaveURL(/\/admin\/settings$/);
 });
 

@@ -44,7 +44,7 @@ export interface BoardViewProps {
   timeZone: string;
   school: SchoolDays | null;
   /** What was just saved on this page, or not. */
-  params: { did?: string; error?: string };
+  params: { did?: string; error?: string; keep?: string };
   open?: BoardSheet | null;
   /** Where ‹ Boards goes (the dev page's stand-in there). */
   backHref?: string;
@@ -240,7 +240,7 @@ export function BoardView({
               rows={[{ label: 'Home screen', value: own ? 'Its own' : 'The family’s' }]}
               title="Home screen"
               action={own ? { label: 'Save', form: layoutFormId(d.id) } : undefined}
-              open={open === 'layout' || params.error === 'layout'}
+              open={open === 'layout' || params.error === 'layout' || params.keep === '1'}
             >
               {/* [BRD-05][D-67] Its own layout, starting from the household's, or the household's
                   again: applies as switched, the sheet staying open on the layout (WP-137). */}

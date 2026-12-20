@@ -201,7 +201,12 @@ test('[ACC-04][ACC-04-f] archiving takes a member off the list and keeps them; r
   const archive = sheetOf(page, 'Archive');
   await expect(archive).toBeVisible();
   await archive.getByRole('button', { name: `Archive ${NOA}` }).click();
-  await expect(page.getByRole('list', { name: 'Members', exact: true })).not.toContainText(NOA);
+  // Off the family's rows; the Archived row at the list's end names them (WP-137).
+  await expect(
+    page
+      .getByRole('list', { name: 'Members', exact: true })
+      .getByRole('link', { name: `Edit ${NOA}` }),
+  ).toHaveCount(0);
   // [ACC-04-f] Archived is a row that opens a sheet (WP-137), open again after the archive.
   await expect(sheetOf(page, 'Archived')).toBeVisible();
   await expect(
@@ -214,7 +219,11 @@ test('[ACC-04][ACC-04-f] archiving takes a member off the list and keeps them; r
     .getByRole('button', { name: `Restore ${NOA}` })
     .click();
   await expect(sheetOf(page, 'Archived')).toBeHidden();
-  await expect(page.getByRole('list', { name: 'Members', exact: true })).toContainText(NOA);
+  await expect(
+    page
+      .getByRole('list', { name: 'Members', exact: true })
+      .getByRole('link', { name: `Edit ${NOA}` }),
+  ).toHaveCount(1);
   expect(
     sql(`select count(*) from public.audit_log where household_id = '${HOUSEHOLD}' and entity_type = 'member'
            and entity_id = '${noa}' and actor_id = '${family.own('0de00000-0000-4000-8000-0000000000a1')}'

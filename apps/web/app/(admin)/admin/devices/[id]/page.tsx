@@ -24,7 +24,7 @@ export default async function BoardPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ did?: string; error?: string }>;
+  searchParams: Promise<{ did?: string; error?: string; keep?: string }>;
 }) {
   const { id } = await params;
   const db = await serverClient();

@@ -161,9 +161,12 @@ test('[ACC-01] Riley starts a household with a setup code and becomes its owner'
 
   await oneTap(page, 'Riley');
   await expect(page).toHaveURL(/\/setup$/);
-  await page.getByLabel('Setup code').fill(code.toLowerCase().replace(/(.{4})/g, '$1-'));
-  await page.getByLabel('Household name').fill('Riley e2e household');
-  await page.getByLabel('Timezone').selectOption('America/Chicago');
+  // [ACC-01-a] Each field in a group named as it is (WP-137): the field itself by its role.
+  await page
+    .getByRole('textbox', { name: 'Setup code' })
+    .fill(code.toLowerCase().replace(/(.{4})/g, '$1-'));
+  await page.getByRole('textbox', { name: 'Household name' }).fill('Riley e2e household');
+  await page.getByRole('combobox', { name: 'Timezone' }).selectOption('America/Chicago');
   // [ACC-01-a] Week starts on: three segments (WP-137).
   await page
     .getByRole('group', { name: 'Week starts on' })

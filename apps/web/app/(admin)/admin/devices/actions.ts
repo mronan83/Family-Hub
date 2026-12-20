@@ -170,10 +170,12 @@ export async function setBoardCalendars(form: FormData): Promise<void> {
 
 /**
  * Back to the layout just saved, its notice beside it: the household's on Boards, a board's own on
- * its page (WP-137).
+ * its page (WP-137). `keep` brings its sheet back open (a card moved, its own layout switched), so
+ * the next move needs no new tap on the row.
  */
-function layoutDone(where: string, name: string, failed: boolean): string {
+function layoutDone(where: string, name: string, failed: boolean, keep = false): string {
   const said: Record<string, string> = failed ? { error: 'layout' } : { did: 'layout', name };
+  if (keep) said.keep = '1';
   return where === 'household'
     ? `/admin/devices?${new URLSearchParams({ ...said, board: 'household' })}`
     : backToBoard(where, said);
@@ -206,7 +208,7 @@ export async function saveBoardLayout(form: FormData): Promise<void> {
   });
   if (error) log('warn', 'board layout not saved', { code: error.code, hint: error.hint });
   revalidateBoards();
-  redirect(layoutDone(device ?? 'household', name, !!error));
+  redirect(layoutDone(device ?? 'household', name, !!error, !!id));
 }
 
 /**
@@ -226,7 +228,7 @@ export async function setOwnLayout(form: FormData): Promise<void> {
       .eq('id', device)
       .maybeSingle();
     if (readLayout((board?.board_config as { layout?: unknown } | null)?.layout)) {
-      redirect(layoutDone(device, name, false));
+      redirect(layoutDone(device, name, false, true));
     }
     const { data } = await db
       .from('household_settings')
@@ -242,5 +244,5 @@ export async function setOwnLayout(form: FormData): Promise<void> {
   });
   if (error) log('warn', 'board layout not set', { code: error.code, hint: error.hint });
   revalidateBoards();
-  redirect(layoutDone(device, name, !!error));
+  redirect(layoutDone(device, name, !!error, true));
 }
