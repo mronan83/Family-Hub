@@ -303,9 +303,11 @@ test('[CAL-01] with none yet, the list says so and Add a calendar is open', asyn
   await expect(sheet(page, 'Add a calendar')).toBeVisible();
   await expect(page.getByRole('form', { name: 'Add a calendar' })).toBeVisible();
   // [NFR-15] Calendars is one of Settings' pages (WP-51): Settings is marked, with the way back.
-  await expect(
-    page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Settings' }),
-  ).toHaveAttribute('aria-current', 'page');
+  // The menu's current page, read whether its sheet is open or not (on a phone it is closed).
+  await expect(page.locator('#admin-menu a[aria-current="page"]')).toHaveAttribute(
+    'href',
+    '/admin/settings',
+  );
   await expect(
     page.getByRole('navigation', { name: 'Calendars' }).getByRole('link', { name: 'Settings' }),
   ).toHaveAttribute('href', '/admin/settings');

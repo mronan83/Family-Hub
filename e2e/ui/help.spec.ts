@@ -98,9 +98,11 @@ test('[D-72] Help leaves out what is only for the people building FamilyWise', a
 
 test('[D-72] the admin menu, sign-in and setup lead to Help', async ({ page }) => {
   await page.goto('/dev/admin');
-  await expect(
-    page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Help' }),
-  ).toHaveAttribute('href', '/help');
+  // The menu's Help, read whether its sheet is open or not (on a phone it is closed).
+  await expect(page.locator('#admin-menu a.fw-shell__link', { hasText: 'Help' })).toHaveAttribute(
+    'href',
+    '/help',
+  );
   await page.goto('/sign-in');
   await expect(page.getByRole('link', { name: 'Help: how FamilyWise works' })).toHaveAttribute(
     'href',

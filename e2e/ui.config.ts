@@ -68,7 +68,8 @@ export default defineConfig({
         'home.spec.ts',
         // [D-164] The redesign's foundation (WP-132).
         'brand-parts.spec.ts',
-        // [D-170] WP-137's Settings and set-up.
+        // [D-170] WP-137's Settings and set-up (the board's own sleep is the Pi's Chromium, not an
+        // iPhone's: board-sleep stays in chrome).
         'school.spec.ts',
         'health.spec.ts',
         'members.spec.ts',
@@ -76,7 +77,6 @@ export default defineConfig({
         'reminders.spec.ts',
         'link-me.spec.ts',
         'boards.spec.ts',
-        'board-sleep.spec.ts',
         'calendars.spec.ts',
         'tags.spec.ts',
         'settings-family.spec.ts',

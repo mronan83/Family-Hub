@@ -17,6 +17,28 @@ async function open(page: Page, url: string) {
   );
 }
 
+/**
+ * [CHR-15-a] This browser's own row: a button where it can take push reminders; where it can't, the
+ * same row saying why (an iPhone's Safari outside the Home Screen app: add it there first).
+ */
+async function addRow(page: Page, label: string) {
+  const push = await page.evaluate(
+    () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  );
+  const ios = await page.evaluate(() => /iPhone|iPad/.test(navigator.userAgent));
+  const row = page.locator('li.fw-reminders__add');
+  await expect(row.locator('.fw-cell__title')).toHaveText(label);
+  if (push) {
+    await expect(row.getByRole('button', { name: label })).toBeEnabled();
+  } else {
+    await expect(row.locator('.fw-cell__sub')).toHaveText(
+      ios
+        ? 'On an iPhone or iPad, add FamilyWise to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.'
+        : 'This browser can’t show reminders.',
+    );
+  }
+}
+
 async function contrastOk(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
@@ -94,8 +116,8 @@ test('[CHR-15-a][CHR-15][US-317] on: the switch, the devices each with its switc
     'aria-checked',
     'false',
   );
-  await expect(devices.getByRole('listitem').last()).toHaveText('Add this device');
-  await expect(devices.getByRole('button', { name: 'Add this device' })).toBeEnabled();
+  await expect(devices.getByRole('listitem').last()).toHaveClass(/fw-reminders__add/);
+  await addRow(page, 'Add this device');
 
   // When to remind me: a row with its line, on a laptop beside the devices.
   const when = groupOf(page, 'When to remind me').getByRole('link', { name: /^When/ });
@@ -147,7 +169,7 @@ test('[CHR-15-a][CHR-16][CHR-17][US-319] When to remind me: its row opens the sh
   await expect(page.getByText('Off. Nothing is sent to you.')).toBeVisible();
   // Off with no device: no switch yet, Turn on reminders a row.
   await expect(page.getByRole('switch', { name: 'Reminders', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Turn on reminders' })).toBeVisible();
+  await addRow(page, 'Turn on reminders');
   await expect(groupOf(page, 'My devices')).toContainText('None yet.');
 
   // Its row opens the sheet by the address (the dev page's own state is not in it, so it is
@@ -202,6 +224,9 @@ test('[CHR-15][CHR-15-a] without web push keys, or without a linked sign-in, the
 }) => {
   await open(page, '/dev/reminders?state=off&keys=none');
   await expect(page.getByText('Reminders aren’t set up on this site yet.')).toBeVisible();
+  await expect(page.locator('li.fw-reminders__add .fw-cell__sub')).toHaveText(
+    'Reminders aren’t set up on this site yet.',
+  );
   await expect(page.getByRole('button', { name: 'Turn on reminders' })).toHaveCount(0);
   await open(page, '/dev/reminders?state=unlinked');
   await expect(
