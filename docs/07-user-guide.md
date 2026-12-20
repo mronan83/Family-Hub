@@ -167,7 +167,7 @@ Both parents can run FamilyWise. Each has their own sign-in.
 2. Choose **Create link** in the sheet's bar.
 3. Choose **Copy link** (or **Share** on a phone) and send it to them yourself. No email is sent for you.
 
-The link works once, for 7 days, and only for the email it names. Anyone with the link can use it, so share it only with them. While it waits it is a row under **Waiting to join**, in amber, with when it runs out. Its **⋯** says who sent it and when, with **Copy link** (a new link for the same email; the one sent before stops working) and **Cancel invite**, in red, which asks first. A new invite to the same email replaces the open one.
+The link works once, for 7 days, and only for the email it names. Anyone with the link can use it, so share it only with them. While it waits it is a row under **Waiting to join**, in amber, with when it runs out. Its **⋯** says who sent it and when, with **Send a new link** (a new link for the same email, to copy or share; the one sent before stops working) and **Cancel invite**, in red, which asks first. A new invite to the same email replaces the open one.
 
 **For the person invited:** open the link. It says **Join** and the household's name.
 
@@ -1774,7 +1774,7 @@ In **Settings**, the first row of **The family**. It says the day the week start
 | **Check-offs** | Two rows, the one in use with a check: **Count straight away** ("A parent can uncheck it later") or **Wait for a parent** ("Each one waits in Waiting for you"). Tap one and it applies to what's still to do. |
 | **Weather on the boards** | **Place**, a row with the place, that opens the search as a sheet: **Town or ZIP code** and **Find**, then **Use this** on a place found. **°F** or **°C**, applied as tapped. **Stop showing the weather**, a red row that asks first. Under them the last reading, or in amber "Not updated since" and why the read failed. |
 | **Admins** | Everyone who can manage the household, a row each, as **Owner** or **Admin**, with their email. **+** on its heading opens **Invite an admin**: **Their email**, **Create link** in its bar, then the link with **Copy link** and **Share**. |
-| **Waiting to join** | In amber while an invite waits: each a row with when it runs out, and **⋯**: who sent it and when, **Copy link** (a new link; the old one stops working), and **Cancel invite**, in red, which asks first. |
+| **Waiting to join** | In amber while an invite waits: each a row with when it runs out, and **⋯**: who sent it and when, **Send a new link** (a new link, to copy or share; the old one stops working), and **Cancel invite**, in red, which asks first. |
 
 #### B1.17 Groceries
 <!-- covers: US-714 US-718 US-719 US-721 US-717 US-724 -->

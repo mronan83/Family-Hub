@@ -153,9 +153,10 @@ export function InviteAdmin({
 type MenuPage = 'menu' | 'cancel';
 
 /**
- * [ACC-03-a] An invite's ⋯: when it was sent and runs out; Copy link; Cancel invite in red, which asks
- * first (D-170 (4)). The link is kept only as a hash, so Copy link makes a new one for the same email
- * (the one sent before stops working) and shows it to copy or share.
+ * [ACC-03-a] An invite's ⋯: when it was sent and runs out; Send a new link; Cancel invite in red, which
+ * asks first (D-170 (4)). The link is kept only as a hash, so it can't be shown again: Send a new link
+ * makes a new one for the same email (the one sent before stops working) and shows it to copy or share
+ * (the owner's choice, 20 December).
  */
 export function InviteMenu({
   id,
@@ -223,10 +224,10 @@ export function InviteMenu({
                     disabled={pending}
                   >
                     <span className="fw-cell__icon" data-tone="primary">
-                      <Icon name="copy" size={20} />
+                      <Icon name="send" size={20} />
                     </span>
                     <span className="fw-cell__text">
-                      <span className="fw-cell__title">Copy link</span>
+                      <span className="fw-cell__title">Send a new link</span>
                       <span className="fw-cell__sub">A new link; the one sent before stops</span>
                     </span>
                   </button>

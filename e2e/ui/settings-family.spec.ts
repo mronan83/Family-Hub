@@ -383,7 +383,7 @@ test.describe('on a phone', () => {
     expect(sends(sent[0]!, 'name', 'Springfield, Missouri, United States')).toBe(true);
   });
 
-  test('[ACC-03-a][ACC-03] Waiting to join in amber; an invite’s ⋯ with Copy link and Cancel invite, which asks first', async ({
+  test('[ACC-03-a][ACC-03] Waiting to join in amber; an invite’s ⋯ with Send a new link and Cancel invite, which asks first', async ({
     page,
   }) => {
     const sent = await holdActions(page);
@@ -400,7 +400,7 @@ test.describe('on a phone', () => {
     const sheet = page.getByRole('dialog', { name: 'grandma@example.com' });
     await sheetsSettled(page);
     await expect(sheet).toContainText('Invited by Alex on Sat, Oct 10. Runs out Sat, Oct 17.');
-    await expect(sheet.getByRole('button', { name: /^Copy link/ })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /^Send a new link/ })).toBeVisible();
     // Cancel invite is red, and asks first: nothing is sent until its own button.
     const cancel = sheet.getByRole('button', { name: 'Cancel invite' });
     await expect(cancel.locator('.fw-cell__title')).toHaveCSS(
@@ -414,12 +414,12 @@ test.describe('on a phone', () => {
     await sheet.getByRole('button', { name: 'Cancel invite' }).click();
     await expect.poll(() => sent.length).toBe(1);
     expect(sends(sent[0]!, 'id', 'i1'), sent[0]!.postData()!).toBe(true);
-    // Copy link makes a new link for the same email.
+    // Send a new link makes a new link for the same email.
     await open(page, '/dev/family');
     await page.getByRole('button', { name: 'More for grandma@example.com' }).click();
     await page
       .getByRole('dialog', { name: 'grandma@example.com' })
-      .getByRole('button', { name: /^Copy link/ })
+      .getByRole('button', { name: /^Send a new link/ })
       .click();
     await expect.poll(() => sent.length).toBe(2);
     expect(sends(sent[1]!, 'email', 'grandma@example\\.com'), sent[1]!.postData()!).toBe(true);
