@@ -11684,6 +11684,102 @@ a.fw-segmented__opt {
 /* ---- */
 
 /* WP-137 school { */
+/* [SCH-01][D-170 (7)] School and a school year's page: rows that open a sheet by the address, the
+   Default tag, the timeline in its group, and the Default row's switch drawn as it stands. */
+.fw-school a.fw-fcell {
+  box-sizing: border-box;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.fw-school a.fw-fcell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fw-fcell .fw-input--end.fw-school__text {
+  flex: 1 1 auto;
+}
+.fw-school__tag {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 1px 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.fw-school .fw-groupbox .fw-group__list {
+  padding: 14px;
+}
+.fw-school .fw-group > .fw-form {
+  gap: 0;
+}
+/* The timeline as the mockup draws it: each month a small grid of squares, the key under them.
+   Each day keeps its date and type as a tooltip; the counts say the same in words. */
+.fw-school .fw-cal {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--s-3) var(--s-4);
+}
+.fw-school .fw-cal__label {
+  color: var(--text-soft);
+  font: var(--type-subhead);
+  font-weight: 600;
+}
+.fw-school .fw-cal__grid {
+  gap: 3px;
+}
+.fw-school .fw-cal__head {
+  display: none;
+}
+.fw-school .fw-cal__day {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 3px;
+  color: transparent;
+  font-size: 0;
+}
+.fw-school .fw-cal__day--today {
+  outline: 2px solid var(--text);
+  outline-offset: 0;
+}
+.fw-school .fw-cal__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.fw-school .fw-cal--school_day {
+  background: var(--primary);
+}
+.fw-school .fw-cal--break {
+  background: var(--reward);
+}
+.fw-school .fw-cal--no_school {
+  background: var(--reward-tint);
+  box-shadow: inset 0 0 0 2px var(--reward);
+}
+.fw-school .fw-cal--weekend,
+.fw-school .fw-cal--summer {
+  background: var(--field);
+  box-shadow: none;
+}
+.fw-school .fw-legend {
+  color: var(--text-soft);
+  font: var(--type-footnote);
+}
+.fw-school__switch {
+  pointer-events: none;
+}
+.fw-school__switch[data-on] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.fw-school__switch[data-on] .fw-switch__knob {
+  left: 22px;
+  background: var(--on-primary);
+}
 /* } WP-137 school */
 
 /* ---- */
