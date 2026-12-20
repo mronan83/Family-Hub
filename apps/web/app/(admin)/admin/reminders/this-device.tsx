@@ -89,7 +89,8 @@ export function ThisDevice({
   const why = !vapidKey
     ? 'Reminders aren’t set up on this site yet.'
     : support === 'home-screen'
-      ? 'On an iPhone or iPad, add FamilyWise to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.'
+      ? // The page says how under the switch above; the row says only that it applies here.
+        'Not from Safari: add FamilyWise to the Home Screen first, as above, and open it from there.'
       : support === 'no'
         ? 'This browser can’t show reminders.'
         : null;

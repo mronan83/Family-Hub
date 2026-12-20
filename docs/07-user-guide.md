@@ -2110,7 +2110,7 @@ A parent can still mark a missed chore done later (late credit). Waiting check-o
 | Calendars: "took more than 15 seconds" | The calendar's server was slow. | Nothing: it tries again in 15 minutes. |
 | An event isn't on the board yet | Calendars sync every 15 minutes. | Wait up to 15 minutes. Check **Show on the boards**, and **Calendars** on the board's page on **Boards**. |
 | Reminders: none arrive | Reminders are off, no device is switched on, the bell is off, quiet hours hold them, or the item is done or not yours. | On **Reminders**: check the switch and the device's switch; **Send a test** under its **⋯**. In **My tasks**: check the item's bell. |
-| Reminders: "On an iPhone or iPad, add FamilyWise to your Home Screen first" | iPhone notifications need the Home Screen app. | **Share**, **Add to Home Screen**, open it from there, then **Turn on reminders**. |
+| Reminders: "Not from Safari: add FamilyWise to the Home Screen first" | iPhone notifications need the Home Screen app. | **Share**, **Add to Home Screen**, open it from there, then **Turn on reminders**. |
 | Reminders: "Notifications are blocked" | The browser was told not to allow them. | Allow notifications for FamilyWise in the browser's or phone's settings. |
 | Reminders: "Reminders aren't set up on this site yet." | Sending isn't switched on for this installation. | Ask whoever runs FamilyWise for you. |
 | **My tasks** or **Reminders**: **Which one is you?** | Your sign-in isn't linked to a member. | Choose **I'm** (your name). See [Link your own sign-in](#link-your-own-sign-in). |

@@ -33,7 +33,7 @@ async function addRow(page: Page, label: string) {
   } else {
     await expect(row.locator('.fw-cell__sub')).toHaveText(
       ios
-        ? 'On an iPhone or iPad, add FamilyWise to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.'
+        ? 'Not from Safari: add FamilyWise to the Home Screen first, as above, and open it from there.'
         : 'This browser can’t show reminders.',
     );
   }
