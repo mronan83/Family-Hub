@@ -11,9 +11,10 @@ import type { Day } from '@/lib/school';
 // [SCH-01][SCH-02][NFR-18] School and a school year's page (WP-94) with the made-up family and no
 // database, for the UI suite and the side-by-side: Lincoln 2026–27 (the default, Maya and Leo ticked),
 // Lincoln 2025–26 archived, a teacher day and Thanksgiving break, two terms, a cut-off at 8:00 am, on
-// Thursday, Oct 15, 2026. ?page=year for the year's page; ?open= a section open, as after a save in it
-// (School: lunch, add, archived; the year: closures, terms, followers, dates); ?state=empty for a
-// household with no school year yet (School) or a year with nothing set up (the year); ?theme=evening.
+// Thursday, Oct 15, 2026. ?page=year for the year's page; [D-170 (7)] ?open= a sheet (School: add,
+// lunch, archived; the year: dayoff, term, edit, archive, and more for Thanksgiving break's ⋯);
+// ?state=empty for a household with no school year yet (School) or a year with nothing set up (the
+// year); ?state=archived for the year archived; ?theme=evening.
 export const metadata: Metadata = { title: 'School year', robots: { index: false } };
 
 const TODAY = '2026-10-15';
@@ -107,12 +108,13 @@ export default async function DevSchoolPage({
   const theme = p.theme === 'evening' ? 'theme-evening' : 'theme-day';
   const empty = p.state === 'empty';
   const who = { name: 'Alex', avatarKey: 'owl' as const, color: 'member-1' as const };
+  const keep = p.theme === 'evening' ? '&theme=evening' : '';
   if (p.page === 'year') {
     const closures = empty ? [] : CLOSURES;
     return (
       <div className={`admin ${theme}`}>
         <SchoolYearView
-          year={YEAR}
+          year={p.state === 'archived' ? { ...YEAR, archivedAt: '2027-06-20T12:00:00Z' } : YEAR}
           terms={empty ? [] : TERMS}
           closures={closures}
           followers={empty ? [] : [MAYA, LEO]}
@@ -122,12 +124,14 @@ export default async function DevSchoolPage({
           today={TODAY}
           saved={null}
           open={
-            (['closures', 'terms', 'followers', 'dates'] as YearSection[]).find(
-              (s) => s === p.open,
-            ) ?? null
+            (['dayoff', 'term', 'edit', 'archive'] as YearSection[]).find((s) => s === p.open) ??
+            null
           }
+          more={p.open === 'more' ? CLOSURES[1]!.id : null}
           waiting={2}
           who={who}
+          base={`/dev/school?page=year${keep}`}
+          schoolHref={`/dev/school${keep ? `?${keep.slice(1)}` : ''}`}
         />
       </div>
     );
@@ -148,6 +152,8 @@ export default async function DevSchoolPage({
         open={(['lunch', 'add', 'archived'] as SchoolSection[]).find((s) => s === p.open) ?? null}
         waiting={2}
         who={who}
+        base={`/dev/school${keep ? `?${keep.slice(1)}` : ''}`}
+        yearHref={() => `/dev/school?page=year${keep}`}
       />
     </div>
   );

@@ -10,13 +10,14 @@ import { SchoolYearView, type YearSection } from '../view';
 export const metadata: Metadata = { title: 'School year' };
 
 // [SCH-01][SCH-02] One school year, read through RLS: its dates, the timeline of school days, breaks
-// and days off, its terms, and who follows it; [NFR-18] ?open= the section saved in (WP-94).
+// and days off, its terms, and who follows it; [D-170 (7)] ?open= a sheet (dayoff, term, edit, archive)
+// and ?more= a day off's or a term's ⋯.
 export default async function SchoolYearPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; open?: string }>;
+  searchParams: Promise<{ saved?: string; open?: string; more?: string }>;
 }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
@@ -29,7 +30,7 @@ export default async function SchoolYearPage({
     loadMembers(db!, household.id),
   ]);
   if (!loaded) notFound();
-  const { saved, open } = await searchParams;
+  const { saved, open, more } = await searchParams;
 
   return (
     <SchoolYearView
@@ -39,9 +40,9 @@ export default async function SchoolYearPage({
       today={isoDay(household.timezone)}
       saved={saved ?? null}
       open={
-        (['closures', 'terms', 'followers', 'dates'] as YearSection[]).find((s) => s === open) ??
-        null
+        (['dayoff', 'term', 'edit', 'archive'] as YearSection[]).find((s) => s === open) ?? null
       }
+      more={more ?? null}
     />
   );
 }
