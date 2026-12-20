@@ -11679,6 +11679,172 @@ a.fw-segmented__opt {
 /* [NFR-13][D-170] WP-137: Settings and set-up as grouped lists and sheets. Each area keeps to its own
    block below. */
 /* WP-137 settings-family { */
+/* [NFR-15][ACC-08][ACC-01][D-170] Settings, Family options, Help and the first-run set-up as grouped
+   lists (WP-137): groups flush with the page's column, a row's line in amber with its sign when it
+   asks for a look, a field's search and its button, and a reading page with its contents beside it. */
+.fw-setpage .fw-group,
+.fw-helppage .fw-group,
+.fw-setup .fw-group {
+  margin-inline: 0;
+}
+/* A sheet opened from a row sits inside that row: its groups and its search keep the sheet's gutter. */
+.fw-setpage .fw-bsheet__body .fw-group,
+.fw-helppage .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-setpage .fw-bsheet__body .fw-setsearch {
+  margin: 8px var(--gutter) 0;
+}
+/* A sheet's footnote with no group of its own (the place's search) keeps a group's inset. */
+.fw-setpage .fw-bsheet__body > div > .fw-group__foot {
+  margin-inline: calc(var(--gutter) + 14px);
+}
+.fw-setpage .fw-sidecols > div > .fw-group:first-child {
+  margin-top: 0;
+}
+@media (max-width: 899px) {
+  .fw-setpage .fw-sidecols > div + div > .fw-group:first-child {
+    margin-top: var(--section-gap);
+  }
+}
+/* [NFR-11-k] How a page stands, in amber with its sign when it asks for a look (never color alone). */
+.fw-setstat[data-warn] {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-setstat[data-warn] > .fw-icon {
+  flex: none;
+  margin-top: 0.15em;
+}
+.fw-group__foot.fw-setstat[data-warn] {
+  font-weight: 400;
+}
+.fw-setpage .fw-group__foot a,
+.fw-setup .fw-group__foot a {
+  color: var(--primary-text);
+  font-weight: inherit;
+}
+/* A red row that asks first opens a sheet, but reads as an act, not a page: no chevron. */
+.fw-setpage .fw-cell--danger .fw-cell__chevron {
+  display: none;
+}
+/* °F | °C, and the week's segments in set-up, as wide as their row. */
+.fw-setseg {
+  flex: 1;
+  min-width: 0;
+}
+.fw-setseg .fw-segmented {
+  width: 100%;
+}
+/* A place's search: the field, then Find. */
+.fw-setsearch {
+  display: flex;
+  gap: var(--s-2);
+  margin: 8px var(--gutter) 0;
+}
+.fw-setsearch .fw-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch);
+  font-size: 16px;
+}
+.fw-setsearch .fw-btn,
+.fw-setuse {
+  flex: none;
+  min-height: var(--touch);
+  padding-inline: 14px;
+}
+.fw-setpage .fw-cell__end > form {
+  display: flex;
+}
+/* An invite's link, to read before it is copied. */
+.fw-setlink {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--text);
+  font: var(--type-subhead);
+  overflow-wrap: anywhere;
+}
+.fw-setwords {
+  margin: 6px 0 0;
+  color: var(--text);
+  font: var(--type-body);
+}
+.fw-setpage .fw-bsheet__body .fw-sheetline + .fw-group {
+  margin-top: var(--s-3);
+}
+.fw-setpage .fw-bsheet__body .fw-group + .fw-group,
+.fw-helppage .fw-bsheet__body .fw-group + .fw-group {
+  margin-top: var(--section-gap);
+}
+/* The setup code, a name or an email in its row: the field fills it. */
+.fw-setup .fw-fcell > .fw-input,
+.fw-setpage .fw-fcell > .fw-input {
+  flex: 1;
+}
+.fw-setup .fw-fcell .fw-fcell__label {
+  flex: none;
+}
+.fw-setup .fw-fcell .fw-segmented,
+.fw-setup .fw-setup__zone select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* [NFR-15-e][D-170 (12)] Help: ‹ FamilyWise in its bar; the guide, with its contents beside it on a
+   laptop (a Contents row and its sheet on a phone). */
+.fw-help.fw-helppage {
+  max-width: 1120px;
+}
+.fw-helppage__bar,
+.fw-setup__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+.fw-helppage__bar .fw-pagebar__back {
+  margin-right: -8px;
+}
+.fw-helppage__cols {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.fw-helppage__cols > .fw-help__body {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-helppage__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+    gap: 0 var(--s-8);
+    align-items: start;
+  }
+  .fw-helppage__side > .fw-group:first-child {
+    margin-top: 0;
+  }
+}
+
+/* [ACC-01-a][D-170 (13)] First-run set-up: one grouped form, Create household at its end. */
+.fw-setup {
+  max-width: 560px;
+}
+.fw-setup > *,
+.fw-setup__form {
+  min-width: 0;
+}
+.fw-setup .fw-setup__zone select {
+  width: 100%;
+}
+.fw-setup__form .fw-group:first-child {
+  margin-top: 0;
+}
+.fw-setup__foot {
+  margin: 0 14px;
+}
 /* } WP-137 settings-family */
 
 /* ---- */

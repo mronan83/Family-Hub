@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, sheetsSettled, test, type Page } from './test';
 
 // [BRD-04][US-1003] Weather on the board (WP-45, D-69) on /dev/board: the sky, the temperature now and
 // today's high beside the clock on one line, its credit in Help and on Home (D-74); none when there
 // is no reading (no place,
 // the source failing), when a layout turns it off, or when it is yesterday's; and nothing else on the
-// board moves. Weather on the boards on Home (/dev/admin?view=weather) on a phone and a laptop. The
+// board moves. Weather on the boards (/dev/admin?view=weather, as Family options has it since WP-137:
+// Place a row to its search's sheet, °F | °C, a red row to stop) on a phone and a laptop. The
 // job storing reads and a failing source on a real board run in e2e/tests/weather.spec.ts.
 
 async function contrastOk(page: Page) {
@@ -106,11 +107,17 @@ test.describe('on Home', () => {
         test(`[BRD-04][NFR-11] Weather on the boards fits ${name} in ${theme}: no sideways scroll, 44 px controls, AA contrast`, async ({
           page,
         }) => {
-          for (const state of ['none', 'found', 'failing']) {
+          for (const state of ['none', 'found', 'failing', 'stop']) {
             await page.goto(`/dev/admin?view=weather&state=${state}&theme=${theme}`);
             await expect(
               page.getByRole('heading', { name: 'Weather on the boards', level: 2 }),
             ).toBeVisible();
+            // [D-170] Found and stop open their sheet once the page is the app's: measured at rest.
+            if (state === 'found' || state === 'stop') {
+              await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+              await expect(page.getByRole('dialog')).toBeVisible();
+              await sheetsSettled(page);
+            }
             expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBe(
               width,
             );
@@ -131,17 +138,18 @@ test.describe('on Home', () => {
     });
   }
 
-  test('[BRD-04][US-1003] find a place: the matches to choose from, each its own button', async ({
+  test('[BRD-04][US-1003] find a place: the matches to choose from in the place’s sheet, each its own button', async ({
     page,
   }) => {
     await page.goto('/dev/admin?view=weather&state=found');
-    const found = page.getByRole('list', { name: 'Places found' });
+    const sheet = page.getByRole('dialog', { name: 'Weather place' });
+    const found = sheet.getByRole('list', { name: 'Places found' });
     await expect(found.getByRole('listitem')).toHaveCount(3);
     await expect(
       found.getByRole('button', { name: 'Use Springfield, Illinois, United States', exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole('form', { name: 'Find your place' }).getByRole('searchbox'),
+      sheet.getByRole('form', { name: 'Find your place' }).getByRole('searchbox'),
     ).toHaveValue('Springfield');
   });
 
@@ -150,18 +158,21 @@ test.describe('on Home', () => {
   }) => {
     await page.goto('/dev/admin?view=weather');
     await expect(page.locator('[data-weather-status]')).toHaveText(
-      'Last read at 10:09 am: 54°F, partly cloudy, high 61°F.',
+      'Last reading 54°F, partly cloudy, high 61°F, at 10:09 am. Weather data by Open-Meteo.com.',
     );
     await expect(page.getByRole('button', { name: 'Stop showing the weather' })).toBeVisible();
     await page.goto('/dev/admin?view=weather&state=failing');
-    await expect(page.getByRole('status')).toContainText(
+    const failed = page.locator('[data-weather-status]');
+    await expect(failed).toHaveAttribute('data-warn');
+    await expect(failed).toContainText(
       'Couldn’t read the weather at 10:39 am: The weather service answered 503 (Service Unavailable).',
     );
-    await expect(page.getByRole('status')).toContainText(
-      'The boards show no weather until it can.',
-    );
+    await expect(failed).toContainText('The boards show no weather until it can.');
     await page.goto('/dev/admin?view=weather&state=none');
-    await expect(page.getByText('Set your town or ZIP code and the boards show')).toBeVisible();
+    await expect(
+      page.getByText('Set a place and the boards show the temperature now and today’s high'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Place: not set' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Stop showing the weather' })).toHaveCount(0);
     await expect(
       page.getByRole('link', { name: 'Weather data by Open-Meteo.com' }),

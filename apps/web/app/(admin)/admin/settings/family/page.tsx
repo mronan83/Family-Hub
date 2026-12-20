@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: 'Family options' };
 
 // [ACC-08][US-110] Family options (WP-57, D-84), read through RLS as this admin: the week's start
 // day (a waiting change applied first, once its day has come), check-offs [CHR-05], the weather on
-// the boards [BRD-04] (the place found by ?place=), the admins and open invites [ACC-03].
+// the boards [BRD-04] (the place found by ?place=, its sheet open again), the admins with their
+// faces and open invites with who sent each and when [ACC-03] (WP-137, D-170 (8)).
 export default async function FamilyOptionsPage({
   searchParams,
 }: {
@@ -31,7 +32,7 @@ export default async function FamilyOptionsPage({
     db!.rpc('household_admins', { p_household_id: household.id }),
     db!
       .from('invite')
-      .select('id, email, expires_at')
+      .select('id, email, expires_at, created_at, invited_by')
       .eq('household_id', household.id)
       .is('accepted_at', null)
       .is('revoked_at', null)
@@ -52,7 +53,8 @@ export default async function FamilyOptionsPage({
     loadMembers(db!, household.id),
   ]);
   // [NFR-18] Each admin by the member that is theirs (WP-94), else their email.
-  const nameOf = new Map(members.filter((m) => m.userId).map((m) => [m.userId, m.displayName]));
+  const byUser = new Map(members.filter((m) => m.userId).map((m) => [m.userId, m]));
+  const adminRows = (admins.data ?? []) as { user_id: string; email: string; role: string }[];
   const s = settings.data;
   const w = lastRead.data;
   const weatherNotice = (['saved', 'cleared', 'unit', 'failed'] as const).find(
@@ -73,19 +75,28 @@ export default async function FamilyOptionsPage({
             ? { day: s.week_start_next, on: s.week_start_next_on }
             : null,
         approvalMode,
-        admins: ((admins.data ?? []) as { user_id: string; email: string; role: string }[]).map(
-          (a) => ({
+        admins: adminRows.map((a) => {
+          const m = byUser.get(a.user_id);
+          return {
             userId: a.user_id,
             email: a.email,
-            name: nameOf.get(a.user_id) ?? a.email,
+            name: m?.displayName ?? a.email,
             role: a.role,
-          }),
-        ),
+            avatarKey: m?.avatarKey ?? null,
+            color: m?.color,
+          };
+        }),
         invites: (invites.data ?? []).map((i) => ({
           id: i.id,
           email: i.email,
           expires: day(i.expires_at, household.timezone),
           expiresAt: i.expires_at,
+          sent: day(i.created_at, household.timezone),
+          by: i.invited_by
+            ? (byUser.get(i.invited_by)?.displayName ??
+              adminRows.find((a) => a.user_id === i.invited_by)?.email ??
+              null)
+            : null,
         })),
       }}
       weather={{

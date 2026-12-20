@@ -80,10 +80,12 @@ for (const [width, height, device] of [
 
 test('[D-72] the contents lead to their sections', async ({ page }) => {
   await page.goto('/help');
-  await page.getByRole('link', { name: "A2 A parent's day", exact: true }).click();
+  // The guide's own contents, in its text ([NFR-15-e]'s groups beside it: settings-family.spec.ts).
+  const guide = page.locator('.fw-help__body');
+  await guide.getByRole('link', { name: "A2 A parent's day", exact: true }).click();
   await expect(page).toHaveURL(/#a2-a-parents-day$/);
   await expect(page.getByRole('heading', { name: "A2 A parent's day" })).toBeInViewport();
-  await page.getByRole('link', { name: 'B4 Troubleshooting', exact: true }).first().click();
+  await guide.getByRole('link', { name: 'B4 Troubleshooting', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'B4 Troubleshooting' })).toBeInViewport();
 });
 
