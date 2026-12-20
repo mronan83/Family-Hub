@@ -300,23 +300,14 @@ test('[CHR-05][D-22][NFR-18-w] with approval on, a child’s check-off waits for
   if (status(table) !== 'scheduled') systemEvent(table, 'admin_uncomplete');
 
   // [D-84] The switch is in Settings, Family options (WP-57).
-  // [NFR-18-w] Folded to the choice in words (WP-94), and open again after the save, the other
-  // sections folded. This spec owns the household's approval mode, so the fold is checked here.
+  // [NFR-18-w][D-170] Check-offs are two rows with a check, applied as tapped (WP-137), and the page
+  // comes back saying so. This spec owns the household's approval mode, so the switch is checked here.
   await admin.goto('/admin/settings/family');
-  const checkOffs = foldOf(admin, 'Check-offs');
-  await expect(checkOffs).not.toHaveAttribute('open');
-  await expect(checkOffs.locator(':scope > summary')).toContainText(
-    'A child’s check-off counts straight away',
-  );
-  await unfold(checkOffs);
   const form = admin.getByRole('form', { name: 'Check-offs', exact: true });
-  await form.getByLabel('It waits for a parent to approve it').check();
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form.getByRole('radio', { name: /^Count straight away/ })).toBeChecked();
+  await form.locator('label.fw-checkrow', { hasText: 'Wait for a parent' }).click();
   await expect(admin.getByRole('status')).toContainText('Check-offs now wait for a parent.');
-  await expect(checkOffs).toHaveAttribute('open', '');
-  for (const other of ['The week', 'Weather on the boards', 'Admins', 'Invite an admin']) {
-    await expect(foldOf(admin, other)).not.toHaveAttribute('open');
-  }
+  await expect(form.getByRole('radio', { name: /^Wait for a parent/ })).toBeChecked();
   expect(
     sql(`select approval_mode from public.household_settings where household_id = '${HOUSEHOLD}'`),
   ).toBe('on');
@@ -348,9 +339,7 @@ test('[CHR-05][D-22][NFR-18-w] with approval on, a child’s check-off waits for
   ).toBeVisible();
 
   await admin.goto('/admin/settings/family');
-  await unfold(checkOffs);
-  await form.getByLabel('It counts straight away; a parent can uncheck it later').check();
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await form.locator('label.fw-checkrow', { hasText: 'Count straight away' }).click();
   await expect(admin.getByRole('status')).toContainText('Check-offs now count straight away.');
 });
 

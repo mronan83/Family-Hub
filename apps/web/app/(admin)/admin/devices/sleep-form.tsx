@@ -62,11 +62,15 @@ export function SleepForm({
       </FormGroup>
       {(
         [
-          ['school', 'School nights'],
-          ['weekend', 'Weekends and days off'],
+          ['school', 'School nights', 'Sunday to Thursday night, when school is the next day.'],
+          [
+            'weekend',
+            'Weekends and days off',
+            'Friday and Saturday night, and any night before a day off from school. School days come from School in Settings. Without a school year, every weekday is a school day.',
+          ],
         ] as const
-      ).map(([k, title]) => (
-        <FormGroup key={k} title={title}>
+      ).map(([k, title, help]) => (
+        <FormGroup key={k} title={title} foot={help}>
           <FieldRow label="Sleeps at" htmlFor={id(`${k}-sleep`)}>
             <input
               id={id(`${k}-sleep`)}
@@ -89,7 +93,15 @@ export function SleepForm({
       ))}
       <FormGroup
         title={`Tell me when ${name} isn’t seen`}
-        foot="While awake: not while it sleeps, so a board off at night doesn’t warn you."
+        foot={
+          <>
+            {MISSED_CHOICES.map((c) => (
+              <span key={c.value} className="fw-sleep-hint">
+                <b>{MISSED_WORDS[c.value]}:</b> {c.hint}{' '}
+              </span>
+            ))}
+          </>
+        }
       >
         <li className="fw-cell fw-fcell">
           <Segmented

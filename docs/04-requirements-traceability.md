@@ -182,165 +182,165 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 
 | Req | Stories | Work packages | Components | Data entities | Verification | Tests |
 |---|---|---|---|---|---|---|
-| ACC-01 | US-101 | WP-02, WP-03 | ADM, DB | household, household_settings | DB, E2E | DB 14 · E2E 1 |
-| ACC-02 | US-102 | WP-03 | ADM, SAUTH | household_user | E2E, U | U 18 · DB 5 · UI 1 · E2E 4 |
-| ACC-03 | US-103 | WP-03 | ADM, API, SAUTH | invite, household_user | E2E, DB | U 1 · DB 19 · E2E 2 |
-| ACC-04 | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136 | ADM, DB | member | E2E, DB, U | U 7 · DB 16 · UI 6 · E2E 7 |
+| ACC-01 | US-101 | WP-02, WP-03, WP-137 | ADM, DB | household, household_settings | DB, E2E | U 7 · DB 14 · UI 2 · E2E 1 |
+| ACC-02 | US-102 | WP-03 | ADM, SAUTH | household_user | E2E, U | U 133 · DB 5 · UI 1 · E2E 4 |
+| ACC-03 | US-103 | WP-03, WP-137 | ADM, API, SAUTH | invite, household_user | E2E, DB | U 21 · DB 19 · UI 3 · E2E 2 |
+| ACC-04 | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136, WP-137 | ADM, DB | member | E2E, DB, U | U 109 · DB 16 · UI 8 · E2E 7 |
 | ACC-05 | US-105 | WP-03, WP-32 | DB, ADM | audit_log | DB, E2E | DB 20 |
 | ACC-06 | US-106 | WP-38 | ADM, SAUTH | household_user | E2E | — |
 | ACC-07 | US-108 | WP-55 | ADM, API, VAULT | household_settings | U, DB, E2E | — |
-| ACC-08 | US-110 | WP-57 | ADM, DB, SCHED | household, household_settings | DB, U, E2E | U 2 · DB 13 · UI 4 · E2E 1 |
-| DEV-01 | US-201 | WP-05 | ADM, API, AUTH, BRD, SAUTH | device_pairing, device | E2E, DB | U 1 · DB 13 · UI 1 · E2E 2 |
-| DEV-02 | US-201, US-202 | WP-05, WP-59 | AUTH, DB, SAUTH | device | DB | U 4 · DB 29 · E2E 3 |
-| DEV-03 | US-202 | WP-05 | ADM, AUTH | device | E2E | U 2 · DB 7 · UI 1 · E2E 1 |
-| DEV-04 | US-203 | WP-14 | PI, BRD | — | HW, E2E | U 1 |
-| DEV-05 | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | RT, BRD, DB | board_snapshot, all board-readable tables | U, DB, E2E | U 18 · DB 55 · UI 3 · E2E 6 |
-| DEV-06 | US-205 | WP-13 | OUTBOX, BRD, API | chore_completion_event | E2E, U | U 5 · UI 1 · E2E 1 |
-| DEV-07 | US-207 | WP-34 | PI, BRD, ADM | device | U, E2E, HW | U 41 · DB 17 · UI 4 · E2E 1 |
-| DEV-08 | US-206 | WP-13 | BRD, OBS | job_run | E2E, U, DB | U 3 · UI 3 · E2E 1 |
-| DEV-09 | US-208 | WP-91 | ADM | device, household_settings | U, E2E | U 3 · UI 2 |
-| CHR-01 | US-301 | WP-08, WP-46, WP-83, WP-135 | ADM, API | chore, chore_assignee | U, DB, E2E | U 16 · DB 9 · UI 7 · E2E 4 |
+| ACC-08 | US-110 | WP-57, WP-137 | ADM, DB, SCHED | household, household_settings | DB, U, E2E | U 43 · DB 13 · UI 7 · E2E 1 |
+| DEV-01 | US-201 | WP-05 | ADM, API, AUTH, BRD, SAUTH | device_pairing, device | E2E, DB | U 21 · DB 13 · UI 1 · E2E 2 |
+| DEV-02 | US-201, US-202 | WP-05, WP-59 | AUTH, DB, SAUTH | device | DB | U 39 · DB 29 · E2E 3 |
+| DEV-03 | US-202 | WP-05 | ADM, AUTH | device | E2E | U 21 · DB 7 · E2E 1 |
+| DEV-04 | US-203 | WP-14 | PI, BRD | — | HW, E2E | U 6 |
+| DEV-05 | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | RT, BRD, DB | board_snapshot, all board-readable tables | U, DB, E2E | U 153 · DB 55 · UI 3 · E2E 6 |
+| DEV-06 | US-205 | WP-13 | OUTBOX, BRD, API | chore_completion_event | E2E, U | U 40 · UI 1 · E2E 1 |
+| DEV-07 | US-207 | WP-34 | PI, BRD, ADM | device | U, E2E, HW | U 275 · DB 17 · UI 4 · E2E 1 |
+| DEV-08 | US-206 | WP-13 | BRD, OBS | job_run | E2E, U, DB | U 38 · UI 3 · E2E 1 |
+| DEV-09 | US-208 | WP-91, WP-137 | ADM | device, household_settings | U, E2E | U 36 · UI 6 |
+| CHR-01 | US-301 | WP-08, WP-46, WP-83, WP-135 | ADM, API | chore, chore_assignee | U, DB, E2E | U 151 · DB 9 · UI 7 · E2E 4 |
 | CHR-02 | US-302 | WP-09 | OCCGEN, DB | chore, school_closure | U, DB, E2E | DB 4 |
-| CHR-03 | US-303, US-308, US-311 | WP-09 | OCCGEN, SCHED, DB | chore_occurrence | DB, U, E2E | U 4 · DB 18 · E2E 1 |
-| CHR-04 | US-304, US-305, US-1006 | WP-10, WP-11 | BRD, OUTBOX, API, DB | chore_completion_event, chore_occurrence | E2E, DB, U | U 11 · DB 9 · UI 4 · E2E 3 |
-| CHR-05 | US-306, US-310 | WP-12, WP-92 | ADM, API | chore_completion_event | E2E | U 4 · DB 8 · UI 3 · E2E 1 |
-| CHR-06 | US-307, US-309 | WP-12 | ADM, API | chore_completion_event | E2E | U 5 · DB 3 · UI 4 · E2E 2 |
-| CHR-07 | US-307, US-314 | WP-10 | DB, SCHED, BRD, ADM | chore_occurrence, chore_completion_event | DB, U, E2E | U 5 · DB 15 · E2E 1 |
-| CHR-08 | US-309 | WP-12 | ADM, API, DB | chore_completion_event, points_ledger | E2E, DB | U 2 · DB 1 · UI 2 · E2E 1 |
-| CHR-09 | US-304, US-311, US-316, US-320 | WP-08, WP-09, WP-10, WP-43 | ADM, BRD, API, OCCGEN, DB | chore_assignee, chore_occurrence_assignee, chore_completion_event | DB, E2E | U 8 · DB 15 · UI 1 · E2E 3 |
-| CHR-10 | US-312 | WP-08, WP-15, WP-19, WP-46, WP-83 | ADM, RULES, DB | tag, chore_tag, reward_rule | DB, U, E2E | U 9 · DB 8 · UI 3 · E2E 2 |
-| CHR-11 | US-313 | WP-08, WP-09, WP-11 | ADM, BRD, OCCGEN | chore, chore_occurrence | E2E, U | U 9 · DB 5 · UI 1 · E2E 2 |
-| CHR-12 | US-303, US-314 | WP-09, WP-10, WP-11, WP-97, WP-119 | OCCGEN, SCHED, DB, BRD | chore_occurrence | DB, INT, E2E | U 13 · DB 9 · UI 5 · E2E 3 |
-| CHR-13 | US-315 | WP-08 | ADM, BRD, API, DB | chore, chore_assignee, chore_tag, audit_log | U, DB, E2E | U 4 · DB 28 · E2E 3 |
-| CHR-14 | US-316 | WP-12, WP-97, WP-119 | ADM | chore_occurrence_assignee | E2E | U 9 · DB 7 · UI 8 · E2E 2 |
-| CHR-15 | US-317 | WP-40 | NOTIFY, ADM, DB | push_subscription, reminder_preference | E2E, DB, U | U 8 · DB 3 · UI 5 · E2E 4 |
-| CHR-16 | US-318 | WP-40, WP-119 | NOTIFY, SCHED, ADM, DB | chore_assignee, reminder_delivery | DB, INT, E2E, U | U 5 · DB 6 · UI 2 · E2E 6 |
-| CHR-17 | US-319 | WP-40 | NOTIFY, ADM, DB | reminder_preference, reminder_delivery | DB, INT, E2E, U | U 2 · DB 2 · UI 1 · E2E 2 |
-| CHR-18 | US-320 | WP-43 | ADM, OCCGEN, DB | chore, chore_occurrence | DB, U, E2E | U 5 · DB 21 · E2E 2 |
-| CHR-19 | US-321 | WP-61 | ADM, OCCGEN, DB | chore, chore_occurrence, lunch_override, member_lunch | DB, U, E2E | U 2 · DB 14 · UI 1 · E2E 1 |
-| CHR-20 | US-322 | WP-63, WP-92 | NOTIFY, SCHED, ADM, DB | reminder_preference, reminder_delivery, chore_occurrence, redemption | DB, U, E2E | U 3 · DB 22 · UI 1 · E2E 1 |
-| CHR-21 | US-323 | WP-96, WP-135 | ADM | chore, chore_occurrence | U, E2E | U 21 · UI 6 · E2E 3 |
-| CHR-22 | US-324 | WP-96 | ADM | chore, chore_assignee, chore_tag | U, E2E | U 2 · E2E 1 |
-| CHR-24 | US-326 | WP-117, WP-136 | ADM, RULES, DB | chore_completion_event, chore_occurrence, points_ledger, reward_goal_progress | U, DB, E2E | U 15 · DB 32 · UI 7 · E2E 1 |
-| CHR-23 | US-325 | WP-96, WP-135 | ADM, API, DB | chore, chore_occurrence, chore_completion_event | U, DB, E2E | U 3 · DB 10 · UI 4 · E2E 1 |
-| RWD-01 | US-401 | WP-19, WP-135, WP-142 | ADM, API | reward_goal | E2E | U 5 · DB 1 · UI 12 · E2E 1 |
-| RWD-02 | US-312, US-401 | WP-15 | RULES, DB | reward_rule, tag | U | U 16 · UI 1 |
-| RWD-03 | US-401 | WP-15 | RULES | reward_goal | U | U 5 · UI 1 |
-| RWD-04 | US-406, US-407 | WP-19, WP-39 | RULES, API, SCHED, DB | reward_rule_progress, reward_goal_progress, points_ledger | U, INT, DB, E2E | U 13 · DB 7 · UI 1 · E2E 2 |
-| RWD-05 | US-402 | WP-15 | RULES | reward_rule | U | U 31 · DB 2 · UI 3 · E2E 1 |
-| RWD-06 | US-405 | WP-19 | RULES, SCHED, API | reward_goal, reward_goal_event | U, INT | DB 2 · UI 1 · E2E 1 |
-| RWD-07 | US-403 | WP-20, WP-44 | BRD | reward_goal_progress | E2E | U 9 · DB 3 · UI 3 · E2E 1 |
-| RWD-08 | US-404 | WP-11, WP-20 | BRD | reward_goal | E2E | U 3 · DB 9 · UI 5 · E2E 1 |
-| RWD-09 | US-405 | WP-19, WP-95, WP-136 | ADM, API | reward_goal, reward_goal_event | E2E | U 1 · DB 2 · UI 4 · E2E 2 |
-| RWD-10 | US-406 | WP-39 | ADM, RULES | reward_goal, reward_rule | U, E2E | U 3 · DB 2 · UI 1 · E2E 1 |
-| RWD-11 | US-408 | WP-15, WP-17, WP-119 | DB, SCHED, RULES | member_daily_summary, streak_segment | U, DB, INT, E2E | U 21 · DB 3 · E2E 2 |
-| RWD-12 | US-408 | WP-17, WP-97, WP-119 | ADM, RULES | member_daily_summary, streak_segment | E2E, U, DB | U 7 · DB 6 · UI 3 · E2E 1 |
-| RWD-13 | US-409 | WP-39 | RULES, API, DB | reward_goal, points_ledger, redemption | U, INT, DB, E2E | U 3 · DB 4 · UI 3 · E2E 1 |
-| RWD-14 | US-401 | WP-79 | ADM | reward_goal | U, E2E | U 5 · DB 5 · UI 3 · E2E 1 |
-| RWD-15 | US-410, US-411 | WP-80 | RULES, ADM, BRD, DB, SCHED | reward_goal, reward_rule, reward_goal_period, reward_goal_event, points_ledger | U, DB, E2E | U 17 · DB 22 · UI 7 · E2E 1 |
-| RWD-16 | US-410, US-411 | WP-80 | RULES, ADM, BRD, DB | reward_rule, chore_occurrence, reward_rule_progress, reward_goal_period | U, DB, E2E | U 14 · DB 5 · UI 4 |
-| RWD-17 | US-412 | WP-81 | RULES, ADM, DB | reward_rule, chore_completion_event | U, DB, E2E | U 9 · DB 10 · UI 1 · E2E 1 |
-| RWD-18 | US-413 | WP-81 | RULES, ADM, DB | reward_goal, points_ledger | U, DB, E2E | U 16 · DB 19 · UI 9 · E2E 1 |
-| RWD-19 | US-414 | WP-82 | RULES, ADM, DB | reward_goal, reward_rule | U, DB, E2E | U 10 · DB 19 · UI 4 · E2E 1 |
-| RWD-20 | US-415 | WP-82 | RULES, ADM, BRD, DB | reward_goal, reward_goal_progress, points_ledger | U, DB, E2E | U 12 · DB 19 · UI 8 · E2E 1 |
-| RWD-21 | US-401 | WP-114 | ADM | chore, reward_rule | U, E2E | U 10 · UI 4 |
-| CAL-01 | US-501 | WP-22 | ADM, CALSYNC, VAULT | calendar_source | INT, E2E | U 6 · DB 19 · UI 2 · E2E 1 |
-| CAL-02 | US-502 | WP-22 | CALSYNC, SCHED | calendar_event, calendar_event_instance | U, INT | U 5 · DB 11 · E2E 1 |
-| CAL-03 | US-501 | WP-22 | CALSYNC, ADM, BRD | — | REV | DB 3 · UI 1 |
-| CAL-04 | US-503, US-1008 | WP-23 | BRD | calendar_event_instance | E2E | U 8 · DB 4 · UI 11 · E2E 1 |
-| CAL-05 | US-504, US-507 | WP-23, WP-46, WP-70 | ADM, BRD, DB | calendar_source, device_calendar | E2E, DB | U 11 · DB 11 · UI 3 · E2E 2 |
-| CAL-06 | US-505 | WP-22 | CALSYNC, ADM, OBS | calendar_source, job_run | INT, E2E | U 9 · DB 7 · UI 4 · E2E 2 |
-| CAL-07 | US-502 | WP-22 | CALSYNC | calendar_event, calendar_event_instance | U | U 17 · DB 6 · E2E 1 |
+| CHR-03 | US-303, US-308, US-311 | WP-09 | OCCGEN, SCHED, DB | chore_occurrence | DB, U, E2E | U 29 · DB 18 · E2E 1 |
+| CHR-04 | US-304, US-305, US-1006 | WP-10, WP-11 | BRD, OUTBOX, API, DB | chore_completion_event, chore_occurrence | E2E, DB, U | U 101 · DB 9 · UI 4 · E2E 3 |
+| CHR-05 | US-306, US-310 | WP-12, WP-92 | ADM, API | chore_completion_event | E2E | U 45 · DB 8 · UI 4 · E2E 1 |
+| CHR-06 | US-307, US-309 | WP-12 | ADM, API | chore_completion_event | E2E | U 60 · DB 3 · UI 4 · E2E 2 |
+| CHR-07 | US-307, US-314 | WP-10 | DB, SCHED, BRD, ADM | chore_occurrence, chore_completion_event | DB, U, E2E | U 35 · DB 15 · E2E 1 |
+| CHR-08 | US-309 | WP-12 | ADM, API, DB | chore_completion_event, points_ledger | E2E, DB | U 27 · DB 1 · UI 2 · E2E 1 |
+| CHR-09 | US-304, US-311, US-316, US-320 | WP-08, WP-09, WP-10, WP-43 | ADM, BRD, API, OCCGEN, DB | chore_assignee, chore_occurrence_assignee, chore_completion_event | DB, E2E | U 68 · DB 15 · UI 1 · E2E 3 |
+| CHR-10 | US-312 | WP-08, WP-15, WP-19, WP-46, WP-83, WP-137 | ADM, RULES, DB | tag, chore_tag, reward_rule | DB, U, E2E | U 84 · DB 8 · UI 7 · E2E 2 |
+| CHR-11 | US-313 | WP-08, WP-09, WP-11 | ADM, BRD, OCCGEN | chore, chore_occurrence | E2E, U | U 69 · DB 5 · UI 1 · E2E 2 |
+| CHR-12 | US-303, US-314 | WP-09, WP-10, WP-11, WP-97, WP-119 | OCCGEN, SCHED, DB, BRD | chore_occurrence | DB, INT, E2E | U 118 · DB 9 · UI 5 · E2E 3 |
+| CHR-13 | US-315 | WP-08 | ADM, BRD, API, DB | chore, chore_assignee, chore_tag, audit_log | U, DB, E2E | U 39 · DB 28 · E2E 3 |
+| CHR-14 | US-316 | WP-12, WP-97, WP-119 | ADM | chore_occurrence_assignee | E2E | U 104 · DB 7 · UI 8 · E2E 2 |
+| CHR-15 | US-317 | WP-40, WP-137 | NOTIFY, ADM, DB | push_subscription, reminder_preference | E2E, DB, U | U 96 · DB 3 · UI 7 · E2E 4 |
+| CHR-16 | US-318 | WP-40, WP-119 | NOTIFY, SCHED, ADM, DB | chore_assignee, reminder_delivery | DB, INT, E2E, U | U 70 · DB 6 · UI 2 · E2E 6 |
+| CHR-17 | US-319 | WP-40 | NOTIFY, ADM, DB | reminder_preference, reminder_delivery | DB, INT, E2E, U | U 27 · DB 2 · UI 1 · E2E 2 |
+| CHR-18 | US-320 | WP-43 | ADM, OCCGEN, DB | chore, chore_occurrence | DB, U, E2E | U 40 · DB 21 · E2E 2 |
+| CHR-19 | US-321 | WP-61 | ADM, OCCGEN, DB | chore, chore_occurrence, lunch_override, member_lunch | DB, U, E2E | U 22 · DB 14 · UI 1 · E2E 1 |
+| CHR-20 | US-322 | WP-63, WP-92 | NOTIFY, SCHED, ADM, DB | reminder_preference, reminder_delivery, chore_occurrence, redemption | DB, U, E2E | U 28 · DB 22 · UI 1 · E2E 1 |
+| CHR-21 | US-323 | WP-96, WP-135 | ADM | chore, chore_occurrence | U, E2E | U 171 · UI 6 · E2E 3 |
+| CHR-22 | US-324 | WP-96 | ADM | chore, chore_assignee, chore_tag | U, E2E | U 17 · E2E 1 |
+| CHR-24 | US-326 | WP-117, WP-136 | ADM, RULES, DB | chore_completion_event, chore_occurrence, points_ledger, reward_goal_progress | U, DB, E2E | U 130 · DB 32 · UI 7 · E2E 1 |
+| CHR-23 | US-325 | WP-96, WP-135 | ADM, API, DB | chore, chore_occurrence, chore_completion_event | U, DB, E2E | U 43 · DB 10 · UI 4 · E2E 1 |
+| RWD-01 | US-401 | WP-19, WP-135, WP-142 | ADM, API | reward_goal | E2E | U 95 · DB 1 · UI 12 · E2E 1 |
+| RWD-02 | US-312, US-401 | WP-15 | RULES, DB | reward_rule, tag | U | U 101 · UI 1 |
+| RWD-03 | US-401 | WP-15 | RULES | reward_goal | U | U 35 · UI 1 |
+| RWD-04 | US-406, US-407 | WP-19, WP-39 | RULES, API, SCHED, DB | reward_rule_progress, reward_goal_progress, points_ledger | U, INT, DB, E2E | U 93 · DB 7 · UI 1 · E2E 2 |
+| RWD-05 | US-402 | WP-15 | RULES | reward_rule | U | U 206 · DB 2 · UI 3 · E2E 1 |
+| RWD-06 | US-405 | WP-19 | RULES, SCHED, API | reward_goal, reward_goal_event | U, INT | U 10 · DB 2 · UI 1 · E2E 1 |
+| RWD-07 | US-403 | WP-20, WP-44 | BRD | reward_goal_progress | E2E | U 74 · DB 3 · UI 3 · E2E 1 |
+| RWD-08 | US-404 | WP-11, WP-20 | BRD | reward_goal | E2E | U 48 · DB 9 · UI 5 · E2E 1 |
+| RWD-09 | US-405 | WP-19, WP-95, WP-136 | ADM, API | reward_goal, reward_goal_event | E2E | U 36 · DB 2 · UI 4 · E2E 2 |
+| RWD-10 | US-406 | WP-39 | ADM, RULES | reward_goal, reward_rule | U, E2E | U 28 · DB 2 · UI 1 · E2E 1 |
+| RWD-11 | US-408 | WP-15, WP-17, WP-119 | DB, SCHED, RULES | member_daily_summary, streak_segment | U, DB, INT, E2E | U 136 · DB 3 · E2E 2 |
+| RWD-12 | US-408 | WP-17, WP-97, WP-119, WP-137 | ADM, RULES | member_daily_summary, streak_segment | E2E, U, DB | U 64 · DB 6 · UI 5 · E2E 1 |
+| RWD-13 | US-409 | WP-39 | RULES, API, DB | reward_goal, points_ledger, redemption | U, INT, DB, E2E | U 38 · DB 4 · UI 3 · E2E 1 |
+| RWD-14 | US-401 | WP-79 | ADM | reward_goal | U, E2E | U 50 · DB 5 · UI 3 · E2E 1 |
+| RWD-15 | US-410, US-411 | WP-80 | RULES, ADM, BRD, DB, SCHED | reward_goal, reward_rule, reward_goal_period, reward_goal_event, points_ledger | U, DB, E2E | U 142 · DB 22 · UI 7 · E2E 1 |
+| RWD-16 | US-410, US-411 | WP-80 | RULES, ADM, BRD, DB | reward_rule, chore_occurrence, reward_rule_progress, reward_goal_period | U, DB, E2E | U 104 · DB 5 · UI 4 |
+| RWD-17 | US-412 | WP-81 | RULES, ADM, DB | reward_rule, chore_completion_event | U, DB, E2E | U 64 · DB 10 · UI 1 · E2E 1 |
+| RWD-18 | US-413 | WP-81 | RULES, ADM, DB | reward_goal, points_ledger | U, DB, E2E | U 146 · DB 19 · UI 9 · E2E 1 |
+| RWD-19 | US-414 | WP-82 | RULES, ADM, DB | reward_goal, reward_rule | U, DB, E2E | U 85 · DB 19 · UI 4 · E2E 1 |
+| RWD-20 | US-415 | WP-82 | RULES, ADM, BRD, DB | reward_goal, reward_goal_progress, points_ledger | U, DB, E2E | U 117 · DB 19 · UI 8 · E2E 1 |
+| RWD-21 | US-401 | WP-114 | ADM | chore, reward_rule | U, E2E | U 80 · UI 4 |
+| CAL-01 | US-501 | WP-22 | ADM, CALSYNC, VAULT | calendar_source | INT, E2E | U 51 · DB 19 · UI 2 · E2E 1 |
+| CAL-02 | US-502 | WP-22 | CALSYNC, SCHED | calendar_event, calendar_event_instance | U, INT | U 35 · DB 11 · E2E 1 |
+| CAL-03 | US-501 | WP-22 | CALSYNC, ADM, BRD | — | REV | U 5 · DB 3 · UI 1 |
+| CAL-04 | US-503, US-1008 | WP-23 | BRD | calendar_event_instance | E2E | U 108 · DB 4 · UI 11 · E2E 1 |
+| CAL-05 | US-504, US-507 | WP-23, WP-46, WP-70 | ADM, BRD, DB | calendar_source, device_calendar | E2E, DB | U 91 · DB 11 · UI 3 · E2E 2 |
+| CAL-06 | US-505 | WP-22 | CALSYNC, ADM, OBS | calendar_source, job_run | INT, E2E | U 88 · DB 7 · UI 4 · E2E 2 |
+| CAL-07 | US-502 | WP-22 | CALSYNC | calendar_event, calendar_event_instance | U | U 107 · DB 6 · E2E 1 |
 | CAL-08 | US-506 | WP-29 | CALSYNC, VAULT | calendar_source | INT | — |
-| CAL-09 | US-508 | WP-50 | ADM, BRD, DB | calendar_source, calendar_member | DB, E2E | U 8 · DB 24 · UI 4 · E2E 1 |
-| CAL-10 | US-509 | WP-52 | BRD, CALSYNC, DB | calendar_event, calendar_event_instance | U, DB, E2E | U 4 · DB 8 · UI 1 · E2E 1 |
-| SCH-01 | US-601 | WP-21 | ADM, DB | school_year, school_term, school_closure, member_school_profile | U, DB, E2E | U 10 · DB 13 · UI 4 · E2E 5 |
-| SCH-02 | US-602 | WP-21 | DB | resolve_day_type | DB, E2E | DB 21 · UI 1 · E2E 3 |
-| SCH-03 | US-302, US-602 | WP-09, WP-21 | OCCGEN, DB | chore, chore_occurrence | DB, E2E | DB 17 · E2E 1 |
+| CAL-09 | US-508 | WP-50, WP-137 | ADM, BRD, DB | calendar_source, calendar_member | DB, E2E | U 88 · DB 24 · UI 6 · E2E 2 |
+| CAL-10 | US-509 | WP-52 | BRD, CALSYNC, DB | calendar_event, calendar_event_instance | U, DB, E2E | U 34 · DB 8 · UI 1 · E2E 1 |
+| SCH-01 | US-601 | WP-21, WP-137 | ADM, DB | school_year, school_term, school_closure, member_school_profile | U, DB, E2E | U 108 · DB 13 · UI 5 · E2E 5 |
+| SCH-02 | US-602 | WP-21 | DB | resolve_day_type | DB, E2E | U 20 · DB 21 · E2E 3 |
+| SCH-03 | US-302, US-602 | WP-09, WP-21 | OCCGEN, DB | chore, chore_occurrence | DB, E2E | U 5 · DB 17 · E2E 1 |
 | SCH-04 | US-603 | WP-36 | ADM, CALSYNC | school_closure, calendar_event_instance | INT | — |
 | SCH-05 | US-604 | WP-54 | ADM, BRD, DB | school_year, school_day_change | U, DB, E2E | — |
 | SCH-06 | US-605 | WP-56 | ADM, API | school_year, school_closure, school_day_change | U, INT, E2E | — |
-| MEAL-01 | US-701 | WP-25 | ADM, BRD | meal_plan_entry | U, DB, E2E | U 4 · DB 1 · UI 4 · E2E 1 |
-| MEAL-02 | US-701 | WP-25, WP-135 | ADM | meal, meal_plan_entry | U, DB, E2E | U 3 · DB 2 · UI 5 · E2E 1 |
-| MEAL-03 | US-702 | WP-25 | ADM, API | meal_plan_entry | DB, E2E, INT | U 1 · DB 3 · UI 1 · E2E 1 |
-| MEAL-04 | US-703 | WP-26 | ADM, DB | lunch_override, member_lunch | U, DB, E2E | U 5 · DB 4 · UI 2 · E2E 1 |
-| MEAL-05 | US-704 | WP-27 | MENUIMP, BRD, ADM | school_menu_day, member_lunch | U, DB, E2E | U 3 · DB 2 · E2E 1 |
-| MEAL-06 | US-705 | WP-28 | BRD | meal_plan_entry, lunch_override, member_lunch, school_menu_day | U, DB, E2E | U 6 · DB 3 · UI 4 · E2E 3 |
-| MEAL-07 | US-706, US-715 | WP-105 | ADM | meal | U | U 1 · DB 1 · UI 2 |
-| MEAL-08 | US-701 | WP-25 | ADM | meal_plan_entry | U, DB, E2E | U 2 · DB 1 · UI 2 · E2E 1 |
-| MEAL-09 | US-707 | WP-49, WP-77 | BRD, API, DB, ADM | lunch_override, member_lunch, school_menu_day, chore, lunch_request, household_settings | U, DB, E2E | U 9 · DB 13 · UI 6 · E2E 1 |
-| MEAL-10 | US-708 | WP-62 | ADM, BRD, DB | meal_plan_entry, meal_plan_entry_member | U, DB, E2E | U 3 · DB 5 · UI 2 · E2E 1 |
-| MEAL-11 | US-707 | WP-49, WP-77, WP-78 | BRD, ADM, DB | school_menu_day, lunch_choice, lunch_request | U, DB, E2E | U 7 · DB 6 · UI 1 · E2E 1 |
-| MEAL-12 | US-709 | WP-73 | ADM | lunch_override, member_lunch, lunch_choice | U, E2E | U 4 · E2E 1 |
-| MEAL-13 | US-710 | WP-74 | ADM | lunch_override, member_lunch, lunch_choice, school_menu_day | U, UI, E2E | U 9 · UI 4 · E2E 1 |
-| MEAL-14 | US-711 | WP-75 | ADM | meal_plan_entry | U, E2E | U 4 · UI 4 · E2E 1 |
-| MEAL-15 | US-701 | WP-76 | ADM, DB | meal_plan_entry, meal_plan_entry_member | U, DB, E2E | DB 4 · UI 3 · E2E 1 |
+| MEAL-01 | US-701 | WP-25 | ADM, BRD | meal_plan_entry | U, DB, E2E | U 49 · DB 1 · UI 4 · E2E 1 |
+| MEAL-02 | US-701 | WP-25, WP-135 | ADM | meal, meal_plan_entry | U, DB, E2E | U 48 · DB 2 · UI 5 · E2E 1 |
+| MEAL-03 | US-702 | WP-25 | ADM, API | meal_plan_entry | DB, E2E, INT | U 16 · DB 3 · UI 1 · E2E 1 |
+| MEAL-04 | US-703 | WP-26 | ADM, DB | lunch_override, member_lunch | U, DB, E2E | U 45 · DB 4 · UI 2 · E2E 1 |
+| MEAL-05 | US-704 | WP-27 | MENUIMP, BRD, ADM | school_menu_day, member_lunch | U, DB, E2E | U 23 · DB 2 · E2E 1 |
+| MEAL-06 | US-705 | WP-28 | BRD | meal_plan_entry, lunch_override, member_lunch, school_menu_day | U, DB, E2E | U 71 · DB 3 · UI 4 · E2E 3 |
+| MEAL-07 | US-706, US-715 | WP-105 | ADM | meal | U | U 16 · DB 1 · UI 2 |
+| MEAL-08 | US-701 | WP-25 | ADM | meal_plan_entry | U, DB, E2E | U 27 · DB 1 · UI 2 · E2E 1 |
+| MEAL-09 | US-707 | WP-49, WP-77 | BRD, API, DB, ADM | lunch_override, member_lunch, school_menu_day, chore, lunch_request, household_settings | U, DB, E2E | U 89 · DB 13 · UI 6 · E2E 1 |
+| MEAL-10 | US-708 | WP-62 | ADM, BRD, DB | meal_plan_entry, meal_plan_entry_member | U, DB, E2E | U 33 · DB 5 · UI 2 · E2E 1 |
+| MEAL-11 | US-707 | WP-49, WP-77, WP-78 | BRD, ADM, DB | school_menu_day, lunch_choice, lunch_request | U, DB, E2E | U 52 · DB 6 · UI 1 · E2E 1 |
+| MEAL-12 | US-709 | WP-73 | ADM | lunch_override, member_lunch, lunch_choice | U, E2E | U 29 · E2E 1 |
+| MEAL-13 | US-710 | WP-74 | ADM | lunch_override, member_lunch, lunch_choice, school_menu_day | U, UI, E2E | U 79 · UI 4 · E2E 1 |
+| MEAL-14 | US-711 | WP-75 | ADM | meal_plan_entry | U, E2E | U 49 · UI 4 · E2E 1 |
+| MEAL-15 | US-701 | WP-76 | ADM, DB | meal_plan_entry, meal_plan_entry_member | U, DB, E2E | U 20 · DB 4 · UI 3 · E2E 1 |
 | MEAL-16 | US-712 | WP-103 | MACSYNC, API, DB | grocery_list, grocery_item, grocery_item_event | U, DB, HW | — |
 | MEAL-17 | US-713 | WP-103 | MACSYNC, ADM, API, DB, OBS | grocery_sync_client, job_run | U, DB, E2E | — |
-| MEAL-18 | US-714 | WP-104 | ADM, BRD, DB | grocery_list, grocery_item | U, DB, E2E | U 4 · DB 6 · UI 8 · E2E 1 |
-| MEAL-19 | US-715 | WP-105, WP-113 | ADM, API, DB | meal, meal_plan_entry, grocery_item | U, DB, E2E | U 4 · DB 2 · UI 2 · E2E 1 |
-| MEAL-20 | US-715 | WP-105 | API, DB | grocery_item, grocery_item_event | U, DB | U 8 · DB 2 · E2E 1 |
-| MEAL-21 | US-716 | WP-106 | ADM, DB | grocery_item, grocery_item_event | U, DB, E2E | U 13 · DB 23 · UI 5 · E2E 1 |
-| MEAL-22 | US-717 | WP-107 | BRD, ADM, API, DB | grocery_ask, grocery_item, grocery_item_event | U, DB, E2E | U 9 · DB 34 · UI 7 · E2E 1 |
-| MEAL-23 | US-718 | WP-104 | ADM, BRD, DB | grocery_category, grocery_store, grocery_item | U, DB, E2E | U 3 · DB 3 · UI 3 · E2E 1 |
-| MEAL-24 | US-719 | WP-104 | ADM, DB | grocery_item, grocery_item_event | U, DB | U 5 · DB 1 · UI 1 |
-| MEAL-25 | US-720 | WP-96, WP-105 | ADM, API, DB | meal, meal_recipe_file | U, DB, E2E | U 13 · DB 2 · UI 2 · E2E 1 |
-| MEAL-26 | US-720 | WP-105 | BRD | meal, meal_recipe_file | U, E2E | U 1 · DB 1 · UI 1 |
-| MEAL-27 | US-721 | WP-112, WP-125 | ADM, DB | grocery_item, grocery_category, grocery_store | U, E2E | U 4 · UI 7 · E2E 1 |
-| MEAL-28 | US-721 | WP-112 | ADM, DB | grocery_list, grocery_store, grocery_item | U, DB, E2E | U 2 · DB 13 · UI 4 · E2E 1 |
-| MEAL-29 | US-722 | WP-116, WP-119 | ADM, DB | grocery_brand, grocery_item | U, DB, E2E | U 12 · DB 37 · UI 15 · E2E 1 |
-| MEAL-30 | US-723 | WP-107 | BRD, API, DB | grocery_item, grocery_item_event | U, DB, E2E | U 4 · DB 14 · UI 4 · E2E 1 |
-| MEAL-31 | US-724 | WP-127 | ADM, DB | grocery_item, grocery_item_event | U, DB, E2E | U 8 · DB 25 · UI 6 · E2E 1 |
-| MEAL-32 | US-725 | WP-131 | ADM, DB | grocery_item, grocery_item_event | U, DB, UI | U 8 · DB 16 · UI 6 · E2E 1 |
-| MEAL-33 | US-726 | WP-131 | ADM, DB | grocery_item_event, grocery_staple | U, DB, UI | U 23 · DB 6 · UI 2 |
-| MENU-01 | US-801 | WP-27 | ADM, MENUIMP | menu_source, member_lunch | U, DB, E2E | U 3 · DB 1 · UI 2 · E2E 1 |
-| MENU-02 | US-801 | WP-27 | MENUIMP | menu_source | U, DB, E2E | U 4 · DB 2 · UI 2 · E2E 1 |
-| MENU-03 | US-802 | WP-27, WP-142 | ADM, MENUIMP | school_menu_day | U, DB, E2E | U 6 · DB 3 · UI 3 · E2E 1 |
-| MENU-04 | US-803 | WP-27 | MENUIMP, ADM, OBS | school_menu_day, menu_source | U, DB, E2E | U 4 · DB 1 · UI 2 · E2E 1 |
-| MENU-05 | US-803 | WP-27 | MENUIMP, SCHED | school_menu_day | U, DB, E2E | U 5 · DB 3 · E2E 1 |
-| MENU-06 | US-804 | WP-64, WP-78 | MENUIMP, BRD, ADM | school_menu_day | U, E2E | U 10 · DB 4 · UI 1 · E2E 1 |
-| BRD-01 | US-303, US-1001 | WP-11, WP-35 | BRD | board_snapshot | E2E | U 1 · DB 2 · UI 2 · E2E 3 |
-| BRD-02 | US-1002 | WP-11 | BRD | member | E2E | U 1 |
-| BRD-03 | US-905 | WP-11 | BRD | — | E2E, HW, REV | UI 10 |
-| BRD-04 | US-1003 | WP-45 | BRD, API | household_settings, weather_reading | E2E | U 13 · DB 33 · UI 7 · E2E 3 |
-| BRD-05 | US-1004 | WP-35 | ADM, BRD | household_settings, device | E2E | U 8 · DB 22 · UI 2 · E2E 3 |
-| BRD-06 | US-1005 | WP-14, WP-35 | BRD | — | E2E | UI 2 |
-| BRD-07 | US-1006 | WP-11, WP-35 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 3 · DB 1 · UI 4 · E2E 2 |
-| BRD-08 | US-1007 | WP-47, WP-58, WP-71 | BRD, ADM | device | E2E, U | U 5 · DB 11 · UI 8 · E2E 1 |
-| BRD-09 | US-1008 | WP-48, WP-71 | BRD | — | E2E | UI 5 · E2E 1 |
+| MEAL-18 | US-714 | WP-104 | ADM, BRD, DB | grocery_list, grocery_item | U, DB, E2E | U 69 · DB 6 · UI 8 · E2E 1 |
+| MEAL-19 | US-715 | WP-105, WP-113 | ADM, API, DB | meal, meal_plan_entry, grocery_item | U, DB, E2E | U 39 · DB 2 · UI 2 · E2E 1 |
+| MEAL-20 | US-715 | WP-105 | API, DB | grocery_item, grocery_item_event | U, DB | U 53 · DB 2 · E2E 1 |
+| MEAL-21 | US-716 | WP-106 | ADM, DB | grocery_item, grocery_item_event | U, DB, E2E | U 108 · DB 23 · UI 5 · E2E 1 |
+| MEAL-22 | US-717 | WP-107 | BRD, ADM, API, DB | grocery_ask, grocery_item, grocery_item_event | U, DB, E2E | U 94 · DB 34 · UI 7 · E2E 1 |
+| MEAL-23 | US-718 | WP-104 | ADM, BRD, DB | grocery_category, grocery_store, grocery_item | U, DB, E2E | U 38 · DB 3 · UI 3 · E2E 1 |
+| MEAL-24 | US-719 | WP-104 | ADM, DB | grocery_item, grocery_item_event | U, DB | U 35 · DB 1 · UI 1 |
+| MEAL-25 | US-720 | WP-96, WP-105 | ADM, API, DB | meal, meal_recipe_file | U, DB, E2E | U 93 · DB 2 · UI 2 · E2E 1 |
+| MEAL-26 | US-720 | WP-105 | BRD | meal, meal_recipe_file | U, E2E | U 11 · DB 1 · UI 1 |
+| MEAL-27 | US-721 | WP-112, WP-125 | ADM, DB | grocery_item, grocery_category, grocery_store | U, E2E | U 64 · UI 7 · E2E 1 |
+| MEAL-28 | US-721 | WP-112 | ADM, DB | grocery_list, grocery_store, grocery_item | U, DB, E2E | U 37 · DB 13 · UI 4 · E2E 1 |
+| MEAL-29 | US-722 | WP-116, WP-119 | ADM, DB | grocery_brand, grocery_item | U, DB, E2E | U 152 · DB 37 · UI 15 · E2E 1 |
+| MEAL-30 | US-723 | WP-107 | BRD, API, DB | grocery_item, grocery_item_event | U, DB, E2E | U 49 · DB 14 · UI 4 · E2E 1 |
+| MEAL-31 | US-724 | WP-127 | ADM, DB | grocery_item, grocery_item_event | U, DB, E2E | U 83 · DB 25 · UI 6 · E2E 1 |
+| MEAL-32 | US-725 | WP-131 | ADM, DB | grocery_item, grocery_item_event | U, DB, UI | U 83 · DB 16 · UI 6 · E2E 1 |
+| MEAL-33 | US-726 | WP-131 | ADM, DB | grocery_item_event, grocery_staple | U, DB, UI | U 148 · DB 6 · UI 2 |
+| MENU-01 | US-801 | WP-27 | ADM, MENUIMP | menu_source, member_lunch | U, DB, E2E | U 33 · DB 1 · UI 2 · E2E 1 |
+| MENU-02 | US-801 | WP-27 | MENUIMP | menu_source | U, DB, E2E | U 39 · DB 2 · UI 2 · E2E 1 |
+| MENU-03 | US-802 | WP-27, WP-142 | ADM, MENUIMP | school_menu_day | U, DB, E2E | U 56 · DB 3 · UI 3 · E2E 1 |
+| MENU-04 | US-803 | WP-27 | MENUIMP, ADM, OBS | school_menu_day, menu_source | U, DB, E2E | U 39 · DB 1 · UI 2 · E2E 1 |
+| MENU-05 | US-803 | WP-27 | MENUIMP, SCHED | school_menu_day | U, DB, E2E | U 35 · DB 3 · E2E 1 |
+| MENU-06 | US-804 | WP-64, WP-78 | MENUIMP, BRD, ADM | school_menu_day | U, E2E | U 70 · DB 4 · UI 1 · E2E 1 |
+| BRD-01 | US-303, US-1001 | WP-11, WP-35 | BRD | board_snapshot | E2E | U 31 · DB 2 · UI 2 · E2E 3 |
+| BRD-02 | US-1002 | WP-11 | BRD | member | E2E | U 6 |
+| BRD-03 | US-905 | WP-11 | BRD | — | E2E, HW, REV | U 50 · UI 10 |
+| BRD-04 | US-1003 | WP-45, WP-137 | BRD, API | household_settings, weather_reading | E2E | U 133 · DB 33 · UI 10 · E2E 3 |
+| BRD-05 | US-1004 | WP-35 | ADM, BRD | household_settings, device | E2E | U 71 · DB 22 · UI 2 · E2E 3 |
+| BRD-06 | US-1005 | WP-14, WP-35 | BRD | — | E2E | U 10 · UI 2 |
+| BRD-07 | US-1006 | WP-11, WP-35 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 48 · DB 1 · UI 4 · E2E 2 |
+| BRD-08 | US-1007 | WP-47, WP-58, WP-71 | BRD, ADM | device | E2E, U | U 73 · DB 11 · UI 8 · E2E 1 |
+| BRD-09 | US-1008 | WP-48, WP-71 | BRD | — | E2E | U 30 · UI 5 · E2E 1 |
 | BRD-10 | US-1009 | WP-68 | BRD, ADM, DB | device | U, DB, E2E | — |
 | BRD-11 | US-1010 | WP-72 | BRD | — | U, E2E | — |
-| NFR-01 | US-205 | WP-13, WP-44 | OUTBOX, BRD | — | E2E, U, HW | U 11 · UI 2 · E2E 2 |
-| NFR-02 | US-905 | WP-14 | BRD, PI | — | HW, E2E | UI 1 |
-| NFR-03 | US-905 | WP-11 | BRD | — | HW, E2E | UI 6 · E2E 1 |
-| NFR-04 | US-102, US-901 | WP-02, WP-03, WP-05 | DB, VAULT, SAUTH, API | all tables | DB, REV | U 1 · DB 84 |
-| NFR-05 | US-902 | WP-33 | ADM, API, DB | household, member | E2E, INT | U 1 |
-| NFR-06 | US-907 | WP-10 | DB, API | chore_completion_event | DB, U, E2E | U 7 · DB 20 |
-| NFR-07 | US-904 | WP-07, WP-42 | OBS, API, SCHED | job_run, private.job_schedule, private.app_error | U, DB, E2E, REV | U 43 · DB 28 · UI 2 · E2E 4 |
-| NFR-08 | US-909 | WP-01, WP-41, WP-42 | CICD, OBS | private.usage_sample | U, DB, E2E, REV | U 5 · DB 11 · UI 1 · E2E 1 |
+| NFR-01 | US-205 | WP-13, WP-44 | OUTBOX, BRD | — | E2E, U, HW | U 86 · UI 2 · E2E 2 |
+| NFR-02 | US-905 | WP-14 | BRD, PI | — | HW, E2E | U 5 · UI 1 |
+| NFR-03 | US-905 | WP-11 | BRD | — | HW, E2E | U 35 · UI 6 · E2E 1 |
+| NFR-04 | US-102, US-901 | WP-02, WP-03, WP-05 | DB, VAULT, SAUTH, API | all tables | DB, REV | U 6 · DB 84 |
+| NFR-05 | US-902 | WP-33 | ADM, API, DB | household, member | E2E, INT | U 6 |
+| NFR-06 | US-907 | WP-10 | DB, API | chore_completion_event | DB, U, E2E | U 42 · DB 20 |
+| NFR-07 | US-904 | WP-07, WP-42, WP-137 | OBS, API, SCHED | job_run, private.job_schedule, private.app_error | U, DB, E2E, REV | U 291 · DB 28 · UI 4 · E2E 4 |
+| NFR-08 | US-909 | WP-01, WP-41, WP-42 | CICD, OBS | private.usage_sample | U, DB, E2E, REV | U 41 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | US-101, US-901 | WP-02 | DB | all tables | DB | DB 4 |
 | NFR-10 | US-903 | WP-24 | DB | — | REV | — |
-| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | BRD, ADM, UI | — | E2E, REV | U 31 · UI 35 |
-| PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 13 · DB 42 · UI 3 · E2E 6 |
-| PTS-02 | US-1102 | WP-11, WP-16, WP-20, WP-119 | BRD, DB | v_points_balance, points_ledger | E2E | U 4 · DB 11 · E2E 2 |
-| PTS-03 | US-1103 | WP-18, WP-95, WP-135, WP-136 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 7 · DB 6 · UI 8 · E2E 1 |
-| PTS-04 | US-1104, US-1105 | WP-18, WP-20, WP-95, WP-110, WP-136 | BRD, ADM, API, DB, OUTBOX | redemption, points_ledger, reward_catalog_item | E2E, DB, INT | U 12 · DB 17 · UI 13 · E2E 3 |
-| PTS-05 | US-1107 | WP-30, WP-95, WP-136 | SCHED, RULES, ADM, DB | points_rule, points_ledger, streak_segment, member_daily_summary | U, DB, E2E | U 8 · DB 4 · UI 5 · E2E 1 |
-| PTS-06 | US-1108 | WP-30 | BRD, API, ADM, DB | wishlist_pin, reward_catalog_item, v_points_balance | U, DB, E2E | U 5 · DB 2 · UI 7 · E2E 2 |
-| PTS-07 | US-1109 | WP-02, WP-04, WP-16 | ADM, DB, RULES | member, points_ledger | DB, E2E | U 2 · DB 15 · E2E 3 |
-| PTS-08 | US-1110 | WP-115, WP-136 | ADM, DB | points_ledger, points_rule, reward_goal | U, DB, UI | U 12 · DB 17 · UI 6 |
-| PTS-09 | US-1111 | WP-120, WP-136 | ADM, BRD, DB | points_ledger, household_settings, penalty_reason, penalty, penalty_payment | U, DB, UI, E2E | U 12 · DB 45 · UI 7 · E2E 1 |
-| PTS-10 | US-1112 | WP-121, WP-136 | ADM, RULES, DB | chore_occurrence, points_ledger, member_daily_summary | U, DB, E2E | U 12 · DB 59 · UI 8 · E2E 1 |
-| PTS-11 | US-1113 | WP-122 | ADM, RULES, DB | reward_goal, reward_goal_progress, points_ledger | U, DB, E2E | U 8 · DB 43 · UI 6 · E2E 1 |
-| PTS-12 | US-1114 | WP-123, WP-136 | BRD, ADM | points_ledger | U, UI | U 3 · DB 1 · UI 4 |
-| NFR-12 | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | all | — | CI | U 36 · DB 5 |
-| NFR-13 | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 39 · UI 64 · E2E 7 |
-| NFR-14 | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | CICD | — | CI, REV | U 46 · DB 14 · UI 1 · E2E 19 |
-| NFR-15 | US-107 | WP-51, WP-125 | ADM, UI | chore_occurrence, tag, calendar_source, device, reminder_preference | U, E2E | U 2 · UI 6 · E2E 1 |
-| NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | ADM, BRD, UI | — | E2E, CI | U 23 · DB 10 · UI 42 |
-| NFR-17 | US-109 | WP-57, WP-129 | ADM, DB, UI | chore_occurrence, redemption, device, calendar_source, menu_source, school_closure | U, DB, E2E | U 13 · DB 2 · UI 8 · E2E 3 |
-| NFR-18 | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | ADM, UI | — | U, E2E | U 34 · UI 15 · E2E 7 |
-| NFR-19 | US-913 | WP-85, WP-86 | CICD | — | CI, U | U 6 |
+| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | BRD, ADM, UI | — | E2E, REV | U 368 · UI 40 |
+| PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 123 · DB 42 · UI 3 · E2E 6 |
+| PTS-02 | US-1102 | WP-11, WP-16, WP-20, WP-119 | BRD, DB | v_points_balance, points_ledger | E2E | U 34 · DB 11 · E2E 2 |
+| PTS-03 | US-1103 | WP-18, WP-95, WP-135, WP-136 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 87 · DB 6 · UI 8 · E2E 1 |
+| PTS-04 | US-1104, US-1105 | WP-18, WP-20, WP-95, WP-110, WP-136 | BRD, ADM, API, DB, OUTBOX | redemption, points_ledger, reward_catalog_item | E2E, DB, INT | U 152 · DB 17 · UI 13 · E2E 3 |
+| PTS-05 | US-1107 | WP-30, WP-95, WP-136 | SCHED, RULES, ADM, DB | points_rule, points_ledger, streak_segment, member_daily_summary | U, DB, E2E | U 78 · DB 4 · UI 5 · E2E 1 |
+| PTS-06 | US-1108 | WP-30 | BRD, API, ADM, DB | wishlist_pin, reward_catalog_item, v_points_balance | U, DB, E2E | U 75 · DB 2 · UI 7 · E2E 2 |
+| PTS-07 | US-1109 | WP-02, WP-04, WP-16 | ADM, DB, RULES | member, points_ledger | DB, E2E | U 27 · DB 15 · E2E 3 |
+| PTS-08 | US-1110 | WP-115, WP-136 | ADM, DB | points_ledger, points_rule, reward_goal | U, DB, UI | U 102 · DB 17 · UI 6 |
+| PTS-09 | US-1111 | WP-120, WP-136 | ADM, BRD, DB | points_ledger, household_settings, penalty_reason, penalty, penalty_payment | U, DB, UI, E2E | U 112 · DB 45 · UI 7 · E2E 1 |
+| PTS-10 | US-1112 | WP-121, WP-136 | ADM, RULES, DB | chore_occurrence, points_ledger, member_daily_summary | U, DB, E2E | U 117 · DB 59 · UI 8 · E2E 1 |
+| PTS-11 | US-1113 | WP-122 | ADM, RULES, DB | reward_goal, reward_goal_progress, points_ledger | U, DB, E2E | U 83 · DB 43 · UI 6 · E2E 1 |
+| PTS-12 | US-1114 | WP-123, WP-136 | BRD, ADM | points_ledger | U, UI | U 38 · DB 1 · UI 4 |
+| NFR-12 | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | all | — | CI | U 216 · DB 5 |
+| NFR-13 | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 589 · UI 64 · E2E 7 |
+| NFR-14 | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | CICD | — | CI, REV | U 376 · DB 14 · UI 1 · E2E 19 |
+| NFR-15 | US-107 | WP-51, WP-125, WP-137 | ADM, UI | chore_occurrence, tag, calendar_source, device, reminder_preference | U, E2E | U 59 · UI 12 · E2E 1 |
+| NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | ADM, BRD, UI | — | E2E, CI | U 348 · DB 10 · UI 42 |
+| NFR-17 | US-109 | WP-57, WP-129 | ADM, DB, UI | chore_occurrence, redemption, device, calendar_source, menu_source, school_closure | U, DB, E2E | U 133 · DB 2 · UI 8 · E2E 3 |
+| NFR-18 | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97, WP-137 | ADM, UI | — | U, E2E | U 315 · UI 10 · E2E 7 |
+| NFR-19 | US-913 | WP-85, WP-86 | CICD | — | CI, U | U 36 |
 
 ---
 
@@ -356,7 +356,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 
 - Requirements: **159** · with at least one story: **159** · stories: **141** (P0: 12 · P1: 52 · P2: 30 · P3: 47).
 - With at least one work package: **159** · work packages: **139**.
-- Tests: **3713** (3143 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
+- Tests: **12571** (11656 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
 - Generated by `check_traceability.py --fix`; do not edit by hand.
 
 ---
@@ -521,6 +521,7 @@ Work packages (`05-backlog.md`) are assigned to these milestones. A milestone is
 
 | Version | Changes |
 |---|---|
+| 0.8.200 | WP-137 The redesign of the admin app's Settings and set-up (NFR-11, NFR-15, NFR-18, ACC-01, ACC-03, ACC-04, ACC-08, BRD-04, SCH-01, CAL-09, CHR-10, DEV-09, CHR-15, NFR-07, RWD-12, D-170), from the mockup the owner approved on 20 December: no migration, no new server action. Settings one grouped list (`SETTINGS_GROUPS`) with Help; Family options, School and a school year, Calendars, Tags, Boards, Reminders as rows that open sheets, + to add, ⋯ and red rows that ask first, single choices applied as tapped; a board's own page (`devices/[id]`); Health, Insights, Members, Help and the first-run set-up as grouped lists. DEV-09, NFR-15 and NFR-18 reworded. Test cases NFR-11-k, NFR-15-b to NFR-15-e, ACC-08-a, BRD-04-a, ACC-03-a, ACC-01-a, SCH-01-a, SCH-01-b, CAL-09-h, CHR-10-a, DEV-09-a, DEV-09-b, CHR-15-a, NFR-07-a, RWD-12-d, ACC-04-f. |
 | 0.8.199 | WP-143 An e2e run on a pull request, on request (NFR-12, D-169): no migration. `e2e.yml` takes a PR number (`pr`) and the owner's word for its migrations (`apply_migrations`): `pr-plan` (`scripts/e2e-pr.mjs`) refuses a closed or a fork's PR, a head with no ready preview, a preview environment holding the secret key or the job secret, and a PR's own migration without the owner's word, picks the specs the PR changes under `e2e/tests/`, and waits behind every earlier e2e run; `pr-e2e`, in the `demo-family` group, applies pending migrations without a reset and runs the specs through `scripts/e2e-run.mjs` (`--results`); `pr-comment` posts one comment, updated in place. The deliver and steward skills have a worker start it before asking for approval when its PR changes a nightly spec. Test cases NFR-12-n to NFR-12-v; a named spec runs that file only (`exact()`). |
 | 0.8.198 | WP-142 The e2e reds of 15 to 18 December, Groceries and Meals first (MENU-03, NFR-11, NFR-12, RWD-01, D-169): no migration. School menus' file form keeps its menu's sheet open, so Look at the file's preview shows (`menus/file-form.tsx`); a goal rule's Counts sheet stays open when Weeks won is chosen or left (`HeldSheet`, `RuleRow`); Help writes each picture's size (`jpegSize()` in `lib/help.ts`); the docs build fails on a guide picture left in a paragraph, and `07`'s three fixed; the nightly specs groceries, grocery-brands, home-groceries, staples, grocery-bought, meals, meal-days, meal-edit and chores brought to the app as D-166 has it, each red's cause recorded in `05`. Tests: `e2e/ui/menus.spec.ts` (MENU-03-a), `e2e/ui/goal-perfect.spec.ts` (RWD-01-d), `lib/help.test.ts` and `e2e/ui/help.spec.ts` (NFR-11-j). |
 | 0.8.197 | WP-136 The redesign of the admin app's Rewards, Goals and Penalties (NFR-11, NFR-13, NFR-16, PTS-01, PTS-03, PTS-04, PTS-05, PTS-08, PTS-09, PTS-10, PTS-12, RWD-09, CHR-24, ACC-04, D-168), from the mockup the owner approved on 19 December: no migration. One button hierarchy; Rewards with what waits first, the shop as rows, Points, Bonus points and Lately as rows that open sheets on a phone and a column on a laptop, a bonus's switch and ⋯, Add a bonus as a sheet; a child's Points sheet with Change points and Give a penalty as pages; Change points its own sheet, also from the register's +, coming back where it was changed (`adjustBack`); the register's Filters as a sheet or a column; Goals as cards two across, History and a missed day as sheets; a member's Points and Penalties as rows or the column, Record paid and Take back as sheets; Give a penalty grouped (Home too); Settings' Penalties and a rule's page grouped, Stop now and Remove asking first. Test cases NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e. |

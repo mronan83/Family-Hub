@@ -1,6 +1,7 @@
 # 01 — Technical Architecture
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.106: Settings and set-up on the redesign (WP-137, D-170, §12.10): rows that open sheets, single choices that submit as tapped, a board's own page.
 > v0.8.105: e2e on a pull request, on request (WP-143, D-169, §9.5, §9.8): Actions → e2e → Run workflow with a PR's number runs the specs it changes on its preview, in the nightly run's group, and posts one comment on the PR.
 > v0.8.104: Rewards, the points register, Goals and Penalties on the redesign (WP-136, D-168, §12.9): one button hierarchy, rows that open sheets on a phone and a right-hand column on a laptop, a child's Points as one sheet with pages, Change points coming back where it was changed.
 > v0.8.103: Chores and every add and edit form on the redesign (WP-135, D-167, §12.8): grouped forms with Save in the form's bar, pickers that hold the form's own fields in a sheet, the icon as a row, Chores' rows with ⋯ sheets.
@@ -1079,3 +1080,10 @@ Ten items, WP-132 to WP-141, sized and ordered in `05` (SPIKE-09): a foundation 
 - **Sheets the address opens.** Add a bonus (`?add=bonus`), Add a reason (`?add=reason`) and a goal's missed or late day (`?day=`) are `RouteSheet`s; their forms' actions redirect as before, which closes them. A member's page opens Points after a change of points and Penalties after a penalty's notice (`memberOpen`).
 - **Goals** are cards in `fw-goalgrid` (two across from 900 px); the head is a link to the goal's page; History is a `SheetRow`. Nothing new reaches the server anywhere in the item: no migration, no new action.
 
+### 12.10 Settings and set-up, as built (WP-137)
+
+- **One rule for every set-up page (D-170 (2)).** A fold became a row that says how it is set and opens a sheet with its form: WP-134's `SheetRow`, `ItemMenu`, `RouteSheet` and `NamedSheet`, and WP-135's form rows. A sheet the address opens (`?open=…`, `?more=…`) is how a page comes back with the sheet it was saved in (D-120); a save's redirect without it closes the sheet and shows the notice.
+- **Applied as tapped (D-170 (3)).** A single choice (the week's first day, Check-offs, °F or °C, a board's theme and text size, who follows a school year, reminders and a device on or off) is the same server form as before, sent by `requestSubmit()` on change; nothing new reaches the server.
+- **Asking first (D-170 (4)).** Removing or stopping is a red row, or ⋯ then a red row, opening a sheet that says what happens with the form's own submit inside it.
+- **Settings' groups** come from `SETTINGS_GROUPS` in `lib/admin-nav.ts`; `SETTINGS_PAGES` is built from them, so `navCurrent` and each page's way back are unchanged. Help is a row, not a Settings page, and keeps ‹ FamilyWise.
+- **A board's own page** is `devices/[id]/page.tsx`; saves made there come back to it, the household's layout and Disconnect to Boards.
