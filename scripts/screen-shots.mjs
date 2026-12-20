@@ -448,8 +448,10 @@ async function shoot(context, url, file, person, whole = false, then = null) {
     });
     await goals.screenshot({ path: file });
   } else {
-    // A sheet is drawn at the screen's size, as it is seen; a page, whole.
-    await page.screenshot({ path: file, fullPage: !sheet });
+    // A sheet is drawn at the screen's size, as it is seen; a page, whole, up to what a browser can
+    // picture (32,767 px): Help, the whole guide on one page, is pictured at the screen's size (WP-137).
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight > 16_000);
+    await page.screenshot({ path: file, fullPage: !sheet && !tall });
   }
   await page.close();
 }
