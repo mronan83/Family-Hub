@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '../support/test';
-import { foldOf, unfold } from '../support/fold';
 import { type Fetcher, storeWeather, type WeatherPlace } from '../../apps/web/lib/weather';
 import { onBoard, pairBoard, retireBoard } from '../support/board';
 import { serviceRpc, sql as query } from '../support/db';
@@ -162,20 +161,14 @@ test('[BRD-04][US-1003] the done-when: with the source failing, the weather hide
 test('[BRD-04] in Family options: Alex sees the place and the last read, switches to °C, then stops showing the weather', async () => {
   await showWeather(64.1, 68.2, 3, 'Weather: 64 degrees Fahrenheit, cloudy, high 68');
   await admin.goto('/admin/settings/family');
-  // [NFR-18] Folded to the place, unit and last reading (WP-94); open again after a save in it.
-  await expect(foldOf(admin, 'Weather on the boards').locator(':scope > summary')).toContainText(
-    `${PLACE_NAME} · °F · last reading 64°F`,
-  );
-  await unfold(foldOf(admin, 'Weather on the boards'));
+  // [ACC-08-a][D-170 (8)] A group (WP-137): Place a row, °F | °C as tapped, the last reading in its foot.
   const section = admin.getByRole('region', { name: 'Weather on the boards' });
-  await expect(section).toContainText(
-    `The boards show the weather for ${PLACE_NAME} beside the clock.`,
+  await expect(section.getByRole('button', { name: `Place: ${PLACE_NAME}` })).toBeVisible();
+  await expect(section.locator('[data-weather-status]')).toContainText(
+    'Last reading 64°F, cloudy, high 68°F',
   );
-  await expect(section.locator('[data-weather-status]')).toContainText('64°F, cloudy, high 68°F.');
 
-  const units = section.getByRole('form', { name: 'Temperatures' });
-  await units.getByRole('radio', { name: 'Celsius (°C)' }).check();
-  await units.getByRole('button', { name: 'Save', exact: true }).click();
+  await section.locator('label.fw-segmented__opt', { hasText: '°C' }).click();
   await expect(admin.getByRole('status').first()).toHaveText(
     'Saved. The boards show temperatures in the new unit in a moment.',
   );
@@ -184,12 +177,15 @@ test('[BRD-04] in Family options: Alex sees the place and the last read, switche
       `select temperature_unit from public.household_settings where household_id = '${HOUSEHOLD}'`,
     ),
   ).toBe('celsius');
+  await expect(section.getByRole('radio', { name: '°C' })).toBeChecked();
   // The °F read is gone; the job's next read (here, made up) is in °C.
   expect(await read(answer(17.8, 20.1, 0))).toBe('ok');
   await expect(weather()).toHaveAccessibleName('Weather: 18 degrees Celsius, sunny, high 20');
 
+  // [D-170 (4)] Stopping asks first, in a sheet.
+  await section.getByRole('button', { name: 'Stop showing the weather', exact: true }).click();
   await admin
-    .getByRole('region', { name: 'Weather on the boards' })
+    .getByRole('dialog', { name: 'Stop showing the weather' })
     .getByRole('button', { name: 'Stop showing the weather', exact: true })
     .click();
   await expect(admin.getByRole('status').first()).toHaveText(

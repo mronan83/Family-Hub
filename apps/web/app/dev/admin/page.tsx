@@ -7,7 +7,7 @@ import { onTimeNotice } from '@/lib/on-time';
 import { MyTasksView } from '../../(admin)/admin/my/view';
 import type { WaitingItem } from '../../(admin)/admin/today/data';
 import { TodayView } from '../../(admin)/admin/today/view';
-import { WeatherSection } from '../../(admin)/admin/weather-section';
+import { WeatherBanner, WeatherSection } from '../../(admin)/admin/weather-section';
 import type { LunchPick, WaitingLunch } from '@/lib/lunch';
 import type { MenuItem } from '@/lib/menu/nutrislice';
 
@@ -15,7 +15,8 @@ import type { MenuItem } from '@/lib/menu/nutrislice';
 // pages' layout on a phone and a laptop, in Day and Evening (?theme=evening), and every state of a
 // row. ?view=my for My tasks (with each item's reminder bell, WP-40), ?view=unlinked for a sign-in
 // not linked to a member. [BRD-04] ?view=weather for Weather on the boards (WP-45; in Family options since WP-57), with
-// &state=none (no place yet), found (places to choose from), failing (the last read failed).
+// &state=none (no place yet), found (places to choose from, in the place's sheet), failing (the last
+// read failed), stop (Stop showing the weather's sheet); &notice=1 for Saved.
 // [MEAL-09] ?lunches=1: the children's lunch changes from the board waiting on Today (WP-49).
 // [NFR-18] Today folded (WP-97): Morning all done, so folded; ?changed=1 is the page just after its
 // last item was marked done, Morning open with "3 of 3 done" until the next load (D-145).
@@ -404,10 +405,11 @@ export default async function DevAdminPage({
   return (
     <div className={`admin ${theme}`}>
       {params.view === 'weather' ? (
-        <main className="fw-page fw-page--wide">
+        <main className="fw-page fw-page--wide fw-setpage">
+          <WeatherBanner notice={params.notice ? 'saved' : null} />
           <WeatherSection
-            // Open: this view shows the section itself; Family options folds it (WP-94).
-            open
+            // [BRD-04-a] Found: the place's sheet opens with the places to choose from (WP-137).
+            searchAction="/dev/admin"
             place={params.state === 'none' ? null : 'Springfield, Illinois, United States'}
             unit="fahrenheit"
             last={
@@ -457,7 +459,7 @@ export default async function DevAdminPage({
                   }
                 : null
             }
-            notice={params.notice ? 'saved' : null}
+            open={params.state === 'stop' ? 'stop' : null}
           />
         </main>
       ) : params.view === 'my' || params.view === 'unlinked' ? (

@@ -6,8 +6,8 @@ import { ownHousehold } from '../support/household';
 
 // [NFR-15][US-107] The admin menu and Settings on the preview (WP-51, D-81), as Alex of the demo
 // family: Today carries how many check-offs wait for a parent, as the database counts them; Settings
-// has its eight pages (Family options first since WP-57, Penalties after Tags since WP-120), each
-// saying how it stands; Tags is one of them, and a page Settings holds has the way back.
+// has its eight pages and the user guide in four groups (WP-137, D-170 (1)), each saying how it
+// stands; Tags is one of them, and a page Settings holds has the way back.
 const family = ownHousehold('admin-menu');
 const db = process.env.SUPABASE_DB_URL;
 const HOUSEHOLD = family.id;
@@ -31,25 +31,35 @@ test('[NFR-15][NFR-15-a][US-107] the menu, Today’s count, and Settings with Ta
 
   await nav.getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  const tiles = page.getByRole('list', { name: 'Settings', exact: true }).getByRole('link');
-  await expect(tiles.locator('.fw-settings__name')).toHaveText([
+  // [NFR-15-b][D-170 (1)] One grouped list (WP-137): four groups, each page a row with its line.
+  const settings = page.getByRole('list', { name: 'Settings', exact: true });
+  await expect(settings.locator('.fw-group__title')).toHaveText([
+    'The family',
+    'Boards and phones',
+    'Behind the scenes',
+    'Help',
+  ]);
+  const rows = settings.getByRole('link');
+  await expect(rows.locator('.fw-cell__title')).toHaveText([
     'Family options',
     'School',
     'Calendars',
-    'Boards',
     'Tags',
     'Penalties',
+    'Boards',
     'Reminders',
     'Health',
+    'The user guide',
   ]);
   const tags = Number(
     sql(
       `select count(*) from public.tag where household_id = '${HOUSEHOLD}' and archived_at is null`,
     ),
   );
-  await expect(tiles.nth(4).locator('.fw-settings__status')).toHaveText(
+  await expect(rows.nth(3).locator('.fw-cell__sub')).toHaveText(
     tags ? `${tags} tag${tags === 1 ? '' : 's'}` : 'No tags yet',
   );
+  await expect(rows.nth(8)).toHaveAttribute('href', '/help');
 
   await openSetting(page, 'Tags');
   await expect(page.getByRole('heading', { name: 'Tags', level: 1 })).toBeVisible();
