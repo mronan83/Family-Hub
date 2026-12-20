@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, sheetsSettled, test, type Page } from './test';
 
 // [DEV-07][US-207] Sleep and wake per board (WP-34, D-116, D-117), with the made-up family
 // and no database. The board, /dev/board?sleep=kitchen: Kitchen's set times from the mockup (school
 // nights 9:30 pm to 6:30 am, weekends 10:30 pm to 7:30 am, 15 minutes untouched; school Monday to
 // Friday), or ?sleep=idle (5 minutes untouched). The page's clock is Playwright's, set to a day and
-// time, so minutes pass at once and the test holds at any real hour. Boards, /dev/boards: the
-// section on a phone and a laptop, in Day and Evening. Saving, Home and the real board run on the
-// preview (e2e/tests/board-sleep.spec.ts). Boards' folds themselves (WP-91) are in boards.spec.ts.
+// time, so minutes pass at once and the test holds at any real hour. A board's page,
+// /dev/boards?page=kitchen: its rows and their sheet on a phone and a laptop, in Day and Evening. Saving, Home and the real board run on the
+// preview (e2e/tests/board-sleep.spec.ts). Boards and a board's page themselves (WP-137) are in
+// boards.spec.ts.
 
 const cover = (page: Page) => page.locator('.fw-sleep');
 const board = (page: Page) => page.locator('main.fw-board');
@@ -121,27 +122,34 @@ test.describe('the board', () => {
 });
 
 async function contrastOk(page: Page) {
+  await sheetsSettled(page);
   const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
     [],
   );
 }
 
-/** The page's width, and controls in Kitchen's open section under 44 px tall (radios aside). */
-const fit = (page: Page) =>
-  page.evaluate(() => ({
-    wide: document.documentElement.scrollWidth,
-    small: [
-      ...document.querySelectorAll<HTMLElement>(
-        '#sleep-kitchen button, #sleep-kitchen select, #sleep-kitchen input, #sleep-kitchen summary',
-      ),
-    ]
-      .filter(
-        (e) => !(e instanceof HTMLInputElement && ['radio', 'checkbox', 'hidden'].includes(e.type)),
-      )
-      .filter((e) => e.getBoundingClientRect().height < 44)
-      .map((e) => e.getAttribute('name') || e.textContent?.trim()),
-  }));
+/** The page's width, and controls in the Sleep and wake sheet under 44 px tall (radios aside). */
+const fit = async (page: Page) => {
+  await sheetsSettled(page);
+  return page.evaluate(() => {
+    const sheet = document.querySelector('dialog[open]');
+    return {
+      wide: document.documentElement.scrollWidth,
+      small: [...(sheet?.querySelectorAll<HTMLElement>('button, select, input, a[href]') ?? [])]
+        .filter(
+          (e) =>
+            !(e instanceof HTMLInputElement && ['radio', 'checkbox', 'hidden'].includes(e.type)),
+        )
+        .filter((e) => {
+          // A closed sheet's (the idle time's picker) is not drawn.
+          const h = e.getBoundingClientRect().height;
+          return h > 0 && h < 44;
+        })
+        .map((e) => e.getAttribute('name') || e.textContent?.trim()),
+    };
+  });
+};
 
 for (const [width, height, device] of [
   [390, 844, 'a phone'],
@@ -154,29 +162,38 @@ for (const [width, height, device] of [
       test(`[DEV-07][DEV-07-g][US-207] WP-34: each board’s sleep and wake, in ${theme}`, async ({
         page,
       }) => {
-        // Kitchen opened, as after a save there (WP-91).
-        await page.goto(`/dev/boards?open=kitchen${theme === 'evening' ? '&theme=evening' : ''}`);
-        const kitchen = page.getByRole('form', { name: 'Sleep and wake for Kitchen' });
+        // [DEV-09-b][D-170] Kitchen's page (WP-137): its Sleep and wake rows, and the one sheet they open.
+        await page.goto(`/dev/boards?page=kitchen${theme === 'evening' ? '&theme=evening' : ''}`);
+        await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+        await expect(page.getByText('Awake · sleeps at 9:30 pm · seen 1 min ago')).toBeVisible();
+        const rows = page.getByRole('main').getByRole('button', { name: /^(Asleep|Warn me|Idle)/ });
+        await expect(rows).toHaveText([
+          /Asleep\s*9:30 pm–6:30 am/,
+          /Warn me if unseen\s*While awake/,
+          /Idle sleep\s*15 min/,
+        ]);
+        await rows.first().click();
+        const kitchen = page
+          .getByRole('dialog', { name: 'Sleep and wake' })
+          .getByRole('form', { name: 'Sleep and wake for Kitchen' });
         await expect(kitchen).toBeVisible();
-        await expect(page.getByText(/^Awake · sleeps at 9:30 pm · seen 1 min ago/)).toBeVisible();
+        await expect(kitchen.getByRole('radio', { name: 'While awake' })).toBeChecked();
         await expect(
-          page.getByText(
-            'School nights 9:30 pm to 6:30 am, weekends 10:30 pm to 7:30 am; sleeps after 15 minutes untouched; missed only while awake.',
-          ),
-        ).toBeVisible();
-        await expect(kitchen.getByRole('radio', { name: /^Only while awake/ })).toBeChecked();
-        await expect(
-          kitchen.getByRole('checkbox', { name: 'Kitchen sleeps and wakes at set times' }),
+          kitchen.getByRole('switch', { name: 'Sleeps and wakes at set times' }),
         ).toBeChecked();
         await expect(kitchen.locator('input[name=school_sleep]')).toHaveValue('21:30');
+        await expect(kitchen.locator('input[name=school_wake]')).toHaveValue('06:30');
+        await expect(kitchen.locator('input[name=weekend_sleep]')).toHaveValue('22:30');
         await expect(kitchen.locator('input[name=weekend_wake]')).toHaveValue('07:30');
         await expect(
-          kitchen.getByRole('combobox', { name: 'Sleep when nobody touches it' }),
-        ).toHaveValue('15');
-        // Hallway tablet, folded: asleep at its set times, with its wake time.
-        await expect(page.getByText(/^Asleep · wakes at 8:00 am · seen 7 h ago/)).toBeVisible();
+          kitchen.getByRole('button', { name: /^Sleep when nobody touches it/ }),
+        ).toContainText('After 15 min');
+        await expect(kitchen.locator('input[name=idle]:checked')).toHaveValue('15');
         expect(await fit(page)).toEqual({ wide: width, small: [] });
         await contrastOk(page);
+        // Hallway tablet, on Boards: asleep at its set times, with its wake time.
+        await page.goto(`/dev/boards${theme === 'evening' ? '?theme=evening' : ''}`);
+        await expect(page.getByText('Asleep · wakes at 8:00 am · seen 7 h ago')).toBeVisible();
       });
     }
   });

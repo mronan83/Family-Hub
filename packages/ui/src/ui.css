@@ -11790,6 +11790,84 @@ a.fw-segmented__opt {
 /* ---- */
 
 /* WP-137 boards { */
+/* [DEV-09][D-170 (5)] Boards and a board's page: Home's not-seen warning in amber with its sign, the
+   pairing code large, Text size's label over its segments, and a card's row in the layout sheet (its
+   name, ↑ ↓ and its switch). */
+.fw-boards__warn {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-boards__warn .fw-icon {
+  flex: none;
+}
+.fw-boards__code {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+}
+.fw-boards__code b {
+  font: var(--type-headline);
+  color: var(--text);
+}
+.fw-boards__code .fw-pairing-code {
+  font-size: 34px;
+  line-height: 1.2;
+  color: var(--text);
+}
+.fw-boards__seglabel {
+  display: block;
+  margin: 4px 0 8px;
+  font: var(--type-footnote);
+  font-weight: 600;
+  letter-spacing: var(--track-footnote);
+  color: var(--text-soft);
+}
+.fw-boards__card {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--row-min);
+  padding: 4px 14px;
+}
+.fw-boards__card > .fw-cell__title {
+  flex: 1;
+  min-width: 0;
+}
+.fw-boards__move {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.fw-boards__move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fw-boards__show.fw-toggle {
+  flex: none;
+  padding: 0 0 0 8px;
+}
+.fw-boards .fw-sheetline.fw-boards__words {
+  margin-top: 12px;
+  margin-bottom: 16px;
+  color: var(--text);
+  font: var(--type-body);
+}
+.fw-boards__words small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font: var(--type-subhead);
+}
 /* } WP-137 boards */
 
 /* ---- */

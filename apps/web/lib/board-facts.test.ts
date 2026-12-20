@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { boardFacts, seenWords } from './board-facts';
+import { boardFacts, idleWords, seenWords, sleepRows, themeWords } from './board-facts';
+import { readBoardSleep } from './board-sleep';
 import { localInstant } from './board-sleep';
 
-// [DEV-03][DEV-05][DEV-07][BRD-05][BRD-08][DEV-09][D-118] A board's folded header on Boards (WP-91): its
-// facts and Home's not-seen warning. Kitchen as in the mockup (D-116): school nights 9:30 pm to
+// [DEV-03][DEV-05][DEV-07][DEV-09][D-118][D-170] A board's row on Boards and its page's line (WP-91,
+// WP-137): awake or asleep, when it was last seen, and Home's not-seen warning; and its page's rows. Kitchen as in the mockup (D-116): school nights 9:30 pm to
 // 6:30 am, weekends 10:30 pm to 7:30 am. October 2030 in New York, no school year (every weekday a
 // school day): Thursday the 17th.
 const TZ = 'America/New_York';
@@ -18,7 +19,7 @@ const KITCHEN_SLEEP = {
   idle_minutes: 15,
 };
 
-describe('a board’s folded facts', () => {
+describe('a board’s line', () => {
   it('[DEV-07][DEV-09][D-118] awake, with its next sleep, seen a minute ago, and the household’s layout', () => {
     const now = at('2030-10-17', 7, 42);
     expect(
@@ -29,12 +30,12 @@ describe('a board’s folded facts', () => {
         null,
       ),
     ).toEqual({
-      meta: 'Awake · sleeps at 9:30 pm · seen 1 min ago · Automatic · Standard text · household layout',
+      line: 'Awake · sleeps at 9:30 pm · seen 1 min ago',
       warning: null,
     });
   });
 
-  it('[DEV-07][BRD-08][DEV-05][BRD-05] asleep, with its wake time; its theme, text size and own layout', () => {
+  it('[DEV-07][DEV-09] asleep, with its wake time; its theme, text size and layout are not on its line', () => {
     const now = at('2030-10-17', 23, 5);
     const facts = boardFacts(
       {
@@ -51,13 +52,11 @@ describe('a board’s folded facts', () => {
       null,
     );
     // Thursday night is a school night (Friday is a school day): it wakes at 6:30.
-    expect(facts.meta).toBe(
-      'Asleep · wakes at 6:30 am · seen 7 h ago · Always Day · Larger text · its own layout',
-    );
+    expect(facts.line).toBe('Asleep · wakes at 6:30 am · seen 7 h ago');
     expect(facts.warning).toBeNull();
   });
 
-  it('[DEV-07] no set times; never seen; Always Evening and Largest text', () => {
+  it('[DEV-07] no set times; never seen', () => {
     const now = at('2030-10-17', 12);
     expect(
       boardFacts(
@@ -67,7 +66,7 @@ describe('a board’s folded facts', () => {
         null,
       ),
     ).toEqual({
-      meta: 'Awake · no set times · not seen yet · Always Evening · Largest text · household layout',
+      line: 'Awake · no set times · not seen yet',
       warning: null,
     });
   });
@@ -75,10 +74,11 @@ describe('a board’s folded facts', () => {
   it('[DEV-07][US-207] the not-seen warning follows its Tell me when choice', () => {
     const now = at('2030-10-17', 16, 12);
     const twoDays = iso(now - 2 * 86_400_000);
-    // Always: after a day unseen.
-    expect(boardFacts({ lastSeenAt: twoDays, config: null }, now, TZ, null).warning).toBe(
-      'Not seen for 2 days',
-    );
+    // Always: after a day unseen; the warning stands for when it was seen.
+    expect(boardFacts({ lastSeenAt: twoDays, config: null }, now, TZ, null)).toEqual({
+      line: 'Awake · no set times',
+      warning: 'Not seen for 2 days',
+    });
     expect(
       boardFacts({ lastSeenAt: iso(now - 23 * 3_600_000), config: null }, now, TZ, null).warning,
     ).toBeNull();
@@ -125,5 +125,37 @@ describe('when a board was last seen', () => {
     expect(seenWords(iso(at('2030-11-03', 0, 30)), at('2030-11-03', 2, 30), TZ)).toBe(
       'seen 3 h ago',
     );
+  });
+});
+
+describe('a board’s page: its rows', () => {
+  it('[DEV-07][DEV-09][D-170] Sleep and wake: its school nights’ times, when to warn, its idle time', () => {
+    expect(sleepRows(readBoardSleep(KITCHEN_SLEEP))).toEqual({
+      asleep: '9:30 pm–6:30 am',
+      warn: 'While awake',
+      idle: '15 min',
+    });
+    expect(sleepRows(readBoardSleep(null))).toEqual({
+      asleep: 'No set times',
+      warn: 'Always',
+      idle: 'Never',
+    });
+    expect(sleepRows(readBoardSleep({ missed: 'never', idle_minutes: 120 })).warn).toBe('Never');
+  });
+
+  it('[DEV-07][D-170] an idle time in minutes, then hours', () => {
+    expect([null, 5, 30, 60, 120].map(idleWords)).toEqual([
+      'Never',
+      '5 min',
+      '30 min',
+      '1 hour',
+      '2 hours',
+    ]);
+  });
+
+  it('[DEV-05][D-170] the theme in its picker’s words', () => {
+    expect(themeWords(null)).toBe('Automatic, by time of day');
+    expect(themeWords({ theme: 'evening' })).toBe('Always Evening');
+    expect(themeWords({ theme: 'nonsense' })).toBe('Automatic, by time of day');
   });
 });

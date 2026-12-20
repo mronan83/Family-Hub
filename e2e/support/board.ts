@@ -7,7 +7,6 @@ import {
 } from '@playwright/test';
 import { sql } from './db';
 import { currentHousehold } from './household';
-import { unfold } from './fold';
 import { noteSignIn, signIn } from './session';
 
 /**
@@ -31,22 +30,55 @@ export async function retireBoard(board: Page | undefined, name: string): Promis
   );
 }
 
-/** [DEV-01][DEV-09][D-118] Boards' "Add a board" form, its fold opened (WP-91): folded at first, to its button. */
+const exactly = (s: string) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+
+/**
+ * [DEV-01][DEV-09-a][D-170] Boards' "Add a board" form (WP-137): + in the page bar opens it as a sheet.
+ * The admin is on Boards.
+ */
 export async function addBoardForm(admin: Page): Promise<Locator> {
-  await unfold(admin.locator('#add-board > details'));
-  return admin.getByRole('form', { name: 'Add a board', exact: true });
+  // [D-110] React has taken the page over: a tap before then opens nothing.
+  await expect(admin.locator('html')).toHaveAttribute('data-hydrated', 'true');
+  await admin
+    .getByRole('navigation', { name: 'Boards', exact: true })
+    .getByRole('button', { name: 'Add a board', exact: true })
+    .click();
+  const form = admin
+    .getByRole('dialog', { name: 'Add a board', exact: true })
+    .getByRole('form', { name: 'Add a board', exact: true });
+  await expect(form).toBeVisible();
+  return form;
 }
 
 /**
- * [DEV-03][DEV-09][D-118] A board's fold on Boards, opened (WP-91): each board is folded at first to its name
- * and facts, and comes back open after a save in it.
+ * [DEV-03][DEV-09-b][D-170] A board's own page (WP-137), opened from its row on Boards: the admin is on
+ * Boards, and is on the board's page, its name as the heading, when this returns.
  */
-export async function boardFold(admin: Page, name: string): Promise<Locator> {
-  const fold = admin
+export async function boardPage(admin: Page, name: string): Promise<void> {
+  await expect(admin.locator('html')).toHaveAttribute('data-hydrated', 'true');
+  await admin
     .getByRole('list', { name: 'Paired boards', exact: true })
-    .locator('details.fw-fold--row', { has: admin.getByRole('heading', { name, exact: true }) });
-  await unfold(fold);
-  return fold;
+    .getByRole('listitem')
+    .filter({ has: admin.locator('.fw-cell__title', { hasText: exactly(name) }) })
+    .getByRole('link')
+    .click();
+  await expect(admin).toHaveURL(/\/admin\/devices\/[^/?#]+/);
+  await expect(admin.getByRole('heading', { name, level: 1, exact: true })).toBeVisible();
+}
+
+/**
+ * [DEV-09-b][D-170] Opens the sheet a row of a board's page opens (Theme, Asleep, Calendars, Home
+ * screen, Name: its words start the row's name), and returns the sheet, by its title.
+ */
+export async function boardSheet(admin: Page, row: string, title = row): Promise<Locator> {
+  await admin
+    .getByRole('main')
+    .getByRole('button', { name: new RegExp(`^${row}`) })
+    .first()
+    .click();
+  const sheet = admin.getByRole('dialog', { name: title, exact: true });
+  await expect(sheet).toBeVisible();
+  return sheet;
 }
 
 /**
