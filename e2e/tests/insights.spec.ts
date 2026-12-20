@@ -3,7 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { addBoardForm, pairingCode, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import { sheetOf, sheetRow } from '../support/forms';
 import { signIn } from '../support/session';
 import { ENGINE_VERSION } from '../../packages/rules-engine/src/index';
 import { ownHousehold } from '../support/household';
@@ -49,6 +49,22 @@ test.describe.configure({ mode: 'serial' });
 test.skip(!db || !process.env.VERCEL_AUTOMATION_BYPASS_SECRET, 'runs in the e2e workflow');
 
 let admin: Page;
+
+/**
+ * [RWD-12-d] Opens a row of More about … by its title (a sheet already up is closed first, as a
+ * person closes one before the next) and returns its sheet.
+ */
+async function openSheet(title: string) {
+  const up = admin.locator('dialog[open]');
+  if ((await up.count()) > 0) {
+    await admin.keyboard.press('Escape');
+    await expect(up).toHaveCount(0);
+  }
+  await sheetRow(admin, title).click();
+  const sheet = sheetOf(admin, title);
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
 /** The demo family's today, read once for the file ([D-110]). */
 let TODAY = '';
 
@@ -125,26 +141,25 @@ test('[RWD-11][RWD-12][US-408][NFR-14-h][RWD-12-c] a child’s last week, as han
   await expect(admin.getByRole('region', { name: 'Done' })).toContainText(
     '90% 18 of 20 routines that counted',
   );
-  // [RWD-12-c] Day by day, Missed most and Checking are folded to their one-line findings (WP-97):
-  // each header says its finding, then each is opened to read what it holds.
-  await expect(foldOf(admin, 'Missed most').locator(':scope > summary')).toContainText(
-    `${TEETH.title}, missed once`,
-  );
-  await expect(foldOf(admin, 'Checking').locator(':scope > summary')).toContainText(
+  // [RWD-12-c][RWD-12-d] Day by day, Missed most and Checking are rows with their one-line findings
+  // that open sheets (WP-137): each row says its finding, then each sheet is read.
+  await expect(sheetRow(admin, 'Missed most')).toContainText(`${TEETH.title}, missed once`);
+  await expect(sheetRow(admin, 'Checking')).toContainText(
     '18 check-offs · 0 unchecked by a parent',
   );
-  for (const fold of ['Day by day', 'Missed most', 'Checking']) await unfold(foldOf(admin, fold));
-  const heat = admin.getByRole('table', { name: 'Day by day' });
+  const heat = (await openSheet('Day by day')).getByRole('table', { name: 'Day by day' });
   await expect(heat.locator('td[data-class="good"]')).toHaveCount(5);
   await expect(heat.locator('td[data-class="bad"]')).toHaveCount(2);
-  const missed = admin.getByRole('list', { name: 'Missed most' });
+  const missed = (await openSheet('Missed most')).getByRole('list', { name: 'Missed most' });
   await expect(missed.getByRole('listitem')).toHaveText([
     `${TEETH.title}missed once`,
     `${BED.title}missed once`,
   ]);
-  const checking = admin.getByRole('region', { name: 'Checking' });
+  const checking = await openSheet('Checking');
   await expect(checking).toContainText('Check-offs18');
   await expect(checking).toContainText('Unchecked by a parent0');
+  await admin.keyboard.press('Escape');
+  await expect(checking).toBeHidden();
 
   // What opening the page stored: a row a day and the runs, the last still going; the mark cleared.
   expect(
@@ -168,12 +183,14 @@ test('[RWD-11][US-408][RWD-11-a] a rebuild from history leaves every row identic
   await admin.goto(`/admin/insights?member=${KID}&days=7`);
   await expect(admin.getByRole('heading', { name: 'Insights', level: 1 })).toBeVisible();
   const before = rows(KID);
-  // [RWD-11-a] History is folded to its button (WP-97): opened, rebuilt, and back open after it.
-  const history = foldOf(admin, 'History');
-  await unfold(history);
+  // [RWD-11-a][RWD-12-d] Rebuild from history is in History's sheet (WP-137): opened, rebuilt, and
+  // the sheet back open after it, saying so.
+  const history = await openSheet('History');
   await history.getByRole('button', { name: 'Rebuild from history', exact: true }).click();
-  await expect(admin.getByRole('status')).toHaveText('History rebuilt from every check-off.');
-  await expect(history).toHaveAttribute('open', '');
+  await expect(sheetOf(admin, 'History')).toBeVisible();
+  await expect(sheetOf(admin, 'History').getByRole('status')).toHaveText(
+    'History rebuilt from every check-off.',
+  );
   expect(rows(KID)).toBe(before);
 });
 

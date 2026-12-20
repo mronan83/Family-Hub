@@ -11795,4 +11795,185 @@ a.fw-segmented__opt {
 /* ---- */
 
 /* WP-137 reminders-health-insights-members { */
+/* [CHR-15-a] Reminders: the switch row (the whole row is the switch), each device's switch and ⋯ at
+   its end, and Add this device's row with its live line under it. */
+.fw-reminders [role='switch'] .fw-toggle__track {
+  pointer-events: none;
+}
+.fw-reminders [role='switch'][aria-checked='true'] .fw-toggle__track {
+  background: var(--switch-on);
+}
+.fw-reminders [role='switch'][aria-checked='true'] .fw-toggle__knob {
+  transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+}
+.fw-reminders__switch:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--group-r);
+}
+.fw-reminders__devswitch .fw-swbtn:focus-visible {
+  outline: none;
+}
+.fw-reminders__devswitch .fw-swbtn:focus-visible .fw-toggle__track {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fw-reminders__device .fw-cell__end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -8px;
+}
+.fw-reminders__devswitch {
+  display: contents;
+}
+.fw-reminders__add > [aria-live] > .fw-banner {
+  margin: 0 var(--s-3) var(--s-3);
+}
+.fw-reminders__add button.fw-cell__hit:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.fw-reminders .fw-group button.fw-cell__hit:disabled {
+  cursor: default;
+}
+.fw-reminders .fw-group button.fw-cell__hit:disabled .fw-cell__title {
+  color: var(--text-soft);
+}
+.fw-linkme .fw-avatar {
+  flex: none;
+}
+
+/* [NFR-07-a] Health: the verdict on top, each job's state at its row's end (amber when it needs a
+   look), and a usage row's share over its bar. */
+.fw-health__verdict {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.fw-health__verdict:empty {
+  display: none;
+}
+.fw-health__job .fw-health__state {
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.fw-health__job:is([data-state='failing'], [data-state='stale']) .fw-health__state {
+  color: var(--reward-text);
+}
+.fw-health__job .fw-health__message {
+  margin-top: 0;
+}
+.fw-health__route {
+  overflow-wrap: anywhere;
+}
+.fw-usage__row {
+  display: grid;
+  gap: 6px;
+}
+.fw-usage__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s-3);
+}
+.fw-usage__row .fw-usage__bar {
+  display: block;
+  width: 100%;
+  background: var(--field);
+}
+.fw-health .fw-banner + .fw-group__list {
+  margin-top: var(--s-2);
+}
+
+/* [RWD-12-d] Insights: whose as faces (links), the range as a segmented control of links, and
+   Streaks and Done in a group's box. */
+.fw-insights__pick {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-1) 0 var(--s-2);
+}
+@media (min-width: 900px) {
+  .fw-insights__pick {
+    grid-template-columns: auto minmax(260px, 1fr);
+    align-items: center;
+    gap: var(--s-2) var(--s-6);
+  }
+}
+.fw-insights__faces {
+  padding: 4px 0 0;
+}
+.admin .fw-insights__faces a.fw-faces__one,
+.admin .fw-insights__range a.fw-segmented__opt {
+  border-bottom: 0;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+.admin .fw-insights__faces a.fw-faces__one[aria-current='page'],
+.admin .fw-insights__range a.fw-segmented__opt[aria-current='page'] {
+  color: var(--text);
+}
+.fw-insights__faces .fw-faces__one[aria-current='page'] {
+  color: var(--text);
+}
+.fw-insights__faces .fw-faces__one[aria-current='page'] .fw-faces__face {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--primary);
+}
+.fw-insights__faces .fw-faces__one[aria-current='page'] .fw-faces__tick {
+  display: grid;
+}
+.fw-insights__faces .fw-faces__one:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.fw-insights__range {
+  flex: none;
+}
+.fw-insights__range .fw-segmented__opt {
+  min-height: var(--touch);
+}
+.fw-insights__range .fw-segmented__opt[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-seg);
+}
+.fw-insights__box {
+  display: grid;
+  gap: var(--s-3);
+  padding: 14px;
+}
+.fw-insights__stats--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.fw-insights__stats--three dd {
+  font-size: 1.375rem;
+}
+.fw-insights__tag {
+  flex-wrap: wrap;
+  gap: 6px var(--row-gap);
+}
+.fw-insights__tag .fw-cell__text {
+  flex: 1 1 auto;
+}
+.fw-insights__tag .fw-insights__meter {
+  flex: 1 1 100%;
+  height: 8px;
+  background: var(--field);
+}
+.fw-insights__box .fw-insights__meter {
+  background: var(--field);
+}
+.fw-bsheet .fw-insights__legend {
+  margin: 0;
+}
+
+/* [ACC-04-f] Members: Restore at the end of an archived member's row. */
+.fw-members__restore {
+  min-height: var(--touch);
+  padding-inline: var(--s-4);
+}
 /* } WP-137 reminders-health-insights-members */

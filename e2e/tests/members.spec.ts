@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
-import { foldOf } from '../support/fold';
 import {
   openRow,
   pick,
@@ -18,7 +17,8 @@ import { ownHousehold } from '../support/household';
 
 // [ACC-04][PTS-07] Members on the preview, as Alex of the demo family (D-37, D-39): add a child and
 // an adult, check the earns-rewards default, change it, link an adult to an admin, archive and
-// restore. The database is read with psql to confirm what was saved. Each test adds the members it
+// restore. The database is read with psql to confirm what was saved. [ACC-04-f] On the redesign
+// (WP-137) each member's row opens their page (its name for a screen reader is still "Edit …"). Each test adds the members it
 // needs, named for this run; they are deleted at the end, and Sam keeps his sign-in.
 const family = ownHousehold('members');
 const db = process.env.SUPABASE_DB_URL;
@@ -60,7 +60,8 @@ async function asAlex(page: Page) {
 }
 
 async function addMember(page: Page, name: string, role: 'Child' | 'Adult') {
-  await page.getByRole('link', { name: 'Add a member' }).click();
+  // [ACC-04-f] + in the page's bar and on the list's heading (WP-137): the bar's.
+  await page.getByRole('link', { name: 'Add a member' }).first().click();
   const form = page.getByRole('form', { name: 'Add a member' });
   await form.getByLabel('Name').fill(name);
   // [ACC-04-c] Child and Adult segmented (WP-135).
@@ -187,7 +188,7 @@ test('[ACC-04] an adult is linked to an admin, and only to one member', async ({
   }
 });
 
-test('[ACC-04] archiving takes a member off the list and keeps them; restoring brings them back', async ({
+test('[ACC-04][ACC-04-f] archiving takes a member off the list and keeps them; restoring brings them back', async ({
   page,
 }) => {
   const noa = addByDb(NOA, 'child');
@@ -201,12 +202,18 @@ test('[ACC-04] archiving takes a member off the list and keeps them; restoring b
   await expect(archive).toBeVisible();
   await archive.getByRole('button', { name: `Archive ${NOA}` }).click();
   await expect(page.getByRole('list', { name: 'Members', exact: true })).not.toContainText(NOA);
-  // Archived comes back open after the archive.
-  await expect(foldOf(page, 'Archived')).toHaveAttribute('open', '');
-  await expect(page.getByRole('list', { name: 'Archived members' })).toContainText(NOA);
+  // [ACC-04-f] Archived is a row that opens a sheet (WP-137), open again after the archive.
+  await expect(sheetOf(page, 'Archived')).toBeVisible();
+  await expect(
+    sheetOf(page, 'Archived').getByRole('list', { name: 'Archived members' }),
+  ).toContainText(NOA);
   expect(sql(`select archived_at is not null from public.member where id = '${noa}'`)).toBe('t');
 
-  await page.getByRole('button', { name: `Restore ${NOA}` }).click();
+  // Restore acts at once, from the sheet; the sheet closes and the member is back on the list.
+  await sheetOf(page, 'Archived')
+    .getByRole('button', { name: `Restore ${NOA}` })
+    .click();
+  await expect(sheetOf(page, 'Archived')).toBeHidden();
   await expect(page.getByRole('list', { name: 'Members', exact: true })).toContainText(NOA);
   expect(
     sql(`select count(*) from public.audit_log where household_id = '${HOUSEHOLD}' and entity_type = 'member'

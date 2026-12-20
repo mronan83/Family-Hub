@@ -6,9 +6,10 @@ import { RemindersView } from '../../(admin)/admin/reminders/view';
 // A person's reminders (WP-40) with made-up devices and no database, for the UI suite: the page's
 // layout on a phone and a laptop, in Day and Evening (?theme=evening). ?state=off for reminders not
 // yet turned on, ?state=unlinked for a sign-in not linked to a member ("Which one is you?", D-61;
-// &none=1 with no adult left to choose), ?keys=none for a site without web push keys. [NFR-18] My
-// devices and When to remind me folded (WP-94): ?open=devices or ?open=when, as after a save in it;
-// ?error=gone for a device just removed. Thursday, Oct 15, 2026 at 2:45 pm.
+// &none=1 with no adult left to choose), ?keys=none for a site without web push keys; ?error=gone
+// for a device just removed; ?did=saved for the notice after a save. [CHR-15-a] On the redesign
+// (WP-137): ?open=when for When to remind me's sheet; ?menu=1 for the first device's ⋯
+// (&menu=remove: its Remove, which asks first). Thursday, Oct 15, 2026 at 2:45 pm.
 export const metadata: Metadata = { title: 'Reminders', robots: { index: false } };
 
 // A well-formed public key (65 bytes, base64url); nothing is ever sent with it here.
@@ -55,6 +56,8 @@ export default async function DevRemindersPage({
     none?: string;
     open?: string;
     error?: string;
+    menu?: string;
+    did?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -87,14 +90,15 @@ export default async function DevRemindersPage({
         devices={off ? [] : DEVICES}
         vapidKey={params.keys === 'none' ? null : KEY}
         timezone="America/New_York"
-        notice={off || params.error ? null : 'Saved.'}
+        notice={params.did === 'saved' ? 'Saved.' : null}
         error={
           params.error === 'gone'
             ? 'That device can’t get notifications any more, so it was removed. Turn reminders on there again.'
             : null
         }
-        open={params.open === 'devices' || params.open === 'when' ? params.open : null}
-        removed={params.error === 'gone'}
+        open={params.open === 'when' ? 'when' : null}
+        menu={params.menu === 'remove' ? 'remove' : params.menu ? 'menu' : null}
+        base="/dev/reminders"
         now={new Date('2026-10-15T18:45:00Z')}
       />
     </div>

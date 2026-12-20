@@ -19,7 +19,8 @@ import {
 // [ACC-04][PTS-01][NFR-18] Members and a member's page (WP-95) with the made-up family and no
 // database, for the UI suite and the side-by-side: Alex and Sam (adults), Maya and Leo (children),
 // Grandpa Joe archived. ?page=member for Maya's page; ?adjusted=5 as after a change of points, Points
-// open; ?archived=1 as after an archive, Archived open; ?theme=evening. Thursday, Oct 15, 2026.
+// open; ?archived=1 as after an archive, Archived's sheet open (WP-137); ?theme=evening. Thursday,
+// Oct 15, 2026.
 // [CHR-24] ?late=1: Maya's Missed or late open (WP-117), one missed, one ticked late and one marked on
 // time; ?late=open also opens the missed one's Done on time…. [PTS-09] ?penalties=1: penalties on and
 // Maya's Penalties open (WP-120): she owes $3, with today's points penalty and one taken back;
@@ -259,6 +260,7 @@ export default async function DevMembersPage({
             ])
           }
           archivedOpen={Boolean(p.archived)}
+          timezone="America/New_York"
         />
       )}
     </div>

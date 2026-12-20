@@ -1,4 +1,5 @@
 import { ENGINE_VERSION } from '@familywise/rules-engine';
+import type { AvatarKey, MemberColor } from '@familywise/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { adminHousehold, requireSignedIn } from '@/lib/auth/session';
@@ -8,7 +9,7 @@ import { log } from '@/lib/log';
 import { serverClient } from '@/lib/supabase/server';
 import { AdminHeader } from '../header';
 import { rebuildHistory } from './actions';
-import { InsightsView, RANGES, type Range } from './view';
+import { type InsightsMember, InsightsView, RANGES, type Range } from './view';
 
 export const metadata: Metadata = { title: 'Insights' };
 
@@ -35,15 +36,18 @@ export default async function InsightsPage({
 
   const { data: memberRows, error: mError } = await db!
     .from('member')
-    .select('id, display_name, role')
+    .select('id, display_name, role, avatar_key, color')
     .eq('household_id', household.id)
     .is('archived_at', null)
     .order('role', { ascending: false })
     .order('display_name');
   if (mError) throw new Error(`members: ${mError.message}`);
-  const members = (memberRows ?? []).map((m) => ({
+  // [RWD-12-d] Each with their face, for whose insights these are (WP-137).
+  const members: InsightsMember[] = (memberRows ?? []).map((m) => ({
     id: m.id as string,
     name: m.display_name as string,
+    avatarKey: m.avatar_key as AvatarKey | null,
+    color: m.color as MemberColor,
   }));
   if (members.length === 0) redirect('/admin/members');
   const memberId = members.some((m) => m.id === params.member) ? params.member! : members[0]!.id;
@@ -79,7 +83,7 @@ export default async function InsightsPage({
   if (error) throw new Error(`insights: ${error.message}`);
 
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-plist fw-insights">
       <AdminHeader current="/admin/insights" />
       <InsightsView
         members={members}

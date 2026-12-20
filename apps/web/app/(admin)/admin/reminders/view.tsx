@@ -1,14 +1,15 @@
-import { Banner, Button, Fold, Icon } from '@familywise/ui';
+import { Banner, Icon } from '@familywise/ui';
 import Link from 'next/link';
-import { dayAndTime } from '@/lib/format';
+import { day, dayAndTime, isoDay, time } from '@/lib/format';
 import type { ReminderSettings } from '@/lib/reminder-settings';
-import { devicesFacts, remindLine } from '@/lib/setup-facts';
-import { Line } from '../fold-line';
+import { remindLine } from '@/lib/setup-facts';
+import { RouteSheet } from '../groceries/sheets';
 import { AdminHeader } from '../header';
 import { type LinkCandidate, LinkMe } from '../link-me';
 import { deviceAction, setReminders } from './actions';
 import type { DeviceRow } from './data';
-import { SettingsForm } from './settings-form';
+import { DeviceMenu } from './device-menu';
+import { SettingsForm, WHEN_FORM } from './settings-form';
 import { ThisDevice } from './this-device';
 
 export interface RemindersViewProps {
@@ -22,19 +23,32 @@ export interface RemindersViewProps {
   timezone: string;
   notice: string | null;
   error: string | null;
-  /** [NFR-18] The fold saved in, open again (WP-94). */
-  open?: 'devices' | 'when' | null;
-  /** A device was just removed: it could no longer get notifications. */
-  removed?: boolean;
+  /** [CHR-15-a] When to remind me's sheet open (`?open=when`). */
+  open?: 'when' | null;
+  /** The page's own address (the dev page's for the UI suite). */
+  base?: string;
   /** For when a device was last reached; a dev page fixes it. */
   now?: Date;
+  /** The first device's ⋯ open, on its menu or its Remove (a dev page's address). */
+  menu?: 'menu' | 'remove' | null;
 }
+
+/** When a device was last reached, as its row says it: the time today, else the day and time. */
+function reachedWords(at: string, now: Date, timeZone: string): string {
+  return isoDay(timeZone, new Date(at)) === isoDay(timeZone, now)
+    ? time(at, timeZone)
+    : dayAndTime(at, timeZone);
+}
+
+/** A phone or tablet, by the words its device row was saved with ("iPhone · Safari"). */
+const handheld = (label: string) => /^(iPhone|iPad|Android)\b/.test(label);
 
 /**
  * [CHR-15][CHR-16][CHR-17][US-317][US-318][US-319] A person's own reminders: on or off, the devices
- * they go to (test, switch off, remove), and when to remind. Nobody else sees these. [NFR-18][D-120]
- * The state line and its buttons stay open; My devices and When to remind me fold to how they stand,
- * a device just removed on its header (WP-94).
+ * they go to (test, switch off, remove), and when to remind. Nobody else sees these.
+ * [CHR-15-a][D-170 (9)] On the redesign (WP-137): on or off a switch; each device a row with its
+ * switch and ⋯ (Send a test; Remove, which asks first); Add this device a row; When to remind me a
+ * row with its line that opens the sheet, Save on its bar; on a laptop When sits beside the devices.
  */
 export function RemindersView({
   me,
@@ -46,156 +60,256 @@ export function RemindersView({
   notice,
   error,
   open = null,
-  removed = false,
+  base = '/admin/reminders',
+  menu = null,
   now = new Date(),
 }: RemindersViewProps) {
-  const header = (
-    <>
-      <AdminHeader current="/admin/reminders" />
-      {error ? (
-        <Banner kind="notice">{error}</Banner>
-      ) : notice ? (
-        <Banner kind="info">{notice}</Banner>
-      ) : null}
-    </>
-  );
+  const banner = error ? (
+    <Banner kind="notice">{error}</Banner>
+  ) : notice ? (
+    <Banner kind="info">{notice}</Banner>
+  ) : null;
   if (!me) {
     return (
-      <main className="fw-page">
-        {header}
-        <section className="fw-card">
-          <h1>Reminders</h1>
-          <p>Reminders are for someone in the family with a sign-in.</p>
-          <LinkMe candidates={candidates} back="/admin/reminders" purpose="your reminders" />
-        </section>
+      <main className="fw-page fw-page--wide fw-plist fw-reminders">
+        <AdminHeader current="/admin/reminders" />
+        <header className="fw-groc__head">
+          <h1 className="fw-type-large">Reminders</h1>
+          <p className="fw-type-subhead">Reminders are for someone in the family with a sign-in.</p>
+        </header>
+        {banner}
+        <LinkMe candidates={candidates} back="/admin/reminders" purpose="your reminders" />
       </main>
     );
   }
   const on = settings.enabled;
-  const facts = devicesFacts(devices, removed, now, timezone);
+  // [CHR-15] The switch stands where Turn off reminders and Turn reminders back on stood: with
+  // reminders on, or off with a device to send to; with neither, Turn on reminders on this device.
+  const switchable = on || devices.length > 0;
+  const state = on
+    ? devices.some((d) => d.enabled)
+      ? 'On. They come to the devices below.'
+      : 'On, but no device is switched on: nothing comes yet.'
+    : 'Off. Nothing is sent to you.';
   return (
-    <main className="fw-page">
-      {header}
-      <section className="fw-card" aria-labelledby="reminders-heading">
-        <h1 id="reminders-heading">Reminders</h1>
-        <p className="fw-reminders__state" data-on={on || undefined}>
-          <Icon name="bell" size={24} />
-          <span>
-            {on
-              ? devices.some((d) => d.enabled)
-                ? 'On. Reminders come to the devices below.'
-                : 'On, but no device is switched on: nothing comes yet.'
-              : 'Off. Nothing is sent to you.'}
-          </span>
+    <main className="fw-page fw-page--wide fw-plist fw-reminders">
+      <AdminHeader current="/admin/reminders" />
+      <header className="fw-groc__head">
+        <h1 className="fw-type-large">Reminders</h1>
+        <p className="fw-type-subhead">
+          Your own reminders: when they come, and on which phones and laptops.
         </p>
-        <div className="fw-actions">
-          {!on && devices.length > 0 ? (
-            <form action={setReminders}>
-              <input type="hidden" name="enabled" value="on" />
-              <Button type="submit" icon="bell">
-                Turn reminders back on
-              </Button>
-            </form>
-          ) : null}
-          <ThisDevice
-            vapidKey={vapidKey}
-            label={on || devices.length > 0 ? 'Add this device' : 'Turn on reminders'}
-          />
-          {on ? (
-            <form action={setReminders}>
-              <input type="hidden" name="enabled" value="off" />
-              <Button type="submit" variant="ghost" icon="minus-circle">
-                Turn off reminders
-              </Button>
-            </form>
-          ) : null}
-        </div>
-      </section>
+      </header>
+      {banner}
 
-      <Fold
-        id="devices"
-        title="My devices"
-        headingId="devices-heading"
-        open={open === 'devices'}
-        summary={[<Line key="d" line={facts.line} />]}
-        warning={facts.warning}
-      >
-        {devices.length === 0 ? (
-          <p className="fw-muted">
-            None yet. Turn on reminders on each phone or computer you want them on.
-          </p>
-        ) : (
-          <form action={deviceAction}>
-            <ul className="fw-list" aria-labelledby="devices-heading">
-              {devices.map((d) => (
-                <li key={d.id} className="fw-list__row fw-reward__row" data-device={d.id}>
-                  <span className="fw-item">
-                    <span className="fw-reward__icon" aria-hidden>
-                      <Icon name={d.enabled ? 'bell' : 'minus-circle'} size={28} />
-                    </span>
-                    <span className="fw-item__body">
-                      <strong>{d.label}</strong>
-                      <span className="fw-muted">
-                        {d.enabled ? 'On' : 'Off'} · added {dayAndTime(d.createdAt, timezone)}
-                        {d.lastSuccessAt
-                          ? ` · last reached ${dayAndTime(d.lastSuccessAt, timezone)}`
-                          : ''}
+      <div className="fw-sidecols">
+        <div>
+          <section className="fw-group" aria-label="Reminders on or off">
+            <ul className="fw-group__list" role="list">
+              <li className="fw-cell">
+                {switchable ? (
+                  <form action={setReminders}>
+                    <input type="hidden" name="enabled" value={on ? 'off' : 'on'} />
+                    <button
+                      type="submit"
+                      role="switch"
+                      aria-checked={on}
+                      aria-label="Reminders"
+                      aria-describedby="reminders-state"
+                      className="fw-cell__hit fw-press fw-reminders__switch"
+                    >
+                      <span className="fw-cell__text">
+                        <span className="fw-cell__title">Reminders</span>
+                        <span className="fw-cell__sub" id="reminders-state">
+                          {state}
+                        </span>
                       </span>
+                      <span className="fw-toggle__track" aria-hidden="true">
+                        <span className="fw-toggle__knob" />
+                      </span>
+                    </button>
+                  </form>
+                ) : (
+                  <div className="fw-cell__hit">
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">Reminders</span>
+                      <span className="fw-cell__sub">{state}</span>
                     </span>
-                  </span>
-                  <span className="fw-actions">
-                    <Button
-                      type="submit"
-                      name="act"
-                      value={`test:${d.id}`}
-                      variant="secondary"
-                      icon="bell"
-                      aria-label={`Send a test to ${d.label}`}
-                      disabled={!d.enabled}
-                    >
-                      Send a test
-                    </Button>
-                    <Button
-                      type="submit"
-                      name="act"
-                      value={`${d.enabled ? 'off' : 'on'}:${d.id}`}
-                      variant="ghost"
-                      icon={d.enabled ? 'minus-circle' : 'check-circle'}
-                      aria-label={`${d.enabled ? 'Switch off' : 'Switch on'} ${d.label}`}
-                    >
-                      {d.enabled ? 'Switch off' : 'Switch on'}
-                    </Button>
-                    <Button
-                      type="submit"
-                      name="act"
-                      value={`remove:${d.id}`}
-                      variant="ghost"
-                      icon="trash"
-                      aria-label={`Remove ${d.label}`}
-                    >
-                      Remove
-                    </Button>
-                  </span>
-                </li>
-              ))}
+                  </div>
+                )}
+              </li>
             </ul>
-          </form>
-        )}
-      </Fold>
+            <p className="fw-group__foot">
+              On an iPhone or iPad, add FamilyWise to your Home Screen first: tap Share, then Add to
+              Home Screen, and open it from there.
+            </p>
+          </section>
 
-      <Fold
-        id="when"
-        title="When to remind me"
-        headingId="when-heading"
-        open={open === 'when'}
-        summary={[remindLine(settings)]}
-      >
-        <SettingsForm initial={settings} />
-        <p className="fw-muted">
-          Each item in <Link href="/admin/my">My tasks</Link> has a bell, to switch its reminders on
-          or off for you. Nothing comes for an item once it’s done.
-        </p>
-      </Fold>
+          <section className="fw-group" aria-labelledby="devices-heading">
+            <h2 className="fw-group__title" id="devices-heading">
+              <span>My devices</span>
+            </h2>
+            <ul className="fw-group__list" role="list" aria-label="My devices">
+              {devices.map((d, n) => {
+                const reached = d.lastSuccessAt
+                  ? `last reached ${reachedWords(d.lastSuccessAt, now, timezone)}`
+                  : null;
+                const added = `added ${day(d.createdAt, timezone)}`;
+                const state = d.enabled ? 'On' : 'Off';
+                return (
+                  <li
+                    key={d.id}
+                    className="fw-cell fw-cell--icon fw-reminders__device"
+                    data-device={d.id}
+                  >
+                    <div className="fw-cell__hit">
+                      <span className="fw-cell__icon" data-tone={d.enabled ? 'primary' : 'plain'}>
+                        <Icon name={handheld(d.label) ? 'smartphone' : 'laptop'} size={20} />
+                      </span>
+                      <span className="fw-cell__text">
+                        <span className="fw-cell__title">{d.label}</span>
+                        <span className="fw-cell__sub">
+                          {state} · {reached ?? added}
+                        </span>
+                      </span>
+                      <span className="fw-cell__end">
+                        <form action={deviceAction} className="fw-reminders__devswitch">
+                          <button
+                            type="submit"
+                            name="act"
+                            value={`${d.enabled ? 'off' : 'on'}:${d.id}`}
+                            role="switch"
+                            aria-checked={d.enabled}
+                            aria-label={d.label}
+                            className="fw-swbtn fw-press"
+                          >
+                            <span className="fw-toggle__track" aria-hidden="true">
+                              <span className="fw-toggle__knob" />
+                            </span>
+                          </button>
+                        </form>
+                        <DeviceMenu
+                          label={d.label}
+                          openAt={n === 0 ? menu : null}
+                          line={[
+                            state,
+                            `added ${dayAndTime(d.createdAt, timezone)}`,
+                            d.lastSuccessAt
+                              ? `last reached ${dayAndTime(d.lastSuccessAt, timezone)}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                          test={
+                            <li className="fw-cell fw-cell--icon">
+                              <form action={deviceAction}>
+                                <button
+                                  type="submit"
+                                  name="act"
+                                  value={`test:${d.id}`}
+                                  className="fw-cell__hit fw-press"
+                                  aria-label={`Send a test to ${d.label}`}
+                                  disabled={!d.enabled}
+                                >
+                                  <span className="fw-cell__icon" data-tone="primary">
+                                    <Icon name="bell" size={20} />
+                                  </span>
+                                  <span className="fw-cell__text">
+                                    <span className="fw-cell__title">Send a test</span>
+                                    {d.enabled ? null : (
+                                      <span className="fw-cell__sub">
+                                        It’s switched off: switch it on to send one.
+                                      </span>
+                                    )}
+                                  </span>
+                                </button>
+                              </form>
+                            </li>
+                          }
+                          remove={
+                            <form action={deviceAction} className="fw-group">
+                              <ul className="fw-group__list" role="list">
+                                <li className="fw-cell fw-cell--icon fw-cell--danger">
+                                  <button
+                                    type="submit"
+                                    name="act"
+                                    value={`remove:${d.id}`}
+                                    className="fw-cell__hit fw-press"
+                                    aria-label={`Remove ${d.label}`}
+                                  >
+                                    <span className="fw-cell__icon" data-tone="missed">
+                                      <Icon name="trash" size={20} />
+                                    </span>
+                                    <span className="fw-cell__text">
+                                      <span className="fw-cell__title">Remove</span>
+                                    </span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </form>
+                          }
+                        />
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+              <ThisDevice
+                vapidKey={vapidKey}
+                label={on || devices.length > 0 ? 'Add this device' : 'Turn on reminders'}
+              />
+            </ul>
+            {devices.length === 0 ? (
+              <p className="fw-group__foot">
+                None yet. Turn on reminders on each phone or computer you want them on.
+              </p>
+            ) : null}
+          </section>
+        </div>
+
+        <div>
+          <section className="fw-group" aria-labelledby="when-heading">
+            <h2 className="fw-group__title" id="when-heading">
+              <span>When to remind me</span>
+            </h2>
+            <ul className="fw-group__list" role="list">
+              <li className="fw-cell fw-cell--icon">
+                <Link
+                  className="fw-cell__hit fw-press"
+                  href={`${base}?open=when`}
+                  scroll={false}
+                  aria-haspopup="dialog"
+                >
+                  <span className="fw-cell__icon" data-tone="primary">
+                    <Icon name="clock" size={20} />
+                  </span>
+                  <span className="fw-cell__text">
+                    <span className="fw-cell__title">When</span>
+                    <span className="fw-cell__sub">{remindLine(settings)}</span>
+                  </span>
+                  <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+                </Link>
+              </li>
+            </ul>
+            <p className="fw-group__foot">
+              Each item has its own bell on <Link href="/admin/my">My tasks</Link>. Nothing comes
+              for an item once it’s done.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      {open === 'when' ? (
+        <RouteSheet
+          title="When to remind me"
+          closeHref={base}
+          action={{ label: 'Save', form: WHEN_FORM }}
+        >
+          <div className="fw-sheetform">
+            <SettingsForm initial={settings} formId={WHEN_FORM} />
+          </div>
+        </RouteSheet>
+      ) : null}
     </main>
   );
 }

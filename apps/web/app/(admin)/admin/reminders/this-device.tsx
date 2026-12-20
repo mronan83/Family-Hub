@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Icon } from '@familywise/ui';
+import { Icon } from '@familywise/ui';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore } from 'react';
 import { deviceLabel } from '@/lib/reminder-settings';
@@ -33,7 +33,8 @@ async function registration(): Promise<ServiceWorkerRegistration> {
 /**
  * [CHR-15][US-317] "Turn on reminders" on this phone or computer: the browser asks for permission
  * only after that tap (06: no prompt on page load), then this device is saved as the person's and
- * their reminders are on. An iPhone needs FamilyWise added to its Home Screen first.
+ * their reminders are on. An iPhone needs FamilyWise added to its Home Screen first. A row of My
+ * devices (WP-137).
  */
 export function ThisDevice({
   vapidKey,
@@ -83,22 +84,41 @@ export function ThisDevice({
     }
   }
 
-  if (!vapidKey) {
-    return <p className="fw-muted">Reminders aren’t set up on this site yet.</p>;
-  }
+  // [CHR-15-a][D-170 (9)] A row of My devices (WP-137); where this browser can't take reminders, the
+  // row says why in today's words instead.
+  const why = !vapidKey
+    ? 'Reminders aren’t set up on this site yet.'
+    : support === 'home-screen'
+      ? 'On an iPhone or iPad, add FamilyWise to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.'
+      : support === 'no'
+        ? 'This browser can’t show reminders.'
+        : null;
   return (
-    <div className="fw-reminders__device">
-      {support === 'home-screen' ? (
-        <p className="fw-muted">
-          On an iPhone or iPad, add FamilyWise to your Home Screen first: tap Share, then Add to
-          Home Screen, and open it from there.
-        </p>
-      ) : support === 'no' ? (
-        <p className="fw-muted">This browser can’t show reminders.</p>
+    <li className="fw-cell fw-cell--icon fw-reminders__add">
+      {why ? (
+        <div className="fw-cell__hit">
+          <span className="fw-cell__icon" data-tone="plain">
+            <Icon name="plus" size={20} />
+          </span>
+          <span className="fw-cell__text">
+            <span className="fw-cell__title">{label}</span>
+            <span className="fw-cell__sub">{why}</span>
+          </span>
+        </div>
       ) : (
-        <Button icon="bell" onClick={turnOn} disabled={working || support !== 'yes'}>
-          {working ? 'Turning on…' : label}
-        </Button>
+        <button
+          type="button"
+          className="fw-cell__hit fw-press"
+          onClick={turnOn}
+          disabled={working || support !== 'yes'}
+        >
+          <span className="fw-cell__icon" data-tone="primary">
+            <Icon name="plus" size={20} />
+          </span>
+          <span className="fw-cell__text">
+            <span className="fw-cell__title">{working ? 'Turning on…' : label}</span>
+          </span>
+        </button>
       )}
       {/* Not a second status region (the page's banner is the one): a polite live line. */}
       <div aria-live="polite">
@@ -109,6 +129,6 @@ export function ThisDevice({
           </p>
         ) : null}
       </div>
-    </div>
+    </li>
   );
 }

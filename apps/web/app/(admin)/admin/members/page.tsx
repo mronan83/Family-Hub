@@ -31,6 +31,7 @@ export default async function MembersPage({
       balances={balances}
       saved={saved}
       archivedOpen={Boolean(archived)}
+      timezone={household.timezone}
     />
   );
 }
