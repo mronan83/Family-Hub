@@ -379,7 +379,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-134 | The redesign of the admin app's Groceries and Meals | P3 | L | WP-132 | Done |
 | WP-135 | The redesign of the admin app's Chores and forms | P3 | L | WP-132 | Done |
 | WP-136 | The redesign of the admin app's Rewards, Goals and Penalties | P3 | M | WP-132 | Done |
-| WP-137 | The redesign of the admin app's Settings and set-up | P3 | M | WP-132 | Queued |
+| WP-137 | The redesign of the admin app's Settings and set-up | P3 | M | WP-132 | In progress |
 | WP-138 | The redesign of the admin app's menu and laptop shell | P3 | S | WP-132 | Queued |
 | WP-139 | The redesign of the board's Home and rail | P3 | M | WP-132 | Queued |
 | WP-140 | The redesign of the board's Calendar and person screens | P3 | M | WP-132 | Queued |
@@ -3152,12 +3152,38 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - **Deferred:** none.
 
 ### WP-137 — The redesign of the admin app's Settings and set-up
-**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
-- Added at the owner's request on 16 December: item 6 of SPIKE-09's rollout (D-164). Recorded only; not started.
-- **What it changes:** Settings as a grouped list; Family, School, Calendars, Boards, Tags, Reminders, Health, Insights, Members, Help.
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-15, NFR-16, NFR-18, ACC-01, ACC-03, ACC-04, ACC-08, BRD-04, SCH-01, CAL-09, CHR-10, DEV-09, CHR-15, NFR-07, RWD-12
+- Added at the owner's request on 16 December: item 6 of SPIKE-09's rollout (D-164); started by the owner in the planner session on 19 December ("Archive 143 and start WP-137").
+- **What it changes:** Settings as a grouped list; Family, School, Calendars, Boards, Tags, Reminders, Health, Insights, Members, Help, and the set-up pages.
 - **Test impact:** About 9 UI specs (setup-folds, boards, calendars, reminders, insights, help, admin-menu, link-me, weather).
 - Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **Its mockup:** [WP-137 Settings mockup](https://claude.ai/artifact/8zqtUuqQq2yXphq5MHd2Vo) (Settings, Family options and its week, weather, invite and an invite's ⋯, School, Add a school year, a school year, Add a day off and a day off's ⋯, Calendars, a calendar, Add a calendar, Boards, a board, its Sleep and wake, every board's Home screen, Add a board, Disconnect, Tags, a tag's ⋯ and Edit, Reminders, When to remind me, a device's ⋯, Which one is you?, Health, Insights, Day by day and History, Members and Archived, Help and the first-run set-up; iPhone at 390 px and a laptop, Day and Evening, next to `main`'s screen-shots, with where each action went), approved by the owner on 20 December ("Approve mockup") with each of its fourteen questions as recommended (D-170).
+- **Left as they are:** Settings' Penalties and a penalty rule (WP-136), reached from their row; the menu and the laptop shell (WP-138); a member's page and form (WP-135, WP-136).
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+- Test cases:
+
+| Case | Test case | Layer |
+|---|---|---|
+| NFR-11-k | The new parts' contrast, Day and Evening: a row's amber warning line, a red row, a picked row's check, a switch on and off | Unit |
+| NFR-15-b | Settings: four groups (The family, Boards and phones, Behind the scenes, Help), each row its page's icon, name and how it stands, a warning in amber with its sign; Penalties a row to WP-136's page; The user guide a row to Help | UI |
+| NFR-15-c | Settings' groups name every Settings page once, in order, with Help last; a Settings page still finds its way back to Settings | Unit |
+| NFR-15-d | Settings and every set-up page, their sheets, Insights and Members, on a phone and a laptop, Day and Evening: nothing scrolls sideways; every control at least 44 px; AA contrast | UI |
+| NFR-15-e | Help: ‹ FamilyWise in its bar; Part A and Part B's sections as groups beside the guide on a laptop, a Contents row that opens them as a sheet on a phone | UI |
+| ACC-08-a | Family options: The week a row that opens the days and sets one as tapped, Keep (the day) on the row while a change waits; Check-offs two rows with a check that apply as tapped; Weather's Place a row, °F and °C segmented and applied as tapped, Stop showing the weather a red row that asks first | UI |
+| BRD-04-a | Weather place: a sheet with the search, Find, and Use this on each place found | UI |
+| ACC-03-a | Admins as rows; + on Admins opens Invite an admin (their email, Create link; then the link, Copy link and Share); Waiting to join in amber, each invite's ⋯ with Copy link and Cancel invite, which asks first | UI |
+| ACC-01-a | First-run set-up: one grouped form (setup code; email and password when signed out; household name; Timezone; Week starts on as three segments) with Create household a full-width button at its end | UI |
+| SCH-01-a | School: Today for each child; School years as rows that open the year, + in the bar and on the heading opening Add a school year as a sheet; Archived a row that opens a sheet; Lunch changes a row with its time | UI |
+| SCH-01-b | A school year's page: its timeline; Breaks and days off and Terms as groups with + (a sheet each) and ⋯ → Remove that asks first; Who follows it as faces that apply as tapped; Dates and name rows that open the year's form; Archive a red row that asks first, Restore at once | UI |
+| CAL-09-h | Calendars: each calendar a row (its colour, name, who it's for, synced, coming up, Can't sync in amber) that opens a sheet with Coming up and its fields grouped (Who it's for as faces with Everyone), Save on its bar, Remove a red row that asks first; + opens Add a calendar | UI |
+| CHR-10-a | Tags: each tag a row with its items; the row opens Edit as a sheet; ⋯ holds Edit, See its items and Archive (asks first); + opens Add a tag; Archived a row that opens a sheet with Restore | UI |
+| DEV-09-a | Boards: each paired board a row (awake or asleep with its next time, seen, Not seen in amber) that opens its page; every board's Home screen a row that opens the layout as a sheet; Disconnected a row; + opens Add a board, with its code large | UI |
+| DEV-09-b | A board's page: Theme a picker and Text size four segments, both applied as tapped; Sleep and wake rows that open one sheet with Save; Calendars, Home screen and Name rows that open sheets; Disconnect a red row that asks first | UI |
+| CHR-15-a | Reminders: on or off a switch; each device a row with its switch and ⋯ (Send a test; Remove, which asks first); Add this device a row; When to remind me a row with its line that opens the sheet, Save on its bar; Which one is you? a row per adult | UI |
+| NFR-07-a | Health: what needs a look on top; Background jobs as rows with their state at the row's end; Server errors and Usage as groups; nothing to tap but the links | UI |
+| RWD-12-d | Insights: whose as faces and the range as 7, 30 and 90 days; Streaks and Done open; Day by day, Missed most, By tag, Checking and History rows that open sheets; Rebuild from history in History's sheet | UI |
+| ACC-04-f | Members: each member a row that opens their page; + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore | UI |
+
 
 ### WP-138 — The redesign of the admin app's menu and laptop shell
 **Phase:** P3 · **Size:** S · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16

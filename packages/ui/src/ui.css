@@ -11675,3 +11675,28 @@ a.fw-segmented__opt {
 .fw-group__list a.fw-checkrow[aria-current] {
   font-weight: 600;
 }
+
+/* [NFR-13][D-170] WP-137: Settings and set-up as grouped lists and sheets. Each area keeps to its own
+   block below. */
+/* WP-137 settings-family { */
+/* } WP-137 settings-family */
+
+/* ---- */
+
+/* WP-137 school { */
+/* } WP-137 school */
+
+/* ---- */
+
+/* WP-137 calendars-tags { */
+/* } WP-137 calendars-tags */
+
+/* ---- */
+
+/* WP-137 boards { */
+/* } WP-137 boards */
+
+/* ---- */
+
+/* WP-137 reminders-health-insights-members { */
+/* } WP-137 reminders-health-insights-members */
