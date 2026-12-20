@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { httpError, SYNC_ERRORS } from './calendar/sync';
 import {
-  calendarFacts,
+  calendarLine,
   calendarSaveMessage,
+  eventLine,
   LINK_HELP,
   parseCalendar,
+  sheetSyncLine,
+  syncReason,
   syncStatus,
-  whenWords,
-  whoFor,
+  whoShort,
   type UpcomingEvent,
 } from './calendars';
 
@@ -173,21 +176,24 @@ describe('when an event is', () => {
     ...over,
   });
 
-  it('[CAL-07] a timed event at its household-local time', () => {
-    expect(whenWords(event({}), NY)).toBe('Tue, Nov 3 · 5:00 pm');
+  it('[CAL-07][CAL-09-h] a timed event at its household-local time; a moved one says so', () => {
+    expect(eventLine(event({}), NY)).toBe('Tue, Nov 3, 5:00 pm');
+    expect(eventLine(event({ changed: true }), NY)).toBe('Tue, Nov 3, 5:00 pm · moved');
+    // 11:30 pm in New York is the next day in UTC: the household's day names it.
+    expect(eventLine(event({ start: '2026-11-04T04:30:00Z' }), NY)).toBe('Tue, Nov 3, 11:30 pm');
   });
 
-  it('[CAL-07] an all-day event on its own dates, in any zone', () => {
+  it('[CAL-07][CAL-09-h] an all-day event on its own dates, in any zone', () => {
     const trip = event({ allDay: true, startDate: '2026-11-25', endDate: '2026-11-28' });
-    expect(whenWords(trip, NY)).toBe('Wed, Nov 25 – Sat, Nov 28 · All day');
-    expect(whenWords(trip, 'Pacific/Kiritimati')).toBe('Wed, Nov 25 – Sat, Nov 28 · All day');
+    expect(eventLine(trip, NY)).toBe('Wed, Nov 25 to Sat, Nov 28');
+    expect(eventLine(trip, 'Pacific/Kiritimati')).toBe('Wed, Nov 25 to Sat, Nov 28');
     expect(
-      whenWords(event({ allDay: true, startDate: '2026-10-23', endDate: '2026-10-23' }), NY),
-    ).toBe('Fri, Oct 23 · All day');
+      eventLine(event({ allDay: true, startDate: '2026-10-23', endDate: '2026-10-23' }), NY),
+    ).toBe('Fri, Oct 23, all day');
   });
 });
 
-// [CAL-09][US-508] Who a calendar is for, in words (WP-50).
+// [CAL-09][US-508] Who a calendar is for, in words (WP-50), on its row (WP-137).
 describe('who a calendar is for', () => {
   const members = [
     { id: 'maya', displayName: 'Maya' },
@@ -196,21 +202,21 @@ describe('who a calendar is for', () => {
     { id: 'kit', displayName: 'Kit', archived: true },
   ];
 
-  it('[CAL-09-d] the whole family, one person’s, or a list in the family’s order', () => {
-    expect(whoFor([], members)).toBe('The whole family');
-    expect(whoFor(['alex'], members)).toBe('Alex’s');
-    expect(whoFor(['leo', 'maya'], members)).toBe('Maya and Leo');
-    expect(whoFor(['alex', 'leo', 'maya'], members)).toBe('Maya, Leo and Alex');
+  it('[CAL-09-d] the whole family, one person, or a list in the family’s order', () => {
+    expect(whoShort([], members)).toBe('The whole family');
+    expect(whoShort(['alex'], members)).toBe('Alex');
+    expect(whoShort(['leo', 'maya'], members)).toBe('Maya, Leo');
+    expect(whoShort(['alex', 'leo', 'maya'], members)).toBe('Maya, Leo, Alex');
   });
 
   it('[CAL-09-d] someone archived is named so; someone gone is left out', () => {
-    expect(whoFor(['maya', 'kit'], members)).toBe('Maya and Kit (archived)');
-    expect(whoFor(['gone'], members)).toBe('The whole family');
+    expect(whoShort(['maya', 'kit'], members)).toBe('Maya, Kit (archived)');
+    expect(whoShort(['gone'], members)).toBe('The whole family');
   });
 });
 
-// [NFR-18][D-120] A calendar's folded header on Calendars (WP-93).
-describe('a calendar’s folded header', () => {
+// [CAL-09-h][D-170 (6)] A calendar's row on Calendars (WP-137), and its sheet's first line.
+describe('a calendar’s row', () => {
   const members = [
     { id: 'maya', displayName: 'Maya' },
     { id: 'leo', displayName: 'Leo' },
@@ -223,41 +229,40 @@ describe('a calendar’s folded header', () => {
     showOnBoard: true,
     status: 'ok' as const,
     lastSyncedAt: '2026-10-20T16:03:00Z',
-    lastSuccessAt: '2026-10-20T16:03:00Z',
+    lastError: null,
     upcomingCount: 23,
   };
 
-  it('[NFR-18-a][CAL-06][CAL-09] who it’s for, its sync and how many events are coming up', () => {
-    expect(calendarFacts(base, members, NOW, NY)).toEqual({
-      meta: 'The whole family · Synced 12 min ago · 23 events coming up',
+  it('[NFR-18-a][CAL-06][CAL-09-h] who it’s for, its sync and how many events are coming up', () => {
+    expect(calendarLine(base, members, NOW, NY)).toEqual({
+      line: 'The whole family · synced 12 min ago · 23 coming up',
       warning: null,
     });
     expect(
-      calendarFacts({ ...base, memberIds: ['maya'], upcomingCount: 1 }, members, NOW, NY).meta,
-    ).toBe('Maya’s · Synced 12 min ago · 1 event coming up');
+      calendarLine({ ...base, memberIds: ['maya'], upcomingCount: 1 }, members, NOW, NY).line,
+    ).toBe('Maya · synced 12 min ago · 1 coming up');
     expect(
-      calendarFacts(
+      calendarLine(
         { ...base, lastSyncedAt: '2026-10-20T16:14:40Z', upcomingCount: 0 },
         members,
         NOW,
         NY,
-      ).meta,
-    ).toBe('The whole family · Synced just now · nothing coming up');
+      ).line,
+    ).toBe('The whole family · synced just now');
     expect(
-      calendarFacts({ ...base, lastSyncedAt: '2026-10-18T21:48:00Z' }, members, NOW, NY).meta,
-    ).toBe('The whole family · Synced Sun, Oct 18 at 5:48 pm · 23 events coming up');
+      calendarLine({ ...base, lastSyncedAt: '2026-10-18T21:48:00Z' }, members, NOW, NY).line,
+    ).toBe('The whole family · synced Sun, Oct 18 at 5:48 pm · 23 coming up');
   });
 
-  it('[NFR-18-a][CAL-05] one hidden from the boards says so; one not synced yet says that', () => {
+  it('[NFR-18-a][CAL-05][CAL-09-h] one hidden from the boards says so; one not synced yet says that', () => {
     expect(
-      calendarFacts(
+      calendarLine(
         {
           ...base,
           memberIds: ['maya', 'kit'],
           showOnBoard: false,
           status: 'pending',
           lastSyncedAt: null,
-          lastSuccessAt: null,
           upcomingCount: 0,
         },
         members,
@@ -265,60 +270,71 @@ describe('a calendar’s folded header', () => {
         NY,
       ),
     ).toEqual({
-      meta: 'Maya and Kit (archived) · Not on the boards · Not synced yet · nothing coming up',
+      line: 'Maya, Kit (archived) · not synced yet · not on the boards',
       warning: null,
     });
   });
 
-  it('[NFR-18-b][CAL-06][US-505] one that can’t sync has the warning and says when it last synced', () => {
-    expect(
-      calendarFacts(
-        {
-          ...base,
-          memberIds: ['maya', 'leo'],
-          status: 'error',
-          lastSuccessAt: '2026-10-20T13:15:00Z',
-          upcomingCount: 2,
-        },
-        members,
-        NOW,
-        NY,
-      ),
-    ).toEqual({
-      meta: 'Maya and Leo · last synced 3 h ago · 2 events coming up',
-      warning: 'Can’t sync',
+  it('[NFR-18-b][CAL-06][CAL-09-h][US-505] one that can’t sync says so in amber, with why in a few words', () => {
+    const failing = {
+      ...base,
+      memberIds: ['maya', 'leo'],
+      status: 'error' as const,
+      lastError:
+        'The link answered 404 (Not Found): the calendar may no longer be public. Share it publicly again in Apple Calendar and replace the link.',
+      upcomingCount: 2,
+    };
+    expect(calendarLine(failing, members, NOW, NY)).toEqual({
+      line: 'Maya, Leo',
+      warning: 'Can’t sync: the link answers “not found”',
     });
     expect(
-      calendarFacts(
-        { ...base, status: 'error', lastSuccessAt: null, upcomingCount: 0 },
-        members,
-        NOW,
-        NY,
-      ),
-    ).toEqual({
-      meta: 'The whole family · never synced · nothing coming up',
-      warning: 'Can’t sync',
-    });
+      calendarLine({ ...failing, showOnBoard: false, lastError: null }, members, NOW, NY),
+    ).toEqual({ line: 'Maya, Leo · not on the boards', warning: 'Can’t sync' });
+  });
+
+  it('[CAL-06][CAL-09-h] every reason a sync records has its few words', () => {
+    for (const error of Object.values(SYNC_ERRORS)) expect(syncReason(error)).not.toBeNull();
+    expect(syncReason(SYNC_ERRORS.unreachable)).toBe('can’t reach the link');
+    expect(syncReason(httpError(404, 'Not Found'))).toBe('the link answers “not found”');
+    expect(syncReason(httpError(410))).toBe('the link answers “not found”');
+    expect(syncReason(httpError(403, 'Forbidden'))).toBe('the link isn’t public');
+    expect(syncReason(httpError(503, 'Service Unavailable'))).toBe('its server answers 503');
+    expect(syncReason('Something new.')).toBeNull();
+    expect(syncReason(null)).toBeNull();
   });
 
   it('[NFR-18-e] its times across midnight UTC and the end of daylight saving', () => {
     // 11:30 pm in New York is 3:30 am UTC: a sync a day ago is named by New York's day and time.
     expect(
-      calendarFacts(
+      calendarLine(
         { ...base, lastSyncedAt: '2026-10-20T03:30:00Z' },
         members,
         Date.parse('2026-10-21T04:00:00Z'),
         NY,
-      ).meta,
-    ).toBe('The whole family · Synced Mon, Oct 19 at 11:30 pm · 23 events coming up');
+      ).line,
+    ).toBe('The whole family · synced Mon, Oct 19 at 11:30 pm · 23 coming up');
     // Sunday, Nov 1, 2026: 1:30 am EDT to 7:00 am EST is six and a half hours, not five and a half.
     expect(
-      calendarFacts(
+      calendarLine(
         { ...base, lastSyncedAt: '2026-11-01T05:30:00Z' },
         members,
         Date.parse('2026-11-01T12:00:00Z'),
         NY,
-      ).meta,
-    ).toBe('The whole family · Synced 6 h ago · 23 events coming up');
+      ).line,
+    ).toBe('The whole family · synced 6 h ago · 23 coming up');
+  });
+
+  it('[CAL-06][CAL-09-h] its sheet’s first line: synced and what’s coming up, or not synced yet', () => {
+    expect(sheetSyncLine(base, NOW, NY)).toBe('Synced 12 min ago · 23 events coming up');
+    expect(sheetSyncLine({ ...base, upcomingCount: 1 }, NOW, NY)).toBe(
+      'Synced 12 min ago · 1 event coming up',
+    );
+    expect(sheetSyncLine({ ...base, upcomingCount: 0 }, NOW, NY)).toBe(
+      'Synced 12 min ago · nothing coming up',
+    );
+    expect(sheetSyncLine({ ...base, status: 'pending', lastSyncedAt: null }, NOW, NY)).toBe(
+      'Not synced yet · it syncs within 15 minutes',
+    );
   });
 });

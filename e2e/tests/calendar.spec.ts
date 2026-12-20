@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '../support/test';
 import { runCalendarSync, type Fetcher } from '../../apps/web/lib/calendar/sync';
 import { serviceRpc, sql as query } from '../support/db';
-import { foldOf, unfold } from '../support/fold';
+import { faces, pick, sheetOf, sheetRow } from '../support/forms';
 import { openSetting } from '../support/settings';
 import { addDays, householdToday } from '../support/day';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
 // [CAL-01][CAL-02][CAL-03][CAL-06][CAL-07] Calendar sync on the preview (WP-22, D-63), as Alex of the
-// demo family. Alex adds a calendar by its link on Calendars: the link goes to Vault and nowhere
+// demo family. Alex adds a calendar by its link on Calendars (from + as a sheet since WP-137): the link goes to Vault and nowhere
 // else, and the preview syncs it at once with that link. The link is made up (.invalid can never
 // resolve), so that first sync fails and says so. Then the calendar_sync job's own code
 // (lib/calendar/sync.ts) runs here on the e2e runner against the shared database, as the job does
@@ -131,10 +131,20 @@ async function onCalendars(page: Page) {
   await page.goto('/admin/calendars');
   await expect(page.getByRole('heading', { name: 'Calendars', level: 1 })).toBeVisible();
 }
+// [CAL-09-h] The calendar's row (WP-137): the button that opens its sheet, with its line and, while
+// it can't sync, its warning in amber with why; its sheet says the whole of it.
 const row = (page: Page) =>
-  page.getByRole('list', { name: 'Calendars', exact: true }).getByRole('listitem').filter({
-    hasText: NAME,
-  });
+  page
+    .getByRole('list', { name: 'Calendars', exact: true })
+    .locator(':scope > li > button.fw-cell__hit')
+    .filter({ hasText: NAME });
+/** Opens the calendar's sheet by a tap on its row, and waits until it is up. */
+async function openCalendar(page: Page) {
+  await sheetRow(page, NAME).click();
+  const sheet = sheetOf(page, NAME);
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
 
 test.beforeAll(() => {
   cleanUp();
@@ -151,25 +161,38 @@ test('[CAL-01][US-501][CAL-02][CAL-07][CAL-06][US-505] a calendar added by its l
   test.setTimeout(180_000);
 
   await test.step('[CAL-01][US-501] Alex adds a calendar by its link: it goes to Vault only, and is synced at once', async () => {
+    // [CAL-09-h] With no calendar yet Add a calendar's sheet is open; else + in the page bar opens it
+    // (WP-137). Read from the database, so the test never races the sheet opening by itself.
+    const none =
+      sql(`select count(*) from public.calendar_source where household_id = '${HOUSEHOLD}'`) ===
+      '0';
     await asAlexOnCalendars(page);
-    // [NFR-18] Add a calendar folds to its button while the family has calendars (WP-93).
-    await unfold(foldOf(page, 'Add a calendar'));
-    const form = page.getByRole('form', { name: 'Add a calendar' });
-    await form.getByLabel('Name').fill(NAME);
-    await form.getByLabel('Public link').fill(LINK.replace('https://', 'webcal://'));
-    await form.getByText('Green', { exact: true }).click();
-    // [CAL-09] Who it's for: a tick a person (WP-50).
+    const add = sheetOf(page, 'Add a calendar');
+    if (!none) {
+      await page
+        .getByRole('navigation', { name: 'Calendars' })
+        .getByRole('button', { name: 'Add a calendar' })
+        .click();
+    }
+    await expect(add).toBeVisible();
+    const form = add.getByRole('form', { name: 'Add a calendar' });
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill(NAME);
     await form
-      .getByRole('group', { name: 'Who it’s for' })
-      .getByRole('checkbox', { name: 'Alex', exact: true })
-      .check();
-    await form.getByRole('button', { name: 'Add calendar' }).click();
+      .getByRole('textbox', { name: 'Public link', exact: true })
+      .fill(LINK.replace('https://', 'webcal://'));
+    await pick(page, form, 'Color', 'Green');
+    // [CAL-09] Who it's for: a face a person (WP-50, WP-137).
+    await faces(form, { Alex: true });
+    await add.getByRole('button', { name: 'Add', exact: true }).click();
     await page.waitForURL(/did=added_failed/);
-    // The preview tried the link at once; a made-up one can't be reached, and the page says so.
+    // The preview tried the link at once; a made-up one can't be reached, and the page says so: the
+    // row in amber with why, and the calendar's sheet, back open, with the whole of it.
     await expect(page.getByText(`Added ${NAME}, but it didn’t sync.`)).toBeVisible();
-    await expect(row(page)).toContainText('Can’t sync');
-    await expect(row(page)).toContainText('Couldn’t reach the link.');
-    await expect(row(page)).toContainText('Alex’s');
+    await expect(row(page)).toContainText('Can’t sync: can’t reach the link');
+    await expect(row(page)).toContainText('Alex');
+    const sheet = sheetOf(page, NAME);
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('Couldn’t reach the link.');
     await expect(page.locator('main')).not.toContainText(LINK_PATH);
 
     calendarId = sql(
@@ -213,15 +236,23 @@ test('[CAL-01][US-501][CAL-02][CAL-07][CAL-06][US-505] a calendar added by its l
     ).toBe('0');
 
     await onCalendars(page);
-    await expect(row(page)).toContainText('Synced');
-    // [NFR-18] Each calendar is folded at first (WP-93): what's coming up is inside.
-    await unfold(foldOf(page, NAME));
-    const coming = page.getByRole('list', { name: `Coming up on ${NAME}` });
-    await expect(coming).toContainText('All day Field trip e2e');
-    await expect(coming).toContainText('6:00 pm Swim e2e · moved');
-    await expect(coming).toContainText(/5:00 pm Swim e2e/);
+    await expect(row(page)).toContainText('synced');
+    // [CAL-09-h] What's coming up is in the calendar's sheet (WP-137): each event its title, then
+    // when (a moved one says so).
+    const sheet = await openCalendar(page);
+    const coming = sheet.getByRole('list', { name: `Coming up on ${NAME}` });
+    const event = (title: string) =>
+      coming.getByRole('listitem').filter({ hasText: new RegExp(`^${title}`) });
+    await expect(event('Field trip e2e').first()).toContainText(/ to /);
+    await expect(event('Swim e2e').filter({ hasText: '· moved' })).toContainText('6:00 pm · moved');
+    await expect(
+      event('Swim e2e')
+        .filter({ hasText: /5:00 pm$/ })
+        .first(),
+    ).toBeVisible();
     // [CAL-03] Events are read-only: nothing on the page adds or changes one.
     await expect(page.getByRole('button', { name: /event/i })).toHaveCount(0);
+    await expect(coming.locator('button, a, input')).toHaveCount(0);
   });
 
   await test.step('[CAL-06][US-505] a broken link keeps the last good events and says what to do, here and on Health', async () => {
@@ -234,15 +265,17 @@ test('[CAL-01][US-501][CAL-02][CAL-07][CAL-06][US-505] a calendar added by its l
     ).toBe(before);
 
     await onCalendars(page);
-    await expect(row(page)).toContainText('Can’t sync');
-    await expect(row(page)).toContainText(
+    await expect(row(page)).toContainText('Can’t sync: the link answers “not found”');
+    const sheet = await openCalendar(page);
+    await expect(sheet).toContainText(
       'The link answered 404 (Not Found): the calendar may no longer be public.',
     );
-    await expect(row(page)).toContainText('the board keeps showing its events.');
-    await unfold(foldOf(page, NAME));
-    await expect(page.getByRole('list', { name: `Coming up on ${NAME}` })).toContainText(
+    await expect(sheet).toContainText('the board keeps showing its events.');
+    await expect(sheet.getByRole('list', { name: `Coming up on ${NAME}` })).toContainText(
       'Field trip e2e',
     );
+    await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(sheet).toBeHidden();
 
     await openSetting(page, 'Health');
     await expect(page.getByText(`A calendar can’t sync: ${NAME}.`, { exact: false })).toBeVisible();
@@ -255,15 +288,21 @@ test('[CAL-01][US-501][CAL-02][CAL-07][CAL-06][US-505] a calendar added by its l
     expect(run).toMatchObject({ due: 1, failed: 0 });
     expect(run.unchanged + run.synced).toBe(1);
     await onCalendars(page);
-    await expect(row(page)).toContainText('Synced');
+    await expect(row(page)).toContainText('synced');
     await expect(row(page)).not.toContainText('Can’t sync');
   });
 
   await test.step('[CAL-01] removing the calendar takes its events and its link', async () => {
-    await unfold(foldOf(page, NAME));
-    const remove = foldOf(page, `Remove ${NAME}`);
-    await unfold(remove);
-    await remove.getByRole('button', { name: `Remove ${NAME}` }).click();
+    // [CAL-09-h][D-170 (4)] Remove is a red row at the end of its sheet, which asks first.
+    const sheet = await openCalendar(page);
+    await sheet
+      .locator('li.fw-cell--danger')
+      .getByRole('button', { name: `Remove ${NAME}`, exact: true })
+      .click();
+    const ask = sheetOf(page, `Remove ${NAME}?`);
+    await expect(ask).toBeVisible();
+    await expect(ask).toContainText('Its events leave FamilyWise and the boards.');
+    await ask.getByRole('button', { name: `Remove ${NAME}`, exact: true }).click();
     await page.waitForURL(/did=removed/);
     await expect(page.getByText(`Removed ${NAME}. It stays in Apple Calendar.`)).toBeVisible();
     expect(

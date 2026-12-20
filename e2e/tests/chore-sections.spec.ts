@@ -50,11 +50,8 @@ async function menuOf(page: Page, title: string): Promise<Locator> {
   await expect(menu).toBeVisible();
   return menu;
 }
-/** A tag's ⋯ on Tags (unchanged by WP-135): its menu in the row. */
-async function tagMenuOf(page: Page, title: string): Promise<Locator> {
-  await page.getByLabel(`More for ${title}`, { exact: true }).click();
-  return page.locator('li.fw-row').filter({ hasText: title }).locator('.fw-row__menu');
-}
+/** [CHR-10-a] A tag's ⋯ on Tags, opened: its sheet, titled with the tag's name (WP-137). */
+const tagMenuOf = menuOf;
 
 test.beforeAll(() => {
   today = householdToday(db!);
@@ -293,16 +290,31 @@ test('[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, 
 test('[NFR-18-z] Tags from ⋯: a tag edited and archived', async ({ page }) => {
   await signIn(page, 'Alex');
   await page.goto('/admin/tags');
-  await (await tagMenuOf(page, 'Kitchen')).getByRole('link', { name: 'Edit Kitchen' }).click();
-  const form = page.getByRole('form', { name: 'Edit Kitchen' });
-  await form.getByLabel('Name').fill(`Kitchen ${RUN}`);
-  await form.getByRole('button', { name: 'Save tag' }).click();
+  // [CHR-10-a] ⋯'s Edit opens Edit as a sheet, Save on its bar; the tag comes back with it open
+  // (WP-137), so it is closed before the tag's ⋯ is tapped again.
+  await (await tagMenuOf(page, 'Kitchen')).getByRole('button', { name: 'Edit Kitchen' }).click();
+  const edit = sheetOf(page, 'Edit Kitchen');
+  await expect(edit).toBeVisible();
+  const form = edit.getByRole('form', { name: 'Edit Kitchen' });
+  await form.getByRole('textbox', { name: 'Name', exact: true }).fill(`Kitchen ${RUN}`);
+  await edit.getByRole('button', { name: 'Save Kitchen', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText(`Saved Kitchen ${RUN}.`);
+  const saved = sheetOf(page, `Edit Kitchen ${RUN}`);
+  await expect(saved).toBeVisible();
+  await saved.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(saved).toBeHidden();
+  // Archive is a red row in ⋯ that asks first; Archived comes back open as a sheet.
   await (
     await tagMenuOf(page, `Kitchen ${RUN}`)
   )
-    .getByRole('button', { name: `Archive Kitchen ${RUN}` })
+    .locator('li.fw-cell--danger')
+    .getByRole('button', { name: `Archive Kitchen ${RUN}`, exact: true })
     .click();
-  await expect(page.getByRole('list', { name: 'Archived tags' })).toContainText(`Kitchen ${RUN}`);
+  const ask = sheetOf(page, `Archive Kitchen ${RUN}?`);
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: `Archive Kitchen ${RUN}`, exact: true }).click();
+  await expect(
+    sheetOf(page, 'Archived').getByRole('list', { name: 'Archived tags' }),
+  ).toContainText(`Kitchen ${RUN}`);
   expect(sql(`select archived_at is not null from public.tag where id = '${KITCHEN}'`)).toBe('t');
 });

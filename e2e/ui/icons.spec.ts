@@ -139,10 +139,17 @@ test('[CHR-01] a group shows only its icons; All shows every group, Home first f
   await expect(icon(page, 'bed')).toBeVisible();
 });
 
-test('[CHR-10] a tag starts with People and labels and can have no icon', async ({ page }) => {
+test('[CHR-10][CHR-10-a] a tag starts with People and labels and can have no icon', async ({
+  page,
+}) => {
   await page.goto('/dev/forms?form=tag');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+  // [D-170 (10)] Icon is a row that opens the picker as a sheet (WP-137); the row says No icon.
+  await expect(page.getByRole('button', { name: /^Icon\b/ })).toHaveText('IconNo icon');
   await openIcons(page);
-  const pick = page.getByRole('group', { name: 'Icon (optional)' });
+  const pick = page
+    .getByRole('dialog', { name: 'Icon' })
+    .getByRole('group', { name: 'Icon', exact: true });
   await expect(pick).toContainText('No icon chosen');
   await expect(pick.getByRole('radio', { name: 'No icon' })).toBeChecked();
   await expect(
@@ -151,6 +158,8 @@ test('[CHR-10] a tag starts with People and labels and can have no icon', async 
   await pick.getByRole('searchbox').fill('flag');
   await pick.locator('label', { has: icon(page, 'flag') }).click();
   await expect(pick).toContainText('Chosen: flag');
+  await page.getByRole('dialog', { name: 'Icon' }).getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: /^Icon\b/ })).toHaveText('Iconflag');
 });
 
 test('[CHR-01] editing shows the chosen icon in view; one the picker no longer offers is kept', async ({
@@ -243,9 +252,14 @@ test('[ACC-04][CAL-05][NFR-11] sixteen colors, each named; as lines and dots eac
   await page.goto('/dev/forms?form=member');
   await expect(page.getByRole('group', { name: 'Color' }).getByRole('radio')).toHaveCount(16);
   for (const theme of ['day', 'evening']) {
+    // [CAL-09-h] A calendar's color is a row that opens the sixteen colors as a sheet (WP-137).
     await page.goto(`/dev/forms?form=calendar&theme=${theme}`);
-    const colors = page.getByRole('group', { name: 'Color' });
+    await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+    await page.getByRole('button', { name: /^Color/ }).click();
+    const colors = page.getByRole('dialog', { name: 'Color' });
+    await expect(colors).toBeVisible();
     for (const n of names) await expect(colors.getByRole('radio', { name: n })).toHaveCount(1);
+    await expect(colors.locator('.fw-calrow__swatch')).toHaveCount(16);
     const low = await page.evaluate(() => {
       const rgb = (s: string) =>
         s
@@ -259,9 +273,10 @@ test('[ACC-04][CAL-05][NFR-11] sixteen colors, each named; as lines and dots eac
         };
         return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
       };
-      const card = rgb(getComputedStyle(document.querySelector('.fw-card')!).backgroundColor);
-      return [...document.querySelectorAll('.fw-swatch')]
+      return [...document.querySelectorAll('dialog[open] .fw-calrow__swatch')]
         .map((s) => {
+          const list = s.closest('.fw-group__list')!;
+          const card = rgb(getComputedStyle(list).backgroundColor);
           const [a, b] = [lum(rgb(getComputedStyle(s).backgroundColor)), lum(card)];
           const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           return [s.parentElement!.textContent!.trim(), Math.round(ratio * 100) / 100] as const;
