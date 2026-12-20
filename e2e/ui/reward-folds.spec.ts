@@ -1,12 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, sheetsSettled, test, type Page } from './test';
-import { foldOf } from '../support/fold';
 
 // [NFR-18][D-120] Rewards, Members and a member's page, on their /dev pages: made-up family, no
 // database. What waits for a parent and each page's list open; on the redesign (WP-136, D-168) the
 // shop's Archived, Bonus points, Lately, a member's Points and Penalties are rows that open sheets on a
-// phone; Members' Archived stays a fold; each opened by a tap after React has taken the page over
-// (D-110); the sheet a save comes back to open. In Chrome, as an iPhone and as Safari on a Mac.
+// phone; Members' Archived a row that opens a sheet (WP-137); each opened by a tap after React has
+// taken the page over (D-110); the sheet a save comes back to open. In Chrome, as an iPhone and as Safari on a Mac.
 // On the preview, e2e/tests/points.spec.ts changes Maya's points (PTS-01-b) and
 // e2e/tests/goals.spec.ts reads "needs a look" on Goals' folded History (RWD-09-a).
 
@@ -25,10 +24,6 @@ async function contrastOk(page: Page) {
 /** [ACC-04-c][ACC-04-d] A member's Points row, and the sheet it opens (WP-135, WP-136). */
 const pointsRow = (page: Page) => page.getByRole('button', { name: /^Points · / });
 const pointsSheet = (page: Page) => page.getByRole('dialog', { name: 'Points' });
-const head = (page: Page, title: string) => foldOf(page, title).locator(':scope > summary');
-async function folded(page: Page, titles: string[]) {
-  for (const t of titles) await expect(foldOf(page, t)).not.toHaveAttribute('open');
-}
 
 /** Opens every fold on the page by a tap, outer before inner, so every field is measured too. */
 async function openAll(page: Page) {
@@ -144,12 +139,14 @@ test.describe('rows that open sheets', () => {
     );
   });
 
-  test('[ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points a row with the balance and the last change, Archive set apart', async ({
+  test('[ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived a row to who; a member’s page: the form open, Points a row with the balance and the last change, Archive set apart', async ({
     page,
   }) => {
     await open(page, '/dev/members');
-    await expect(page.locator('main > .fw-page-head h1')).toHaveText('Members');
-    await expect(page.locator('main > .fw-page-head').getByRole('link')).toHaveText('Add a member');
+    // [ACC-04-f] On the redesign (WP-137): the title, + in the bar and on the heading, rows that
+    // open each member's page, Archived a row that opens a sheet (members.spec.ts in e2e/ui).
+    await expect(page.locator('main .fw-groc__head h1')).toHaveText('Members');
+    await expect(page.getByRole('link', { name: 'Add a member' })).toHaveCount(2);
     await expect(page.getByRole('list', { name: 'Members', exact: true })).toBeVisible();
     await expect(
       page
@@ -157,9 +154,9 @@ test.describe('rows that open sheets', () => {
         .getByRole('listitem')
         .filter({ hasText: 'Maya' }),
     ).toContainText('Child · Earns rewards · 142 points');
-    await folded(page, ['Archived']);
-    await expect(head(page, 'Archived')).toContainText('1 archived: Grandpa Joe');
-    await head(page, 'Archived').click();
+    const archivedRow = page.getByRole('button', { name: /^Archived/ });
+    await expect(archivedRow).toContainText('Grandpa Joe');
+    await archivedRow.click();
     await expect(page.getByRole('button', { name: 'Restore Grandpa Joe' })).toBeVisible();
 
     await open(page, '/dev/members?page=member');
@@ -249,7 +246,8 @@ test.describe('open again', () => {
     });
     await test.step('a member archived: Members’ Archived', async () => {
       await open(page, '/dev/members?archived=1');
-      await expect(foldOf(page, 'Archived')).toHaveAttribute('open', '');
+      // [ACC-04-f] Archived is a sheet on the redesign (WP-137).
+      await expect(page.getByRole('dialog', { name: 'Archived' })).toBeVisible();
     });
   });
 });

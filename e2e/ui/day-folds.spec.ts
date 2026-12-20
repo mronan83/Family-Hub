@@ -5,9 +5,9 @@ import { foldOf } from '../support/fold';
 // [NFR-18][D-120] Today, My tasks and Insights folded (WP-97), on their /dev pages: made-up family,
 // no database. What waits for a parent, Overdue and a part with anything to do open; a part with
 // everything done or skipped folded to its count and names, a tick on its header; the part a parent
-// just changed open with its count until the next load (D-145); My tasks' Coming up and Insights'
-// detail sections folded to their findings; each opened by a tap after React has taken the page
-// over (D-110). In Chrome, as an iPhone and as Safari on a Mac (e2e/ui.config.ts). On the preview,
+// just changed open with its count until the next load (D-145); My tasks' Coming up folded to its
+// findings, and Insights' detail sections rows with their findings that open sheets (WP-137); each
+// opened by a tap after React has taken the page over (D-110). In Chrome, as an iPhone and as Safari on a Mac (e2e/ui.config.ts). On the preview,
 // e2e/tests/admin-day.spec.ts marks the last open item of a part done (CHR-12-d).
 
 async function open(page: Page, url: string) {
@@ -142,29 +142,36 @@ test('[CHR-14-b] My tasks: the title above the cards; Overdue and Today open, Co
   await expect(page.getByRole('list', { name: 'Coming up' }).getByRole('listitem')).toHaveCount(3);
 });
 
-test('[RWD-12-b] Insights: Streaks and Done open; the details folded to their findings; History to its button', async ({
+test('[RWD-12-b][RWD-12-d] Insights: Streaks and Done open; the details rows with their findings that open sheets; History’s sheet open after a rebuild', async ({
   page,
 }) => {
   await open(page, '/dev/insights');
   await expect(page.getByRole('region', { name: 'Streaks' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Done' })).toBeVisible();
-  await folded(page, ['Day by day', 'Missed most', 'By tag', 'Checking', 'History']);
+  // [RWD-12-d] On the redesign (WP-137) a fold became a row that says its finding and opens a sheet.
+  await expect(page.locator('main details.fw-fold')).toHaveCount(0);
   for (const [title, line] of [
     ['Day by day', 'Best: Sundays, 100% · lowest: Tuesdays, 40%'],
     ['Missed most', 'Brush teeth, missed 2 times'],
     ['By tag', 'Kitchen 91% · Morning 85%'],
     ['Checking', '11 checked by a parent · 1 sent back'],
-    ['History', 'Rebuild from history'],
+    ['History', 'rebuild from history'],
   ] as const) {
-    await expect(head(page, title)).toContainText(line);
+    await expect(page.getByRole('button', { name: new RegExp(`^${title}`) })).toContainText(line);
   }
-  await head(page, 'Day by day').click();
+  await page.getByRole('button', { name: /^Day by day/ }).click();
   await expect(page.getByRole('table', { name: 'Day by day' })).toBeVisible();
-  await head(page, 'History').click();
-  await expect(page.getByRole('button', { name: 'Rebuild from history' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: /^History/ }).click();
+  await expect(
+    page
+      .getByRole('dialog', { name: 'History', exact: true })
+      .getByRole('button', { name: 'Rebuild from history', exact: true }),
+  ).toBeVisible();
 
-  // Back from a rebuild, History comes back open.
+  // Back from a rebuild, History's sheet comes back open; no other.
   await open(page, '/dev/insights?history=rebuilt');
-  await opened(page, ['History']);
-  await folded(page, ['Day by day', 'Missed most', 'By tag', 'Checking']);
+  await expect(page.getByRole('dialog', { name: 'History', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
 });
