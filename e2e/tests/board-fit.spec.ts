@@ -1,6 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { expect, test, type Page } from '../support/test';
-import { boardFold, pairBoard, retireBoard } from '../support/board';
+import { boardPage, pairBoard, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { ownHousehold } from '../support/household';
 
@@ -8,8 +8,8 @@ import { ownHousehold } from '../support/household';
 // 3840×2160 (the board-4k project: 1920×1080 CSS px at device scale 2, where the board's fit is 1).
 // The done-when: Alex sets a paired board to Larger on Boards; without a reload the board zooms to
 // 1.15 and puts the list under the calendar, and after a reload it is still Larger. Standard puts it
-// back. The board is disconnected at the end. [DEV-09][D-118] (WP-91) Boards opens with every board folded;
-// the board's header says its text size, and it is open again after the save.
+// back. The board is disconnected at the end. [DEV-09][D-170] (WP-137) The text size is set on the
+// board's own page, four segments applied as tapped.
 const family = ownHousehold('board-fit');
 const db = process.env.SUPABASE_DB_URL;
 const HOUSEHOLD = family.id;
@@ -36,26 +36,20 @@ const savedSize = () =>
         where household_id = '${HOUSEHOLD}' and name = '${BOARD}'`);
 
 /**
- * Chooses a text size on Boards, and waits until it is saved (the page is already on Boards).
- * [DEV-09][D-118][D-120] (WP-91) The board is folded at first, its header saying its text size; opened, the
- * size is under Display; after the save the board is open again, its header saying the new size.
+ * Chooses a text size on a board's page, and waits until it is saved. [DEV-09-b][D-170] (WP-137) The
+ * board's row on Boards opens its page; Text size is four segments under Display, applied as tapped;
+ * the save comes back to the board's page, the size chosen.
  */
 async function setTextSize(label: string, value: string) {
   // A fresh load, so no earlier save is still settling on the admin page.
   await admin.goto('/admin/devices');
-  const folds = admin.getByRole('list', { name: 'Paired boards', exact: true }).locator('details');
-  await expect(folds.first()).toBeVisible();
-  // Every board folded at first (a board's Disconnect is its own small disclosure, closed too).
-  expect(await folds.evaluateAll((ds) => ds.filter((d) => d.hasAttribute('open')).length)).toBe(0);
-  const fold = await boardFold(admin, BOARD);
-  const form = fold.getByRole('form', { name: `Text size for ${BOARD}`, exact: true });
-  await form.getByLabel(`Text size for ${BOARD}`, { exact: true }).selectOption({ label });
-  await form.getByRole('button', { name: 'Set text size', exact: true }).click();
+  await boardPage(admin, BOARD);
+  const sizes = admin.getByRole('group', { name: `Text size for ${BOARD}`, exact: true });
+  await sizes.locator('label.fw-segmented__opt', { hasText: label }).click();
   await expect.poll(savedSize, { message: `${BOARD}'s text size saved` }).toBe(value);
-  // The save sends Boards back with this board named, so its fold opens on the new page.
-  await expect(admin).toHaveURL(/[?&]board=/);
-  await expect(fold, `${BOARD} open again after the save`).toHaveAttribute('open', '');
-  await expect(fold.locator(':scope > summary')).toContainText(` · ${label} · `);
+  // The save sends the admin back to the board's page, the size it chose.
+  await expect(admin).toHaveURL(/\/admin\/devices\/[^/?#]+$/);
+  await expect(sizes.getByRole('radio', { name: label, exact: true })).toBeChecked();
 }
 
 test.beforeAll(async ({ browser }, testInfo) => {
@@ -82,7 +76,7 @@ test('[BRD-08][US-1007] done-when: Larger on Boards zooms the board at once, and
     await expect.poll(() => zoom(board), { message: 'the board’s zoom at Standard' }).toBe(1);
     await expect(board.locator('html')).toHaveAttribute('data-text-size', 'standard');
 
-    await setTextSize('Larger text', 'larger');
+    await setTextSize('Larger', 'larger');
     // From the database having the save (setTextSize waited for it) to the board's new size.
     const saved = Date.now();
     await expect.poll(() => zoom(board), { message: 'the board’s zoom at Larger' }).toBe(1.15);
@@ -103,7 +97,7 @@ test('[BRD-08][US-1007] done-when: Larger on Boards zooms the board at once, and
   });
 
   await test.step('[BRD-08] Standard puts the board back', async () => {
-    await setTextSize('Standard text', 'standard');
+    await setTextSize('Standard', 'standard');
     await expect.poll(() => zoom(board), { message: 'the board’s zoom at Standard again' }).toBe(1);
     const [cal, list] = await Promise.all([
       board.locator('.fw-dash__cal').boundingBox(),

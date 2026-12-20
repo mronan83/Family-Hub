@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '../support/test';
 import { runCalendarSync, type Fetcher } from '../../apps/web/lib/calendar/sync';
-import { boardFold, pairBoard, retireBoard } from '../support/board';
+import { boardPage, boardSheet, pairBoard, retireBoard } from '../support/board';
 import { serviceRpc, sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
 import { foldOf, unfold } from '../support/fold';
@@ -10,7 +10,7 @@ import { ownHousehold } from '../support/household';
 // (WP-23, D-65). Two made-up calendars of the demo family (School, Maya's, and Family) are connected
 // as Alex would, and the calendar_sync job's own code fills them on the e2e runner from made-up files
 // around today (previews hold no job secret). A board paired here shows both on its calendar. The
-// done-when: Alex unticks School for this board on Boards, and its events leave the board within 3
+// done-when: Alex unticks School for this board on its page, and its events leave the board within 3
 // seconds; ticked again, they come back in School's color. A calendar connected afterwards stays off
 // this board, which now has its own choice. WP-50's done-when: School given Leo as well as Maya on
 // Calendars shows both their faces on the board. Everything made here is removed at the end.
@@ -273,14 +273,18 @@ test('[CAL-04][CAL-05][CAL-10][US-509] a new board shows the calendars set to sh
 test('[CAL-05][US-507][NFR-14-b] this board’s own calendars: School unticked leaves it within 3 seconds; ticked again it is back in its color; a calendar connected later stays off', async () => {
   test.setTimeout(150_000);
   await admin.goto('/admin/devices');
-  // [DEV-09][D-118] The board's fold opened (WP-91), its calendars inside.
-  const choice = await boardFold(admin, BOARD);
-  const form = choice.getByRole('form', { name: `Calendars on ${BOARD}` });
-  const saveButton = form.getByRole('button', { name: 'Save calendars' });
+  // [DEV-09-b][D-170] The board's own page (WP-137): Calendars a row that opens a sheet with a check
+  // per calendar, Save on its bar.
+  await boardPage(admin, BOARD);
+  const sheet = await boardSheet(admin, 'Calendars');
+  const form = sheet.getByRole('form', { name: `Calendars on ${BOARD}` });
+  const tick = (name: string) => form.locator('label.fw-checkrow', { hasText: name });
+  const saveButton = sheet.getByRole('button', { name: 'Save', exact: true });
 
   await test.step('[CAL-05][US-507] unticking School for this board takes its events off it within 3 seconds', async () => {
     await expect(form.getByRole('checkbox', { name: 'School e2e' })).toBeChecked();
-    await form.getByRole('checkbox', { name: 'School e2e' }).uncheck();
+    await tick('School e2e').click();
+    await expect(form.getByRole('checkbox', { name: 'School e2e' })).not.toBeChecked();
     await boardCalendar();
     await expect(week()).toContainText('Picture day e2e');
     const heard = await board.getByRole('status').getAttribute('data-events');
@@ -302,9 +306,11 @@ test('[CAL-05][US-507][NFR-14-b] this board’s own calendars: School unticked l
   });
 
   await test.step('[US-507] ticked again, School is back in its own color, with its person', async () => {
-    // The form stays open after its save; opened again only if it closed.
-    if ((await choice.getAttribute('open')) === null) await choice.locator('summary').click();
-    await form.getByRole('checkbox', { name: 'School e2e' }).check();
+    // The sheet closes as its form is sent; its row opens it again.
+    await expect(sheet).toBeHidden();
+    await boardSheet(admin, 'Calendars');
+    await tick('School e2e').click();
+    await expect(form.getByRole('checkbox', { name: 'School e2e' })).toBeChecked();
     await boardCalendar();
     const heard = await board.getByRole('status').getAttribute('data-events');
     const { pressed, saved } = await save(saveButton);

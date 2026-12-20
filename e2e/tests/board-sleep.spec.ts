@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '../support/test';
-import { boardFold, pairBoard, retireBoard } from '../support/board';
+import { boardPage, boardSheet, pairBoard, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { ownHousehold } from '../support/household';
 
@@ -54,20 +54,26 @@ test('[DEV-07][DEV-07-e][US-207] WP-34: a board set to sleep now goes black; the
   test.setTimeout(240_000);
   await test.step('Alex sets the board to sleep now, missed only while awake', async () => {
     await admin.goto('/admin/devices');
-    // [DEV-09][D-118] The board's fold opened (WP-91), its sleep and wake inside.
-    const fold = await boardFold(admin, BOARD);
-    const form = fold.getByRole('form', { name: `Sleep and wake for ${BOARD}`, exact: true });
-    await form.getByRole('radio', { name: /^Only while awake/ }).check();
-    await form.getByRole('checkbox', { name: `${BOARD} sleeps and wakes at set times` }).check();
+    // [DEV-09-b][D-170] The board's own page (WP-137): its Sleep and wake rows open one sheet.
+    await boardPage(admin, BOARD);
+    const sheet = await boardSheet(admin, 'Asleep', 'Sleep and wake');
+    const form = sheet.getByRole('form', { name: `Sleep and wake for ${BOARD}`, exact: true });
+    await form.locator('label.fw-segmented__opt', { hasText: 'While awake' }).click();
+    await expect(form.getByRole('radio', { name: 'While awake', exact: true })).toBeChecked();
+    const scheduled = form.getByRole('switch', { name: 'Sleeps and wakes at set times' });
+    if (!(await scheduled.isChecked())) {
+      await form.locator('label.fw-toggle', { hasText: 'Sleeps and wakes at set times' }).click();
+    }
+    await expect(scheduled).toBeChecked();
     for (const night of ['school', 'weekend']) {
       await form.locator(`input[name=${night}_sleep]`).fill(clock(-2));
       await form.locator(`input[name=${night}_wake]`).fill(clock(2));
     }
-    await form.getByRole('button', { name: 'Save sleep and wake' }).click();
+    await sheet.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(admin.getByText(`Saved sleep and wake for ${BOARD}.`)).toBeVisible();
-    // Back open after the save, its header saying it is asleep now.
-    await expect(fold).toHaveAttribute('open', '');
-    await expect(fold.locator(':scope > summary')).toContainText(/Asleep · wakes at /);
+    // Back on its page after the save, its line saying it is asleep now.
+    await expect(admin.getByRole('heading', { name: BOARD, level: 1, exact: true })).toBeVisible();
+    await expect(admin.locator('.fw-groc__head p')).toContainText(/Asleep · wakes at /);
     expect(
       sql(
         `select board_config -> 'sleep' ->> 'missed' from public.device where id = '${deviceId()}'`,

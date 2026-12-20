@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Locator, type Page } from '../support/test';
-import { addBoardForm, boardFold, pairingCode, retireBoard } from '../support/board';
+import { addBoardForm, boardPage, boardSheet, pairingCode, retireBoard } from '../support/board';
 import { householdToday } from '../support/day';
 import { networkSwitch, type NetworkSwitch } from '../support/network';
 import { signIn } from '../support/session';
@@ -95,10 +95,16 @@ async function pairedBoard(browser: Browser, name: string): Promise<Page> {
   return page;
 }
 
-/** The time a server answered a POST to `path` on the admin page, so a budget starts there (D-110). */
-function answered(path: string): Promise<number | null> {
+/**
+ * The time a server answered a POST to `path` (or, with `under`, to a page below it: a board's own
+ * page) on the admin page, so a budget starts there (D-110).
+ */
+function answered(path: string, under = false): Promise<number | null> {
   return admin
-    .waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === path)
+    .waitForResponse((r) => {
+      const at = new URL(r.url()).pathname;
+      return r.request().method() === 'POST' && (under ? at.startsWith(`${path}/`) : at === path);
+    })
     .then(
       () => Date.now(),
       () => null,
@@ -432,15 +438,16 @@ test('[DEV-05] an admin holds the board on Evening or Day; it switches at once a
   ] as const) {
     // A fresh load each time, so no earlier save is still settling on the admin page.
     await admin.goto('/admin/devices');
-    // [DEV-09][D-118] The board's fold opened (WP-91), its theme under Display.
-    const form = (await boardFold(admin, BOARD)).getByRole('form', {
-      name: `Theme for ${BOARD}`,
-      exact: true,
-    });
-    await form.getByLabel(`Theme for ${BOARD}`, { exact: true }).selectOption({ label });
-    const confirmed = answered('/admin/devices');
+    // [DEV-09-b][D-170] The board's own page (WP-137): Theme a row that opens a picker, and the theme
+    // tapped applies at once.
+    await boardPage(admin, BOARD);
+    const picker = await boardSheet(admin, 'Theme');
+    await expect(
+      picker.getByRole('form', { name: `Theme for ${BOARD}`, exact: true }),
+    ).toBeVisible();
+    const confirmed = answered('/admin/devices', true);
     const clicked = Date.now();
-    await form.getByRole('button', { name: 'Set theme', exact: true }).click();
+    await picker.locator('label.fw-checkrow', { hasText: label }).click();
     // The 5 s start once the server confirmed the save (D-110): the save's own time is reported.
     const saved = await confirmed;
     report(
@@ -466,14 +473,12 @@ test('[DEV-05] an admin holds the board on Evening or Day; it switches at once a
     await expectContrastOk(board);
   }
   await admin.goto('/admin/devices');
-  const form = (await boardFold(admin, BOARD)).getByRole('form', {
-    name: `Theme for ${BOARD}`,
-    exact: true,
-  });
-  await form
-    .getByLabel(`Theme for ${BOARD}`, { exact: true })
-    .selectOption({ label: 'Automatic, by time of day' });
-  await form.getByRole('button', { name: 'Set theme', exact: true }).click();
+  await boardPage(admin, BOARD);
+  await (
+    await boardSheet(admin, 'Theme')
+  )
+    .locator('label.fw-checkrow', { hasText: 'Automatic, by time of day' })
+    .click();
   await expect
     .poll(() =>
       sql(`select coalesce(board_config ->> 'theme', 'auto') from public.device
@@ -529,16 +534,22 @@ test('[DEV-03] the admin sees the board, renames it and disconnects it; the boar
     await admin.goto('/admin/devices');
     const boards = admin.getByRole('list', { name: 'Paired boards', exact: true });
     await expect(boards).toContainText(BOARD);
-    // [DEV-09][D-118] Folded, its header says when it was last seen (WP-91).
+    // [DEV-09-a][D-118] Its row says when it was last seen (WP-91, WP-137).
     await expect(boards).toContainText(/seen (just now|\d+ min ago|\d+ h ago)/);
-    const fold = await boardFold(admin, BOARD);
+    await boardPage(admin, BOARD);
 
-    // Disconnecting asks first (06 §6): nothing happens until "Yes, disconnect".
-    await fold.getByText(`Disconnect ${BOARD}`, { exact: true }).click();
-    await admin.getByRole('button', { name: `Yes, disconnect ${BOARD}`, exact: true }).click();
-    // Disconnected opens on it (D-120).
+    // [DEV-09-b][D-170 (4)] Disconnecting asks first (06 §6): its red row opens a sheet that says what
+    // happens, and nothing happens until the red button in it.
+    await admin.getByRole('button', { name: `Disconnect ${BOARD}`, exact: true }).click();
+    const ask = admin.getByRole('dialog', { name: `Disconnect ${BOARD}?`, exact: true });
+    await expect(ask).toContainText(`${BOARD} stops showing the family’s board straight away.`);
+    await ask.getByRole('button', { name: `Disconnect ${BOARD}`, exact: true }).click();
+    // Boards, with Disconnected open on it (D-120).
+    await expect(admin).toHaveURL(/\/admin\/devices\?did=disconnected$/);
     await expect(
-      admin.getByRole('list', { name: 'Disconnected boards', exact: true }),
+      admin
+        .getByRole('dialog', { name: 'Disconnected', exact: true })
+        .getByRole('list', { name: 'Disconnected boards', exact: true }),
     ).toContainText(BOARD);
 
     // Realtime stops: a change made now never reaches the disconnected board (RLS, SPIKE-01).

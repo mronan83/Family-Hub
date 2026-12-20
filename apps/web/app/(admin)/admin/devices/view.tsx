@@ -1,359 +1,208 @@
-import { Banner, Button, Fold, TEXT_SIZES } from '@familywise/ui';
+import { Banner, Icon } from '@familywise/ui';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { type BoardLayout, layoutSummary, readLayout } from '@/lib/board-layout';
+import { type BoardLayout, layoutSummary } from '@/lib/board-layout';
 import { boardFacts } from '@/lib/board-facts';
-import { readBoardSleep, type SchoolDays } from '@/lib/board-sleep';
-import { BOARD_THEMES, boardTextSize, boardThemeSetting } from '@/lib/devices';
+import type { SchoolDays } from '@/lib/board-sleep';
 import { dayAndTime } from '@/lib/format';
-import {
-  disconnectDevice,
-  renameDevice,
-  setBoardCalendars,
-  setBoardTextSize,
-  setBoardTheme,
-  setOwnLayout,
-} from './actions';
-import { LayoutForm } from './layout-form';
-import { PairingForm } from './pairing-form';
-import { SleepForm } from './sleep-form';
+import { OpenSheet } from '../groceries/sheets';
+import { LayoutForm, layoutFormId } from './layout-form';
+import type { PairingState } from './actions';
+import { AddBoardSheet } from './pairing-form';
+import { AddBoardRow, IconSheetRow } from './rows';
 
 export interface BoardsBoard {
   id: string;
   name: string;
   lastSeenAt: string | null;
   config: unknown;
-  /** Its own choice of calendars once one is saved, and the calendars it shows. */
-  calendars: { own: boolean; shown: Set<string> };
-}
-
-export interface BoardsCalendar {
-  id: string;
-  name: string;
-  color: string;
 }
 
 export interface BoardsViewProps {
   header: ReactNode;
   boards: BoardsBoard[];
   disconnected: { id: string; name: string; revokedAt: string | null }[];
-  calendars: BoardsCalendar[];
   householdLayout: BoardLayout;
   now: number;
   timeZone: string;
   school: SchoolDays | null;
-  /** What was just saved, or not, and where: `board` is a board's id or "household". */
+  /** What was just saved, or not, and where: `board` is "household" for every board's layout. */
   params: { did?: string; name?: string; error?: string; board?: string };
+  /** A sheet open at first: the dev page's pictures (`?open=`), or after a save that comes back to it. */
+  open?: 'household' | 'disconnected' | 'add' | null;
+  /** Where a board's row goes: its page (the dev page's stand-in there). */
+  boardHref?: (id: string) => string;
+  /** The dev page's picture of a pairing code given. */
+  pairing?: PairingState;
+}
+
+/** [BRD-05] The household's layout saved, or not: said on the page and in its sheet. */
+function layoutNotice(params: BoardsViewProps['params']) {
+  if (params.board !== 'household') return null;
+  return params.error === 'layout' ? (
+    <Banner kind="notice">That layout wasn’t saved. Try again in a moment.</Banner>
+  ) : params.did === 'layout' ? (
+    <Banner kind="info">
+      Saved the home screen for every board. It shows the change in a moment.
+    </Banner>
+  ) : null;
 }
 
 /**
- * [DEV-01][DEV-03][DEV-05][DEV-07][CAL-05][BRD-05][BRD-08][DEV-09][D-118] Boards (WP-91): each paired board
- * folded at first, its header its name and facts (awake or asleep and the next time, last seen, its
- * theme, text size and layout) and Home's not-seen warning; opened, its groups: Display, Sleep and
- * wake, Calendars, Home screen, then Rename and Disconnect set apart. The household's home screen
- * layout folds to one line, Add a board to its button, Disconnected to a count. A board, or the
- * household's layout, comes back open after a save in it (D-120).
+ * [DEV-01][DEV-03][DEV-05][DEV-07][CAL-05][BRD-05][BRD-08][DEV-09][D-118] Boards. [DEV-09-a][D-170 (5)]
+ * On the redesign (WP-137): Paired boards as rows (awake or asleep with its next time, when it was
+ * seen, Not seen in amber) that open each board's own page; Every board's Home screen a row that
+ * opens the household's layout as a sheet, and Disconnected a row that opens the disconnected boards;
+ * + in the page bar and on Paired boards' heading opens Add a board. Two columns on a laptop.
  */
 export function BoardsView({
   header,
   boards,
   disconnected,
-  calendars,
   householdLayout,
   now,
   timeZone: tz,
   school,
   params,
+  open = null,
+  boardHref = (id) => `/admin/devices/${id}`,
+  pairing,
 }: BoardsViewProps) {
-  // Where a layout was just saved: its notice shows there, not at the top of the page.
-  const layoutNotice = (where: string) =>
-    params.board !== where ? null : params.error === 'layout' ? (
-      <Banner kind="notice">That layout wasn’t saved. Try again in a moment.</Banner>
-    ) : params.did === 'layout' ? (
-      <Banner kind="info">
-        Saved the home screen for {params.name || 'the board'}. It shows the change in a moment.
-      </Banner>
-    ) : null;
-
+  const notice = layoutNotice(params);
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-plist fw-boards">
       {header}
-      <section className="fw-card" aria-labelledby="boards-heading">
-        <h1 id="boards-heading">Boards</h1>
-        {boards.length === 0 ? (
-          <p className="fw-muted">No boards yet. Pair the first one below.</p>
-        ) : (
-          <ul className="fw-list fw-fold-list" aria-label="Paired boards">
-            {boards.map((d) => {
-              const facts = boardFacts(d, now, tz, school);
-              const here = params.board === d.id;
-              const config = d.config as { sleep?: unknown; layout?: unknown } | null;
-              const own = readLayout(config?.layout);
-              return (
-                <li key={d.id}>
-                  <Fold
-                    variant="row"
-                    id={`board-${d.id}`}
-                    title={d.name}
-                    meta={facts.meta}
-                    warning={facts.warning}
-                    open={here}
-                  >
-                    {here && params.error === 'calendars' ? (
-                      <Banner kind="notice">
-                        Those calendars weren’t saved. Try again in a moment.
-                      </Banner>
-                    ) : here && params.did === 'calendars' ? (
-                      <Banner kind="info">
-                        Saved the calendars on {d.name}. It shows them in a moment.
-                      </Banner>
-                    ) : null}
+      <nav className="fw-pagebar" aria-label="Boards">
+        <Link href="/admin/settings" className="fw-pagebar__btn fw-press fw-pagebar__back">
+          <Icon name="chevron-left" size={22} />
+          Settings
+        </Link>
+        <span className="fw-pagebar__grow" />
+        <OpenSheet name="add-board" label="Add a board" icon="plus" />
+      </nav>
+      <header className="fw-groc__head">
+        <h1 className="fw-type-large">Boards</h1>
+        <p className="fw-type-subhead">
+          The boards in the house: their theme, text size, calendars and home screen.
+        </p>
+      </header>
+      {notice}
 
-                    <div className="fw-fold__group">
-                      <h3>Display</h3>
-                      <div className="fw-actions">
-                        <form
-                          action={setBoardTheme}
-                          className="fw-actions"
-                          aria-label={`Theme for ${d.name}`}
+      <div className="fw-sidecols">
+        <div>
+          <section className="fw-group" aria-labelledby="paired-heading">
+            <h2 className="fw-group__title" id="paired-heading">
+              <span>Paired boards</span>
+              <span className="fw-group__aside">
+                <OpenSheet name="add-board" label="Add a board" icon="plus" />
+              </span>
+            </h2>
+            <ul className="fw-group__list" role="list" aria-label="Paired boards">
+              {boards.length === 0 ? (
+                <AddBoardRow />
+              ) : (
+                boards.map((d) => {
+                  const facts = boardFacts(d, now, tz, school);
+                  return (
+                    <li key={d.id} className="fw-cell fw-cell--icon">
+                      <Link href={boardHref(d.id)} className="fw-cell__hit fw-press">
+                        <span
+                          className="fw-cell__icon"
+                          data-tone={facts.warning ? 'reward' : 'primary'}
                         >
-                          <input type="hidden" name="id" value={d.id} />
-                          <label className="fw-visually-hidden" htmlFor={`theme-${d.id}`}>
-                            Theme for {d.name}
-                          </label>
-                          <select
-                            id={`theme-${d.id}`}
-                            className="fw-input"
-                            name="theme"
-                            defaultValue={boardThemeSetting(d.config)}
-                          >
-                            {BOARD_THEMES.map((t) => (
-                              <option key={t.value} value={t.value}>
-                                {t.label}
-                              </option>
-                            ))}
-                          </select>
-                          <Button type="submit" variant="secondary">
-                            Set theme
-                          </Button>
-                        </form>
-                        {/* [BRD-08] The board fits its screen by itself; this makes its words
-                            smaller or larger for where it hangs (D-73). */}
-                        <form
-                          action={setBoardTextSize}
-                          className="fw-actions"
-                          aria-label={`Text size for ${d.name}`}
-                        >
-                          <input type="hidden" name="id" value={d.id} />
-                          <label className="fw-visually-hidden" htmlFor={`text-size-${d.id}`}>
-                            Text size for {d.name}
-                          </label>
-                          <select
-                            id={`text-size-${d.id}`}
-                            className="fw-input"
-                            name="text_size"
-                            defaultValue={boardTextSize(d.config)}
-                          >
-                            {TEXT_SIZES.map((t) => (
-                              <option key={t.value} value={t.value}>
-                                {t.value === 'standard' ? 'Standard text' : `${t.label} text`}
-                              </option>
-                            ))}
-                          </select>
-                          <Button type="submit" variant="secondary">
-                            Set text size
-                          </Button>
-                        </form>
-                      </div>
-                    </div>
+                          <Icon name="board" size={20} />
+                        </span>
+                        <span className="fw-cell__text">
+                          <span className="fw-cell__title">{d.name}</span>
+                          <span className="fw-cell__sub">{facts.line}</span>
+                          {facts.warning ? (
+                            <span className="fw-cell__sub">
+                              <BoardWarning>{facts.warning}</BoardWarning>
+                            </span>
+                          ) : null}
+                        </span>
+                        <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
+                      </Link>
+                    </li>
+                  );
+                })
+              )}
+            </ul>
+          </section>
+        </div>
 
-                    <SleepForm
-                      device={d.id}
-                      name={d.name}
-                      sleep={readBoardSleep(config?.sleep)}
-                      notice={
-                        !here
-                          ? null
-                          : params.error === 'sleep'
-                            ? 'error'
-                            : params.did === 'sleep'
-                              ? 'saved'
-                              : null
-                      }
-                    />
-
-                    {calendars.length > 0 ? (
-                      <div className="fw-fold__group">
-                        <h3>Calendars</h3>
-                        <form
-                          action={setBoardCalendars}
-                          className="fw-form"
-                          aria-label={`Calendars on ${d.name}`}
-                        >
-                          <input type="hidden" name="id" value={d.id} />
-                          <input type="hidden" name="name" value={d.name} />
-                          <p className="fw-muted">
-                            {d.calendars.own
-                              ? 'Chosen for this board. A calendar you connect later stays off it until you tick it here.'
-                              : 'This board shows the calendars set to show on the boards. Saving here makes it choose its own.'}
-                          </p>
-                          <fieldset className="fw-field fw-fieldset">
-                            <legend className="fw-field__label">Show on {d.name}</legend>
-                            <div className="fw-picker">
-                              {calendars.map((c) => (
-                                <label key={c.id} className="fw-picker__item">
-                                  <input
-                                    type="checkbox"
-                                    name="calendars"
-                                    value={c.id}
-                                    defaultChecked={d.calendars.shown.has(c.id)}
-                                  />
-                                  <span
-                                    className="fw-swatch fw-swatch--small"
-                                    style={{ background: `var(--${c.color}-line)` }}
-                                    aria-hidden
-                                  />
-                                  {c.name}
-                                </label>
-                              ))}
-                            </div>
-                          </fieldset>
-                          <div className="fw-actions">
-                            <Button type="submit" variant="secondary" icon="calendar">
-                              Save calendars
-                            </Button>
+        <div className="fw-sidecols__side">
+          <section className="fw-group" aria-labelledby="every-heading">
+            <h2 className="fw-group__title" id="every-heading">
+              <span>Every board</span>
+            </h2>
+            <ul className="fw-group__list" role="list" aria-label="Every board">
+              <IconSheetRow
+                icon="calendar"
+                title="Home screen"
+                sub={layoutSummary(householdLayout)}
+                sheetTitle="Home screen"
+                cancelLabel="Cancel"
+                action={{ label: 'Save', form: layoutFormId(null) }}
+                open={open === 'household'}
+              >
+                {notice}
+                <LayoutForm
+                  layout={householdLayout}
+                  device={null}
+                  name="every board"
+                  foot="Every board, unless it has its own home screen."
+                />
+              </IconSheetRow>
+              {disconnected.length > 0 ? (
+                <IconSheetRow
+                  icon="archive"
+                  tone="plain"
+                  title="Disconnected"
+                  sub={disconnected.map((d) => d.name).join(', ')}
+                  sheetTitle="Disconnected"
+                  open={open === 'disconnected'}
+                >
+                  <p className="fw-sheetline fw-menuline">
+                    A disconnected board reads nothing and can’t sign in again. Pair it again for a
+                    new code.
+                  </p>
+                  <section className="fw-group">
+                    <ul className="fw-group__list" role="list" aria-label="Disconnected boards">
+                      {disconnected.map((d) => (
+                        <li key={d.id} className="fw-cell">
+                          <div className="fw-cell__hit">
+                            <span className="fw-cell__text">
+                              <span className="fw-cell__title">{d.name}</span>
+                              <span className="fw-cell__sub">
+                                Disconnected {d.revokedAt ? dayAndTime(d.revokedAt, tz) : ''}
+                              </span>
+                            </span>
                           </div>
-                        </form>
-                      </div>
-                    ) : null}
-
-                    <div id={`layout-${d.id}`} className="fw-fold__group">
-                      <h3>Home screen</h3>
-                      {layoutNotice(d.id)}
-                      <form
-                        action={setOwnLayout}
-                        className="fw-form"
-                        aria-label={`Layout for ${d.name}`}
-                      >
-                        <input type="hidden" name="id" value={d.id} />
-                        <input type="hidden" name="name" value={d.name} />
-                        <label className="fw-picker__item">
-                          <input type="checkbox" name="own" defaultChecked={own !== null} />
-                          Give {d.name} its own layout
-                        </label>
-                        <p className="fw-muted">
-                          {own
-                            ? `${layoutSummary(own)}. Only this board changes here. Untick to follow the household’s layout again.`
-                            : 'This board shows the household’s layout (Home screen, below). Its own starts as a copy.'}
-                        </p>
-                        <div className="fw-actions">
-                          <Button type="submit" variant="secondary">
-                            Save
-                          </Button>
-                        </div>
-                      </form>
-                      {own ? <LayoutForm layout={own} device={d.id} name={d.name} /> : null}
-                    </div>
-
-                    <div className="fw-fold__group fw-fold__apart">
-                      <h3>Name and connection</h3>
-                      <form
-                        action={renameDevice}
-                        className="fw-actions"
-                        aria-label={`Rename ${d.name}`}
-                      >
-                        <input type="hidden" name="id" value={d.id} />
-                        <label className="fw-visually-hidden" htmlFor={`name-${d.id}`}>
-                          New name for {d.name}
-                        </label>
-                        <input
-                          id={`name-${d.id}`}
-                          className="fw-input"
-                          name="name"
-                          defaultValue={d.name}
-                          maxLength={60}
-                          required
-                        />
-                        <Button type="submit" variant="secondary">
-                          Rename
-                        </Button>
-                      </form>
-                      {/* Disconnecting is for good, so it asks first (06 §6). */}
-                      <details className="fw-more">
-                        <summary>Disconnect {d.name}</summary>
-                        <p className="fw-muted">
-                          It stops showing FamilyWise at once and can’t sign in again. To use this
-                          screen again, pair it with a new code.
-                        </p>
-                        <form action={disconnectDevice}>
-                          <input type="hidden" name="id" value={d.id} />
-                          <Button type="submit" variant="ghost" icon="minus-circle">
-                            Yes, disconnect {d.name}
-                          </Button>
-                        </form>
-                      </details>
-                    </div>
-                  </Fold>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <Fold
-        id="layout-household"
-        title="Home screen"
-        headingId="layout-heading"
-        summary={[layoutSummary(householdLayout)]}
-        open={params.board === 'household'}
-      >
-        <p className="fw-muted">
-          What every board shows first: the calendar, today’s list beside it, then these cards. A
-          board with its own layout (above) keeps it.
-        </p>
-        {layoutNotice('household')}
-        <LayoutForm layout={householdLayout} device={null} name="every board" />
-      </Fold>
-
-      {/* With no board yet, adding one is all there is to do here. */}
-      <Fold
-        id="add-board"
-        title="Add a board"
-        headingId="pair-heading"
-        button={{ label: 'Add a board', icon: 'plus' }}
-        open={boards.length === 0}
-      >
-        <p className="fw-muted">
-          Open the board on the display (it starts on the pairing screen), then enter the code you
-          get here.
-        </p>
-        <PairingForm timeZone={tz} />
-      </Fold>
-
-      {disconnected.length > 0 ? (
-        <Fold
-          id="disconnected"
-          title="Disconnected"
-          headingId="revoked-heading"
-          summary={[<b key="n">{disconnected.length} disconnected</b>]}
-          open={params.did === 'disconnected'}
-        >
-          <Banner kind="info">
-            A disconnected board reads nothing and cannot sign in again. Pair it again for a new
-            code.
-          </Banner>
-          <ul className="fw-list" aria-label="Disconnected boards">
-            {disconnected.map((d) => (
-              <li key={d.id} className="fw-list__row">
-                <span>{d.name}</span>
-                <span className="fw-muted">
-                  Disconnected {d.revokedAt ? dayAndTime(d.revokedAt, tz) : ''}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Fold>
-      ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </IconSheetRow>
+              ) : null}
+            </ul>
+            <p className="fw-group__foot">
+              A board can have its own home screen instead; set it on the board.
+            </p>
+          </section>
+        </div>
+      </div>
+      <AddBoardSheet timeZone={tz} open={open === 'add'} shown={pairing} />
     </main>
+  );
+}
+
+/** [DEV-09][D-118] Home's not-seen warning, in amber with its sign (WP-91, WP-137). */
+export function BoardWarning({ children }: { children: ReactNode }) {
+  return (
+    <span className="fw-boards__warn">
+      <Icon name="warning" size={16} />
+      {children}
+    </span>
   );
 }
