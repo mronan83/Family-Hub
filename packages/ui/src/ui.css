@@ -11785,6 +11785,114 @@ a.fw-segmented__opt {
 /* ---- */
 
 /* WP-137 calendars-tags { */
+/* [CAL-09-h] A calendar's row: its color as a dot before its words, Can't sync in amber with why. */
+.fw-calrow__dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline: 6px;
+  border-radius: 50%;
+}
+.fw-calrow__warn {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-calrow__warn .fw-icon {
+  flex: none;
+  margin-top: 2px;
+}
+/* A color on its row and in its sheet of colors. */
+.fw-calrow__swatch {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  vertical-align: -3px;
+}
+.fw-checkrow .fw-calrow__swatch {
+  margin-inline-end: 0;
+}
+/* A calendar's sheet: the sync line in the page's text, then Coming up, its fields, Remove. */
+.fw-calsheet__line {
+  margin: 4px var(--gutter) var(--s-3);
+  color: var(--text);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+}
+.fw-calsheet__none {
+  color: var(--text-soft);
+}
+.fw-calsheet__sync {
+  margin: 4px var(--gutter) var(--s-3);
+}
+/* Can't sync in amber in the sheet too, as on its row (D-170 (6)). */
+.fw-calsheet__sync[data-state='error'] .fw-health__state {
+  color: var(--reward-text);
+}
+.fw-calsheet .fw-groupform,
+.fw-calsheet .fw-calsheet__end {
+  margin-top: var(--s-3);
+}
+.fw-calsheet .fw-groupform .fw-group + .fw-group {
+  margin-top: var(--s-3);
+}
+.fw-calsheet > .fw-groupform > .fw-sheetline,
+.fw-calsheet > .fw-groupform > .fw-banner {
+  margin-inline: var(--gutter);
+}
+/* [CHR-10-a] A tag's row: a tap on its words opens Edit, ⋯ at its end; its icon in its color. */
+.fw-tagrow > .fw-cell__hit {
+  padding-block: 0;
+  padding-inline-end: 6px;
+}
+.fw-tagrow__hit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--row-gap);
+  min-width: 0;
+  min-height: var(--row-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fw-tagrow__icon {
+  background: color-mix(in srgb, var(--tag-c) 16%, transparent);
+  color: var(--tag-c);
+}
+.fw-tagrow__hit:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A red row that asks first is drawn without a chevron, as the mockup draws it. */
+.fw-ctpage .fw-bsheet .fw-cell--danger .fw-cell__chevron {
+  display: none;
+}
+/* The page's parts as the mockup spaces them: the bar, the title, a notice, then the groups. */
+.admin .fw-page.fw-ctpage {
+  gap: 0;
+}
+.fw-ctpage > .fw-pagebar {
+  margin-top: 14px;
+}
+.fw-ctpage > .fw-groc__head {
+  margin-top: 8px;
+}
+.fw-ctpage > .fw-banner {
+  margin-block: 8px 0;
+}
+.fw-ctpage > .fw-banner + .fw-group {
+  margin-top: 20px;
+}
 /* } WP-137 calendars-tags */
 
 /* ---- */

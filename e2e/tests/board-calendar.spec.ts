@@ -3,7 +3,7 @@ import { runCalendarSync, type Fetcher } from '../../apps/web/lib/calendar/sync'
 import { boardPage, boardSheet, pairBoard, retireBoard } from '../support/board';
 import { serviceRpc, sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import { faces, sheetOf, sheetRow } from '../support/forms';
 import { ownHousehold } from '../support/household';
 
 // [CAL-04][CAL-05][CAL-09][CAL-10][US-507][US-508][US-509] Calendars on a board, on the preview at the reference panel's 3840×2160
@@ -368,15 +368,16 @@ test('[CAL-09-f][US-508][NFR-14-h] a calendar given two people on Calendars show
   try {
     await test.step('Alex ticks Leo for School on Calendars and saves', async () => {
       await admin.goto('/admin/calendars');
-      // [NFR-18] The calendar, then its Edit, are folds (WP-93).
-      await unfold(foldOf(admin, 'School e2e'));
-      await unfold(foldOf(admin, 'Edit School e2e'));
-      const edit = admin.getByRole('form', { name: 'Edit School e2e' });
+      // [CAL-09-h] The calendar's row opens its sheet; who it's for as faces, Save on its bar (WP-137).
+      await sheetRow(admin, 'School e2e').click();
+      const sheet = sheetOf(admin, 'School e2e');
+      await expect(sheet).toBeVisible();
+      const edit = sheet.getByRole('form', { name: 'Edit School e2e' });
       const who = edit.getByRole('group', { name: 'Who it’s for' });
       await expect(who.getByRole('checkbox', { name: 'Maya', exact: true })).toBeChecked();
-      await who.getByRole('checkbox', { name: 'Leo', exact: true }).check();
-      await expect(who.getByRole('checkbox', { name: 'The whole family' })).not.toBeChecked();
-      await edit.getByRole('button', { name: 'Save calendar' }).click();
+      await faces(edit, { Leo: true });
+      await expect(who.getByRole('checkbox', { name: 'Everyone', exact: true })).not.toBeChecked();
+      await sheet.getByRole('button', { name: 'Save School e2e', exact: true }).click();
       await expect(admin.getByText('Saved School e2e.')).toBeVisible();
       await expect
         .poll(() =>
@@ -387,12 +388,12 @@ test('[CAL-09-f][US-508][NFR-14-h] a calendar given two people on Calendars show
         .toBe('Leo, Maya');
       const line = admin
         .getByRole('list', { name: 'Calendars', exact: true })
-        .getByRole('listitem')
+        .locator(':scope > li > button.fw-cell__hit')
         .filter({ hasText: 'School e2e' })
-        .first()
-        .locator('.fw-calendar__who');
+        .locator('.fw-cell__sub')
+        .first();
       // In the family's order, children first and then by name (D-122): Leo, then Maya.
-      await expect(line).toHaveText(/Leo and Maya/);
+      await expect(line).toHaveText(/^Leo, Maya/);
     });
 
     await test.step('the board shows both their faces with School’s event', async () => {

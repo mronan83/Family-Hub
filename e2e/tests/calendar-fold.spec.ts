@@ -1,13 +1,13 @@
 import { expect, test } from '../support/test';
 import { sql as query } from '../support/db';
-import { foldOf, unfold } from '../support/fold';
+import { pick, sheetOf } from '../support/forms';
 import { openSetting } from '../support/settings';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
-// [NFR-18][D-120] Calendars folded on the preview (WP-93), as Alex of the demo family: every
-// calendar folded at first, the Family calendar's header read, then opened, an edit saved under Edit,
-// and the calendar open again after the save. The spec's own calendar, connected as Alex (its link
+// [NFR-18][D-120][CAL-09-h] Calendars on the preview (WP-93, as rows and sheets since WP-137), as Alex
+// of the demo family: every calendar a row, the Family calendar's row read, then its sheet opened, an
+// edit saved from its bar, and the sheet open again after the save. The spec's own calendar, connected as Alex (its link
 // to Vault) and marked synced 12 minutes ago, with no sync run: the link is made up (.invalid never
 // resolves), and saving without a new link syncs nothing. Removed afterwards.
 const family = ownHousehold('calendar-fold');
@@ -42,38 +42,38 @@ test.beforeAll(() => {
 });
 test.afterAll(() => cleanUp());
 
-test('[NFR-18-j][CAL-06][D-120] Alex opens Calendars folded, reads the Family calendar’s header, saves an edit and finds it open', async ({
+test('[NFR-18-j][CAL-06][CAL-09-h][D-120] Alex opens Calendars, reads the Family calendar’s row, saves an edit in its sheet and finds it open', async ({
   page,
 }) => {
-  const family = foldOf(page, NAME);
+  // [CAL-09-h] The calendar's row (WP-137): the button that opens its sheet.
+  const row = page
+    .getByRole('list', { name: 'Calendars', exact: true })
+    .locator(':scope > li > button.fw-cell__hit')
+    .filter({ hasText: NAME });
+  const sheet = sheetOf(page, NAME);
 
-  await test.step('every calendar folded, the header read', async () => {
+  await test.step('every calendar a row, no sheet open, the row read', async () => {
     await signIn(page);
     await openSetting(page, 'Calendars');
     await expect(page.getByRole('heading', { name: 'Calendars', level: 1 })).toBeVisible();
-    const rows = page
-      .getByRole('list', { name: 'Calendars', exact: true })
-      .locator('details.fw-fold--row');
-    await expect(family).toBeVisible();
-    for (const row of await rows.all()) await expect(row).not.toHaveAttribute('open');
-    // Synced 12 minutes ago, or a few more by when the page was drawn.
-    await expect(family.locator(':scope > summary')).toContainText(
-      /The whole family · Synced 1\d min ago · nothing coming up/,
-    );
-    await expect(family.locator(':scope > summary .fw-fold__flag')).toHaveCount(0);
+    await expect(row).toBeVisible();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    // Synced 12 minutes ago, or a few more by when the page was drawn; nothing coming up, so no count.
+    await expect(row).toHaveText(new RegExp(`^${NAME}The whole family · synced 1\\d min ago$`));
+    await expect(row.locator('.fw-calrow__warn')).toHaveCount(0);
   });
 
-  await test.step('opened, an edit saved under Edit, and the calendar open after the save', async () => {
-    await unfold(family);
-    await expect(family.locator('.fw-calendar__sync')).toContainText('Synced');
-    await unfold(foldOf(page, `Edit ${NAME}`));
-    const edit = page.getByRole('form', { name: `Edit ${NAME}` });
-    await edit.getByText('Green', { exact: true }).click();
-    await edit.getByRole('button', { name: 'Save calendar' }).click();
+  await test.step('opened by a tap, an edit saved from its bar, and the sheet open again after the save', async () => {
+    await row.click();
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText(/Synced 1\d min ago · nothing coming up/);
+    const edit = sheet.getByRole('form', { name: `Edit ${NAME}` });
+    await pick(page, edit, 'Color', 'Green');
+    await sheet.getByRole('button', { name: `Save ${NAME}`, exact: true }).click();
     await page.waitForURL(/did=saved/);
     await expect(page.getByText(`Saved ${NAME}.`)).toBeVisible();
-    await expect(family).toHaveAttribute('open', '');
-    await expect(family.locator('.fw-calendar__sync')).toBeVisible();
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('Synced');
     await expect
       .poll(() =>
         sql(

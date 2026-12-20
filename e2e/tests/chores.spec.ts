@@ -3,7 +3,6 @@ import { appendFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '../support/test';
 import { openFromMenu } from '../support/settings';
-import { foldOf, unfold } from '../support/fold';
 import { addDays, householdToday } from '../support/day';
 import { withSchoolDays } from '../support/school';
 import { signIn as signInAs } from '../support/session';
@@ -150,29 +149,18 @@ async function menuOf(page: Page, title: string): Promise<Locator> {
   await expect(menu).toBeVisible();
   return menu;
 }
-/** A tag's ⋯ on Tags (unchanged by WP-135): its menu in the row. */
+/** [CHR-10-a] A tag's ⋯ on Tags, opened: its sheet, titled with the tag's name (WP-137). */
 async function tagMenuOf(page: Page, title: string): Promise<Locator> {
-  await page.getByLabel(`More for ${title}`, { exact: true }).click();
-  return page.locator('li.fw-row').filter({ hasText: title }).locator('.fw-row__menu');
+  await page.getByRole('button', { name: `More for ${title}`, exact: true }).click();
+  const menu = sheetOf(page, title);
+  await expect(menu).toBeVisible();
+  return menu;
 }
 /** [CHR-21-j] A filter as it shows on a laptop, in the column beside the list: a link. */
 const filterLink = (page: Page, group: 'Tag' | 'Kind' | 'Time of day', name: string) =>
   page
     .getByRole(group === 'Tag' ? 'list' : 'group', { name: group, exact: true })
     .getByRole('link', { name, exact: true });
-
-/**
- * Picks an option in a picker whose radio is visually hidden (the tag colors and icon on Tags, which
- * WP-135 left as they were): the icon fold is opened by its header first, as a parent taps it.
- */
-async function pick(form: Locator, name: string) {
-  const label = form.locator('label', {
-    has: form.page().getByRole('radio', { name, exact: true }),
-  });
-  if (!(await label.isVisible()))
-    await unfold(form.locator('details', { has: form.page().locator('.fw-iconpick') }));
-  await label.click();
-}
 
 interface Entry {
   title: string;
@@ -519,14 +507,24 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
   fixture({ title: shoes, people: ['Maya', 'Leo'], icon: 'chore-shoes' });
   const times: string[] = [];
   await signIn(page, 'Alex');
+  // [CHR-10-a] With no tag yet Add a tag's sheet is open; else + in the page bar opens it (WP-137).
+  // Read from the database, so the test never races the sheet opening by itself.
+  const none = sql(`select count(*) from public.tag where household_id = '${HOUSEHOLD}'`) === '0';
   await page.getByRole('link', { name: 'Tags', exact: true }).click();
-  // [NFR-18] Add a tag, folded to its button; each tag's Edit a fold (WP-94).
-  await unfold(foldOf(page, 'Add a tag'));
-  const add = page.getByRole('form', { name: 'Add a tag' });
-  await add.getByLabel('Name').fill('Tidy-up');
-  await pick(add, 'Green');
-  await pick(add, 'toys');
-  await add.getByRole('button', { name: 'Add tag' }).click();
+  const addSheet = sheetOf(page, 'Add a tag');
+  if (!none) {
+    await page
+      .getByRole('navigation', { name: 'Tags' })
+      .getByRole('button', { name: 'Add a tag' })
+      .click();
+  }
+  await expect(addSheet).toBeVisible();
+  const add = addSheet.getByRole('form', { name: 'Add a tag' });
+  await add.getByRole('textbox', { name: 'Name', exact: true }).fill('Tidy-up');
+  // Color and Icon are rows that open their pickers.
+  await pickIn(page, add, 'Color', 'Green');
+  await pickIcon(page, add, 'toys');
+  await addSheet.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Saved Tidy-up.');
   await expectContrastOk(page);
 
@@ -551,13 +549,15 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
   ]);
   const filtered = page.url();
 
-  // Renaming keeps the same three: items and filters hold the tag's id. [NFR-18] Each tag's ⋯
-  // holds Edit and Archive (WP-96).
+  // Renaming keeps the same three: items and filters hold the tag's id. [CHR-10-a] Each tag's ⋯
+  // holds Edit, which opens Edit as a sheet with Save on its bar (WP-137).
   await page.goto('/admin/tags');
-  await (await tagMenuOf(page, 'Tidy-up')).getByRole('link', { name: 'Edit Tidy-up' }).click();
-  const edit = page.getByRole('form', { name: 'Edit Tidy-up' });
-  await edit.getByLabel('Name').fill('Tidy-up time');
-  await edit.getByRole('button', { name: 'Save tag' }).click();
+  await (await tagMenuOf(page, 'Tidy-up')).getByRole('button', { name: 'Edit Tidy-up' }).click();
+  const editSheet = sheetOf(page, 'Edit Tidy-up');
+  await expect(editSheet).toBeVisible();
+  const edit = editSheet.getByRole('form', { name: 'Edit Tidy-up' });
+  await edit.getByRole('textbox', { name: 'Name', exact: true }).fill('Tidy-up time');
+  await editSheet.getByRole('button', { name: 'Save Tidy-up', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Saved Tidy-up time.');
   await page.goto(filtered);
   await expect(rowsOf(page).locator('.fw-row__name')).toHaveText([
@@ -568,14 +568,21 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
   // Tags are off the rows (Q6); the filters name it by its new name.
   await expect(filterLink(page, 'Tag', 'Tidy-up time')).toHaveAttribute('aria-current', 'true');
 
-  // Archived: no longer offered on an item, but the items keep it for goals and history.
+  // Archived: no longer offered on an item, but the items keep it for goals and history. [CHR-10-a]
+  // Archive is a red row in ⋯ that asks first; Archived comes back open as a sheet (WP-137).
   await page.goto('/admin/tags');
   await (
     await tagMenuOf(page, 'Tidy-up time')
   )
-    .getByRole('button', { name: 'Archive Tidy-up time' })
+    .locator('li.fw-cell--danger')
+    .getByRole('button', { name: 'Archive Tidy-up time', exact: true })
     .click();
-  await expect(page.getByRole('list', { name: 'Archived tags' })).toContainText('Tidy-up time');
+  const ask = sheetOf(page, 'Archive Tidy-up time?');
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Archive Tidy-up time', exact: true }).click();
+  await expect(
+    sheetOf(page, 'Archived').getByRole('list', { name: 'Archived tags' }),
+  ).toContainText('Tidy-up time');
   await page.goto('/admin/chores');
   await openItem(page, tidy);
   // [CHR-10] The item's page first, so the tag's absence is read on its form, not on the list

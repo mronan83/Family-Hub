@@ -1,6 +1,6 @@
 import { MEMBER_COLORS, type MemberColor } from '@familywise/ui';
 import { icsUrl } from './calendar/ics';
-import { agoWords, andList, day, dayAndTime, time } from './format';
+import { agoWords, day, dayAndTime, time } from './format';
 
 // [CAL-01][CAL-03][CAL-06][CAL-09] The household's calendars in the admin portal (WP-22, D-63): a
 // name, a color, who it's for (the whole family or any of its people, WP-50), and the published link,
@@ -127,72 +127,112 @@ export function syncStatus(
   return { kind: 'pending', label: 'Not synced yet', detail: 'It syncs within 15 minutes.' };
 }
 
-/** "Tue, Oct 20 · 5:00 pm" or, all day, "Wed, Nov 25 – Sat, Nov 28 · All day". */
-export function whenWords(e: UpcomingEvent, timeZone: string): string {
-  if (e.allDay) {
-    // Dates as dates: noon UTC names the same day in every zone.
-    const first = day(`${e.startDate}T12:00:00Z`, 'UTC');
-    const last = day(`${e.endDate}T12:00:00Z`, 'UTC');
-    return `${e.startDate === e.endDate ? first : `${first} – ${last}`} · All day`;
-  }
-  return `${day(e.start, timeZone)} · ${time(e.start, timeZone)}`;
+export interface CalendarLine {
+  /** Its row's line: who it's for, its sync, what's coming up, and "not on the boards". */
+  line: string;
+  /** "Can’t sync: the link answers “not found”" while its sync fails; else null. */
+  warning: string | null;
 }
 
-/**
- * [CAL-09][US-508] Who a calendar is for, in words: "The whole family", "Alex’s", "Maya and Leo".
- * People in the family's order; someone archived is named "(archived)", and someone no longer in
- * the list of members is left out.
- */
-export function whoFor(
+/** [CAL-09-h] Who a calendar is for on its row: "The whole family", "Alex", "Ava, Ben". */
+export function whoShort(
   memberIds: string[],
   members: { id: string; displayName: string; archived?: boolean }[],
 ): string {
   const names = members
     .filter((m) => memberIds.includes(m.id))
     .map((m) => (m.archived ? `${m.displayName} (archived)` : m.displayName));
-  if (names.length === 0) return 'The whole family';
-  return names.length === 1 ? `${names[0]}’s` : andList(names);
-}
-
-/** What a calendar's folded header on Calendars says about it (WP-93, D-120). */
-export interface CalendarFacts {
-  /** "The whole family · Synced 12 min ago · 23 events coming up" */
-  meta: string;
-  /** "Can’t sync" while its sync fails; else null. */
-  warning: string | null;
+  return names.length === 0 ? 'The whole family' : names.join(', ');
 }
 
 /**
- * [CAL-06][CAL-09][NFR-18] A calendar's facts on its folded header (WP-93): who it's for, "Not on
- * the boards" when hidden, its sync ("Synced 12 min ago", "last synced" its last good sync while it
- * fails, or "Not synced yet") and how many events are coming up; "Can’t sync" as its warning.
+ * [CAL-06][CAL-09-h] Why a calendar can't sync, in a few words for its row (D-170 (6)), from the
+ * error its last sync recorded (lib/calendar/sync.ts); null for one it doesn't know. Its sheet says
+ * the whole of it and what to do.
  */
-export function calendarFacts(
+export function syncReason(error: string | null): string | null {
+  if (!error) return null;
+  const http = /^The link answered (\d+)/.exec(error);
+  if (http) {
+    return ['401', '403'].includes(http[1]!)
+      ? 'the link isn’t public'
+      : 'the link answers “not found”';
+  }
+  const server = /^The calendar’s server answered (\d+)/.exec(error);
+  if (server) return `its server answers ${server[1]}`;
+  const known: [RegExp, string][] = [
+    [/^The link is missing/, 'the link is missing'],
+    [/^Couldn’t reach the link/, 'can’t reach the link'],
+    [/took more than 15 seconds/, 'its server is slow to answer'],
+    [/didn’t return a calendar/, 'the link isn’t a calendar'],
+    [/couldn’t be read/, 'it can’t be read'],
+    [/larger than 5 MB/, 'it’s larger than 5 MB'],
+    [/more than 5,000 events/, 'it has more than 5,000 events'],
+    [/couldn’t be stored/, 'its events weren’t stored'],
+  ];
+  return known.find(([re]) => re.test(error))?.[1] ?? null;
+}
+
+/**
+ * [CAL-06][CAL-09-h][D-170 (6)] A calendar's row: who it's for, its sync ("synced 12 min ago", "not
+ * synced yet"), how many events are coming up, and "not on the boards" when hidden; while it can't
+ * sync, who it's for and its warning with the reason instead.
+ */
+export function calendarLine(
   c: Pick<
     CalendarRow,
-    'memberIds' | 'showOnBoard' | 'status' | 'lastSyncedAt' | 'lastSuccessAt' | 'upcomingCount'
+    'memberIds' | 'showOnBoard' | 'status' | 'lastSyncedAt' | 'lastError' | 'upcomingCount'
   >,
   members: { id: string; displayName: string; archived?: boolean }[],
   now: number,
   timeZone: string,
-): CalendarFacts {
-  const failing = c.status === 'error';
-  const sync = failing
-    ? c.lastSuccessAt
-      ? `last synced ${agoWords(c.lastSuccessAt, now, timeZone)}`
-      : 'never synced'
-    : c.status === 'ok' && c.lastSyncedAt
-      ? `Synced ${agoWords(c.lastSyncedAt, now, timeZone)}`
-      : 'Not synced yet';
+): CalendarLine {
+  const board = c.showOnBoard ? [] : ['not on the boards'];
+  const who = whoShort(c.memberIds, members);
+  if (c.status === 'error') {
+    const reason = syncReason(c.lastError);
+    return {
+      line: [who, ...board].join(' · '),
+      warning: reason ? `Can’t sync: ${reason}` : 'Can’t sync',
+    };
+  }
+  const sync =
+    c.status === 'ok' && c.lastSyncedAt
+      ? `synced ${agoWords(c.lastSyncedAt, now, timeZone)}`
+      : 'not synced yet';
+  const coming = c.upcomingCount > 0 ? [`${c.upcomingCount} coming up`] : [];
+  return { line: [who, sync, ...coming, ...board].join(' · '), warning: null };
+}
+
+/**
+ * [CAL-06][CAL-09-h] A calendar's sheet's first line while it syncs: "Synced 12 min ago · 23 events
+ * coming up", or "Not synced yet · it syncs within 15 minutes". One that can't sync says why instead
+ * (`syncStatus`).
+ */
+export function sheetSyncLine(
+  c: Pick<CalendarRow, 'status' | 'lastSyncedAt' | 'upcomingCount'>,
+  now: number,
+  timeZone: string,
+): string {
+  if (c.status !== 'ok' || !c.lastSyncedAt) return 'Not synced yet · it syncs within 15 minutes';
   const n = c.upcomingCount;
   const coming = n === 0 ? 'nothing coming up' : `${n} ${n === 1 ? 'event' : 'events'} coming up`;
-  return {
-    meta: [
-      whoFor(c.memberIds, members),
-      ...(c.showOnBoard ? [] : ['Not on the boards']),
-      sync,
-      coming,
-    ].join(' · '),
-    warning: failing ? 'Can’t sync' : null,
-  };
+  return `Synced ${agoWords(c.lastSyncedAt, now, timeZone)} · ${coming}`;
+}
+
+/**
+ * [CAL-07][CAL-09-h] An event's line in a calendar's Coming up: "Wed, Oct 21, 4:30 pm · moved",
+ * "Fri, Oct 23, all day", "Sat, Oct 24 to Sun, Oct 25".
+ */
+export function eventLine(e: UpcomingEvent, timeZone: string): string {
+  let when: string;
+  if (e.allDay) {
+    // Dates as dates: noon UTC names the same day in every zone.
+    const first = day(`${e.startDate}T12:00:00Z`, 'UTC');
+    const last = day(`${e.endDate}T12:00:00Z`, 'UTC');
+    when = e.startDate === e.endDate ? `${first}, all day` : `${first} to ${last}`;
+  } else {
+    when = `${day(e.start, timeZone)}, ${time(e.start, timeZone)}`;
+  }
+  return e.changed ? `${when} · moved` : when;
 }
