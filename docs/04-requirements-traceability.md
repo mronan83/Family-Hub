@@ -30,7 +30,7 @@
 | DEV-06 | The board shall accept check-offs while offline, queue them, and replay them idempotently and in order. | M | P1 | Design |
 | DEV-07 | The board shall support quiet hours and burn-in mitigation; each board shall have its own sleep and wake times for school days and weekends, an idle sleep woken by a touch, click or mouse movement that does nothing else, and its own choice of when it counts as missed (always, only while awake, or never). | S | P3 | User |
 | DEV-08 | The board shall indicate when its data is stale. | S | P1 | Design |
-| DEV-09 | Boards in the admin app shall be collapsible sections, folded at first: each board shows its name, awake or asleep with its next time, last seen, theme, text size, own or household layout and a not-seen warning, and opens to grouped sections (Display, Sleep and wake, Calendars, Home screen, then Rename and Disconnect); the household's home screen layout folds to a one-line summary, and Add a board and Disconnected fold too, in the meal planner's fold style (D-118). | S | P3 | User |
+| DEV-09 | Boards in the admin app shall be a grouped list: each board a row with its name, awake or asleep with its next time, last seen and a not-seen warning, that opens the board's own page with grouped sections (Display, Sleep and wake, What it shows, Name, then Disconnect); the household's home screen layout, Add a board and Disconnected are rows that open sheets (D-118, D-170). | S | P3 | User |
 | CHR-01 | Admins shall create, edit, and archive chores (routines) and tasks (to-dos, one-off or repeating) with title, icon, assignees (any family members), points, approval flag, household tags, optional due time, and visibility. | M | P1 | User |
 | CHR-02 | Chores shall support recurrence (daily, weekly by weekday, monthly, once) and day-type filters. | M | P1 | User |
 | CHR-03 | The system shall materialize one occurrence per item per due date for a rolling window, snapshot its assignees, and on edit re-plan only occurrences nothing has happened to, never past ones (D-45). | M | P1 | Design |
@@ -167,10 +167,10 @@
 | PTS-12 | The board shall show points a parent took away with the reason the parent gave, as it does for points added, including entries posted before this change (D-155, replacing D-50's "A parent changed your points"). | S | P3 | User |
 | NFR-12 | The rules engine shall have at least 90% unit coverage, RLS shall be pgTAP-tested, and CI shall gate on e2e including offline. | M | P0 | Design |
 | NFR-13 | The product shall be branded FamilyWise and implement the brand and style guide: design tokens (light and Evening themes), self-hosted fonts, logo and app icons, the icon set (our own and Lucide's, D-70), member avatars, and a status-to-visual mapping with icon, label and color for every occurrence status. | M | P0 | User |
-| NFR-15 | The admin app's pages shall be grouped in one menu (the day, the family's set-up, and settings), tidy on a phone and a laptop, with every settings page (school, calendars, boards, tags, reminders, health) reachable from it. | S | P3 | User |
+| NFR-15 | The admin app's pages shall be grouped in one menu (the day, the family's set-up, and settings), tidy on a phone and a laptop, with every settings page (school, calendars, boards, tags, reminders, health) reachable from it; Settings shall be one grouped list of those pages, each saying how it stands, with Help (D-170). | S | P3 | User |
 | NFR-16 | Every screen of the admin app and the board shall lay out cleanly on a phone, a tablet and a laptop in both themes: no control overlaps another, is clipped, or sits out of line with its neighbours; an automated layout sweep in CI keeps it so. Added at the owner's request (WP-100, D-127): the admin app's form controls are drawn by the app, the same on iPhone Safari as on Chrome, to the approved mockups' tokens, and the sweep runs as an iPhone in WebKit too. | S | P3 | User |
 | NFR-17 | The admin app's Home shall be a glance: what needs a parent now and heads-ups for soon, each with where to deal with it and shown only while its cause lasts; then Groceries; then quick actions as tiles to add a chore, task, reward, goal or meal, give a penalty, call off school today or add a day off, and open the lunch picks and the school menus, a tile's form or choice opening over Home in a sheet that keeps the keyboard's focus and closes on Escape. | S | P3 | User |
-| NFR-18 | Every admin page shall fold its set-up and reference sections in the meal planner's fold: forms that add something to their button, archived lists, history and logs, settings set once to what they are set to, each calendar, school menu and board to its facts, and Archive, Remove, Cancel and Disconnect set apart; each folded header shall show any warning or count waiting for a parent; what waits for a parent, a page's main list and an edit page's form stay open; a fold opens again after a save, an add or an error inside it (D-120). | S | P3 | User |
+| NFR-18 | Every admin page shall fold its set-up and reference sections (on the pages the redesign has reached, a fold is a row that says how it is set and opens a sheet, D-170): forms that add something to their button, archived lists, history and logs, settings set once to what they are set to, each calendar, school menu and board to its facts, and Archive, Remove, Cancel and Disconnect set apart; each folded header shall show any warning or count waiting for a parent; what waits for a parent, a page's main list and an edit page's form stay open; a fold opens again after a save, an add or an error inside it (D-120). | S | P3 | User |
 | NFR-14 | Every change shall reach production only through a pull request that passes CI gates (lint, typecheck, unit, pgTAP, traceability, docs, build and brand checks) on its head and on the merge commit, and that the owner has approved after viewing its preview; merging applies migrations before deploying the app. e2e runs nightly on a preview of `main`, as the demo family on the test database rebuilt from `main`'s migrations for each run (D-85), and never blocks a pull request or a deploy (D-108). No Docker and no staging environment. | M | P0 | User |
 | NFR-19 | Every requirement, user story and backlog item's Done when shall trace to the tests that prove it, in a Test catalogue generated from the tests' names (`08` §9); CI shall fail a change that adds a built requirement or story with no test, a Done item with no test cases, a test case with no test, or a test naming an unknown ID. | M | P3 | User |
 
@@ -182,38 +182,38 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 
 | Req | Stories | Work packages | Components | Data entities | Verification | Tests |
 |---|---|---|---|---|---|---|
-| ACC-01 | US-101 | WP-02, WP-03 | ADM, DB | household, household_settings | DB, E2E | DB 14 · E2E 1 |
+| ACC-01 | US-101 | WP-02, WP-03, WP-137 | ADM, DB | household, household_settings | DB, E2E | DB 14 · UI 2 · E2E 1 |
 | ACC-02 | US-102 | WP-03 | ADM, SAUTH | household_user | E2E, U | U 18 · DB 5 · UI 1 · E2E 4 |
-| ACC-03 | US-103 | WP-03 | ADM, API, SAUTH | invite, household_user | E2E, DB | U 1 · DB 19 · E2E 2 |
-| ACC-04 | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136 | ADM, DB | member | E2E, DB, U | U 7 · DB 16 · UI 6 · E2E 7 |
+| ACC-03 | US-103 | WP-03, WP-137 | ADM, API, SAUTH | invite, household_user | E2E, DB | U 2 · DB 19 · UI 3 · E2E 2 |
+| ACC-04 | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136, WP-137 | ADM, DB | member | E2E, DB, U | U 7 · DB 16 · UI 8 · E2E 7 |
 | ACC-05 | US-105 | WP-03, WP-32 | DB, ADM | audit_log | DB, E2E | DB 20 |
 | ACC-06 | US-106 | WP-38 | ADM, SAUTH | household_user | E2E | — |
 | ACC-07 | US-108 | WP-55 | ADM, API, VAULT | household_settings | U, DB, E2E | — |
-| ACC-08 | US-110 | WP-57 | ADM, DB, SCHED | household, household_settings | DB, U, E2E | U 2 · DB 13 · UI 4 · E2E 1 |
+| ACC-08 | US-110 | WP-57, WP-137 | ADM, DB, SCHED | household, household_settings | DB, U, E2E | U 3 · DB 13 · UI 7 · E2E 1 |
 | DEV-01 | US-201 | WP-05 | ADM, API, AUTH, BRD, SAUTH | device_pairing, device | E2E, DB | U 1 · DB 13 · UI 1 · E2E 2 |
 | DEV-02 | US-201, US-202 | WP-05, WP-59 | AUTH, DB, SAUTH | device | DB | U 4 · DB 29 · E2E 3 |
-| DEV-03 | US-202 | WP-05 | ADM, AUTH | device | E2E | U 2 · DB 7 · UI 1 · E2E 1 |
+| DEV-03 | US-202 | WP-05 | ADM, AUTH | device | E2E | U 2 · DB 7 · E2E 1 |
 | DEV-04 | US-203 | WP-14 | PI, BRD | — | HW, E2E | U 1 |
 | DEV-05 | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | RT, BRD, DB | board_snapshot, all board-readable tables | U, DB, E2E | U 18 · DB 55 · UI 3 · E2E 6 |
 | DEV-06 | US-205 | WP-13 | OUTBOX, BRD, API | chore_completion_event | E2E, U | U 5 · UI 1 · E2E 1 |
-| DEV-07 | US-207 | WP-34 | PI, BRD, ADM | device | U, E2E, HW | U 41 · DB 17 · UI 4 · E2E 1 |
+| DEV-07 | US-207 | WP-34 | PI, BRD, ADM | device | U, E2E, HW | U 43 · DB 17 · UI 4 · E2E 1 |
 | DEV-08 | US-206 | WP-13 | BRD, OBS | job_run | E2E, U, DB | U 3 · UI 3 · E2E 1 |
-| DEV-09 | US-208 | WP-91 | ADM | device, household_settings | U, E2E | U 3 · UI 2 |
+| DEV-09 | US-208 | WP-91, WP-137 | ADM | device, household_settings | U, E2E | U 5 · UI 6 |
 | CHR-01 | US-301 | WP-08, WP-46, WP-83, WP-135 | ADM, API | chore, chore_assignee | U, DB, E2E | U 16 · DB 9 · UI 7 · E2E 4 |
 | CHR-02 | US-302 | WP-09 | OCCGEN, DB | chore, school_closure | U, DB, E2E | DB 4 |
 | CHR-03 | US-303, US-308, US-311 | WP-09 | OCCGEN, SCHED, DB | chore_occurrence | DB, U, E2E | U 4 · DB 18 · E2E 1 |
 | CHR-04 | US-304, US-305, US-1006 | WP-10, WP-11 | BRD, OUTBOX, API, DB | chore_completion_event, chore_occurrence | E2E, DB, U | U 11 · DB 9 · UI 4 · E2E 3 |
-| CHR-05 | US-306, US-310 | WP-12, WP-92 | ADM, API | chore_completion_event | E2E | U 4 · DB 8 · UI 3 · E2E 1 |
+| CHR-05 | US-306, US-310 | WP-12, WP-92 | ADM, API | chore_completion_event | E2E | U 4 · DB 8 · UI 4 · E2E 1 |
 | CHR-06 | US-307, US-309 | WP-12 | ADM, API | chore_completion_event | E2E | U 5 · DB 3 · UI 4 · E2E 2 |
 | CHR-07 | US-307, US-314 | WP-10 | DB, SCHED, BRD, ADM | chore_occurrence, chore_completion_event | DB, U, E2E | U 5 · DB 15 · E2E 1 |
 | CHR-08 | US-309 | WP-12 | ADM, API, DB | chore_completion_event, points_ledger | E2E, DB | U 2 · DB 1 · UI 2 · E2E 1 |
 | CHR-09 | US-304, US-311, US-316, US-320 | WP-08, WP-09, WP-10, WP-43 | ADM, BRD, API, OCCGEN, DB | chore_assignee, chore_occurrence_assignee, chore_completion_event | DB, E2E | U 8 · DB 15 · UI 1 · E2E 3 |
-| CHR-10 | US-312 | WP-08, WP-15, WP-19, WP-46, WP-83 | ADM, RULES, DB | tag, chore_tag, reward_rule | DB, U, E2E | U 9 · DB 8 · UI 3 · E2E 2 |
+| CHR-10 | US-312 | WP-08, WP-15, WP-19, WP-46, WP-83, WP-137 | ADM, RULES, DB | tag, chore_tag, reward_rule | DB, U, E2E | U 9 · DB 8 · UI 7 · E2E 2 |
 | CHR-11 | US-313 | WP-08, WP-09, WP-11 | ADM, BRD, OCCGEN | chore, chore_occurrence | E2E, U | U 9 · DB 5 · UI 1 · E2E 2 |
 | CHR-12 | US-303, US-314 | WP-09, WP-10, WP-11, WP-97, WP-119 | OCCGEN, SCHED, DB, BRD | chore_occurrence | DB, INT, E2E | U 13 · DB 9 · UI 5 · E2E 3 |
 | CHR-13 | US-315 | WP-08 | ADM, BRD, API, DB | chore, chore_assignee, chore_tag, audit_log | U, DB, E2E | U 4 · DB 28 · E2E 3 |
 | CHR-14 | US-316 | WP-12, WP-97, WP-119 | ADM | chore_occurrence_assignee | E2E | U 9 · DB 7 · UI 8 · E2E 2 |
-| CHR-15 | US-317 | WP-40 | NOTIFY, ADM, DB | push_subscription, reminder_preference | E2E, DB, U | U 8 · DB 3 · UI 5 · E2E 4 |
+| CHR-15 | US-317 | WP-40, WP-137 | NOTIFY, ADM, DB | push_subscription, reminder_preference | E2E, DB, U | U 8 · DB 3 · UI 7 · E2E 4 |
 | CHR-16 | US-318 | WP-40, WP-119 | NOTIFY, SCHED, ADM, DB | chore_assignee, reminder_delivery | DB, INT, E2E, U | U 5 · DB 6 · UI 2 · E2E 6 |
 | CHR-17 | US-319 | WP-40 | NOTIFY, ADM, DB | reminder_preference, reminder_delivery | DB, INT, E2E, U | U 2 · DB 2 · UI 1 · E2E 2 |
 | CHR-18 | US-320 | WP-43 | ADM, OCCGEN, DB | chore, chore_occurrence | DB, U, E2E | U 5 · DB 21 · E2E 2 |
@@ -234,7 +234,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | RWD-09 | US-405 | WP-19, WP-95, WP-136 | ADM, API | reward_goal, reward_goal_event | E2E | U 1 · DB 2 · UI 4 · E2E 2 |
 | RWD-10 | US-406 | WP-39 | ADM, RULES | reward_goal, reward_rule | U, E2E | U 3 · DB 2 · UI 1 · E2E 1 |
 | RWD-11 | US-408 | WP-15, WP-17, WP-119 | DB, SCHED, RULES | member_daily_summary, streak_segment | U, DB, INT, E2E | U 21 · DB 3 · E2E 2 |
-| RWD-12 | US-408 | WP-17, WP-97, WP-119 | ADM, RULES | member_daily_summary, streak_segment | E2E, U, DB | U 7 · DB 6 · UI 3 · E2E 1 |
+| RWD-12 | US-408 | WP-17, WP-97, WP-119, WP-137 | ADM, RULES | member_daily_summary, streak_segment | E2E, U, DB | U 7 · DB 6 · UI 5 · E2E 1 |
 | RWD-13 | US-409 | WP-39 | RULES, API, DB | reward_goal, points_ledger, redemption | U, INT, DB, E2E | U 3 · DB 4 · UI 3 · E2E 1 |
 | RWD-14 | US-401 | WP-79 | ADM | reward_goal | U, E2E | U 5 · DB 5 · UI 3 · E2E 1 |
 | RWD-15 | US-410, US-411 | WP-80 | RULES, ADM, BRD, DB, SCHED | reward_goal, reward_rule, reward_goal_period, reward_goal_event, points_ledger | U, DB, E2E | U 17 · DB 22 · UI 7 · E2E 1 |
@@ -249,13 +249,13 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | CAL-03 | US-501 | WP-22 | CALSYNC, ADM, BRD | — | REV | DB 3 · UI 1 |
 | CAL-04 | US-503, US-1008 | WP-23 | BRD | calendar_event_instance | E2E | U 8 · DB 4 · UI 11 · E2E 1 |
 | CAL-05 | US-504, US-507 | WP-23, WP-46, WP-70 | ADM, BRD, DB | calendar_source, device_calendar | E2E, DB | U 11 · DB 11 · UI 3 · E2E 2 |
-| CAL-06 | US-505 | WP-22 | CALSYNC, ADM, OBS | calendar_source, job_run | INT, E2E | U 9 · DB 7 · UI 4 · E2E 2 |
+| CAL-06 | US-505 | WP-22 | CALSYNC, ADM, OBS | calendar_source, job_run | INT, E2E | U 11 · DB 7 · UI 4 · E2E 2 |
 | CAL-07 | US-502 | WP-22 | CALSYNC | calendar_event, calendar_event_instance | U | U 17 · DB 6 · E2E 1 |
 | CAL-08 | US-506 | WP-29 | CALSYNC, VAULT | calendar_source | INT | — |
-| CAL-09 | US-508 | WP-50 | ADM, BRD, DB | calendar_source, calendar_member | DB, E2E | U 8 · DB 24 · UI 4 · E2E 1 |
+| CAL-09 | US-508 | WP-50, WP-137 | ADM, BRD, DB | calendar_source, calendar_member | DB, E2E | U 14 · DB 24 · UI 6 · E2E 2 |
 | CAL-10 | US-509 | WP-52 | BRD, CALSYNC, DB | calendar_event, calendar_event_instance | U, DB, E2E | U 4 · DB 8 · UI 1 · E2E 1 |
-| SCH-01 | US-601 | WP-21 | ADM, DB | school_year, school_term, school_closure, member_school_profile | U, DB, E2E | U 10 · DB 13 · UI 4 · E2E 5 |
-| SCH-02 | US-602 | WP-21 | DB | resolve_day_type | DB, E2E | DB 21 · UI 1 · E2E 3 |
+| SCH-01 | US-601 | WP-21, WP-137 | ADM, DB | school_year, school_term, school_closure, member_school_profile | U, DB, E2E | U 10 · DB 13 · UI 5 · E2E 5 |
+| SCH-02 | US-602 | WP-21 | DB | resolve_day_type | DB, E2E | DB 21 · E2E 3 |
 | SCH-03 | US-302, US-602 | WP-09, WP-21 | OCCGEN, DB | chore, chore_occurrence | DB, E2E | DB 17 · E2E 1 |
 | SCH-04 | US-603 | WP-36 | ADM, CALSYNC | school_closure, calendar_event_instance | INT | — |
 | SCH-05 | US-604 | WP-54 | ADM, BRD, DB | school_year, school_day_change | U, DB, E2E | — |
@@ -302,11 +302,11 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | BRD-01 | US-303, US-1001 | WP-11, WP-35 | BRD | board_snapshot | E2E | U 1 · DB 2 · UI 2 · E2E 3 |
 | BRD-02 | US-1002 | WP-11 | BRD | member | E2E | U 1 |
 | BRD-03 | US-905 | WP-11 | BRD | — | E2E, HW, REV | UI 10 |
-| BRD-04 | US-1003 | WP-45 | BRD, API | household_settings, weather_reading | E2E | U 13 · DB 33 · UI 7 · E2E 3 |
-| BRD-05 | US-1004 | WP-35 | ADM, BRD | household_settings, device | E2E | U 8 · DB 22 · UI 2 · E2E 3 |
+| BRD-04 | US-1003 | WP-45, WP-137 | BRD, API | household_settings, weather_reading | E2E | U 14 · DB 33 · UI 10 · E2E 3 |
+| BRD-05 | US-1004 | WP-35 | ADM, BRD | household_settings, device | E2E | U 7 · DB 22 · UI 2 · E2E 3 |
 | BRD-06 | US-1005 | WP-14, WP-35 | BRD | — | E2E | UI 2 |
 | BRD-07 | US-1006 | WP-11, WP-35 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 3 · DB 1 · UI 4 · E2E 2 |
-| BRD-08 | US-1007 | WP-47, WP-58, WP-71 | BRD, ADM | device | E2E, U | U 5 · DB 11 · UI 8 · E2E 1 |
+| BRD-08 | US-1007 | WP-47, WP-58, WP-71 | BRD, ADM | device | E2E, U | U 4 · DB 11 · UI 8 · E2E 1 |
 | BRD-09 | US-1008 | WP-48, WP-71 | BRD | — | E2E | UI 5 · E2E 1 |
 | BRD-10 | US-1009 | WP-68 | BRD, ADM, DB | device | U, DB, E2E | — |
 | BRD-11 | US-1010 | WP-72 | BRD | — | U, E2E | — |
@@ -316,11 +316,11 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | NFR-04 | US-102, US-901 | WP-02, WP-03, WP-05 | DB, VAULT, SAUTH, API | all tables | DB, REV | U 1 · DB 84 |
 | NFR-05 | US-902 | WP-33 | ADM, API, DB | household, member | E2E, INT | U 1 |
 | NFR-06 | US-907 | WP-10 | DB, API | chore_completion_event | DB, U, E2E | U 7 · DB 20 |
-| NFR-07 | US-904 | WP-07, WP-42 | OBS, API, SCHED | job_run, private.job_schedule, private.app_error | U, DB, E2E, REV | U 43 · DB 28 · UI 2 · E2E 4 |
+| NFR-07 | US-904 | WP-07, WP-42, WP-137 | OBS, API, SCHED | job_run, private.job_schedule, private.app_error | U, DB, E2E, REV | U 43 · DB 28 · UI 4 · E2E 4 |
 | NFR-08 | US-909 | WP-01, WP-41, WP-42 | CICD, OBS | private.usage_sample | U, DB, E2E, REV | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | US-101, US-901 | WP-02 | DB | all tables | DB | DB 4 |
 | NFR-10 | US-903 | WP-24 | DB | — | REV | — |
-| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | BRD, ADM, UI | — | E2E, REV | U 31 · UI 35 |
+| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | BRD, ADM, UI | — | E2E, REV | U 32 · UI 40 |
 | PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | US-1102 | WP-11, WP-16, WP-20, WP-119 | BRD, DB | v_points_balance, points_ledger | E2E | U 4 · DB 11 · E2E 2 |
 | PTS-03 | US-1103 | WP-18, WP-95, WP-135, WP-136 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -336,10 +336,10 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | NFR-12 | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | all | — | CI | U 36 · DB 5 |
 | NFR-13 | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 39 · UI 64 · E2E 7 |
 | NFR-14 | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | CICD | — | CI, REV | U 46 · DB 14 · UI 1 · E2E 19 |
-| NFR-15 | US-107 | WP-51, WP-125 | ADM, UI | chore_occurrence, tag, calendar_source, device, reminder_preference | U, E2E | U 2 · UI 6 · E2E 1 |
+| NFR-15 | US-107 | WP-51, WP-125, WP-137 | ADM, UI | chore_occurrence, tag, calendar_source, device, reminder_preference | U, E2E | U 5 · UI 12 · E2E 1 |
 | NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | ADM, BRD, UI | — | E2E, CI | U 23 · DB 10 · UI 42 |
 | NFR-17 | US-109 | WP-57, WP-129 | ADM, DB, UI | chore_occurrence, redemption, device, calendar_source, menu_source, school_closure | U, DB, E2E | U 13 · DB 2 · UI 8 · E2E 3 |
-| NFR-18 | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | ADM, UI | — | U, E2E | U 34 · UI 15 · E2E 7 |
+| NFR-18 | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97, WP-137 | ADM, UI | — | U, E2E | U 34 · UI 10 · E2E 7 |
 | NFR-19 | US-913 | WP-85, WP-86 | CICD | — | CI, U | U 6 |
 
 ---
@@ -356,7 +356,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 
 - Requirements: **159** · with at least one story: **159** · stories: **141** (P0: 12 · P1: 52 · P2: 30 · P3: 47).
 - With at least one work package: **159** · work packages: **139**.
-- Tests: **3713** (3143 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
+- Tests: **3749** (3179 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
 - Generated by `check_traceability.py --fix`; do not edit by hand.
 
 ---
@@ -521,6 +521,7 @@ Work packages (`05-backlog.md`) are assigned to these milestones. A milestone is
 
 | Version | Changes |
 |---|---|
+| 0.8.200 | WP-137 The redesign of the admin app's Settings and set-up (NFR-11, NFR-15, NFR-18, ACC-01, ACC-03, ACC-04, ACC-08, BRD-04, SCH-01, CAL-09, CHR-10, DEV-09, CHR-15, NFR-07, RWD-12, D-170), from the mockup the owner approved on 20 December: no migration, no new server action. Settings one grouped list (`SETTINGS_GROUPS`) with Help; Family options, School and a school year, Calendars, Tags, Boards, Reminders as rows that open sheets, + to add, ⋯ and red rows that ask first, single choices applied as tapped; a board's own page (`devices/[id]`); Health, Insights, Members, Help and the first-run set-up as grouped lists. DEV-09, NFR-15 and NFR-18 reworded. Test cases NFR-11-k, NFR-15-b to NFR-15-e, ACC-08-a, BRD-04-a, ACC-03-a, ACC-01-a, SCH-01-a, SCH-01-b, CAL-09-h, CHR-10-a, DEV-09-a, DEV-09-b, CHR-15-a, NFR-07-a, RWD-12-d, ACC-04-f. |
 | 0.8.199 | WP-143 An e2e run on a pull request, on request (NFR-12, D-169): no migration. `e2e.yml` takes a PR number (`pr`) and the owner's word for its migrations (`apply_migrations`): `pr-plan` (`scripts/e2e-pr.mjs`) refuses a closed or a fork's PR, a head with no ready preview, a preview environment holding the secret key or the job secret, and a PR's own migration without the owner's word, picks the specs the PR changes under `e2e/tests/`, and waits behind every earlier e2e run; `pr-e2e`, in the `demo-family` group, applies pending migrations without a reset and runs the specs through `scripts/e2e-run.mjs` (`--results`); `pr-comment` posts one comment, updated in place. The deliver and steward skills have a worker start it before asking for approval when its PR changes a nightly spec. Test cases NFR-12-n to NFR-12-v; a named spec runs that file only (`exact()`). |
 | 0.8.198 | WP-142 The e2e reds of 15 to 18 December, Groceries and Meals first (MENU-03, NFR-11, NFR-12, RWD-01, D-169): no migration. School menus' file form keeps its menu's sheet open, so Look at the file's preview shows (`menus/file-form.tsx`); a goal rule's Counts sheet stays open when Weeks won is chosen or left (`HeldSheet`, `RuleRow`); Help writes each picture's size (`jpegSize()` in `lib/help.ts`); the docs build fails on a guide picture left in a paragraph, and `07`'s three fixed; the nightly specs groceries, grocery-brands, home-groceries, staples, grocery-bought, meals, meal-days, meal-edit and chores brought to the app as D-166 has it, each red's cause recorded in `05`. Tests: `e2e/ui/menus.spec.ts` (MENU-03-a), `e2e/ui/goal-perfect.spec.ts` (RWD-01-d), `lib/help.test.ts` and `e2e/ui/help.spec.ts` (NFR-11-j). |
 | 0.8.197 | WP-136 The redesign of the admin app's Rewards, Goals and Penalties (NFR-11, NFR-13, NFR-16, PTS-01, PTS-03, PTS-04, PTS-05, PTS-08, PTS-09, PTS-10, PTS-12, RWD-09, CHR-24, ACC-04, D-168), from the mockup the owner approved on 19 December: no migration. One button hierarchy; Rewards with what waits first, the shop as rows, Points, Bonus points and Lately as rows that open sheets on a phone and a column on a laptop, a bonus's switch and ⋯, Add a bonus as a sheet; a child's Points sheet with Change points and Give a penalty as pages; Change points its own sheet, also from the register's +, coming back where it was changed (`adjustBack`); the register's Filters as a sheet or a column; Goals as cards two across, History and a missed day as sheets; a member's Points and Penalties as rows or the column, Record paid and Take back as sheets; Give a penalty grouped (Home too); Settings' Penalties and a rule's page grouped, Stop now and Remove asking first. Test cases NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e. |

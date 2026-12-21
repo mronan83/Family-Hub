@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
-import { foldOf, unfold } from '../support/fold';
 import { openSetting } from '../support/settings';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -28,12 +27,6 @@ async function asAlexOnHealth(page: Page) {
   await expect(page.getByRole('heading', { name: 'System health', level: 1 })).toBeVisible();
 }
 
-/** [NFR-18] Opens the page's folds (WP-94): jobs, errors and usage, folded to their counts. */
-async function openFolds(page: Page) {
-  for (const name of ['Background jobs', 'Server errors', 'Usage'])
-    await unfold(foldOf(page, name));
-}
-
 test.describe.configure({ mode: 'serial' });
 test.skip(!db || !process.env.VERCEL_AUTOMATION_BYPASS_SECRET, 'runs in the e2e workflow');
 
@@ -49,27 +42,27 @@ test.afterAll(() => {
   sql(CLEAN);
 });
 
-test('[NFR-18-x][NFR-07] a failing job is named on the folded header, shows with its message, and the household’s server errors are listed', async ({
+test('[NFR-18-x][NFR-07][NFR-07-a] a failing job is named on top and shows in its row with its message and state, and the household’s server errors are listed', async ({
   page,
 }) => {
   await asAlexOnHealth(page);
-  // [NFR-18-x] Folded, the failing job by name on Background jobs' header (WP-94).
-  const jobsFold = foldOf(page, 'Background jobs');
-  await expect(jobsFold).not.toHaveAttribute('open');
-  await expect(jobsFold.locator(':scope > summary .fw-fold__flag')).toContainText(
-    'Heartbeat: Failing',
-  );
-  await expect(foldOf(page, 'Server errors').locator(':scope > summary')).toContainText(
-    'in the last 30 days',
-  );
-  await openFolds(page);
-  const jobs = page.getByRole('list', { name: 'Background jobs', exact: true });
-  const heartbeat = jobs.getByRole('listitem').filter({ hasText: 'Heartbeat' });
-  await expect(heartbeat).toContainText('Failing');
-  await expect(heartbeat).toContainText(FAILURE);
+  // [NFR-07-a] Read only, as grouped lists (WP-137): what needs a look on top; each job a row with
+  // its state at the row's end; the counts in each group's foot.
   await expect(page.getByRole('status').filter({ hasText: 'needs attention' })).toContainText(
     'Heartbeat',
   );
+  const jobs = page.getByRole('list', { name: 'Background jobs', exact: true });
+  const heartbeat = jobs.getByRole('listitem').filter({ hasText: 'Heartbeat' });
+  await expect(heartbeat.locator('.fw-cell__end')).toHaveText('Failing');
+  await expect(heartbeat).toContainText(FAILURE);
+  await expect(page.locator('main section.fw-group').filter({ has: jobs })).toContainText(
+    'failing',
+  );
+  await expect(
+    page.locator('main section.fw-group').filter({
+      has: page.getByRole('list', { name: 'Server errors', exact: true }),
+    }),
+  ).toContainText('in the last 30 days');
   await expect(page.getByRole('list', { name: 'Server errors', exact: true })).toContainText(ERROR);
   // The seed marks the demo family, so production's jobs leave it alone (D-62); the page says so.
   expect(sql(`select is_demo from public.household where id = '${HOUSEHOLD}'`)).toBe('t');
@@ -88,12 +81,11 @@ test('[NFR-07] after a good run the job is fine again', async ({ page }) => {
   sql(`insert into public.job_run (household_id, job_type, status, started_at, finished_at, stats)
        values ('${HOUSEHOLD}', 'heartbeat', 'ok', now(), now(), '{"e2e": true}');`);
   await asAlexOnHealth(page);
-  await openFolds(page);
   const heartbeat = page
     .getByRole('list', { name: 'Background jobs', exact: true })
     .getByRole('listitem')
     .filter({ hasText: 'Heartbeat' });
-  await expect(heartbeat).toContainText('Running fine');
+  await expect(heartbeat.locator('.fw-cell__end')).toHaveText('Running fine');
   await expect(heartbeat).not.toContainText(FAILURE);
 });
 
@@ -101,7 +93,6 @@ test('[NFR-08] usage is listed against the Free-plan limits, the database size r
   page,
 }) => {
   await asAlexOnHealth(page);
-  await openFolds(page);
   const usage = page.getByRole('list', { name: 'Usage', exact: true });
   await expect(usage.getByRole('listitem').filter({ hasText: 'Database' })).toContainText(
     /\d[\d,]* MB of 500 MB/,

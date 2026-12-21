@@ -1,7 +1,8 @@
-import { Avatar, Banner, Button, Fold, Icon } from '@familywise/ui';
+import { Avatar, Banner, Button, Icon } from '@familywise/ui';
 import Link from 'next/link';
 import { balanceText, ledgerLine, type LedgerEntry, pointsWord } from '@/lib/points';
-import { membersArchivedLine, pointsLine } from '@/lib/reward-facts';
+import { andList } from '@/lib/format';
+import { pointsLine } from '@/lib/reward-facts';
 import { Line } from '../fold-line';
 import { FormBar, FormGroup } from '../form-parts';
 import { SheetRow } from '../groceries/sheets';
@@ -18,10 +19,18 @@ import type { MissedOrLateRow } from '@/lib/on-time';
 import type { OnTimeRow } from '../today/item-row';
 import { MissedOrLate } from './missed-or-late';
 
+/** "Aug 12": the day a member was archived, in the household's zone (Archived's sheet). */
+const archivedOn = (at: string, timeZone: string) =>
+  new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone }).format(
+    new Date(at),
+  );
+
 /**
  * [ACC-04][PTS-07][PTS-02] The household's members: children and adults, with avatar, color, whether
  * they earn rewards and their points. Archived members keep their history and can be restored.
- * [NFR-18] The list open, Archived folded to how many and who (WP-95, D-120), open after an archive.
+ * [ACC-04-f][D-170 (11)] A grouped list (WP-137): each member a row that opens their page (Edit
+ * goes); + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore,
+ * open again after an archive.
  */
 export function MembersView({
   members,
@@ -29,6 +38,7 @@ export function MembersView({
   balances,
   saved,
   archivedOpen = false,
+  timezone = 'UTC',
 }: {
   members: MemberRow[];
   /** An admin's email by their user id. */
@@ -36,39 +46,70 @@ export function MembersView({
   balances: Map<string, number>;
   saved?: string;
   archivedOpen?: boolean;
+  /** The household's time zone, for the day a member was archived. */
+  timezone?: string;
 }) {
   const active = members.filter((m) => !m.archivedAt);
   const archived = members.filter((m) => m.archivedAt);
+  const add = (
+    <Link
+      href="/admin/members/new"
+      className="fw-pagebar__btn fw-pagebar__icon fw-press"
+      aria-label="Add a member"
+    >
+      <Icon name="plus" size={22} />
+    </Link>
+  );
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-plist fw-members">
       <AdminHeader current="/admin/members" />
+      <nav className="fw-pagebar" aria-label="Members">
+        <span className="fw-pagebar__grow" />
+        {add}
+      </nav>
+      <header className="fw-groc__head">
+        <h1 className="fw-type-large" id="members-heading">
+          Members
+        </h1>
+        <p className="fw-type-subhead">
+          Everyone in the family: who earns rewards and who signs in.
+        </p>
+      </header>
       {saved ? <Banner kind="info">Saved {saved}.</Banner> : null}
-      {/* The title and Add a member above the list's card, as the fold audit draws them (WP-95). */}
-      <div className="fw-page-head">
-        <h1 id="members-heading">Members</h1>
-        <Link className="fw-btn fw-btn--primary" href="/admin/members/new">
-          <Icon name="plus" className="fw-btn__icon" />
-          <span>Add a member</span>
-        </Link>
-      </div>
-      <section className="fw-card" aria-labelledby="members-heading">
-        {active.length === 0 ? (
-          <p className="fw-muted">No members yet. Add the first one.</p>
-        ) : (
-          <ul className="fw-list" aria-label="Members">
-            {active.map((m) => (
-              <li key={m.id} className="fw-list__row">
-                <span className="fw-item">
+      <section className="fw-group fw-members__list" aria-labelledby="family-heading">
+        <h2 className="fw-group__title" id="family-heading">
+          <span>The family</span>
+          <span className="fw-group__aside">{add}</span>
+        </h2>
+        <ul className="fw-group__list" role="list" aria-label="Members">
+          {active.length === 0 ? (
+            <li className="fw-cell">
+              <div className="fw-cell__hit">
+                <span className="fw-cell__text">
+                  <span className="fw-cell__sub">No members yet. Add the first one with +.</span>
+                </span>
+              </div>
+            </li>
+          ) : (
+            active.map((m) => (
+              <li key={m.id} className="fw-cell fw-cell--icon">
+                {/* The row opens the member's page, their form (WP-137: Edit goes). */}
+                <Link
+                  className="fw-cell__hit fw-press"
+                  href={`/admin/members/${m.id}`}
+                  aria-label={`Edit ${m.displayName}`}
+                  aria-describedby={`member-${m.id}`}
+                >
                   <Avatar
                     name={m.displayName}
                     avatarKey={m.avatarKey}
                     color={m.color}
-                    size={40}
+                    size={36}
                     decorative
                   />
-                  <span className="fw-item__body">
-                    <strong>{m.displayName}</strong>
-                    <span className="fw-muted">
+                  <span className="fw-cell__text">
+                    <span className="fw-cell__title">{m.displayName}</span>
+                    <span className="fw-cell__sub" id={`member-${m.id}`}>
                       {m.role === 'child' ? 'Child' : 'Adult'}
                       {' · '}
                       {m.earnsRewards
@@ -77,43 +118,68 @@ export function MembersView({
                       {m.userId ? ` · Signs in as ${emailOf.get(m.userId) ?? 'an admin'}` : ''}
                     </span>
                   </span>
-                </span>
-                <Link href={`/admin/members/${m.id}`} aria-label={`Edit ${m.displayName}`}>
-                  Edit
+                  <Icon name="chevron-right" size={16} className="fw-cell__chevron" />
                 </Link>
               </li>
-            ))}
-          </ul>
-        )}
+            ))
+          )}
+          {archived.length > 0 ? (
+            <SheetRow
+              icon="archive"
+              title="Archived"
+              sub={andList(
+                archived.length > 3
+                  ? [
+                      ...archived.slice(0, 3).map((m) => m.displayName),
+                      `${archived.length - 3} more`,
+                    ]
+                  : archived.map((m) => m.displayName),
+              )}
+              sheetTitle="Archived"
+              open={archivedOpen}
+            >
+              <p className="fw-sheetline fw-menuline">Off the board, with their history kept.</p>
+              <section className="fw-group">
+                <ul className="fw-group__list" role="list" aria-label="Archived members">
+                  {archived.map((m) => (
+                    <li key={m.id} className="fw-cell fw-cell--icon">
+                      <div className="fw-cell__hit">
+                        <Avatar
+                          name={m.displayName}
+                          avatarKey={m.avatarKey}
+                          color={m.color}
+                          size={36}
+                          decorative
+                        />
+                        <span className="fw-cell__text">
+                          <span className="fw-cell__title">{m.displayName}</span>
+                          <span className="fw-cell__sub">
+                            {m.role === 'child' ? 'Child' : 'Adult'} · archived{' '}
+                            {archivedOn(m.archivedAt!, timezone)}
+                          </span>
+                        </span>
+                        <span className="fw-cell__end">
+                          <form action={setArchived}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <input type="hidden" name="archive" value="false" />
+                            <button
+                              type="submit"
+                              className="fw-btn fw-btn--secondary fw-press fw-members__restore"
+                              aria-label={`Restore ${m.displayName}`}
+                            >
+                              Restore
+                            </button>
+                          </form>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </SheetRow>
+          ) : null}
+        </ul>
       </section>
-
-      {archived.length > 0 ? (
-        <Fold
-          id="archived"
-          title="Archived"
-          headingId="archived-heading"
-          open={archivedOpen}
-          summary={[
-            <Line key="a" line={membersArchivedLine(archived.map((m) => m.displayName))} />,
-          ]}
-        >
-          <p className="fw-muted">Off the board, with their history kept.</p>
-          <ul className="fw-list" aria-label="Archived members">
-            {archived.map((m) => (
-              <li key={m.id} className="fw-list__row">
-                <span>{m.displayName}</span>
-                <form action={setArchived}>
-                  <input type="hidden" name="id" value={m.id} />
-                  <input type="hidden" name="archive" value="false" />
-                  <Button type="submit" variant="ghost" icon="undo">
-                    Restore {m.displayName}
-                  </Button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </Fold>
-      ) : null}
     </main>
   );
 }

@@ -11,7 +11,7 @@ import {
 } from './settings-status';
 
 describe('the admin menu', () => {
-  it('[NFR-15][US-107] three groups; Settings holds the set-up pages, Tags among them', () => {
+  it('[NFR-15][US-107] three groups; Settings holds the set-up pages, Tags among them, in its groups’ order (D-170)', () => {
     expect(NAV_GROUPS.map((g) => g.label)).toEqual(['Your day', 'The family', 'Set-up']);
     expect(NAV_GROUPS.flatMap((g) => g.pages.map((p) => p.label))).toEqual([
       'Home',
@@ -30,9 +30,9 @@ describe('the admin menu', () => {
       'Family options',
       'School',
       'Calendars',
-      'Boards',
       'Tags',
       'Penalties',
+      'Boards',
       'Reminders',
       'Health',
     ]);

@@ -335,7 +335,9 @@ export function RegisterView({
                       : undefined
                   }
                 >
-                  <div id="more-filters">{filterGroups}</div>
+                  <div id="more-filters" data-sheet-stays>
+                    {filterGroups}
+                  </div>
                 </SheetRow>
               </ul>
             </section>

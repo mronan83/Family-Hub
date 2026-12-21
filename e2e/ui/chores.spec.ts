@@ -412,39 +412,31 @@ test.describe('the ⋯ sheets with no service worker', () => {
     });
   }
 
-  test('[NFR-16-t] Kitchen’s ⋯ fits inside the screen and closes once a choice is made (/dev/tags)', async ({
+  // [CHR-10-a] Tags' ⋯ is a sheet since WP-137 (D-170 (10)): it fits the screen and closes once a
+  // choice is made.
+  test('[NFR-16-t][CHR-10-a] Kitchen’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/tags)', async ({
     page,
   }) => {
     await open(page, '/dev/tags');
-    const more = page.getByLabel('More for Kitchen', { exact: true });
-    await more.click();
-    const menu = page.locator('li', { has: more }).locator('.fw-row__menu');
-    await expect(menu).toBeVisible();
-    const outside = await menu.evaluate((m) => {
-      const box = m.getBoundingClientRect();
-      const out = [...m.querySelectorAll('.fw-row__mi, .fw-row__mi > *')]
-        .filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.right > box.right + 0.5 || r.left < box.left - 0.5;
-        })
-        .map((el) => el.textContent?.trim());
-      if (box.left < 0 || box.right > document.documentElement.clientWidth) out.push('the menu');
-      return out;
-    });
-    expect(outside).toEqual([]);
+    const more = menuOf(page, 'Kitchen');
+    await moreFor(page, 'Kitchen').click();
+    await expect(more).toBeVisible();
+    await fits(page);
     const held: unknown[] = [];
     await page.route('**/admin/**', (route) => void held.push(route));
     await page.route(
       (u) => u.pathname.startsWith('/dev/'),
       (route) => (route.request().method() === 'POST' ? void held.push(route) : route.fallback()),
     );
-    const details = page.locator('li', { has: more }).locator('details.fw-row__more');
-    await menu.getByRole('link', { name: 'Edit Kitchen' }).click();
-    await expect(details).not.toHaveAttribute('open');
-    await more.click();
-    await expect(menu).toBeVisible();
-    await menu.getByRole('button', { name: 'Archive Kitchen' }).click();
-    await expect(details).not.toHaveAttribute('open');
+    await more.getByRole('button', { name: 'Edit Kitchen' }).click();
+    await expect(more).toBeHidden();
+    await expect(menuOf(page, 'Edit Kitchen')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menuOf(page, 'Edit Kitchen')).toBeHidden();
+    await moreFor(page, 'Kitchen').click();
+    await expect(more).toBeVisible();
+    await more.getByRole('link', { name: 'See its 3 items' }).click();
+    await expect(more).toBeHidden();
   });
 
   // [NFR-13-x] The Meal library's ⋯ is a sheet since WP-134: it fits the screen and closes once a
@@ -601,24 +593,27 @@ test.describe('An item’s page, Duplicate, the Meal library and Tags', () => {
     await contrastOk(page);
   });
 
-  test('[NFR-16-t] Tags: a tag a row with ⋯ (Edit, Archive); Edit opens its form under the row', async ({
+  test('[NFR-16-t][CHR-10-a] Tags: a tag a row with ⋯ (Edit, See its items, Archive); Edit opens as a sheet', async ({
     page,
   }) => {
     await open(page, '/dev/tags');
-    await expect(rows(page, 'Tags').locator('.fw-row__name')).toHaveText([
-      'Morning',
-      'Kitchen',
-      'Bedroom',
-      'School',
-    ]);
-    const more = page.getByLabel('More for Kitchen', { exact: true });
-    await more.click();
-    const menu = page.locator('li', { has: more }).locator('.fw-row__menu');
-    await expect(menu.getByRole('link', { name: 'Edit Kitchen' })).toBeVisible();
-    await expect(menu.getByRole('button', { name: 'Archive Kitchen' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('list', { name: 'Tags', exact: true })
+        .locator('.fw-tagrow__hit .fw-cell__title'),
+    ).toHaveText(['Morning', 'Kitchen', 'Bedroom', 'School']);
+    await moreFor(page, 'Kitchen').click();
+    const menu = menuOf(page, 'Kitchen');
+    await expect(menu.getByRole('button', { name: 'Edit Kitchen' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'See its 3 items' })).toBeVisible();
+    await expect(
+      menu.locator('li.fw-cell--danger').first().getByRole('button', { name: 'Archive Kitchen' }),
+    ).toBeVisible();
     await fits(page);
     await contrastOk(page);
     await open(page, '/dev/tags?open=Kitchen');
-    await expect(page.getByRole('form', { name: 'Edit Kitchen' })).toBeVisible();
+    await expect(
+      menuOf(page, 'Edit Kitchen').getByRole('form', { name: 'Edit Kitchen' }),
+    ).toBeVisible();
   });
 });

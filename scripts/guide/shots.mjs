@@ -296,8 +296,8 @@ const SHOTS = [
   {
     name: 'admin-boards-sleep-laptop',
     device: 'laptop',
-    url: '/dev/boards?open=kitchen',
-    // Kitchen opened (WP-91), down to Save sleep and wake: the page whole is over 120 KB.
+    url: '/dev/boards?page=kitchen&open=sleep',
+    // Kitchen's page with Sleep and wake open (WP-137, D-170 (5)).
     maxHeight: 1080,
   },
   // [D-118] Boards folded (WP-91): every board to its facts, Playroom's not-seen warning.
@@ -347,11 +347,11 @@ const SHOTS = [
     device: 'laptop',
     url: '/dev/admin?sheet=select&changed=1',
   },
-  // [NFR-18] My devices open, as after a device's action; When to remind me folded (WP-94).
+  // [NFR-18][D-170] The switch, My devices and When to remind me as rows (WP-137).
   {
     name: 'admin-reminders-phone',
     device: 'phone',
-    url: '/dev/reminders?open=devices',
+    url: '/dev/reminders',
     maxHeight: 1500,
   },
   {
@@ -827,10 +827,8 @@ const SHOTS = [
     name: 'admin-calendar-who-phone',
     device: 'phone',
     url: '/dev/calendars?open=2',
-    element: 'form[aria-label="Edit School"]',
-    act: async (page) => {
-      await page.locator('summary', { hasText: 'Edit School' }).click();
-    },
+    // School's sheet, open by its address (WP-137, D-170 (6)).
+    element: 'dialog[open] .fw-bsheet__panel:has([aria-label="Edit School"])',
   },
   {
     name: 'admin-calendar-add-phone',

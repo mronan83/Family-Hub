@@ -38,11 +38,15 @@ export function OpenSheet({
   );
 }
 
-/** Links and buttons inside a sheet's children close it once their work has started. */
+/**
+ * Links and buttons inside a sheet's children close it once their work has started; not those inside
+ * `data-sheet-stays` (the register's filters, which reopen it by the address anyway): closing on a
+ * timer while the next page arrives could land after that page reopened it (WP-137).
+ */
 function closeOnPick(close: () => void) {
   return (e: React.MouseEvent) => {
     const hit = (e.target as Element).closest('a[href]');
-    if (hit) setTimeout(close);
+    if (hit && !hit.closest('[data-sheet-stays]')) setTimeout(close);
   };
 }
 

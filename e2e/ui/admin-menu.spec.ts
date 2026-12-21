@@ -4,19 +4,21 @@ import { expect, test, type Page } from './test';
 // [NFR-15][US-107] The admin app's one menu and Settings (WP-51, D-81), on /dev/settings with the
 // made-up family and no database: on a laptop the menu stays down the left in three groups, Today
 // with how many check-offs wait, Help and sign-out at its foot; on a phone a Menu button opens the
-// same over the page, and Close or Escape shuts it. Settings has a tile for each of its pages with
-// how it stands; a page it holds marks Settings and has the way back.
+// same over the page, and Close or Escape shuts it. Settings has a row for each of its pages with
+// how it stands, in four groups since WP-137 (D-170 (1), settings-family.spec.ts); a page it holds
+// marks Settings and has the way back.
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Admin' });
 const SETTINGS = [
   'Family options',
   'School',
   'Calendars',
-  'Boards',
   'Tags',
   'Penalties',
+  'Boards',
   'Reminders',
   'Health',
+  'The user guide',
 ];
 
 async function contrastOk(page: Page) {
@@ -30,7 +32,9 @@ async function contrastOk(page: Page) {
 const fit = (page: Page) =>
   page.evaluate(() => ({
     wide: document.documentElement.scrollWidth,
-    small: [...document.querySelectorAll('button, .fw-shell a, .fw-settings a, .fw-crumb')]
+    small: [
+      ...document.querySelectorAll('button, .fw-shell a, .fw-setpage a.fw-cell__hit, .fw-crumb'),
+    ]
       .filter((b) => b.getClientRects().length > 0 && b.getBoundingClientRect().height < 44)
       .map((b) => b.textContent?.trim()),
   }));
@@ -79,24 +83,24 @@ test.describe('on a laptop', () => {
     expect(main!.x).toBeGreaterThanOrEqual(menu!.x + menu!.width);
   });
 
-  test('[NFR-15][US-107] Settings: a tile for each of its pages, with how it stands', async ({
+  test('[NFR-15][US-107] Settings: a row for each of its pages, with how it stands', async ({
     page,
   }) => {
     await page.goto('/dev/settings');
-    const tiles = page.getByRole('list', { name: 'Settings', exact: true }).getByRole('link');
-    await expect(tiles.locator('.fw-settings__name')).toHaveText(SETTINGS);
+    const rows = page.getByRole('list', { name: 'Settings', exact: true }).getByRole('link');
+    await expect(rows.locator('.fw-cell__title')).toHaveText(SETTINGS);
     // [ACC-08] Family options first (WP-57, D-84): the week's start day and how check-offs count.
-    await expect(tiles.nth(0)).toHaveAttribute('href', '/admin/settings/family');
-    await expect(tiles.nth(0)).toContainText('Week starts Sunday · check-offs count at once');
-    await expect(tiles.nth(4)).toHaveAttribute('href', '/admin/tags');
-    await expect(tiles.nth(3)).toHaveAttribute('href', '/admin/devices');
-    await expect(tiles.nth(4)).toContainText('6 tags');
+    await expect(rows.nth(0)).toHaveAttribute('href', '/admin/settings/family');
+    await expect(rows.nth(0)).toContainText('Week starts Sunday · check-offs count at once');
+    await expect(rows.nth(3)).toHaveAttribute('href', '/admin/tags');
+    await expect(rows.nth(5)).toHaveAttribute('href', '/admin/devices');
+    await expect(rows.nth(3)).toContainText('6 tags');
     // A line that asks for a look says so in words and with an icon, never color alone.
-    const warn = page.locator('.fw-settings__status[data-warn]');
+    const warn = page.locator('.fw-setstat[data-warn]');
     await expect(warn).toHaveText(['School can’t sync', '1 thing to look at']);
     await expect(warn.locator('svg[data-icon="warning"]')).toHaveCount(2);
     await page.goto('/dev/settings?state=quiet');
-    await expect(page.locator('.fw-settings__status[data-warn]')).toHaveCount(0);
+    await expect(page.locator('.fw-setstat[data-warn]')).toHaveCount(0);
     await expect(nav(page).getByRole('link', { name: 'Today' })).toBeVisible();
   });
 

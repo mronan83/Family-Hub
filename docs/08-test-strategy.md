@@ -293,7 +293,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3713** tests: Unit 1178 · DB 1957 · UI 428 · E2E 150. 3189 name at least one ID; 524 name none.
+**3749** tests: Unit 1190 · DB 1957 · UI 452 · E2E 150. 3225 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -302,7 +302,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 506 (with a test: 506) |
+| Test cases | 525 (with a test: 525) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -316,19 +316,19 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 
 | Area | Unit | DB | UI | E2E | Total |
 |---|---|---|---|---|---|
-| Chores | 144 | 234 | 53 | 35 | 466 |
+| Chores | 144 | 234 | 57 | 35 | 470 |
 | Points | 93 | 257 | 49 | 14 | 413 |
-| Goals and rewards | 198 | 140 | 49 | 8 | 395 |
-| Calendar | 67 | 92 | 19 | 5 | 183 |
-| School year | 10 | 50 | 1 | 4 | 65 |
+| Goals and rewards | 198 | 140 | 50 | 8 | 396 |
+| Calendar | 69 | 92 | 20 | 5 | 186 |
+| School year | 10 | 50 | 3 | 4 | 67 |
 | Meals and lunch | 179 | 229 | 105 | 22 | 535 |
 | School menu | 30 | 14 | 9 | 3 | 56 |
-| Board | 29 | 68 | 34 | 11 | 142 |
-| Boards and devices | 70 | 113 | 14 | 13 | 210 |
-| Admin and members | 28 | 87 | 11 | 15 | 141 |
-| Platform | 272 | 172 | 74 | 19 | 537 |
+| Board | 29 | 68 | 35 | 11 | 143 |
+| Boards and devices | 74 | 113 | 18 | 13 | 218 |
+| Admin and members | 30 | 87 | 19 | 15 | 151 |
+| Platform | 276 | 172 | 77 | 19 | 544 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1178** | **1957** | **428** | **150** | **3713** |
+| **Total** | **1190** | **1957** | **452** | **150** | **3749** |
 
 ### 9.3 By requirement
 
@@ -336,38 +336,38 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 
 | Req | Pri | Status | Stories | Backlog items | Test cases | Tests |
 |---|---|---|---|---|---|---|
-| ACC-01 | M | Covered | US-101 | WP-02, WP-03 | — | DB 14 · E2E 1 |
+| ACC-01 | M | Covered | US-101 | WP-02, WP-03, WP-137 | ACC-01-a | DB 14 · UI 2 · E2E 1 |
 | ACC-02 | M | Covered | US-102 | WP-03 | — | U 18 · DB 5 · UI 1 · E2E 4 |
-| ACC-03 | M | Covered | US-103 | WP-03 | — | U 1 · DB 19 · E2E 2 |
-| ACC-04 | M | Covered | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136 | ACC-04-a, ACC-04-b, ACC-04-c, ACC-04-d, ACC-04-e | U 7 · DB 16 · UI 6 · E2E 7 |
+| ACC-03 | M | Covered | US-103 | WP-03, WP-137 | ACC-03-a | U 2 · DB 19 · UI 3 · E2E 2 |
+| ACC-04 | M | Covered | US-104 | WP-04, WP-46, WP-95, WP-135, WP-136, WP-137 | ACC-04-a, ACC-04-b, ACC-04-c, ACC-04-d, ACC-04-e, ACC-04-f | U 7 · DB 16 · UI 8 · E2E 7 |
 | ACC-05 | S | Covered | US-105 | WP-03, WP-32 | — | DB 20 |
 | ACC-06 | S | Not built | US-106 | WP-38 | — | — |
 | ACC-07 | S | Not built | US-108 | WP-55 | — | — |
-| ACC-08 | S | Covered | US-110 | WP-57 | — | U 2 · DB 13 · UI 4 · E2E 1 |
+| ACC-08 | S | Covered | US-110 | WP-57, WP-137 | ACC-08-a | U 3 · DB 13 · UI 7 · E2E 1 |
 | DEV-01 | M | Covered | US-201 | WP-05 | — | U 1 · DB 13 · UI 1 · E2E 2 |
 | DEV-02 | M | Covered | US-201, US-202 | WP-05, WP-59 | — | U 4 · DB 29 · E2E 3 |
-| DEV-03 | M | Covered | US-202 | WP-05 | — | U 2 · DB 7 · UI 1 · E2E 1 |
+| DEV-03 | M | Covered | US-202 | WP-05 | — | U 2 · DB 7 · E2E 1 |
 | DEV-04 | M | Not built | US-203 | WP-14 | — | U 1 |
 | DEV-05 | M | Covered | US-204 | WP-06, WP-70, WP-78, WP-113, WP-124, WP-126, WP-128 | DEV-05-a, DEV-05-b, DEV-05-c, DEV-05-d, DEV-05-e, DEV-05-f, DEV-05-g, DEV-05-h, DEV-05-i, DEV-05-j | U 18 · DB 55 · UI 3 · E2E 6 |
 | DEV-06 | M | Covered | US-205 | WP-13 | — | U 5 · UI 1 · E2E 1 |
-| DEV-07 | S | Covered | US-207 | WP-34 | DEV-07-a, DEV-07-b, DEV-07-c, DEV-07-d, DEV-07-e, DEV-07-f, DEV-07-g, DEV-07-h | U 41 · DB 17 · UI 4 · E2E 1 |
+| DEV-07 | S | Covered | US-207 | WP-34 | DEV-07-a, DEV-07-b, DEV-07-c, DEV-07-d, DEV-07-e, DEV-07-f, DEV-07-g, DEV-07-h | U 43 · DB 17 · UI 4 · E2E 1 |
 | DEV-08 | S | Covered | US-206 | WP-13 | — | U 3 · UI 3 · E2E 1 |
-| DEV-09 | S | Covered | US-208 | WP-91 | — | U 3 · UI 2 |
+| DEV-09 | S | Covered | US-208 | WP-91, WP-137 | DEV-09-a, DEV-09-b | U 5 · UI 6 |
 | CHR-01 | M | Covered | US-301 | WP-08, WP-46, WP-83, WP-135 | CHR-01-a, CHR-01-b, CHR-01-c | U 16 · DB 9 · UI 7 · E2E 4 |
 | CHR-02 | M | Covered | US-302 | WP-09 | — | DB 4 |
 | CHR-03 | M | Covered | US-303, US-308, US-311 | WP-09 | — | U 4 · DB 18 · E2E 1 |
 | CHR-04 | M | Covered | US-304, US-305, US-1006 | WP-10, WP-11 | — | U 11 · DB 9 · UI 4 · E2E 3 |
-| CHR-05 | M | Covered | US-306, US-310 | WP-12, WP-92 | — | U 4 · DB 8 · UI 3 · E2E 1 |
+| CHR-05 | M | Covered | US-306, US-310 | WP-12, WP-92 | — | U 4 · DB 8 · UI 4 · E2E 1 |
 | CHR-06 | M | Covered | US-307, US-309 | WP-12 | — | U 5 · DB 3 · UI 4 · E2E 2 |
 | CHR-07 | M | Covered | US-307, US-314 | WP-10 | — | U 5 · DB 15 · E2E 1 |
 | CHR-08 | M | Covered | US-309 | WP-12 | — | U 2 · DB 1 · UI 2 · E2E 1 |
 | CHR-09 | M | Covered | US-304, US-311, US-316, US-320 | WP-08, WP-09, WP-10, WP-43 | — | U 8 · DB 15 · UI 1 · E2E 3 |
-| CHR-10 | M | Covered | US-312 | WP-08, WP-15, WP-19, WP-46, WP-83 | — | U 9 · DB 8 · UI 3 · E2E 2 |
+| CHR-10 | M | Covered | US-312 | WP-08, WP-15, WP-19, WP-46, WP-83, WP-137 | CHR-10-a | U 9 · DB 8 · UI 7 · E2E 2 |
 | CHR-11 | M | Covered | US-313 | WP-08, WP-09, WP-11 | — | U 9 · DB 5 · UI 1 · E2E 2 |
 | CHR-12 | M | Covered | US-303, US-314 | WP-09, WP-10, WP-11, WP-97, WP-119 | CHR-12-a, CHR-12-b, CHR-12-c, CHR-12-d, CHR-12-e | U 13 · DB 9 · UI 5 · E2E 3 |
 | CHR-13 | M | Covered | US-315 | WP-08 | — | U 4 · DB 28 · E2E 3 |
 | CHR-14 | M | Covered | US-316 | WP-12, WP-97, WP-119 | CHR-14-a, CHR-14-b, CHR-14-c | U 9 · DB 7 · UI 8 · E2E 2 |
-| CHR-15 | M | Covered | US-317 | WP-40 | — | U 8 · DB 3 · UI 5 · E2E 4 |
+| CHR-15 | M | Covered | US-317 | WP-40, WP-137 | CHR-15-a | U 8 · DB 3 · UI 7 · E2E 4 |
 | CHR-16 | M | Covered | US-318 | WP-40, WP-119 | CHR-16-a | U 5 · DB 6 · UI 2 · E2E 6 |
 | CHR-17 | M | Covered | US-319 | WP-40 | — | U 2 · DB 2 · UI 1 · E2E 2 |
 | CHR-18 | M | Covered | US-320 | WP-43 | — | U 5 · DB 21 · E2E 2 |
@@ -388,7 +388,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | RWD-09 | M | Covered | US-405 | WP-19, WP-95, WP-136 | RWD-09-a, RWD-09-b, RWD-09-c, RWD-09-d | U 1 · DB 2 · UI 4 · E2E 2 |
 | RWD-10 | S | Covered | US-406 | WP-39 | — | U 3 · DB 2 · UI 1 · E2E 1 |
 | RWD-11 | M | Covered | US-408 | WP-15, WP-17, WP-119 | RWD-11-a | U 21 · DB 3 · E2E 2 |
-| RWD-12 | S | Covered | US-408 | WP-17, WP-97, WP-119 | RWD-12-a, RWD-12-b, RWD-12-c | U 7 · DB 6 · UI 3 · E2E 1 |
+| RWD-12 | S | Covered | US-408 | WP-17, WP-97, WP-119, WP-137 | RWD-12-a, RWD-12-b, RWD-12-c, RWD-12-d | U 7 · DB 6 · UI 5 · E2E 1 |
 | RWD-13 | S | Covered | US-409 | WP-39 | — | U 3 · DB 4 · UI 3 · E2E 1 |
 | RWD-14 | S | Covered | US-401 | WP-79 | — | U 5 · DB 5 · UI 3 · E2E 1 |
 | RWD-15 | S | Covered | US-410, US-411 | WP-80 | RWD-15-a, RWD-15-b, RWD-15-c, RWD-15-d, RWD-15-e, RWD-15-f, RWD-15-g, RWD-15-h, RWD-15-i, RWD-15-j, RWD-15-k, RWD-15-l, RWD-15-m | U 17 · DB 22 · UI 7 · E2E 1 |
@@ -403,13 +403,13 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | CAL-03 | M | Covered | US-501 | WP-22 | — | DB 3 · UI 1 |
 | CAL-04 | M | Covered | US-503, US-1008 | WP-23 | — | U 8 · DB 4 · UI 11 · E2E 1 |
 | CAL-05 | M | Covered | US-504, US-507 | WP-23, WP-46, WP-70 | — | U 11 · DB 11 · UI 3 · E2E 2 |
-| CAL-06 | M | Covered | US-505 | WP-22 | — | U 9 · DB 7 · UI 4 · E2E 2 |
+| CAL-06 | M | Covered | US-505 | WP-22 | — | U 11 · DB 7 · UI 4 · E2E 2 |
 | CAL-07 | M | Covered | US-502 | WP-22 | — | U 17 · DB 6 · E2E 1 |
-| CAL-09 | S | Covered | US-508 | WP-50 | CAL-09-a, CAL-09-b, CAL-09-c, CAL-09-d, CAL-09-e, CAL-09-f, CAL-09-g | U 8 · DB 24 · UI 4 · E2E 1 |
+| CAL-09 | S | Covered | US-508 | WP-50, WP-137 | CAL-09-a, CAL-09-b, CAL-09-c, CAL-09-d, CAL-09-e, CAL-09-f, CAL-09-g, CAL-09-h | U 14 · DB 24 · UI 6 · E2E 2 |
 | CAL-10 | S | Covered | US-509 | WP-52 | — | U 4 · DB 8 · UI 1 · E2E 1 |
 | CAL-08 | C | Not built | US-506 | WP-29 | — | — |
-| SCH-01 | M | Covered | US-601 | WP-21 | — | U 10 · DB 13 · UI 4 · E2E 5 |
-| SCH-02 | M | Covered | US-602 | WP-21 | — | DB 21 · UI 1 · E2E 3 |
+| SCH-01 | M | Covered | US-601 | WP-21, WP-137 | SCH-01-a, SCH-01-b | U 10 · DB 13 · UI 5 · E2E 5 |
+| SCH-02 | M | Covered | US-602 | WP-21 | — | DB 21 · E2E 3 |
 | SCH-03 | M | Covered | US-302, US-602 | WP-09, WP-21 | — | DB 17 · E2E 1 |
 | SCH-04 | C | Not built | US-603 | WP-36 | — | — |
 | SCH-05 | S | Not built | US-604 | WP-54 | — | — |
@@ -456,11 +456,11 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | BRD-01 | M | Covered | US-303, US-1001 | WP-11, WP-35 | — | U 1 · DB 2 · UI 2 · E2E 3 |
 | BRD-02 | M | Covered | US-1002 | WP-11 | — | U 1 |
 | BRD-03 | M | Covered | US-905 | WP-11 | — | UI 10 |
-| BRD-04 | C | Covered | US-1003 | WP-45 | — | U 13 · DB 33 · UI 7 · E2E 3 |
-| BRD-05 | S | Covered | US-1004 | WP-35 | — | U 8 · DB 22 · UI 2 · E2E 3 |
+| BRD-04 | C | Covered | US-1003 | WP-45, WP-137 | BRD-04-a | U 14 · DB 33 · UI 10 · E2E 3 |
+| BRD-05 | S | Covered | US-1004 | WP-35 | — | U 7 · DB 22 · UI 2 · E2E 3 |
 | BRD-06 | M | Covered | US-1005 | WP-14, WP-35 | — | UI 2 |
 | BRD-07 | M | Covered | US-1006 | WP-11, WP-35 | — | U 3 · DB 1 · UI 4 · E2E 2 |
-| BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71 | — | U 5 · DB 11 · UI 8 · E2E 1 |
+| BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71 | — | U 4 · DB 11 · UI 8 · E2E 1 |
 | BRD-09 | S | Covered | US-1008 | WP-48, WP-71 | — | UI 5 · E2E 1 |
 | BRD-10 | S | Not built | US-1009 | WP-68 | — | — |
 | BRD-11 | M | Not built | US-1010 | WP-72 | — | — |
@@ -470,11 +470,11 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-04 | M | Covered | US-102, US-901 | WP-02, WP-03, WP-05 | — | U 1 · DB 84 |
 | NFR-05 | S | Not built | US-902 | WP-33 | — | U 1 |
 | NFR-06 | M | Covered | US-907 | WP-10 | — | U 7 · DB 20 |
-| NFR-07 | S | Covered | US-904 | WP-07, WP-42 | — | U 43 · DB 28 · UI 2 · E2E 4 |
+| NFR-07 | S | Covered | US-904 | WP-07, WP-42, WP-137 | NFR-07-a | U 43 · DB 28 · UI 4 · E2E 4 |
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-j | U 31 · UI 35 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-j | U 32 · UI 40 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -489,10 +489,10 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
 | NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | U 36 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-13-y, NFR-13-z | U 39 · UI 64 · E2E 7 |
-| NFR-15 | S | Covered | US-107 | WP-51, WP-125 | NFR-15-a | U 2 · UI 6 · E2E 1 |
+| NFR-15 | S | Covered | US-107 | WP-51, WP-125, WP-137 | NFR-15-a, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e | U 5 · UI 12 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x, NFR-16-y, NFR-16-z | U 23 · DB 10 · UI 42 |
 | NFR-17 | S | Covered | US-109 | WP-57, WP-129 | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | U 13 · DB 2 · UI 8 · E2E 3 |
-| NFR-18 | S | Covered | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97 | NFR-18-a, NFR-18-b, NFR-18-c, NFR-18-d, NFR-18-e, NFR-18-f, NFR-18-g, NFR-18-h, NFR-18-i, NFR-18-j, NFR-18-k, NFR-18-l, NFR-18-m, NFR-18-n, NFR-18-o, NFR-18-p, NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-18-v, NFR-18-w, NFR-18-x, NFR-18-y, NFR-18-z | U 34 · UI 15 · E2E 7 |
+| NFR-18 | S | Covered | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97, WP-137 | NFR-18-a, NFR-18-b, NFR-18-c, NFR-18-d, NFR-18-e, NFR-18-f, NFR-18-g, NFR-18-h, NFR-18-i, NFR-18-j, NFR-18-k, NFR-18-l, NFR-18-m, NFR-18-n, NFR-18-o, NFR-18-p, NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-18-v, NFR-18-w, NFR-18-x, NFR-18-y, NFR-18-z | U 34 · UI 10 · E2E 7 |
 | NFR-14 | M | Covered | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | NFR-14-a, NFR-14-b, NFR-14-c, NFR-14-d, NFR-14-e, NFR-14-f, NFR-14-g, NFR-14-h, NFR-14-o, NFR-14-p, NFR-14-q, NFR-14-r, NFR-14-s, NFR-14-t, NFR-14-u, NFR-14-v, NFR-14-w, NFR-14-x, NFR-14-y, NFR-14-z, NFR-14-i, NFR-14-j, NFR-14-k, NFR-14-l, NFR-14-m, NFR-14-n | U 46 · DB 14 · UI 1 · E2E 19 |
 | NFR-19 | M | Covered | US-913 | WP-85, WP-86 | NFR-19-a, NFR-19-b, NFR-19-c, NFR-19-d, NFR-19-e, NFR-19-f | U 6 |
 
@@ -634,7 +634,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-134 | Done | NFR-11-g, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-16-y | 13 of 13 | — |
 | WP-135 | Done | NFR-11-h, NFR-13-y, NFR-13-z, CHR-21-j, CHR-23-d, CHR-01-a, CHR-01-b, CHR-01-c, RWD-01-a, RWD-01-b, RWD-01-c, PTS-03-d, MEAL-02-a, ACC-04-c, NFR-16-z | 15 of 15 | — |
 | WP-136 | Done | NFR-11-i, PTS-04-c, PTS-04-d, PTS-03-e, PTS-03-f, PTS-05-b, PTS-05-c, PTS-01-c, PTS-12-e, PTS-12-f, PTS-08-n, RWD-09-b, RWD-09-c, RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e, PTS-09-n, PTS-09-o, PTS-09-p, PTS-10-q, PTS-10-r | 22 of 22 | U 4 |
-| WP-137 | Queued | — | — | — |
+| WP-137 | Done | NFR-11-k, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e, ACC-08-a, BRD-04-a, ACC-03-a, ACC-01-a, SCH-01-a, SCH-01-b, CAL-09-h, CHR-10-a, DEV-09-a, DEV-09-b, CHR-15-a, NFR-07-a, RWD-12-d, ACC-04-f | 19 of 19 | — |
 | WP-138 | Queued | — | — | — |
 | WP-139 | Queued | — | — | — |
 | WP-140 | Queued | — | — | — |
@@ -657,7 +657,7 @@ Test cases and the tests that prove them:
 | CAL-09-a | WP-50 | An admin gives a calendar any number of people, or none for the whole family; someone archived stays on it through a save, someone removed for good leaves it; another family's people and admins are refused | DB | DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] an admin gives a calendar two people`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] both are on it`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] a calendar added for two people`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] and both are on the new one`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] someone from another family can't be given a calendar`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] an archived person stays on a calendar saved without them`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] the whole family is no one on it`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] a person removed for good leaves the calendar`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] another family's admin can't change it`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-a] another family reads none of its people` |
 | CAL-09-b | WP-50 | A board reads each calendar's people still in the family, in its order; Coming up and an event's details show each of their faces | DB, Unit, UI | Unit `apps/web/lib/board-calendar.test.ts`: `reading the board’s calendar › [CAL-09-b] a calendar’s people as the database lists them, strings only`<br>UI `e2e/ui/board-calendar.spec.ts`: `[CAL-09-b][US-508] an event of a calendar for two people shows both their faces`<br>UI `e2e/ui/dashboard.spec.ts`: `[CAL-09-b][US-508] Coming up shows each of an event’s calendar’s people`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-b][US-508] a board reads a calendar's two people, Ivy then Zoe`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-b] and a calendar's one person`<br>DB `supabase/tests/490_calendar_people.test.sql`: `[CAL-09-b] a board leaves an archived person out` |
 | CAL-09-c | WP-50 | An existing calendar keeps its one person: the contract drops `calendar_source.member_id` only once every calendar's person is in `calendar_member`, and refuses while one isn't | DB | DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-c] with member_id gone, the guard is quiet`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-c] the guard refuses while a calendar's person (archived, here) is not in calendar_member`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-c] and lets the drop go on once every calendar's person is in calendar_member`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-c] the whole family's calendar needs no one`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-c] someone else on the calendar is not its person carried over` |
-| CAL-09-d | WP-50 | On Calendars, who a calendar is for is The whole family or a tick a person (a person clears The whole family; no one ticks it); its line names them, with their faces | Unit, UI | Unit `apps/web/lib/calendars.test.ts`: `the calendar form › [CAL-09-d] any number of people, a tick each; The whole family ticked is no one`<br>Unit `apps/web/lib/calendars.test.ts`: `who a calendar is for › [CAL-09-d] the whole family, one person’s, or a list in the family’s order`<br>Unit `apps/web/lib/calendars.test.ts`: `who a calendar is for › [CAL-09-d] someone archived is named so; someone gone is left out`<br>UI `e2e/ui/calendars.spec.ts`: `[CAL-09-d][US-508] who a calendar is for: The whole family or a tick a person` |
+| CAL-09-d | WP-50 | On Calendars, who a calendar is for is The whole family or a tick a person (a person clears The whole family; no one ticks it); its line names them, with their faces | Unit, UI | Unit `apps/web/lib/calendars.test.ts`: `the calendar form › [CAL-09-d] any number of people, a tick each; The whole family ticked is no one`<br>Unit `apps/web/lib/calendars.test.ts`: `who a calendar is for › [CAL-09-d] the whole family, one person, or a list in the family’s order`<br>Unit `apps/web/lib/calendars.test.ts`: `who a calendar is for › [CAL-09-d] someone archived is named so; someone gone is left out`<br>UI `e2e/ui/calendars.spec.ts`: `[CAL-09-d][US-508] who a calendar is for: Everyone or a face a person` |
 | CAL-09-e | WP-50 | A calendar for two people is on each one's screen and not on a third's; the whole family's is on everyone's | Unit, UI | Unit `apps/web/lib/board-calendar.test.ts`: `a person’s calendars › [CAL-09-e] a calendar for two people is on each one’s screen, and not on a third’s`<br>Unit `apps/web/lib/board-calendar.test.ts`: `a person’s calendars › [CAL-09-e] the whole family’s calendar is on everyone’s screen`<br>UI `e2e/ui/board-calendar.spec.ts`: `[CAL-09-e][US-508] a calendar for two people is on each one’s screen, not on a third’s` |
 | CAL-09-f | WP-50 | On the preview, School given Leo as well as Maya on Calendars shows both their faces on the board | E2E | E2E `e2e/tests/board-calendar.spec.ts`: `[CAL-09-f][US-508][NFR-14-h] a calendar given two people on Calendars shows both faces on the board` |
 | CAL-09-g | WP-50 | After the contract, `calendar_source` has no `member_id`, the one-person save and the carry-over are gone, the audit trigger doesn't name it, and a board reads a calendar's people only from `member_ids` | DB, Unit | Unit `apps/web/lib/board-calendar.test.ts`: `reading the board’s calendar › [CAL-09-g] a calendar’s people come only from member_ids, not the one-person member_id`<br>DB `supabase/tests/270_board_calendars.test.sql`: `[CAL-05][CAL-09][CAL-09-g] each calendar with its color and whose it is, as member_ids only`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-g] calendar_source has no member_id`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-g] the one-person save is gone`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-g] and so is WP-50's carry-over`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-g] the save of a calendar with its people stays`<br>DB `supabase/tests/500_calendar_people_contract.test.sql`: `[CAL-09-g] the audit trigger watches name, color and show_on_board` |
@@ -725,37 +725,37 @@ Test cases and the tests that prove them:
 | RWD-20-i | WP-82 | The words: each child's line, "Leo missed Tuesday. Starts again Monday, Oct 19.", "Everyone made it! 20 points each.", a week's row on Weeks | Unit | Unit `apps/web/lib/goal-perfect.test.ts`: `[US-415] every child meets it in words › [RWD-20-i] each child’s line, who missed it and when it starts again`<br>Unit `apps/web/lib/goal-perfect.test.ts`: `[US-415] every child meets it in words › [RWD-20-i] won: everyone, or only the children with something due, as they are paid (D-126)`<br>Unit `apps/web/lib/goal-perfect.test.ts`: `[US-415] every child meets it in words › [RWD-20-i] a week’s row on the goal’s Weeks`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-20-j][RWD-20-i][RWD-19-i] Goals: each child’s week and who missed it; perfect weeks in a row`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-20-j][RWD-20-i] a family goal’s weeks: each child, who had nothing due, and what each was paid`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the board’s cards › [RWD-20-j][RWD-20-i][US-415] the family goal: each child’s days; missed by Leo; won by both` |
 | RWD-20-j | WP-82 | The forms, Goals' two cards and a family goal's Weeks at 390 and 1280 px, and the board's family card going, missed and won and the perfect-weeks card, in both themes | UI | UI `e2e/ui/goal-perfect.spec.ts`: `on a ${device} › [RWD-20-j][NFR-11] the forms, Goals and a family goal’s weeks fit a ${device} in ${theme}`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-20-j][RWD-20-h] the form: every child meets it on a family goal, without steps`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-20-j][RWD-19-h] the form: weeks won of Maya’s goal, in a row, from this goal’s start`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-20-j][RWD-20-i][RWD-19-i] Goals: each child’s week and who missed it; perfect weeks in a row`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-20-j][RWD-20-i] a family goal’s weeks: each child, who had nothing due, and what each was paid`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the admin app the board at ${viewport.width}×${viewport.height} › [RWD-20-j][NFR-03] the family goal going, missed and won, and perfect weeks, in ${theme}: 28…`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the board’s cards › [RWD-20-j][RWD-20-i][US-415] the family goal: each child’s days; missed by Leo; won by both`<br>UI `e2e/ui/goal-perfect.spec.ts`: `the board’s cards › [RWD-20-j][RWD-19-i][US-414] perfect weeks: 1 of 3 in a row, the weeks, what this week makes` |
 | RWD-20-k | WP-82 | On the preview: the family's "Everyone's homework home": a week both children made pays each 20 once; Leo's missed Tuesday leaves the next week unreached though Maya made every day | E2E | E2E `e2e/tests/perfect-periods.spec.ts`: `[RWD-20-k][RWD-19-j][NFR-14-e][NFR-14-o][NFR-14-t][US-414][US-415] done-when: every child meets the family’s homework goal; Maya’s perfect weeks in a row; thei…` |
-| NFR-18-a | WP-93 | A calendar's folded header: who it's for, "Not on the boards" when hidden, "Synced" and how long ago, and how many events are coming up (one, many, none); one not synced yet says so | Unit | Unit `apps/web/lib/calendars.test.ts`: `a calendar’s folded header › [NFR-18-a][CAL-06][CAL-09] who it’s for, its sync and how many events are coming up`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s folded header › [NFR-18-a][CAL-05] one hidden from the boards says so; one not synced yet says that` |
-| NFR-18-b | WP-93 | A calendar that can't sync has **Can't sync** as its warning and says when it last synced, or that it never did | Unit | Unit `apps/web/lib/calendars.test.ts`: `a calendar’s folded header › [NFR-18-b][CAL-06][US-505] one that can’t sync has the warning and says when it last synced` |
+| NFR-18-a | WP-93 | A calendar's folded header: who it's for, "Not on the boards" when hidden, "Synced" and how long ago, and how many events are coming up (one, many, none); one not synced yet says so | Unit | Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-a][CAL-06][CAL-09-h] who it’s for, its sync and how many events are coming up`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-a][CAL-05][CAL-09-h] one hidden from the boards says so; one not synced yet says that` |
+| NFR-18-b | WP-93 | A calendar that can't sync has **Can't sync** as its warning and says when it last synced, or that it never did | Unit | Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-b][CAL-06][CAL-09-h][US-505] one that can’t sync says so in amber, with why in a few words` |
 | NFR-18-c | WP-93 | A school menu's folded header: where it comes from, whose lunch it is or "nobody yet", a feed's **Fetched** with its time today or its day and time before, and the days with lunch in the next four weeks; a file or typed-in menu has nothing to fetch | Unit | Unit `apps/web/lib/menus.test.ts`: `a school menu’s folded header › [NFR-18-c][MENU-01][MENU-04] where it comes from, whose lunch, its fetch and its days`<br>Unit `apps/web/lib/menus.test.ts`: `a school menu’s folded header › [NFR-18-c][MENU-03] a file or typed-in menu has nothing to fetch; nobody yet, one day, none` |
 | NFR-18-d | WP-93 | A feed that can't fetch has **Can't fetch** as its warning and says when it last fetched, or that it never did; one not fetched yet says so | Unit | Unit `apps/web/lib/menus.test.ts`: `a school menu’s folded header › [NFR-18-d][MENU-04][US-803] a feed that can’t fetch has the warning and says when it last fetched` |
-| NFR-18-e | WP-93 | The headers' times hold across midnight UTC and the end of daylight saving: "today" is the household's day, and how long ago counts real hours | Unit | Unit `apps/web/lib/calendars.test.ts`: `a calendar’s folded header › [NFR-18-e] its times across midnight UTC and the end of daylight saving`<br>Unit `apps/web/lib/menus.test.ts`: `a school menu’s folded header › [NFR-18-e] "today" is the household’s day, across midnight UTC and the end of daylight saving` |
-| NFR-18-f | WP-93 | Calendars at 390 and 1280 px, Day and Evening: every calendar folded with its facts, **Can't sync** on its header while folded, **Add a calendar** folded to its button; each opened by a tap after hydration, a calendar to what's coming up, then **Edit** and **Remove** as folds; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/calendars.spec.ts`: `Calendars folded on ${device} › [NFR-18-f][US-111][CAL-06][D-120] every fold closed, then each opened by a tap, in ${theme}` |
+| NFR-18-e | WP-93 | The headers' times hold across midnight UTC and the end of daylight saving: "today" is the household's day, and how long ago counts real hours | Unit | Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-e] its times across midnight UTC and the end of daylight saving`<br>Unit `apps/web/lib/menus.test.ts`: `a school menu’s folded header › [NFR-18-e] "today" is the household’s day, across midnight UTC and the end of daylight saving` |
+| NFR-18-f | WP-93 | Calendars at 390 and 1280 px, Day and Evening: every calendar folded with its facts, **Can't sync** on its header while folded, **Add a calendar** folded to its button; each opened by a tap after hydration, a calendar to what's coming up, then **Edit** and **Remove** as folds; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/calendars.spec.ts`: `Calendars as rows on ${device} › [NFR-18-f][US-111][CAL-06][CAL-09-h] each calendar a row with its facts, each opened by a tap to its sheet, in ${theme}` |
 | NFR-18-g | WP-93 | School menus at 390 and 1280 px, Day and Evening: every menu folded with its facts, **Can't fetch** on its header while folded, **Add a school menu** folded to its button; each opened by a tap after hydration, a menu to its weeks, **Add a day to** (and a file's **Load a file into**) as folds, then **Fetch now**, **Rename** and **Remove** set apart, Remove still asking first; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/menus.spec.ts`: `School menus as a grouped list on a ${device} › [NFR-18-g][US-111][MENU-04][D-120][NFR-13-x][NFR-16-y] each menu a row with its facts; a row opens its sheet, +…` |
 | NFR-18-h | WP-93 | The meal library at 390 and 1280 px, Day and Evening: **Add a meal** folded to its button, **Our meals** open, **Archived** folded to its count; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/meals.spec.ts`: `The meal library on a ${device} › [NFR-18-h][US-111][MEAL-02][D-120][NFR-13-x][NFR-16-y] Our meals shown, + for Add a meal and Archived a row, each opening its…` |
-| NFR-18-i | WP-93 | A calendar or a menu just saved in comes back open and the others stay folded; **Archived** comes back open after an archive; with none yet, **Add a calendar**, **Add a school menu** and **Add a meal** are open | UI | UI `e2e/ui/calendars.spec.ts`: `[NFR-18-i][D-120] a calendar just saved in comes back open, the others folded; with none, Add a calendar is open`<br>UI `e2e/ui/meals.spec.ts`: `[NFR-18-i][D-120][NFR-13-x] Archived comes back open after an archive; with no meal yet, Add a meal is open`<br>UI `e2e/ui/menus.spec.ts`: `[NFR-18-i][D-120][NFR-13-x] a menu just saved in comes back with its sheet open, the others closed; with none, Add a school menu’s sheet is open` |
-| NFR-18-j | WP-93 | On the preview, Alex opens Calendars with every calendar folded, reads the Family calendar's header, opens it, saves an edit under **Edit**, and finds it open after the save | E2E | E2E `e2e/tests/calendar-fold.spec.ts`: `[NFR-18-j][CAL-06][D-120] Alex opens Calendars folded, reads the Family calendar’s header, saves an edit and finds it open` |
+| NFR-18-i | WP-93 | A calendar or a menu just saved in comes back open and the others stay folded; **Archived** comes back open after an archive; with none yet, **Add a calendar**, **Add a school menu** and **Add a meal** are open | UI | UI `e2e/ui/calendars.spec.ts`: `[NFR-18-i][D-120] a calendar just saved in comes back with its sheet open, the others closed; with none, Add a calendar is open`<br>UI `e2e/ui/meals.spec.ts`: `[NFR-18-i][D-120][NFR-13-x] Archived comes back open after an archive; with no meal yet, Add a meal is open`<br>UI `e2e/ui/menus.spec.ts`: `[NFR-18-i][D-120][NFR-13-x] a menu just saved in comes back with its sheet open, the others closed; with none, Add a school menu’s sheet is open`<br>UI `e2e/ui/tags.spec.ts`: `[CHR-10-a][NFR-18-i] a tag edited comes back with Edit open; Archived after an archive; with none yet, Add a tag is open` |
+| NFR-18-j | WP-93 | On the preview, Alex opens Calendars with every calendar folded, reads the Family calendar's header, opens it, saves an edit under **Edit**, and finds it open after the save | E2E | E2E `e2e/tests/calendar-fold.spec.ts`: `[NFR-18-j][CAL-06][CAL-09-h][D-120] Alex opens Calendars, reads the Family calendar’s row, saves an edit in its sheet and finds it open` |
 | NFR-18-k | WP-94 | Family options' folded headers: the week's start day, and a change waiting with the day it starts; check-offs in words, either way; the admins by name (their email when they have no member) and role; the invites waiting and when the soonest runs out ("runs out today", "tomorrow", "in 6 days"), or none | Unit | Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-k] the week: its start day, and a change waiting with the day it starts`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-k] check-offs in words, either way`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-k] the admins by name and role; one with no member by their email`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-k] the invites waiting and when the soonest runs out, or none`<br>Unit `packages/ui/src/components.test.tsx`: `Fold › [NFR-18-k][D-120] a count waiting for a parent sits on the header in amber, without the sign` |
 | NFR-18-l | WP-94 | Weather's folded header: the place, the unit and the last reading; a failed read is the warning "Not updated since" the last good read's time today, "yesterday", or its day and time before; with no place, "Not shown on the boards"; a place not read yet says so | Unit | Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-l] the weather: the place, the unit and the last reading`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-l] a failed read is the warning, with when it last read well`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Family options › [NFR-18-l] with no place, not shown on the boards; a place not read yet says so` |
 | NFR-18-m | WP-94 | School's folded headers: the lunch cut-off; Archived's count and names. A school year's: how many days off and the next from the household's today (or none still to come), its terms by name, who follows it (a default year with nobody ticked: "Everyone not given another year"), its dates and school, and what archiving does | Unit | Unit `apps/web/lib/setup-facts.test.ts`: `School › [NFR-18-m] the lunch cut-off, and Archived by count and name`<br>Unit `apps/web/lib/setup-facts.test.ts`: `School › [NFR-18-m] a year’s days off: how many, and the next from today, or none still to come`<br>Unit `apps/web/lib/setup-facts.test.ts`: `School › [NFR-18-m] terms, who follows it, its dates and school, and what archiving does` |
 | NFR-18-n | WP-94 | Reminders' folded headers: how many devices, on or off ("both on", "1 on, 1 off"), when one was last reached, or none yet; a device removed shows as the warning; When to remind me as set, in one line, a digest, quiet hours and approvals said either way | Unit | Unit `apps/web/lib/setup-facts.test.ts`: `Reminders › [NFR-18-n] devices: how many, on or off, and when one was last reached`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Reminders › [NFR-18-n] a device just removed is the warning`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Reminders › [NFR-18-n] when to remind me, each setting in one line, either way` |
 | NFR-18-o | WP-94 | Health's folded headers: how many jobs run fine and how many fail or are late, each failing or late job by name as the warning; server errors in 30 days and the latest, or none; usage's highest share of a free plan, a limit near as the warning | Unit | Unit `apps/web/lib/setup-facts.test.ts`: `Health › [NFR-18-o] jobs: how many run fine and fail, each failing or late job by name`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Health › [NFR-18-o] server errors in 30 days and the latest, or none`<br>Unit `apps/web/lib/setup-facts.test.ts`: `Health › [NFR-18-o] usage: the highest share of a free plan; a limit near is the warning` |
 | NFR-18-p | WP-94 | The headers' days hold across midnight UTC and the end of daylight saving: an invite's days left, a device reached today or before, a server error's day and the next day off count the household's days | Unit | Unit `apps/web/lib/setup-facts.test.ts`: `the household’s days › [NFR-18-p] an invite’s days left count the household’s days, across midnight UTC`<br>Unit `apps/web/lib/setup-facts.test.ts`: `the household’s days › [NFR-18-p] across the end of daylight saving, a day is still a day`<br>Unit `apps/web/lib/setup-facts.test.ts`: `the household’s days › [NFR-18-p] a server error’s day is the household’s, not UTC’s` |
-| NFR-18-q | WP-94 | Family options at 390 and 1280 px, Day and Evening: every section folded to its header, the weather's warning and the invites waiting on their headers while folded; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/setup-folds.spec.ts`: `folded › [NFR-18-q][ACC-08] Family options: every section folded to what it is set to, the weather’s warning and the invites waiting on their headers` |
-| NFR-18-r | WP-94 | School and a school year's page at 390 and 1280 px, Day and Evening: today and School years open, **Lunch changes**, **Add a school year** (to its button) and **Archived** (its count) folded; a year's timeline open, **Breaks and days off** (with **Add a day off** and **Add a term** inner folds), **Terms**, **Who follows it**, **Dates and name** folded and **Archive** set apart at the bottom; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/setup-folds.spec.ts`: `folded › [NFR-18-r][SCH-01] School: today and the years open, the cut-off, Add a school year and Archived folded`<br>UI `e2e/ui/setup-folds.spec.ts`: `folded › [NFR-18-r][SCH-01][SCH-02] a school year: the timeline open, its set-up folded to its facts, Archive set apart at the bottom` |
-| NFR-18-s | WP-94 | Tags at 390 and 1280 px, Day and Evening: **Add a tag** folded to its button, **Our tags** open with each tag's **Edit** in the fold's look, **Archived** folded to its count; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/setup-folds.spec.ts`: `folded › [NFR-18-s][CHR-10] Tags: Add a tag folded to its button, Our tags open, each tag a row with ⋯, Archived folded to its count` |
-| NFR-18-t | WP-94 | Reminders at 390 and 1280 px, Day and Evening: the state line and its buttons open, **My devices** and **When to remind me** folded to their headers, a removed device on the header while folded; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/setup-folds.spec.ts`: `folded › [NFR-18-t][CHR-15] Reminders: the state open, My devices and When to remind me folded, a removed device on the header` |
-| NFR-18-u | WP-94 | Health at 390 and 1280 px, Day and Evening: the verdict open, **Background jobs**, **Server errors** and **Usage** folded, a failing job and a limit near on their headers while folded; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/setup-folds.spec.ts`: `folded › [NFR-18-u][NFR-07][NFR-08] Health: the verdict open, jobs, errors and usage folded, a failing job and a limit near on their headers` |
-| NFR-18-v | WP-94 | A section saved in comes back open and the others stay folded (Check-offs, The week, Weather, a school year's sections, Lunch changes, a tag's Edit, When to remind me, My devices); **Archived** comes back open after an archive; with none yet, **Add a tag** and **Add a school year** are open; Home's **Add a day off** is an inner fold | UI | UI `e2e/ui/setup-folds.spec.ts`: `open again › [NFR-18-v][D-120] the section saved in comes back open and the others stay folded`<br>UI `e2e/ui/setup-folds.spec.ts`: `open again › [NFR-18-v] with none yet, Add a tag and Add a school year are open; Home’s Add a day off is an inner fold` |
+| NFR-18-q | WP-94 | Family options at 390 and 1280 px, Day and Evening: every section folded to its header, the weather's warning and the invites waiting on their headers while folded; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened` |
+| NFR-18-r | WP-94 | School and a school year's page at 390 and 1280 px, Day and Evening: today and School years open, **Lunch changes**, **Add a school year** (to its button) and **Archived** (its count) folded; a year's timeline open, **Breaks and days off** (with **Add a day off** and **Add a term** inner folds), **Terms**, **Who follows it**, **Dates and name** folded and **Archive** set apart at the bottom; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened` |
+| NFR-18-s | WP-94 | Tags at 390 and 1280 px, Day and Evening: **Add a tag** folded to its button, **Our tags** open with each tag's **Edit** in the fold's look, **Archived** folded to its count; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened` |
+| NFR-18-t | WP-94 | Reminders at 390 and 1280 px, Day and Evening: the state line and its buttons open, **My devices** and **When to remind me** folded to their headers, a removed device on the header while folded; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened` |
+| NFR-18-u | WP-94 | Health at 390 and 1280 px, Day and Evening: the verdict open, **Background jobs**, **Server errors** and **Usage** folded, a failing job and a limit near on their headers while folded; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/setup-folds.spec.ts`: `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened` |
+| NFR-18-v | WP-94 | A section saved in comes back open and the others stay folded (Check-offs, The week, Weather, a school year's sections, Lunch changes, a tag's Edit, When to remind me, My devices); **Archived** comes back open after an archive; with none yet, **Add a tag** and **Add a school year** are open; Home's **Add a day off** is an inner fold | UI | UI `e2e/ui/setup-folds.spec.ts`: `open again › [NFR-18-v][D-120][D-170] the sheet saved in comes back open, by its address`<br>UI `e2e/ui/setup-folds.spec.ts`: `open again › [NFR-18-v] with no tag yet, Add a tag is open; Home’s Add a day off is an inner fold` |
 | NFR-18-w | WP-94 | On the preview, Alex changes the check-offs choice on Family options and finds **Check-offs** open after the save, the other sections folded | E2E | E2E `e2e/tests/admin-day.spec.ts`: `[CHR-05][D-22][NFR-18-w] with approval on, a child’s check-off waits for a parent: approved, or sent back to try again` |
-| NFR-18-x | WP-94 | On the preview, Alex opens Health with a failing job named on **Background jobs**' folded header | E2E | E2E `e2e/tests/health.spec.ts`: `[NFR-18-x][NFR-07] a failing job is named on the folded header, shows with its message, and the household’s server errors are listed` |
+| NFR-18-x | WP-94 | On the preview, Alex opens Health with a failing job named on **Background jobs**' folded header | E2E | E2E `e2e/tests/health.spec.ts`: `[NFR-18-x][NFR-07][NFR-07-a] a failing job is named on top and shows in its row with its message and state, and the household’s server errors are listed` |
 | PTS-03-a | WP-95 | Rewards' folds: the shop's **Archived** folded to its count ("3 archived", or none), each reward in it with the month it left in the household's zone; which fold comes back open: a reward archived or put back opens **Archived**; a bonus added, turned on or off, paid or refused opens **Bonus points**, an archived one **Archived bonuses** too; anything else opens none | Unit | Unit `apps/web/lib/reward-facts.test.ts`: `Rewards › [PTS-03-a] the shop’s Archived: its count, or none`<br>Unit `apps/web/lib/reward-facts.test.ts`: `Rewards › [PTS-03-a] which fold comes back open after a save` |
 | PTS-04-b | WP-95 | **Lately**'s folded header: the latest settled request in words ("Movie night given to Maya", "Ice cream trip not this time for Leo", "… cancelled for …"), its day (today, yesterday, else the date) in the household's zone across midnight UTC and the end of daylight saving, and how many settled; none yet | Unit | Unit `apps/web/lib/reward-facts.test.ts`: `Lately › [PTS-04-b] the latest settled request in words, its day, and how many`<br>Unit `apps/web/lib/reward-facts.test.ts`: `Lately › [PTS-04-b] its day is the household’s, across midnight UTC and the end of daylight saving` |
 | PTS-05-a | WP-95 | **Bonus points**' folded header: how many on and off and the ones on by short name and points ("1 on, 1 off · 7 days in a row +20", "Perfect day +5"), "None on", "No bonuses yet" (archived ones not counted); **Archived bonuses**' count | Unit | Unit `apps/web/lib/reward-facts.test.ts`: `Rewards › [PTS-05-a] Bonus points: how many on and off, the ones on by name and points` |
 | PTS-01-a | WP-95 | A member's **Points** folded to the balance (a debt with its minus sign) and the last change, signed, what for and when ("142 points · last: +5 Make bed, today 7:10 am"), or no points yet; open again after a change of points, not otherwise | Unit | Unit `apps/web/lib/reward-facts.test.ts`: `Members › [PTS-01-a] Points: the balance and the last change, signed, what for and when`<br>Unit `apps/web/lib/reward-facts.test.ts`: `Members › [PTS-01-a] Points is open again after a change of points, not otherwise` |
 | ACC-04-a | WP-95 | Members' **Archived** folded to how many and who ("1 archived: Grandpa Joe", up to three names then "and 2 more") | Unit | Unit `apps/web/lib/reward-facts.test.ts`: `Members › [ACC-04-a] Members’ Archived: how many and who` |
 | PTS-03-b | WP-95 | Rewards on the demo family at 390 and 1280 px, Day and Evening, in Chrome, as an iPhone in WebKit and as Safari on a Mac in WebKit: the title above the cards, **Asked for** marked in amber, each request led by the child's avatar with its buttons beside it; **Asked for**, **To give** and **The shop** open; the shop's **Archived** (each with **Put back**), **Bonus points** (with **Add a bonus** folded to its button and **Archived bonuses** inside) and **Lately** folded to their headers; each opened by a tap after hydration; the fold a save comes back to open; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/reward-folds.spec.ts`: `on ${name} › [PTS-03-b][ACC-04-b][NFR-11] Rewards, Members and a member’s page fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [PTS-03-b][PTS-04-c][PTS-05-b] Rewards: Asked for, To give and the shop open; Archived, Points, Bonus points and Lately rows that open…`<br>UI `e2e/ui/reward-folds.spec.ts`: `open again › [PTS-03-b][ACC-04-b][ACC-04-d][D-120] the sheet a save comes back to is open, the others closed` |
-| ACC-04-b | WP-95 | Members and a member's page at 390 and 1280 px, Day and Evening, in Chrome, as an iPhone and as Safari on a Mac: the title and **Add a member** above the list, **‹ Members** and the name above a member's form; the list open, each row its avatar, name and facts, **Archived** folded to who; the form open, **Points** folded to the balance and the last change, opening to **Change points** (folded to its button) and the history, open again after a change; **Archive** set apart at the bottom; **Archived** open after an archive; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/reward-folds.spec.ts`: `on ${name} › [PTS-03-b][ACC-04-b][NFR-11] Rewards, Members and a member’s page fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points a row wit…`<br>UI `e2e/ui/reward-folds.spec.ts`: `open again › [PTS-03-b][ACC-04-b][ACC-04-d][D-120] the sheet a save comes back to is open, the others closed` |
+| ACC-04-b | WP-95 | Members and a member's page at 390 and 1280 px, Day and Evening, in Chrome, as an iPhone and as Safari on a Mac: the title and **Add a member** above the list, **‹ Members** and the name above a member's form; the list open, each row its avatar, name and facts, **Archived** folded to who; the form open, **Points** folded to the balance and the last change, opening to **Change points** (folded to its button) and the history, open again after a change; **Archive** set apart at the bottom; **Archived** open after an archive; each opened by a tap after hydration; no sideways scroll, 44 px targets, AA contrast | UI | UI `e2e/ui/reward-folds.spec.ts`: `on ${name} › [PTS-03-b][ACC-04-b][NFR-11] Rewards, Members and a member’s page fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived a row to who; a member’s page: the form open, Points a row with…`<br>UI `e2e/ui/reward-folds.spec.ts`: `open again › [PTS-03-b][ACC-04-b][ACC-04-d][D-120] the sheet a save comes back to is open, the others closed` |
 | PTS-03-c | WP-95 | On the preview, Alex puts an archived reward back from the shop's **Archived**: it is in the shop again, and the page came back after the archive with **Archived** open | E2E | E2E `e2e/tests/rewards.spec.ts`: `[PTS-03][PTS-03-c][PTS-04][US-1103][US-1104][US-1105] a reward with a photo: added, asked for on the board, approved, given; then its photo removed, the reward…` |
 | PTS-01-b | WP-95 | On the preview, Alex changes Maya's points and finds **Points** open after the save, with **Change points**, the new balance and the change on top; Maya's balance is put back | E2E | E2E `e2e/tests/points.spec.ts`: `[PTS-01-b][NFR-18] Alex changes Maya’s points and finds Points open after the save` |
 | RWD-09-a | WP-95 | On the preview, Alex sees "needs a look" on Goals' folded **History** while a redeemed goal needs a look, and the goal flagged inside | E2E | E2E `e2e/tests/goals.spec.ts`: `[RWD-09-a][NFR-18] a redeemed goal that needs a look says so on Goals’ folded History` |
@@ -773,7 +773,7 @@ Test cases and the tests that prove them:
 | CHR-23-a | WP-96 | Do again's quick dates: Tomorrow, the next Saturday after tomorrow and In a week, a date already offered offered once (across a week's end, a month's end and DST); Change more first fills the form as a one-time item on that date under the item's own name; the sheet picks a date and says what the first one keeps | Unit, UI | Unit `apps/web/lib/chore-sections.test.ts`: `[CHR-23-a] Do again › [CHR-23-a] its quick dates: Tomorrow, the next Saturday, In a week`<br>Unit `apps/web/lib/chore-sections.test.ts`: `[CHR-23-a] Do again › [CHR-23-a] across a week’s end a date already offered is offered once`<br>Unit `apps/web/lib/chore-sections.test.ts`: `[CHR-23-a] Do again › [CHR-23-a] Change more first fills the form as a one-time item on that date, under its own name`<br>UI `e2e/ui/chores.spec.ts`: `Chores in four sections › [CHR-23-d][CHR-23-a] Do again’s sheet: the dates segmented, a date picked, Add it on its bar` |
 | CHR-23-b | WP-96 | Do again adds a new one-time item on the date picked, with the same name, icon, points, time, assignment, people and active tags, planned on its date and not done; the original keeps its completion, the points it paid and its goal credit; a repeating item, another household's item and no date are refused | DB | DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] Do again adds a new one-time item on the date picked, with the same name, icon, points, time and assignment`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] the new item is for the same people`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] the new item keeps the active tags, not one archived since`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] the new item is planned on its date, one for each person, not done`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] the original keeps its completion, the points it paid and its goal credit, and is not reopened`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] a repeating item is not done again`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] another household's item is not found`<br>DB `supabase/tests/560_do_chore_again.test.sql`: `[CHR-23-b] Do again needs a date` |
 | CHR-23-c | WP-96 | On the preview, Alex uses Do again on a completed one-time item and finds the new one under its date in Scheduled while the first stays done, then changes its icon and saves | E2E | E2E `e2e/tests/chore-sections.spec.ts`: `[CHR-23-c][US-325] Do again on a completed one-time item: a new one under its date in Scheduled, the first stays done; then its icon changed` |
-| NFR-16-t | WP-96 | The screens WP-96 changes besides Chores, in Chrome, as an iPhone in WebKit and as Safari on a Mac: an item's page with More options, Coming up, Last 7 days and Archive folded to their lines and each opened; Duplicate's form filled in; Do again's Change more first on its date; the Meal library's and Tags' rows with ⋯, a meal's Edit under its row and Duplicate's Add a meal | UI | UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t][CHR-23-d] ${title}’s ⋯ sheet fits inside the screen and closes once a choice is made (${url})`<br>UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t] Kitchen’s ⋯ fits inside the screen and closes once a choice is made (/dev/tags)`<br>UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t][NFR-13-x] Spaghetti’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/meals?page=library)`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [NFR-13-z][NFR-16-t] Duplicate’s form filled in, "(copy)"; Do again’s Change more first on its date`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [MEAL-02-a][NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Dupli…`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [NFR-16-t] Tags: a tag a row with ⋯ (Edit, Archive); Edit opens its form under the row` |
+| NFR-16-t | WP-96 | The screens WP-96 changes besides Chores, in Chrome, as an iPhone in WebKit and as Safari on a Mac: an item's page with More options, Coming up, Last 7 days and Archive folded to their lines and each opened; Duplicate's form filled in; Do again's Change more first on its date; the Meal library's and Tags' rows with ⋯, a meal's Edit under its row and Duplicate's Add a meal | UI | UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t][CHR-23-d] ${title}’s ⋯ sheet fits inside the screen and closes once a choice is made (${url})`<br>UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t][CHR-10-a] Kitchen’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/tags)`<br>UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t][NFR-13-x] Spaghetti’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/meals?page=library)`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [NFR-13-z][NFR-16-t] Duplicate’s form filled in, "(copy)"; Do again’s Change more first on its date`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [MEAL-02-a][NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Dupli…`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [NFR-16-t][CHR-10-a] Tags: a tag a row with ⋯ (Edit, See its items, Archive); Edit opens as a sheet` |
 | MEAL-25-h | WP-96 | Duplicate on the Meal library copies all of a meal (the owner's answer, 18 October): every field, its ingredients, recipe link and steps, named "(copy)"; its photos and PDFs become files of the copy's own, in order, under its folder, once the copy is saved; one that can't be copied is named and its stored copy taken away; the copy's form never offers the original's files for removal | Unit, UI | Unit `apps/web/lib/meal-copy.test.ts`: `[MEAL-25-h] Duplicate on the Meal library copies all of a meal › [MEAL-25-h] the copy takes every field, its ingredients, link, steps and files, named "(copy)"`<br>Unit `apps/web/lib/meal-copy.test.ts`: `[MEAL-25-h] Duplicate on the Meal library copies all of a meal › [MEAL-25-h] the photos and PDFs become files of the copy’s own, in order, under its folder`<br>Unit `apps/web/lib/meal-copy.test.ts`: `[MEAL-25-h] Duplicate on the Meal library copies all of a meal › [MEAL-25-h] one that can’t be copied or recorded is named, and its stored copy taken away`<br>E2E `e2e/tests/chore-sections.spec.ts`: `[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, duplicated and archived`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [MEAL-02-a][NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Dupli…` |
 | NFR-18-y | WP-96 | An item's page folded: More options reads approval, days and lunch as set; Coming up reads the next one, when and who, and how many in two weeks; Last 7 days reads how many done, missed and skipped | Unit | Unit `apps/web/lib/chore-sections.test.ts`: `[NFR-18-y] an item’s page folded › [NFR-18-y] More options reads how it is set: approval, days and lunch`<br>Unit `apps/web/lib/chore-sections.test.ts`: `[NFR-18-y] an item’s page folded › [NFR-18-y] Coming up reads the next one, when and who, and how many in two weeks`<br>Unit `apps/web/lib/chore-sections.test.ts`: `[NFR-18-y] an item’s page folded › [NFR-18-y] Last 7 days reads how many done, missed and skipped` |
 | NFR-18-z | WP-96 | On the preview, Alex edits, duplicates and archives a meal from its ⋯ on the Meal library, and edits and archives a tag from its ⋯ on Tags | E2E | E2E `e2e/tests/chore-sections.spec.ts`: `[NFR-18-z][MEAL-25-h][NFR-13-x] the Meal library from ⋯: a meal edited, duplicated and archived`<br>E2E `e2e/tests/chore-sections.spec.ts`: `[NFR-18-z] Tags from ⋯: a tag edited and archived` |
@@ -783,7 +783,7 @@ Test cases and the tests that prove them:
 | RWD-12-a | WP-97 | Insights' folded findings: **Day by day**'s best and lowest weekday of what was done or missed (a tie to the first in the household's week, one weekday, all alike, none; each date's own weekday across daylight saving); **Missed most** (once, N times, none); **By tag** (three, most done first, "and N more", none); **Checking** (checked and sent back, else check-offs and unchecked, none) | Unit | Unit `apps/web/lib/insight-facts.test.ts`: `[RWD-12-a] Insights’ folded findings › Day by day: the best and lowest weekday, of what was done or missed`<br>Unit `apps/web/lib/insight-facts.test.ts`: `[RWD-12-a] Insights’ folded findings › Day by day: a tie goes to the first in the household’s week; one weekday; all alike; none`<br>Unit `apps/web/lib/insight-facts.test.ts`: `[RWD-12-a] Insights’ folded findings › Day by day: a date’s weekday is its own, whatever the hour or daylight saving`<br>Unit `apps/web/lib/insight-facts.test.ts`: `[RWD-12-a] Insights’ folded findings › Missed most: the most missed, once or how many times; none`<br>Unit `apps/web/lib/insight-facts.test.ts`: `[RWD-12-a] Insights’ folded findings › By tag: up to three, most done first, then how many more; none`<br>Unit `apps/web/lib/insight-facts.test.ts`: `[RWD-12-a] Insights’ folded findings › Checking: checked and sent back while check-offs wait; else check-offs and unchecked; none` |
 | CHR-12-c | WP-97 | Today on the demo family at 390 and 1280 px, Day and Evening, in Chrome, as an iPhone in WebKit and as Safari on a Mac in WebKit: the day's name above the cards; **Waiting for you** open in amber; **Overdue** open with "1 open"; open parts with their count; Morning, all done, folded to "3 of 3 done · Make bed and Brush teeth" with a tick, opened by a tap after hydration to **Uncheck**; just after its last item was marked done, Morning open with its count; no sideways scroll, 44 px targets, AA contrast, folded and opened | UI | UI `e2e/ui/day-folds.spec.ts`: `on ${name} › [CHR-12-c][CHR-14-b][RWD-12-b][NFR-11] Today, My tasks and Insights fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/day-folds.spec.ts`: `[CHR-12-c] Today: the title above the cards; a done part folded to its count and names, opened for Uncheck`<br>UI `e2e/ui/day-folds.spec.ts`: `[CHR-12-c][D-145] Today just after a part’s last item is marked done: that part open, with its count` |
 | CHR-14-b | WP-97 | My tasks at 390 and 1280 px, Day and Evening, in the three browsers: the title above the cards; **Overdue** and **Today** open; **Coming up** folded to "3 in the next 7 days · next: Leo's dentist, Tomorrow 3:30 pm", opened by a tap to its items | UI | UI `e2e/ui/day-folds.spec.ts`: `on ${name} › [CHR-12-c][CHR-14-b][RWD-12-b][NFR-11] Today, My tasks and Insights fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/day-folds.spec.ts`: `[CHR-14-b] My tasks: the title above the cards; Overdue and Today open, Coming up folded to how many and the next` |
-| RWD-12-b | WP-97 | Insights at 390 and 1280 px, Day and Evening, in the three browsers: **Streaks** and **Done** open; **Day by day**, **Missed most**, **By tag** and **Checking** folded to their findings; **History** folded to **Rebuild from history**, open after a rebuild; each opened by a tap | UI | UI `e2e/ui/day-folds.spec.ts`: `on ${name} › [CHR-12-c][CHR-14-b][RWD-12-b][NFR-11] Today, My tasks and Insights fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/day-folds.spec.ts`: `[RWD-12-b] Insights: Streaks and Done open; the details folded to their findings; History to its button` |
+| RWD-12-b | WP-97 | Insights at 390 and 1280 px, Day and Evening, in the three browsers: **Streaks** and **Done** open; **Day by day**, **Missed most**, **By tag** and **Checking** folded to their findings; **History** folded to **Rebuild from history**, open after a rebuild; each opened by a tap | UI | UI `e2e/ui/day-folds.spec.ts`: `on ${name} › [CHR-12-c][CHR-14-b][RWD-12-b][NFR-11] Today, My tasks and Insights fit ${name} in ${theme}, folded and opened`<br>UI `e2e/ui/day-folds.spec.ts`: `[RWD-12-b][RWD-12-d] Insights: Streaks and Done open; the details rows with their findings that open sheets; History’s sheet open after a rebuild` |
 | CHR-12-d | WP-97 | On the preview, Alex marks the last open item of the Morning done: the part stays open with "N of N done"; on the next load it is folded with its count and the tick; opened, he unchecks it, and the part is open again; the morning is put back | E2E | E2E `e2e/tests/admin-day.spec.ts`: `[CHR-12-d][D-145] the last open item of a part marked done: open with its count, folded on the next load, opened to uncheck` |
 | NFR-16-a | WP-100 | Every admin page's fields, lists, dates and times are the app's on Chrome and iPhone WebKit, in Day and Evening: no browser look, 44 px or taller, 10 px round, 16 px text; a field is filled with the page's background and shows the focus ring | UI | UI `e2e/ui/controls.spec.ts`: `[NFR-16-a][NFR-16-b] every admin page’s fields, lists, dates, radios and check boxes are the app’s, in ${theme}`<br>UI `e2e/ui/controls.spec.ts`: `[NFR-16-a][NFR-13-z] a field is filled, 10 px round, with a 3:1 edge and the focus ring` |
 | NFR-16-b | WP-100 | Every radio and check box is the app's: 20 px, a soft edge, the primary colour when chosen, on both engines | UI | UI `e2e/ui/controls.spec.ts`: `[NFR-16-a][NFR-16-b] every admin page’s fields, lists, dates, radios and check boxes are the app’s, in ${theme}` |
@@ -1116,7 +1116,7 @@ Test cases and the tests that prove them:
 | RWD-01-c | WP-135 | A goal's page: Each week and What happened as rows on a phone and a column on a laptop; Stop after this week and Cancel as rows that ask first | UI | UI `e2e/ui/goals.spec.ts`: `[RWD-15-l][RWD-15-e][RWD-01-c] a repeating goal’s page: how it repeats stays, its rule and its weeks` |
 | PTS-03-d | WP-135 | The reward form as groups: Name, In the shop (cost, how many, times a week, In the shop now), Picture with Remove photo, and Archive or Put back as the last row | UI | UI `e2e/ui/reward-form.spec.ts`: `on ${device} › [PTS-03-d] the reward form as groups, Archive the last row, on ${device}` |
 | MEAL-02-a | WP-135 | The meal form as groups in its sheet: Good for as chips, Recipe's link and files, the ingredients as rows, the icon as a row | UI | UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [MEAL-02-a][NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Dupli…` |
-| ACC-04-c | WP-135 | The member form as groups: Child and Adult segmented, avatars and colors as circles with the chosen color's name, Birth year and Earns rewards as rows, Their sign-in a row for an adult; Is this you?, Points and Archive as rows on their page | UI | UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points a row wit…` |
+| ACC-04-c | WP-135 | The member form as groups: Child and Adult segmented, avatars and colors as circles with the chosen color's name, Birth year and Earns rewards as rows, Their sign-in a row for an adult; Is this you?, Points and Archive as rows on their page | UI | UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived a row to who; a member’s page: the form open, Points a row with…` |
 | NFR-16-z | WP-135 | Chores, its sheets, an item's page and every form, on a phone and a laptop, Chrome and iPhone WebKit, Day and Evening: nothing scrolls sideways, overlaps or is clipped; every control at least 44 px; field text 16 px; AA contrast | UI | UI `e2e/ui/chores.spec.ts`: `Chores in four sections › [NFR-13-y][CHR-21-g][NFR-16-z] the groups: Scheduled by heading and Recurring, Completed and Archived as rows; fits in ${theme}`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [CHR-01-b][NFR-16-z] an item’s page: the form, Save in the bar; Coming up and Last 7 days; Archive the l…` |
 | NFR-11-i | WP-136 | The new parts' contrast, Day and Evening: an amount added and taken away, a bonus's switch on and off, Asked for's amber heading, a red row in a ⋯ sheet | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s theme › [NFR-11-i] %s on %s meets %s:1 (%s)` |
 | PTS-04-c | WP-136 | Rewards: Asked for first, in amber, each request's face and words with Approve filled and Not this time as text under them; To give with Given filled and ⋯ | UI | UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [PTS-03-b][PTS-04-c][PTS-05-b] Rewards: Asked for, To give and the shop open; Archived, Points, Bonus points and Lately rows that open…`<br>UI `e2e/ui/rewards.spec.ts`: `[PTS-04-c][US-1105] what waits first: Asked for, oldest first, Approve filled and Not this time as text; To give with Given and ⋯` |
@@ -1133,13 +1133,32 @@ Test cases and the tests that prove them:
 | RWD-09-c | WP-136 | Goals' History is a row at the end with what it holds and Needs a look, opening a sheet whose rows open each goal's page | UI | UI `e2e/ui/goals.spec.ts`: `[RWD-09][RWD-09-c][US-405] an achieved goal is marked redeemed; History, a row at the end, keeps the rest` |
 | RWD-09-d | WP-136 | Goals on a phone and a laptop, Chrome and iPhone WebKit, Day and Evening: nothing scrolls sideways; every control at least 44 px; AA contrast | UI | UI `e2e/ui/goals.spec.ts`: `on a ${device} › [RWD-01][RWD-09-d][NFR-11] the list and the form fit a ${device} in ${theme}: no sideways scroll, 44 px targets, AA contrast` |
 | CHR-24-o | WP-136 | A goal's missed or late day opens as a sheet: each chore missed or done late with Done on time…, and Open the day | UI | UI `e2e/ui/on-time.spec.ts`: `[CHR-24-k][CHR-24-o] a goal’s missed day opens as a sheet, with Done on time… (${theme})` |
-| ACC-04-d | WP-136 | A member's page: Points and Penalties are two rows that open sheets on a phone; on a laptop both stand open beside the form; a change of points opens Points, a penalty's notice Penalties | UI | UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points a row wit…`<br>UI `e2e/ui/reward-folds.spec.ts`: `open again › [PTS-03-b][ACC-04-b][ACC-04-d][D-120] the sheet a save comes back to is open, the others closed` |
+| ACC-04-d | WP-136 | A member's page: Points and Penalties are two rows that open sheets on a phone; on a laptop both stand open beside the form; a change of points opens Points, a penalty's notice Penalties | UI | UI `e2e/ui/reward-folds.spec.ts`: `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived a row to who; a member’s page: the form open, Points a row with…`<br>UI `e2e/ui/reward-folds.spec.ts`: `open again › [PTS-03-b][ACC-04-b][ACC-04-d][D-120] the sheet a save comes back to is open, the others closed` |
 | ACC-04-e | WP-136 | Points opens after a change of points or open=points; Penalties after a penalty's notice or open=penalties | Unit | Unit `apps/web/lib/reward-facts.test.ts`: `Members › [ACC-04-e] Points opens after a change or open=points; Penalties after a penalty’s notice or open=penalties` |
 | PTS-09-n | WP-136 | A member's Penalties: what they owe, large; Give a penalty for them; each thing owed with Record paid opening a sheet filled in with what is owed; the history with ⋯ → Take back saying what it does | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-09-n][US-1111] Maya’s Penalties: what she owes, Record paid on each in a sheet, the history with ⋯ → Take back` |
 | PTS-09-o | WP-136 | Give a penalty grouped, on Home and a member's page: Who as faces (Home) or For fixed, the reasons as rows with a check and their amount, the amount, the board's preview; Give on the sheet's bar | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-09-o][US-1111] Home: Give a penalty, grouped, fills the amount from the reason and says what the board will show` |
 | PTS-09-p | WP-136 | A member's Penalties row says what is owed by name, else how many are in the history | Unit | Unit `apps/web/lib/penalties.test.ts`: `a member’s Penalties row (WP-136) › [PTS-09-p] says what is owed by name, the first two and how many more`<br>Unit `apps/web/lib/penalties.test.ts`: `a member’s Penalties row (WP-136) › [PTS-09-p] with nothing owed, how many are in the history, or none given` |
 | PTS-10-q | WP-136 | Settings, Penalties: the switch; the reasons with ⋯ (Remove in red); the rules as rows to their page; + on each heading; Add a reason a sheet with Name, Amount and Points or Money; on a laptop the rules beside the reasons | UI | UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-09-l][PTS-10-q] Settings: Penalties on, its reasons with ⋯, and Add a reason as a sheet`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-q][US-1112] Settings: the penalty rules, each with its line and what it has on each person` |
 | PTS-10-r | WP-136 | A penalty rule's page grouped: Reason and Goal or reward as pickers, For as faces, Counts a miss of segmented, items with a check, When and Amount as rows; Save on the bar; Stop now and Remove the rule as red rows that ask first in a sheet | UI | Unit `apps/web/lib/penalty-rules.test.ts`: `penalty rules in words (WP-121) › [PTS-10-r] a rule page’s line: who, what each miss adds, and what it has on them`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-k][PTS-10-r][US-1112] the rule form, grouped: name, reason, for, what counts, when, each miss and the max`<br>UI `e2e/ui/penalties.spec.ts`: `the admin app › [PTS-10-o][PTS-10-p][PTS-10-r] the rule page: Stop now, and Remove only while it has added nothing, each asking first` |
+| NFR-11-k | WP-137 | The new parts' contrast, Day and Evening: a row's amber warning line, a red row, a picked row's check, a switch on and off | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s: Settings and set-up › [NFR-11-k] %s on %s meets %s:1 (%s)` |
+| NFR-15-b | WP-137 | Settings: four groups (The family, Boards and phones, Behind the scenes, Help), each row its page's icon, name and how it stands, a warning in amber with its sign; Penalties a row to WP-136's page; The user guide a row to Help | UI | UI `e2e/ui/settings-family.spec.ts`: `on a laptop › [NFR-15-b][US-107] Settings: four groups, each row its icon, name and how it stands, a warning in amber with its sign`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` |
+| NFR-15-c | WP-137 | Settings' groups name every Settings page once, in order, with Help last; a Settings page still finds its way back to Settings | Unit | Unit `apps/web/lib/admin-nav.test.ts`: `Settings’ groups › [NFR-15-c] name every Settings page once, in order, with Help last`<br>Unit `apps/web/lib/admin-nav.test.ts`: `Settings’ groups › [NFR-15-c] a Settings page still finds its way back to Settings, and marks it in the menu` |
+| NFR-15-d | WP-137 | Settings and every set-up page, their sheets, Insights and Members, on a phone and a laptop, Day and Evening: nothing scrolls sideways; every control at least 44 px; AA contrast | UI | UI `e2e/ui/school.spec.ts`: `on ${name} › [NFR-15-d][SCH-01] ${what} fits ${name} in ${theme}: nothing sideways, 44 px, AA` |
+| NFR-15-e | WP-137 | Help: ‹ FamilyWise in its bar; Part A and Part B's sections as groups beside the guide on a laptop, a Contents row that opens them as a sheet on a phone | UI | UI `e2e/ui/settings-family.spec.ts`: `on a laptop › [NFR-15-e][D-72] Help: ‹ FamilyWise in its bar, Part A and Part B’s sections as groups beside the guide`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone › [NFR-15-e][D-72] Help: a Contents row opens Part A and Part B as a sheet; a section closes it and goes there`<br>UI `e2e/ui/settings-family.spec.ts`: `[NFR-15-e][NFR-11] Help’s contents fit a phone in Evening: the row and its sheet, 44 px, AA contrast` |
+| ACC-08-a | WP-137 | Family options: The week a row that opens the days and sets one as tapped, Keep (the day) on the row while a change waits; Check-offs two rows with a check that apply as tapped; Weather's Place a row, °F and °C segmented and applied as tapped, Stop showing the weather a red row that asks first | UI | UI `e2e/ui/settings-family.spec.ts`: `on a phone › [ACC-08-a][ACC-08][US-110] The week: a row that opens the days and sets one as tapped; Keep on its row while a change waits`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone › [ACC-08-a][CHR-05] Check-offs: two rows with a check, applied as tapped`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone › [ACC-08-a][BRD-04] Weather: Place a row, °F and °C applied as tapped, Stop showing the weather a red row that asks first`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` |
+| BRD-04-a | WP-137 | Weather place: a sheet with the search, Find, and Use this on each place found | UI | UI `e2e/ui/settings-family.spec.ts`: `on a phone › [BRD-04-a][US-1003] Weather place: a sheet with the search, Find, and Use this on each place found`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` |
+| ACC-03-a | WP-137 | Admins as rows; + on Admins opens Invite an admin (their email, Create link; then the link, Copy link and Share); Waiting to join in amber, each invite's ⋯ with Copy link and Cancel invite, which asks first | UI | UI `e2e/ui/settings-family.spec.ts`: `on a laptop › [ACC-03-a][ACC-03] Admins as rows; + opens Invite an admin: their email, Create link, then the link with Copy link and Share`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone › [ACC-03-a][ACC-03] Waiting to join in amber; an invite’s ⋯ with Send a new link and Cancel invite, which asks first`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` |
+| ACC-01-a | WP-137 | First-run set-up: one grouped form (setup code; email and password when signed out; household name; Timezone; Week starts on as three segments) with Create household a full-width button at its end | UI | UI `e2e/ui/settings-family.spec.ts`: `on a phone › [ACC-01-a][ACC-01] First-run set-up: one grouped form, Create household a full-width button at its end`<br>UI `e2e/ui/settings-family.spec.ts`: `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` |
+| SCH-01-a | WP-137 | School: Today for each child; School years as rows that open the year, + in the bar and on the heading opening Add a school year as a sheet; Archived a row that opens a sheet; Lunch changes a row with its time | UI | UI `e2e/ui/school.spec.ts`: `[SCH-01-a] School: Today for each child, the years as rows, + and Add a school year as a sheet, Archived and Lunch changes as rows` |
+| SCH-01-b | WP-137 | A school year's page: its timeline; Breaks and days off and Terms as groups with + (a sheet each) and ⋯ → Remove that asks first; Who follows it as faces that apply as tapped; Dates and name rows that open the year's form; Archive a red row that asks first, Restore at once | UI | UI `e2e/ui/school.spec.ts`: `[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ Remove, faces that apply as tapped, Dates and name rows, Archive asking first, Restore…` |
+| CAL-09-h | WP-137 | Calendars: each calendar a row (its colour, name, who it's for, synced, coming up, Can't sync in amber) that opens a sheet with Coming up and its fields grouped (Who it's for as faces with Everyone), Save on its bar, Remove a red row that asks first; + opens Add a calendar | UI | Unit `apps/web/lib/calendars.test.ts`: `when an event is › [CAL-07][CAL-09-h] a timed event at its household-local time; a moved one says so`<br>Unit `apps/web/lib/calendars.test.ts`: `when an event is › [CAL-07][CAL-09-h] an all-day event on its own dates, in any zone`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-a][CAL-06][CAL-09-h] who it’s for, its sync and how many events are coming up`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-a][CAL-05][CAL-09-h] one hidden from the boards says so; one not synced yet says that`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [NFR-18-b][CAL-06][CAL-09-h][US-505] one that can’t sync says so in amber, with why in a few words`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [CAL-06][CAL-09-h] every reason a sync records has its few words`<br>Unit `apps/web/lib/calendars.test.ts`: `a calendar’s row › [CAL-06][CAL-09-h] its sheet’s first line: synced and what’s coming up, or not synced yet`<br>E2E `e2e/tests/calendar-fold.spec.ts`: `[NFR-18-j][CAL-06][CAL-09-h][D-120] Alex opens Calendars, reads the Family calendar’s row, saves an edit in its sheet and finds it open`<br>UI `e2e/ui/calendars.spec.ts`: `[CAL-09-h][D-170] each calendar a row that opens a sheet: its sync, Coming up, its fields grouped, Save on its bar, Remove a red row that asks first; + adds`<br>UI `e2e/ui/calendars.spec.ts`: `Calendars as rows on ${device} › [NFR-18-f][US-111][CAL-06][CAL-09-h] each calendar a row with its facts, each opened by a tap to its sheet, in ${theme}` |
+| CHR-10-a | WP-137 | Tags: each tag a row with its items; the row opens Edit as a sheet; ⋯ holds Edit, See its items and Archive (asks first); + opens Add a tag; Archived a row that opens a sheet with Restore | UI | UI `e2e/ui/chores.spec.ts`: `the ⋯ sheets with no service worker › [NFR-16-t][CHR-10-a] Kitchen’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/tags)`<br>UI `e2e/ui/chores.spec.ts`: `An item’s page, Duplicate, the Meal library and Tags › [NFR-16-t][CHR-10-a] Tags: a tag a row with ⋯ (Edit, See its items, Archive); Edit opens as a sheet`<br>UI `e2e/ui/icons.spec.ts`: `[CHR-10][CHR-10-a] a tag starts with People and labels and can have no icon`<br>UI `e2e/ui/tags.spec.ts`: `on ${device} › [CHR-10-a][NFR-11] Tags fits ${device} in ${theme}, ${what}: no sideways scroll, 44 px controls, AA contrast`<br>UI `e2e/ui/tags.spec.ts`: `[CHR-10-a][D-170] each tag a row with its items; the row opens Edit as a sheet; ⋯ holds Edit, See its items and Archive (asks first); + adds; Archived opens a…`<br>UI `e2e/ui/tags.spec.ts`: `[CHR-10-a][NFR-18-i] a tag edited comes back with Edit open; Archived after an archive; with none yet, Add a tag is open` |
+| DEV-09-a | WP-137 | Boards: each paired board a row (awake or asleep with its next time, seen, Not seen in amber) that opens its page; every board's Home screen a row that opens the layout as a sheet; Disconnected a row; + opens Add a board, with its code large | UI | UI `e2e/ui/boards.spec.ts`: `Boards on ${device} › [DEV-09-a][D-170] Boards: each board a row to its page, Home screen and Disconnected rows to sheets, + to Add a board, in ${theme}` |
+| DEV-09-b | WP-137 | A board's page: Theme a picker and Text size four segments, both applied as tapped; Sleep and wake rows that open one sheet with Save; Calendars, Home screen and Name rows that open sheets; Disconnect a red row that asks first | UI | UI `e2e/ui/boards.spec.ts`: `Boards on ${device} › [DEV-09-b][D-170] a board's page: Display, Sleep and wake, What it shows, Name and Disconnect, each a row, in ${theme}`<br>UI `e2e/ui/boards.spec.ts`: `a board’s page, applied as tapped › [DEV-09-b][D-170] a theme tapped in the picker is sent at once, with no Save`<br>UI `e2e/ui/boards.spec.ts`: `a board’s page, applied as tapped › [DEV-09-b][D-170] a text size tapped is sent at once`<br>UI `e2e/ui/boards.spec.ts`: `a board’s page, applied as tapped › [DEV-09-b][D-170] Give Hallway tablet its own layout: switched, it is sent at once; with one, the layout and Save` |
+| CHR-15-a | WP-137 | Reminders: on or off a switch; each device a row with its switch and ⋯ (Send a test; Remove, which asks first); Add this device a row; When to remind me a row with its line that opens the sheet, Save on its bar; Which one is you? a row per adult | UI | E2E `e2e/tests/reminders.spec.ts`: `[CHR-15][CHR-16][CHR-17][US-319][CHR-15-a] Alex’s own settings: off until he turns them on; saved in When to remind me’s sheet and read back`<br>E2E `e2e/tests/reminders.spec.ts`: `[CHR-15][US-317][CHR-15-a] a device: switched off and on by its switch; a test (live app only) and Remove, which asks first, under its ⋯`<br>UI `e2e/ui/link-me.spec.ts`: `[CHR-14][CHR-15-a][US-316] ${title}, not linked: choose yourself among the adults with no sign-in, a row each`<br>UI `e2e/ui/reminders.spec.ts`: `on ${name} › [CHR-15][CHR-15-a][NFR-11] fits ${name} in ${theme}: no sideways scroll, 44 px buttons, AA contrast, its sheets too`<br>UI `e2e/ui/reminders.spec.ts`: `[CHR-15-a][CHR-15][US-317] on: the switch, the devices each with its switch and ⋯, Add this device, and When a row`<br>UI `e2e/ui/reminders.spec.ts`: `[CHR-15-a] a device’s ⋯: how it stands, Send a test, and Remove, which asks first`<br>UI `e2e/ui/reminders.spec.ts`: `[CHR-15-a][CHR-16][CHR-17][US-319] When to remind me: its row opens the sheet, Save on its bar; the digest and quiet hours show their times when on`<br>UI `e2e/ui/reminders.spec.ts`: `[CHR-15][CHR-15-a] without web push keys, or without a linked sign-in, the page says so` |
+| NFR-07-a | WP-137 | Health: what needs a look on top; Background jobs as rows with their state at the row's end; Server errors and Usage as groups; nothing to tap but the links | UI | E2E `e2e/tests/health.spec.ts`: `[NFR-18-x][NFR-07][NFR-07-a] a failing job is named on top and shows in its row with its message and state, and the household’s server errors are listed`<br>UI `e2e/ui/health.spec.ts`: `on ${name} › [NFR-07-a][NFR-11] Health fits ${name} in ${theme}: no sideways scroll, AA contrast`<br>UI `e2e/ui/health.spec.ts`: `[NFR-07-a][NFR-07][NFR-08] what needs a look on top; the jobs as rows with their state at the end; Server errors and Usage as groups; nothing to tap but the li…`<br>UI `e2e/ui/health.spec.ts`: `[NFR-07-a] on a laptop the jobs are on the left, the errors and usage on the right` |
+| RWD-12-d | WP-137 | Insights: whose as faces and the range as 7, 30 and 90 days; Streaks and Done open; Day by day, Missed most, By tag, Checking and History rows that open sheets; Rebuild from history in History's sheet | UI | UI `e2e/ui/day-folds.spec.ts`: `[RWD-12-b][RWD-12-d] Insights: Streaks and Done open; the details rows with their findings that open sheets; History’s sheet open after a rebuild`<br>UI `e2e/ui/insights.spec.ts`: `[RWD-12-d] whose as faces and the range as 7, 30 and 90 days; Streaks and Done open; the rest rows that open sheets; Rebuild from history in History’s sheet`<br>UI `e2e/ui/insights.spec.ts`: `[RWD-12-d][NFR-11] fits ${label} in ${theme}: no sideways scroll, 44 px faces, range and rows, AA contrast, its sheets too` |
+| ACC-04-f | WP-137 | Members: each member a row that opens their page; + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore | UI | E2E `e2e/tests/members.spec.ts`: `[ACC-04][ACC-04-f] archiving takes a member off the list and keeps them; restoring brings them back`<br>UI `e2e/ui/members.spec.ts`: `on ${name} › [ACC-04-f][NFR-11] Members fits ${name} in ${theme}, and its Archived sheet: no sideways scroll, 44 px, AA contrast`<br>UI `e2e/ui/members.spec.ts`: `[ACC-04-f] each member a row that opens their page; + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore` |
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
 | RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
@@ -1165,10 +1184,10 @@ Status as in §9.3, for tests that name the story itself.
 | US-104 | ACC-04 | Gap | — |
 | US-105 | ACC-05 | Gap | — |
 | US-106 | ACC-06 | Not built | — |
-| US-107 | NFR-15 | Covered | U 1 · UI 3 · E2E 1 |
+| US-107 | NFR-15 | Covered | U 1 · UI 4 · E2E 1 |
 | US-108 | ACC-07 | Not built | — |
 | US-109 | NFR-17 | Covered | U 11 · DB 1 · UI 2 · E2E 1 |
-| US-110 | ACC-08 | Covered | DB 1 · UI 1 · E2E 1 |
+| US-110 | ACC-08 | Covered | DB 1 · UI 2 · E2E 1 |
 | US-111 | NFR-18 | Covered | UI 3 |
 | US-201 | DEV-01, DEV-02 | Gap | — |
 | US-202 | DEV-03, DEV-02 | Gap | — |
@@ -1278,7 +1297,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-913 | NFR-19 | Covered | U 6 |
 | US-1001 | BRD-01 | Gap | — |
 | US-1002 | BRD-02 | Gap | — |
-| US-1003 | BRD-04 | Covered | U 1 · DB 3 · UI 2 · E2E 2 |
+| US-1003 | BRD-04 | Covered | U 1 · DB 3 · UI 3 · E2E 2 |
 | US-1004 | BRD-05 | Covered | U 2 · DB 2 · UI 1 · E2E 1 |
 | US-1005 | BRD-06 | Gap | — |
 | US-1006 | BRD-07, CHR-04 | Covered | U 1 · UI 2 · E2E 1 |
@@ -1314,6 +1333,24 @@ Gaps that existed when the catalogue was first made. CI fails a change that adds
 
 Each test once, by file, with the IDs it names (in its name or its `describe` block). The file's layer is in its heading.
 
+#### `apps/web/app/(admin)/admin/settings/family/words.test.ts`
+
+Unit · 3 tests
+
+| Test | Names |
+|---|---|
+| `Family options › [ACC-08] the sheet the address opens: a search opens the place’s, else ?open=` | ACC-08 |
+| `Family options › [ACC-03] an invite’s ⋯ says who sent it, when, and when it runs out` | ACC-03 |
+| `Family options › [BRD-04] a place on its row, without its country` | BRD-04 |
+
+#### `apps/web/app/(admin)/help/contents.test.ts`
+
+Unit · 1 tests
+
+| Test | Names |
+|---|---|
+| `Help’s contents › [NFR-15][D-72] Part A and Part B, each with its sections, from the guide’s own Contents` | NFR-15 |
+
 #### `apps/web/app/(admin)/sign-in/actions.test.ts`
 
 Unit · 8 tests
@@ -1345,6 +1382,15 @@ Unit · 10 tests
 | `forms › [CHR-08] says what was done, plainly` | CHR-08 |
 | `My tasks › [CHR-14][US-316] overdue first, then today’s, then the next days’, each by date and time` | CHR-14, US-316 |
 | `My tasks › [CHR-14][D-31] only open tasks are overdue: a past routine or a done task is not` | CHR-14 |
+
+#### `apps/web/lib/admin-nav.test.ts`
+
+Unit · 2 tests
+
+| Test | Names |
+|---|---|
+| `Settings’ groups › [NFR-15-c] name every Settings page once, in order, with Help last` | NFR-15-c |
+| `Settings’ groups › [NFR-15-c] a Settings page still finds its way back to Settings, and marks it in the menu` | NFR-15-c |
 
 #### `apps/web/lib/auth/auth.test.ts`
 
@@ -1404,16 +1450,19 @@ Unit · 29 tests
 
 #### `apps/web/lib/board-facts.test.ts`
 
-Unit · 6 tests
+Unit · 9 tests
 
 | Test | Names |
 |---|---|
-| `a board’s folded facts › [DEV-07][DEV-09][D-118] awake, with its next sleep, seen a minute ago, and the household’s layout` | DEV-07, DEV-09 |
-| `a board’s folded facts › [DEV-07][BRD-08][DEV-05][BRD-05] asleep, with its wake time; its theme, text size and own layout` | BRD-05, BRD-08, DEV-05, DEV-07 |
-| `a board’s folded facts › [DEV-07] no set times; never seen; Always Evening and Largest text` | DEV-07 |
-| `a board’s folded facts › [DEV-07][US-207] the not-seen warning follows its Tell me when choice` | DEV-07, US-207 |
+| `a board’s line › [DEV-07][DEV-09][D-118] awake, with its next sleep, seen a minute ago, and the household’s layout` | DEV-07, DEV-09 |
+| `a board’s line › [DEV-07][DEV-09] asleep, with its wake time; its theme, text size and layout are not on its line` | DEV-07, DEV-09 |
+| `a board’s line › [DEV-07] no set times; never seen` | DEV-07 |
+| `a board’s line › [DEV-07][US-207] the not-seen warning follows its Tell me when choice` | DEV-07, US-207 |
 | `when a board was last seen › [DEV-03] in minutes, then hours, then the day and time` | DEV-03 |
 | `when a board was last seen › [DEV-03] across midnight UTC and the end of daylight saving, in the household’s zone` | DEV-03 |
+| `a board’s page: its rows › [DEV-07][DEV-09][D-170] Sleep and wake: its school nights’ times, when to warn, its idle time` | DEV-07, DEV-09 |
+| `a board’s page: its rows › [DEV-07][D-170] an idle time in minutes, then hours` | DEV-07 |
+| `a board’s page: its rows › [DEV-05][D-170] the theme in its picker’s words` | DEV-05 |
 
 #### `apps/web/lib/board-goals.test.ts`
 
@@ -1646,7 +1695,7 @@ Unit · 19 tests
 
 #### `apps/web/lib/calendars.test.ts`
 
-Unit · 16 tests
+Unit · 18 tests
 
 | Test | Names |
 |---|---|
@@ -1658,14 +1707,16 @@ Unit · 16 tests
 | `a calendar’s sync, in words › [US-505] synced, with when` | US-505 |
 | `a calendar’s sync, in words › [CAL-06][US-505] failing: the error, and that the board keeps the last good events` | CAL-06, US-505 |
 | `a calendar’s sync, in words › [CAL-01] not synced yet` | CAL-01 |
-| `when an event is › [CAL-07] a timed event at its household-local time` | CAL-07 |
-| `when an event is › [CAL-07] an all-day event on its own dates, in any zone` | CAL-07 |
-| `who a calendar is for › [CAL-09-d] the whole family, one person’s, or a list in the family’s order` | CAL-09-d |
+| `when an event is › [CAL-07][CAL-09-h] a timed event at its household-local time; a moved one says so` | CAL-09-h, CAL-07 |
+| `when an event is › [CAL-07][CAL-09-h] an all-day event on its own dates, in any zone` | CAL-09-h, CAL-07 |
+| `who a calendar is for › [CAL-09-d] the whole family, one person, or a list in the family’s order` | CAL-09-d |
 | `who a calendar is for › [CAL-09-d] someone archived is named so; someone gone is left out` | CAL-09-d |
-| `a calendar’s folded header › [NFR-18-a][CAL-06][CAL-09] who it’s for, its sync and how many events are coming up` | NFR-18-a, CAL-06, CAL-09 |
-| `a calendar’s folded header › [NFR-18-a][CAL-05] one hidden from the boards says so; one not synced yet says that` | NFR-18-a, CAL-05 |
-| `a calendar’s folded header › [NFR-18-b][CAL-06][US-505] one that can’t sync has the warning and says when it last synced` | NFR-18-b, CAL-06, US-505 |
-| `a calendar’s folded header › [NFR-18-e] its times across midnight UTC and the end of daylight saving` | NFR-18-e |
+| `a calendar’s row › [NFR-18-a][CAL-06][CAL-09-h] who it’s for, its sync and how many events are coming up` | CAL-09-h, NFR-18-a, CAL-06 |
+| `a calendar’s row › [NFR-18-a][CAL-05][CAL-09-h] one hidden from the boards says so; one not synced yet says that` | CAL-09-h, NFR-18-a, CAL-05 |
+| `a calendar’s row › [NFR-18-b][CAL-06][CAL-09-h][US-505] one that can’t sync says so in amber, with why in a few words` | CAL-09-h, NFR-18-b, CAL-06, US-505 |
+| `a calendar’s row › [CAL-06][CAL-09-h] every reason a sync records has its few words` | CAL-09-h, CAL-06 |
+| `a calendar’s row › [NFR-18-e] its times across midnight UTC and the end of daylight saving` | NFR-18-e |
+| `a calendar’s row › [CAL-06][CAL-09-h] its sheet’s first line: synced and what’s coming up, or not synced yet` | CAL-09-h, CAL-06 |
 
 #### `apps/web/lib/chore-sections.test.ts`
 
@@ -2695,7 +2746,7 @@ Unit · 6 tests
 
 | Test | Names |
 |---|---|
-| `the admin menu › [NFR-15][US-107] three groups; Settings holds the set-up pages, Tags among them` | NFR-15, US-107 |
+| `the admin menu › [NFR-15][US-107] three groups; Settings holds the set-up pages, Tags among them, in its groups’ order (D-170)` | NFR-15, US-107 |
 | `the admin menu › [NFR-15] a page Settings holds marks Settings, with its way back; any other marks itself` | NFR-15 |
 | `Settings, how each part stands › [SCH-01] the school year today is in, else the next, else a nudge` | SCH-01 |
 | `Settings, how each part stands › [CAL-06] how many calendars, or which can’t sync` | CAL-06 |
@@ -2947,7 +2998,7 @@ E2E · 1 tests
 
 | Test | Names |
 |---|---|
-| `[NFR-18-j][CAL-06][D-120] Alex opens Calendars folded, reads the Family calendar’s header, saves an edit and finds it open` | NFR-18-j, CAL-06 |
+| `[NFR-18-j][CAL-06][CAL-09-h][D-120] Alex opens Calendars, reads the Family calendar’s row, saves an edit in its sheet and finds it open` | CAL-09-h, NFR-18-j, CAL-06 |
 
 #### `e2e/tests/calendar.spec.ts`
 
@@ -3078,7 +3129,7 @@ E2E · 3 tests
 
 | Test | Names |
 |---|---|
-| `[NFR-18-x][NFR-07] a failing job is named on the folded header, shows with its message, and the household’s server errors are listed` | NFR-18-x, NFR-07 |
+| `[NFR-18-x][NFR-07][NFR-07-a] a failing job is named on top and shows in its row with its message and state, and the household’s server errors are listed` | NFR-07-a, NFR-18-x |
 | `[NFR-07] after a good run the job is fine again` | NFR-07 |
 | `[NFR-08] usage is listed against the Free-plan limits, the database size read live` | NFR-08 |
 
@@ -3215,7 +3266,7 @@ E2E · 5 tests
 | `[ACC-04][PTS-07] a new child earns rewards by default; a new adult does not` | ACC-04, PTS-07 |
 | `[PTS-07] the switch can be changed for anyone` | PTS-07 |
 | `[ACC-04] an adult is linked to an admin, and only to one member` | ACC-04 |
-| `[ACC-04] archiving takes a member off the list and keeps them; restoring brings them back` | ACC-04 |
+| `[ACC-04][ACC-04-f] archiving takes a member off the list and keeps them; restoring brings them back` | ACC-04-f |
 
 #### `e2e/tests/menus.spec.ts`
 
@@ -3298,8 +3349,8 @@ E2E · 4 tests
 
 | Test | Names |
 |---|---|
-| `[CHR-15][CHR-16][CHR-17][US-319] Alex’s own settings: off until he turns them on; saved and read back` | CHR-15, CHR-16, CHR-17, US-319 |
-| `[CHR-15][US-317] a device: switched off and on, a test (live app only), removed` | CHR-15, US-317 |
+| `[CHR-15][CHR-16][CHR-17][US-319][CHR-15-a] Alex’s own settings: off until he turns them on; saved in When to remind me’s sheet and read back` | CHR-15-a, CHR-16, CHR-17, US-319 |
+| `[CHR-15][US-317][CHR-15-a] a device: switched off and on by its switch; a test (live app only) and Remove, which asks first, under its ⋯` | CHR-15-a, US-317 |
 | `[CHR-16][US-318][CHR-16-a] the bell on an item in My tasks: off for this item only, then on again` | CHR-16-a, US-318 |
 | `[CHR-16] an item’s reminder lead time, in the editor` | CHR-16 |
 
@@ -3393,7 +3444,7 @@ UI · 6 tests
 | Test | Names |
 |---|---|
 | `on a laptop › [NFR-15][US-107] the menu in three groups beside the page, Settings marked, Today’s count` | NFR-15, US-107 |
-| `on a laptop › [NFR-15][US-107] Settings: a tile for each of its pages, with how it stands` | NFR-15, US-107 |
+| `on a laptop › [NFR-15][US-107] Settings: a row for each of its pages, with how it stands` | NFR-15, US-107 |
 | `on a laptop › [NFR-15] a page Settings holds marks Settings, with the way back to it` | NFR-15 |
 | `on a phone › [NFR-15][US-107] Menu opens the menu over the page; Close or Escape shuts it` | NFR-15, US-107 |
 | `on a phone › [NFR-15][NFR-11] Settings and the open menu fit a phone in ${theme}: 44 px, AA contrast, no sideways scroll` | NFR-11, NFR-15 |
@@ -3535,12 +3586,16 @@ UI · 3 tests
 
 #### `e2e/ui/boards.spec.ts`
 
-UI · 2 tests
+UI · 6 tests
 
 | Test | Names |
 |---|---|
-| `Boards on ${device} › [DEV-03][DEV-09][D-118] every fold closed, then each opened by a tap, in ${theme}` | DEV-03, DEV-09 |
-| `[DEV-09][D-120] a board comes back open after a save in it, the rest folded` | DEV-09 |
+| `Boards on ${device} › [DEV-09-a][D-170] Boards: each board a row to its page, Home screen and Disconnected rows to sheets, + to Add a board, in ${theme}` | DEV-09-a |
+| `Boards on ${device} › [DEV-09-b][D-170] a board's page: Display, Sleep and wake, What it shows, Name and Disconnect, each a row, in ${theme}` | DEV-09-b |
+| `a board’s page, applied as tapped › [DEV-09-b][D-170] a theme tapped in the picker is sent at once, with no Save` | DEV-09-b |
+| `a board’s page, applied as tapped › [DEV-09-b][D-170] a text size tapped is sent at once` | DEV-09-b |
+| `a board’s page, applied as tapped › [DEV-09-b][D-170] Give Hallway tablet its own layout: switched, it is sent at once; with one, the layout and Save` | DEV-09-b |
+| `[DEV-09][D-120][D-170] after a save the board’s page says so; a sleep and wake not saved opens on itself` | DEV-09 |
 
 #### `e2e/ui/brand-parts.spec.ts`
 
@@ -3576,17 +3631,18 @@ UI · 8 tests
 
 #### `e2e/ui/calendars.spec.ts`
 
-UI · 7 tests
+UI · 8 tests
 
 | Test | Names |
 |---|---|
 | `on ${name} › [CAL-06][NFR-11] fits ${name} in ${theme}: no sideways scroll, 44 px controls, AA contrast` | CAL-06, NFR-11 |
+| `[CAL-09-h][D-170] each calendar a row that opens a sheet: its sync, Coming up, its fields grouped, Save on its bar, Remove a red row that asks first; + adds` | CAL-09-h |
 | `[CAL-06][US-505] each calendar says how its sync went; a failing one keeps its last good events` | CAL-06, US-505 |
 | `[CAL-03][CAL-01] events are only read: no way to add or change one, and no link shown` | CAL-01, CAL-03 |
-| `[CAL-09-d][US-508] who a calendar is for: The whole family or a tick a person` | CAL-09-d, US-508 |
-| `[CAL-01] with none yet, the page says so and offers the form` | CAL-01 |
-| `Calendars folded on ${device} › [NFR-18-f][US-111][CAL-06][D-120] every fold closed, then each opened by a tap, in ${theme}` | NFR-18-f, CAL-06, US-111 |
-| `[NFR-18-i][D-120] a calendar just saved in comes back open, the others folded; with none, Add a calendar is open` | NFR-18-i |
+| `[CAL-09-d][US-508] who a calendar is for: Everyone or a face a person` | CAL-09-d, US-508 |
+| `[CAL-01] with none yet, the list says so and Add a calendar is open` | CAL-01 |
+| `Calendars as rows on ${device} › [NFR-18-f][US-111][CAL-06][CAL-09-h] each calendar a row with its facts, each opened by a tap to its sheet, in ${theme}` | CAL-09-h, NFR-18-f, CAL-06, US-111 |
+| `[NFR-18-i][D-120] a calendar just saved in comes back with its sheet open, the others closed; with none, Add a calendar is open` | NFR-18-i |
 
 #### `e2e/ui/chores.spec.ts`
 
@@ -3602,12 +3658,12 @@ UI · 14 tests
 | `Chores in four sections › [NFR-13-y][CHR-21-g] a family just started: every group shows and says so` | CHR-21-g, NFR-13-y |
 | `Chores in four sections › [CHR-23-d][CHR-23-a] Do again’s sheet: the dates segmented, a date picked, Add it on its bar` | CHR-23-a, CHR-23-d |
 | `the ⋯ sheets with no service worker › [NFR-16-t][CHR-23-d] ${title}’s ⋯ sheet fits inside the screen and closes once a choice is made (${url})` | CHR-23-d, NFR-16-t |
-| `the ⋯ sheets with no service worker › [NFR-16-t] Kitchen’s ⋯ fits inside the screen and closes once a choice is made (/dev/tags)` | NFR-16-t |
+| `the ⋯ sheets with no service worker › [NFR-16-t][CHR-10-a] Kitchen’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/tags)` | CHR-10-a, NFR-16-t |
 | `the ⋯ sheets with no service worker › [NFR-16-t][NFR-13-x] Spaghetti’s ⋯ sheet fits inside the screen and closes once a choice is made (/dev/meals?page=library)` | NFR-13-x, NFR-16-t |
 | `An item’s page, Duplicate, the Meal library and Tags › [CHR-01-b][NFR-16-z] an item’s page: the form, Save in the bar; Coming up and Last 7 days; Archive the l…` | CHR-01-b, NFR-16-z |
 | `An item’s page, Duplicate, the Meal library and Tags › [NFR-13-z][NFR-16-t] Duplicate’s form filled in, "(copy)"; Do again’s Change more first on its date` | NFR-13-z, NFR-16-t |
 | `An item’s page, Duplicate, the Meal library and Tags › [MEAL-02-a][NFR-16-t][MEAL-25-h] the Meal library: a meal a row with ⋯ (Edit, Duplicate, Archive); Dupli…` | MEAL-02-a, MEAL-25-h, NFR-16-t |
-| `An item’s page, Duplicate, the Meal library and Tags › [NFR-16-t] Tags: a tag a row with ⋯ (Edit, Archive); Edit opens its form under the row` | NFR-16-t |
+| `An item’s page, Duplicate, the Meal library and Tags › [NFR-16-t][CHR-10-a] Tags: a tag a row with ⋯ (Edit, See its items, Archive); Edit opens as a sheet` | CHR-10-a, NFR-16-t |
 
 #### `e2e/ui/controls.spec.ts`
 
@@ -3656,7 +3712,7 @@ UI · 5 tests
 | `[CHR-12-c] Today: the title above the cards; a done part folded to its count and names, opened for Uncheck` | CHR-12-c |
 | `[CHR-12-c][D-145] Today just after a part’s last item is marked done: that part open, with its count` | CHR-12-c |
 | `[CHR-14-b] My tasks: the title above the cards; Overdue and Today open, Coming up folded to how many and the next` | CHR-14-b |
-| `[RWD-12-b] Insights: Streaks and Done open; the details folded to their findings; History to its button` | RWD-12-b |
+| `[RWD-12-b][RWD-12-d] Insights: Streaks and Done open; the details rows with their findings that open sheets; History’s sheet open after a rebuild` | RWD-12-b, RWD-12-d |
 
 #### `e2e/ui/forms.spec.ts`
 
@@ -3846,6 +3902,16 @@ UI · 5 tests
 | `staples on ${device} › [MEAL-21-g][NFR-13-n] with nothing due, Running low? isn't counted, in ${theme}` | MEAL-21-g, NFR-13-n |
 | `staples on ${device} › [MEAL-21-g] Home’s Groceries card says 3 running low, with Review, in ${theme}` | MEAL-21-g |
 
+#### `e2e/ui/health.spec.ts`
+
+UI · 3 tests
+
+| Test | Names |
+|---|---|
+| `on ${name} › [NFR-07-a][NFR-11] Health fits ${name} in ${theme}: no sideways scroll, AA contrast` | NFR-07-a, NFR-11 |
+| `[NFR-07-a][NFR-07][NFR-08] what needs a look on top; the jobs as rows with their state at the end; Server errors and Usage as groups; nothing to tap but the li…` | NFR-07-a, NFR-08 |
+| `[NFR-07-a] on a laptop the jobs are on the left, the errors and usage on the right` | NFR-07-a |
+
 #### `e2e/ui/help.spec.ts`
 
 UI · 4 tests
@@ -3906,20 +3972,21 @@ UI · 7 tests
 | `on ${device} › [NFR-11] the ${form} form fits ${device} in ${theme}: no sideways scroll, 44 px controls, AA contrast` | NFR-11 |
 | `[CHR-01] search finds an icon by its everyday words; Enter never sends the form` | CHR-01 |
 | `[CHR-01] a group shows only its icons; All shows every group, Home first for a chore` | CHR-01 |
-| `[CHR-10] a tag starts with People and labels and can have no icon` | CHR-10 |
+| `[CHR-10][CHR-10-a] a tag starts with People and labels and can have no icon` | CHR-10-a |
 | `[CHR-01] editing shows the chosen icon in view; one the picker no longer offers is kept` | CHR-01 |
 | `[NFR-13] every Lucide icon draws exactly as Lucide draws it` | NFR-13 |
 | `[ACC-04][CAL-05][NFR-11] sixteen colors, each named; as lines and dots each meets 3:1 in both themes` | ACC-04, CAL-05, NFR-11 |
 
 #### `e2e/ui/insights.spec.ts`
 
-UI · 3 tests
+UI · 4 tests
 
 | Test | Names |
 |---|---|
 | `[RWD-12][US-408] streaks, done rate, the day heatmap, most missed, tags and checking` | RWD-12, US-408 |
 | `[US-408] a member with no history yet says so, and a range can be chosen` | US-408 |
-| `[NFR-11] fits ${label} in ${theme}: no sideways scroll, 44 px links, AA contrast` | NFR-11 |
+| `[RWD-12-d] whose as faces and the range as 7, 30 and 90 days; Streaks and Done open; the rest rows that open sheets; Rebuild from history in History’s sheet` | RWD-12-d |
+| `[RWD-12-d][NFR-11] fits ${label} in ${theme}: no sideways scroll, 44 px faces, range and rows, AA contrast, its sheets too` | RWD-12-d, NFR-11 |
 
 #### `e2e/ui/link-me.spec.ts`
 
@@ -3927,7 +3994,7 @@ UI · 3 tests
 
 | Test | Names |
 |---|---|
-| `[CHR-14][US-316] ${title}, not linked: choose yourself among the adults with no sign-in` | CHR-14, US-316 |
+| `[CHR-14][CHR-15-a][US-316] ${title}, not linked: choose yourself among the adults with no sign-in, a row each` | CHR-15-a, CHR-14, US-316 |
 | `[CHR-14] with every adult already linked, it says so` | CHR-14 |
 | `on ${name} › [ACC-04][NFR-11] the choice fits ${name} in ${theme}: no sideways scroll, 44 px, AA contrast` | ACC-04, NFR-11 |
 
@@ -3998,6 +4065,15 @@ UI · 15 tests
 | `[MEAL-02][NFR-13-x] the library: each meal, what it’s good for and its recipe, ⋯ with Edit, Duplicate and Archive; archived ones aside` | NFR-13-x, MEAL-02 |
 | `The meal library on a ${device} › [NFR-18-h][US-111][MEAL-02][D-120][NFR-13-x][NFR-16-y] Our meals shown, + for Add a meal and Archived a row, each opening its…` | NFR-13-x, NFR-16-y, NFR-18-h, MEAL-02, US-111 |
 | `[NFR-18-i][D-120][NFR-13-x] Archived comes back open after an archive; with no meal yet, Add a meal is open` | NFR-13-x, NFR-18-i |
+
+#### `e2e/ui/members.spec.ts`
+
+UI · 2 tests
+
+| Test | Names |
+|---|---|
+| `on ${name} › [ACC-04-f][NFR-11] Members fits ${name} in ${theme}, and its Archived sheet: no sideways scroll, 44 px, AA contrast` | ACC-04-f, NFR-11 |
+| `[ACC-04-f] each member a row that opens their page; + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore` | ACC-04-f |
 
 #### `e2e/ui/menus.spec.ts`
 
@@ -4089,15 +4165,16 @@ UI · 1 tests
 
 #### `e2e/ui/reminders.spec.ts`
 
-UI · 6 tests
+UI · 7 tests
 
 | Test | Names |
 |---|---|
-| `on ${name} › [CHR-15][NFR-11] fits ${name} in ${theme}: no sideways scroll, 44 px buttons, AA contrast` | CHR-15, NFR-11 |
-| `[CHR-15][US-317] on: the devices, each to test, switch off or remove; one already off` | CHR-15, US-317 |
-| `[CHR-16][CHR-17][US-319] when to remind me: the digest and quiet hours show their times when on` | CHR-16, CHR-17, US-319 |
+| `on ${name} › [CHR-15][CHR-15-a][NFR-11] fits ${name} in ${theme}: no sideways scroll, 44 px buttons, AA contrast, its sheets too` | CHR-15-a, NFR-11 |
+| `[CHR-15-a][CHR-15][US-317] on: the switch, the devices each with its switch and ⋯, Add this device, and When a row` | CHR-15-a, US-317 |
+| `[CHR-15-a] a device’s ⋯: how it stands, Send a test, and Remove, which asks first` | CHR-15-a |
+| `[CHR-15-a][CHR-16][CHR-17][US-319] When to remind me: its row opens the sheet, Save on its bar; the digest and quiet hours show their times when on` | CHR-15-a, CHR-16, CHR-17, US-319 |
 | `[CHR-20][US-322] Approvals: on by default, under the person's other choices` | CHR-20, US-322 |
-| `[CHR-15] without web push keys, or without a linked sign-in, the page says so` | CHR-15 |
+| `[CHR-15][CHR-15-a] without web push keys, or without a linked sign-in, the page says so` | CHR-15-a |
 | `[CHR-16][US-318] My tasks: a bell on each of my items, following my default unless I say` | CHR-16, US-318 |
 
 #### `e2e/ui/reward-folds.spec.ts`
@@ -4108,7 +4185,7 @@ UI · 5 tests
 |---|---|
 | `on ${name} › [PTS-03-b][ACC-04-b][NFR-11] Rewards, Members and a member’s page fit ${name} in ${theme}, folded and opened` | ACC-04-b, PTS-03-b, NFR-11 |
 | `rows that open sheets › [PTS-03-b][PTS-04-c][PTS-05-b] Rewards: Asked for, To give and the shop open; Archived, Points, Bonus points and Lately rows that open…` | PTS-03-b, PTS-04-c, PTS-05-b |
-| `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived folded to who; a member’s page: the form open, Points a row wit…` | ACC-04-b, ACC-04-c, ACC-04-d, PTS-01 |
+| `rows that open sheets › [ACC-04-b][ACC-04-c][ACC-04-d][PTS-01] Members: the list open, Archived a row to who; a member’s page: the form open, Points a row with…` | ACC-04-b, ACC-04-c, ACC-04-d, PTS-01 |
 | `take away points › [PTS-12-d][PTS-12-e] Change points says the reason shows on the board; Take away on the sheet’s bar` | PTS-12-d, PTS-12-e |
 | `open again › [PTS-03-b][ACC-04-b][ACC-04-d][D-120] the sheet a save comes back to is open, the others closed` | ACC-04-b, ACC-04-d, PTS-03-b |
 
@@ -4136,21 +4213,44 @@ UI · 9 tests
 | `on a phone › [PTS-05-b][PTS-01-c] Points, Bonus points and Lately are rows at the end that open sheets` | PTS-01-c, PTS-05-b |
 | `[PTS-05-c][US-1107] Add a bonus is a sheet: a streak asks how long, a perfect day doesn’t; Add on its bar` | PTS-05-c, US-1107 |
 
+#### `e2e/ui/school.spec.ts`
+
+UI · 3 tests
+
+| Test | Names |
+|---|---|
+| `[SCH-01-a] School: Today for each child, the years as rows, + and Add a school year as a sheet, Archived and Lunch changes as rows` | SCH-01-a |
+| `[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ Remove, faces that apply as tapped, Dates and name rows, Archive asking first, Restore…` | SCH-01-b |
+| `on ${name} › [NFR-15-d][SCH-01] ${what} fits ${name} in ${theme}: nothing sideways, 44 px, AA` | NFR-15-d, SCH-01 |
+
+#### `e2e/ui/settings-family.spec.ts`
+
+UI · 12 tests
+
+| Test | Names |
+|---|---|
+| `on a laptop › [NFR-15-b][US-107] Settings: four groups, each row its icon, name and how it stands, a warning in amber with its sign` | NFR-15-b, US-107 |
+| `on a laptop › [NFR-15-e][D-72] Help: ‹ FamilyWise in its bar, Part A and Part B’s sections as groups beside the guide` | NFR-15-e |
+| `on a laptop › [ACC-03-a][ACC-03] Admins as rows; + opens Invite an admin: their email, Create link, then the link with Copy link and Share` | ACC-03-a |
+| `on a phone › [NFR-15-e][D-72] Help: a Contents row opens Part A and Part B as a sheet; a section closes it and goes there` | NFR-15-e |
+| `on a phone › [ACC-08-a][ACC-08][US-110] The week: a row that opens the days and sets one as tapped; Keep on its row while a change waits` | ACC-08-a, US-110 |
+| `on a phone › [ACC-08-a][CHR-05] Check-offs: two rows with a check, applied as tapped` | ACC-08-a, CHR-05 |
+| `on a phone › [ACC-08-a][BRD-04] Weather: Place a row, °F and °C applied as tapped, Stop showing the weather a red row that asks first` | ACC-08-a, BRD-04 |
+| `on a phone › [BRD-04-a][US-1003] Weather place: a sheet with the search, Find, and Use this on each place found` | BRD-04-a, US-1003 |
+| `on a phone › [ACC-03-a][ACC-03] Waiting to join in amber; an invite’s ⋯ with Send a new link and Cancel invite, which asks first` | ACC-03-a |
+| `on a phone › [ACC-01-a][ACC-01] First-run set-up: one grouped form, Create household a full-width button at its end` | ACC-01-a |
+| `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` | ACC-01-a, ACC-03-a, ACC-08-a, BRD-04-a, NFR-15-b, NFR-11 |
+| `[NFR-15-e][NFR-11] Help’s contents fit a phone in Evening: the row and its sheet, 44 px, AA contrast` | NFR-15-e, NFR-11 |
+
 #### `e2e/ui/setup-folds.spec.ts`
 
-UI · 9 tests
+UI · 3 tests
 
 | Test | Names |
 |---|---|
 | `on ${name} › [NFR-18-q][NFR-18-r][NFR-18-s][NFR-18-t][NFR-18-u][NFR-11] the set-up pages fit ${name} in ${theme}, folded and opened` | NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-11 |
-| `folded › [NFR-18-q][ACC-08] Family options: every section folded to what it is set to, the weather’s warning and the invites waiting on their headers` | NFR-18-q, ACC-08 |
-| `folded › [NFR-18-r][SCH-01] School: today and the years open, the cut-off, Add a school year and Archived folded` | NFR-18-r, SCH-01 |
-| `folded › [NFR-18-r][SCH-01][SCH-02] a school year: the timeline open, its set-up folded to its facts, Archive set apart at the bottom` | NFR-18-r, SCH-01, SCH-02 |
-| `folded › [NFR-18-s][CHR-10] Tags: Add a tag folded to its button, Our tags open, each tag a row with ⋯, Archived folded to its count` | NFR-18-s, CHR-10 |
-| `folded › [NFR-18-t][CHR-15] Reminders: the state open, My devices and When to remind me folded, a removed device on the header` | NFR-18-t, CHR-15 |
-| `folded › [NFR-18-u][NFR-07][NFR-08] Health: the verdict open, jobs, errors and usage folded, a failing job and a limit near on their headers` | NFR-18-u, NFR-07, NFR-08 |
-| `open again › [NFR-18-v][D-120] the section saved in comes back open and the others stay folded` | NFR-18-v |
-| `open again › [NFR-18-v] with none yet, Add a tag and Add a school year are open; Home’s Add a day off is an inner fold` | NFR-18-v |
+| `open again › [NFR-18-v][D-120][D-170] the sheet saved in comes back open, by its address` | NFR-18-v |
+| `open again › [NFR-18-v] with no tag yet, Add a tag is open; Home’s Add a day off is an inner fold` | NFR-18-v |
 
 #### `e2e/ui/streak.spec.ts`
 
@@ -4162,6 +4262,16 @@ UI · 4 tests
 | `[RWD-05][US-408] finishing today adds today to the run, and reaching 7 glows once` | RWD-05, US-408 |
 | `[RWD-08] with reduced motion the flame changes without moving` | RWD-08 |
 | `[RWD-05] on a child’s own screen too, legible in both themes` | RWD-05 |
+
+#### `e2e/ui/tags.spec.ts`
+
+UI · 3 tests
+
+| Test | Names |
+|---|---|
+| `on ${device} › [CHR-10-a][NFR-11] Tags fits ${device} in ${theme}, ${what}: no sideways scroll, 44 px controls, AA contrast` | CHR-10-a, NFR-11 |
+| `[CHR-10-a][D-170] each tag a row with its items; the row opens Edit as a sheet; ⋯ holds Edit, See its items and Archive (asks first); + adds; Archived opens a…` | CHR-10-a |
+| `[CHR-10-a][NFR-18-i] a tag edited comes back with Edit open; Archived after an archive; with none yet, Add a tag is open` | CHR-10-a, NFR-18-i |
 
 #### `e2e/ui/today.spec.ts`
 
@@ -4200,7 +4310,7 @@ UI · 7 tests
 | `on the board › [BRD-04][BRD-05] a layout that turns it off, or yesterday’s reading on a board offline overnight: none` | BRD-04, BRD-05 |
 | `on the board › [BRD-04] the sky in a word and an icon, a moon at night, and °C` | BRD-04 |
 | `on Home › [BRD-04][NFR-11] Weather on the boards fits ${name} in ${theme}: no sideways scroll, 44 px controls, AA contrast` | BRD-04, NFR-11 |
-| `on Home › [BRD-04][US-1003] find a place: the matches to choose from, each its own button` | BRD-04, US-1003 |
+| `on Home › [BRD-04][US-1003] find a place: the matches to choose from in the place’s sheet, each its own button` | BRD-04, US-1003 |
 | `on Home › [BRD-04] the last read, or why it failed; none set yet says what it does` | BRD-04 |
 
 #### `packages/rules-engine/src/dates.test.ts`
@@ -4407,7 +4517,7 @@ Unit · 19 tests
 
 #### `packages/ui/src/contrast.test.ts`
 
-Unit · 16 tests
+Unit · 17 tests
 
 | Test | Names |
 |---|---|
@@ -4427,6 +4537,7 @@ Unit · 16 tests
 | `%s: Home and Today › [NFR-11-f] %s on %s meets %s:1 (%s)` | NFR-11-f |
 | `%s: Groceries and Meals › [NFR-11-g] %s on %s meets %s:1 (%s)` | NFR-11-g |
 | `%s: Groceries and Meals › [NFR-11-g] %s on the bar over %s meets %s:1 (%s)` | NFR-11-g |
+| `%s: Settings and set-up › [NFR-11-k] %s on %s meets %s:1 (%s)` | NFR-11-k |
 
 #### `packages/ui/src/icons.test.tsx`
 

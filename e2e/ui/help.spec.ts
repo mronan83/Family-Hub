@@ -80,10 +80,12 @@ for (const [width, height, device] of [
 
 test('[D-72] the contents lead to their sections', async ({ page }) => {
   await page.goto('/help');
-  await page.getByRole('link', { name: "A2 A parent's day", exact: true }).click();
+  // The guide's own contents, in its text ([NFR-15-e]'s groups beside it: settings-family.spec.ts).
+  const guide = page.locator('.fw-help__body');
+  await guide.getByRole('link', { name: "A2 A parent's day", exact: true }).click();
   await expect(page).toHaveURL(/#a2-a-parents-day$/);
   await expect(page.getByRole('heading', { name: "A2 A parent's day" })).toBeInViewport();
-  await page.getByRole('link', { name: 'B4 Troubleshooting', exact: true }).first().click();
+  await guide.getByRole('link', { name: 'B4 Troubleshooting', exact: true }).first().click();
   await expect(page.getByRole('heading', { name: 'B4 Troubleshooting' })).toBeInViewport();
 });
 
@@ -96,9 +98,11 @@ test('[D-72] Help leaves out what is only for the people building FamilyWise', a
 
 test('[D-72] the admin menu, sign-in and setup lead to Help', async ({ page }) => {
   await page.goto('/dev/admin');
-  await expect(
-    page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Help' }),
-  ).toHaveAttribute('href', '/help');
+  // The menu's Help, read whether its sheet is open or not (on a phone it is closed).
+  await expect(page.locator('#admin-menu a.fw-shell__link', { hasText: 'Help' })).toHaveAttribute(
+    'href',
+    '/help',
+  );
   await page.goto('/sign-in');
   await expect(page.getByRole('link', { name: 'Help: how FamilyWise works' })).toHaveAttribute(
     'href',

@@ -22,10 +22,13 @@ const idOf = (form: FormData, key: string) => {
   return UUID.test(v) ? v : null;
 };
 
-/** Back to the page saved on, with the section saved in open again (D-120, WP-94). */
-function done(yearId: string | null, saved: string, open?: string): never {
+/**
+ * Back to the page saved on, with the notice. [D-170 (2)] The sheet it was saved in is opened by the
+ * address (`?open=`), so leaving it out closes the sheet and the notice is in view.
+ */
+function done(yearId: string | null, saved: string): never {
   revalidatePath('/admin/school');
-  const q = `saved=${encodeURIComponent(saved)}${open ? `&open=${open}` : ''}`;
+  const q = `saved=${encodeURIComponent(saved)}`;
   redirect(yearId ? `/admin/school/${yearId}?${q}` : `/admin/school?${q}`);
 }
 
@@ -63,7 +66,7 @@ export async function saveSchoolYear(_prev: FormState, form: FormData): Promise<
     log('warn', 'school year not saved', { code: error.code, hint: error.hint });
     return { message: schoolSaveMessage(error) };
   }
-  done(data.id as string, v.name, id ? 'dates' : undefined);
+  done(data.id as string, v.name);
 }
 
 /** [SCH-01] Archive (no longer applies; its history stays) or restore a school year. */
@@ -104,7 +107,7 @@ export async function saveClosure(_prev: FormState, form: FormData): Promise<For
     revalidatePath('/admin');
     redirect(`/admin?done=dayoff&name=${encodeURIComponent(parsed.value.name)}`);
   }
-  done(yearId, parsed.value.name, 'closures');
+  done(yearId, parsed.value.name);
 }
 
 /** [SCH-01] Adds a term to a school year. */
@@ -124,7 +127,7 @@ export async function saveTerm(_prev: FormState, form: FormData): Promise<FormSt
     log('warn', 'term not saved', { code: error.code, hint: error.hint });
     return { message: schoolSaveMessage(error) };
   }
-  done(yearId, parsed.value.name, 'terms');
+  done(yearId, parsed.value.name);
 }
 
 /** [SCH-01] Removes a day off or a term (a mistake, or a snow day that didn't happen). */
@@ -139,7 +142,7 @@ export async function removeSchoolDate(form: FormData): Promise<void> {
     .eq('household_id', household.id);
   if (error) log('warn', 'school date not removed', { code: error.code });
   revalidatePath('/admin/school');
-  redirect(`/admin/school/${yearId}?open=${table === 'school_term' ? 'terms' : 'closures'}`);
+  redirect(`/admin/school/${yearId}`);
 }
 
 /**
@@ -181,7 +184,7 @@ export async function saveFollowers(_prev: FormState, form: FormData): Promise<F
       return { message: schoolSaveMessage(error) };
     }
   }
-  done(yearId, 'who follows this school year', 'followers');
+  done(yearId, 'who follows this school year');
 }
 
 /**
@@ -191,14 +194,14 @@ export async function saveFollowers(_prev: FormState, form: FormData): Promise<F
 export async function saveLunchCutoff(form: FormData): Promise<void> {
   const { db, household } = await context();
   const cutoff = String(form.get('cutoff') ?? '');
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(cutoff)) done(null, 'nothing: choose a time', 'lunch');
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(cutoff)) done(null, 'nothing: choose a time');
   const { error } = await db.rpc('set_lunch_cutoff', {
     p_household: household.id,
     p_cutoff: cutoff,
   });
   if (error) {
     log('warn', 'lunch cut-off not saved', { code: error.code, hint: error.hint });
-    done(null, 'nothing: try again in a moment', 'lunch');
+    done(null, 'nothing: try again in a moment');
   }
-  done(null, 'the lunch cut-off', 'lunch');
+  done(null, 'the lunch cut-off');
 }

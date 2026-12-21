@@ -1,7 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { expect, test, type Page } from '../support/test';
-import { foldOf, unfold } from '../support/fold';
-import { faces, saveOf, setChecked, sheetOf } from '../support/forms';
+import { faces, pick, pickIcon, saveOf, setChecked, sheetOf } from '../support/forms';
 import { addBoardForm, pairingCode, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { signIn } from '../support/session';
@@ -114,27 +113,24 @@ test('[CHR-01][D-70] done-when: a chore saved with an icon found by search shows
 });
 
 test('[CHR-10][D-70] a tag takes a new color and a Lucide icon', async () => {
+  // [CHR-10-a] + opens Add a tag as a sheet (WP-137); with no tag yet it is open already. Read from
+  // the database, so the test never races the sheet opening by itself.
+  const none = sql(`select count(*) from public.tag where household_id = '${HOUSEHOLD}'`) === '0';
   await admin.goto('/admin/tags');
-  // [NFR-18] Folded to its button (WP-94).
-  await unfold(foldOf(admin, 'Add a tag'));
-  const form = admin.getByRole('form', { name: 'Add a tag' });
-  await form.getByLabel('Name', { exact: true }).fill(TAG);
-  await form
-    .locator('label', { has: admin.getByRole('radio', { name: 'Navy', exact: true }) })
-    .click();
-  await form
-    .locator('details', { has: admin.locator('.fw-iconpick') })
-    .locator('summary')
-    .click();
-  const icons = form.getByRole('group', { name: 'Icon (optional)' });
-  await icons
-    .getByRole('group', { name: 'Icon groups' })
-    .getByRole('button', { name: 'Pets and garden' })
-    .click();
-  await icons
-    .locator('label', { has: admin.getByRole('radio', { name: 'turtle', exact: true }) })
-    .click();
-  await form.getByRole('button', { name: 'Add tag', exact: true }).click();
+  const add = sheetOf(admin, 'Add a tag');
+  if (!none) {
+    await admin
+      .getByRole('navigation', { name: 'Tags' })
+      .getByRole('button', { name: 'Add a tag' })
+      .click();
+  }
+  await expect(add).toBeVisible();
+  const form = add.getByRole('form', { name: 'Add a tag' });
+  await form.getByRole('textbox', { name: 'Name', exact: true }).fill(TAG);
+  // Color and Icon are rows that open their pickers.
+  await pick(admin, form, 'Color', 'Navy');
+  await pickIcon(admin, form, 'turtle');
+  await add.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(admin.getByRole('status').filter({ hasText: `Saved ${TAG}.` })).toBeVisible();
   expect(
     sql(

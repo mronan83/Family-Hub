@@ -1,16 +1,16 @@
 import { expect, test, type Locator, type Page } from '../support/test';
 import { runCalendarSync, type Fetcher } from '../../apps/web/lib/calendar/sync';
-import { boardFold, pairBoard, retireBoard } from '../support/board';
+import { boardPage, boardSheet, pairBoard, retireBoard } from '../support/board';
 import { serviceRpc, sql as query } from '../support/db';
 import { addDays, householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
+import { faces, sheetOf, sheetRow } from '../support/forms';
 import { ownHousehold } from '../support/household';
 
 // [CAL-04][CAL-05][CAL-09][CAL-10][US-507][US-508][US-509] Calendars on a board, on the preview at the reference panel's 3840×2160
 // (WP-23, D-65). Two made-up calendars of the demo family (School, Maya's, and Family) are connected
 // as Alex would, and the calendar_sync job's own code fills them on the e2e runner from made-up files
 // around today (previews hold no job secret). A board paired here shows both on its calendar. The
-// done-when: Alex unticks School for this board on Boards, and its events leave the board within 3
+// done-when: Alex unticks School for this board on its page, and its events leave the board within 3
 // seconds; ticked again, they come back in School's color. A calendar connected afterwards stays off
 // this board, which now has its own choice. WP-50's done-when: School given Leo as well as Maya on
 // Calendars shows both their faces on the board. Everything made here is removed at the end.
@@ -273,14 +273,18 @@ test('[CAL-04][CAL-05][CAL-10][US-509] a new board shows the calendars set to sh
 test('[CAL-05][US-507][NFR-14-b] this board’s own calendars: School unticked leaves it within 3 seconds; ticked again it is back in its color; a calendar connected later stays off', async () => {
   test.setTimeout(150_000);
   await admin.goto('/admin/devices');
-  // [DEV-09][D-118] The board's fold opened (WP-91), its calendars inside.
-  const choice = await boardFold(admin, BOARD);
-  const form = choice.getByRole('form', { name: `Calendars on ${BOARD}` });
-  const saveButton = form.getByRole('button', { name: 'Save calendars' });
+  // [DEV-09-b][D-170] The board's own page (WP-137): Calendars a row that opens a sheet with a check
+  // per calendar, Save on its bar.
+  await boardPage(admin, BOARD);
+  const sheet = await boardSheet(admin, 'Calendars');
+  const form = sheet.getByRole('form', { name: `Calendars on ${BOARD}` });
+  const tick = (name: string) => form.locator('label.fw-checkrow', { hasText: name });
+  const saveButton = sheet.getByRole('button', { name: 'Save', exact: true });
 
   await test.step('[CAL-05][US-507] unticking School for this board takes its events off it within 3 seconds', async () => {
     await expect(form.getByRole('checkbox', { name: 'School e2e' })).toBeChecked();
-    await form.getByRole('checkbox', { name: 'School e2e' }).uncheck();
+    await tick('School e2e').click();
+    await expect(form.getByRole('checkbox', { name: 'School e2e' })).not.toBeChecked();
     await boardCalendar();
     await expect(week()).toContainText('Picture day e2e');
     const heard = await board.getByRole('status').getAttribute('data-events');
@@ -302,9 +306,11 @@ test('[CAL-05][US-507][NFR-14-b] this board’s own calendars: School unticked l
   });
 
   await test.step('[US-507] ticked again, School is back in its own color, with its person', async () => {
-    // The form stays open after its save; opened again only if it closed.
-    if ((await choice.getAttribute('open')) === null) await choice.locator('summary').click();
-    await form.getByRole('checkbox', { name: 'School e2e' }).check();
+    // The sheet closes as its form is sent; its row opens it again.
+    await expect(sheet).toBeHidden();
+    await boardSheet(admin, 'Calendars');
+    await tick('School e2e').click();
+    await expect(form.getByRole('checkbox', { name: 'School e2e' })).toBeChecked();
     await boardCalendar();
     const heard = await board.getByRole('status').getAttribute('data-events');
     const { pressed, saved } = await save(saveButton);
@@ -362,15 +368,16 @@ test('[CAL-09-f][US-508][NFR-14-h] a calendar given two people on Calendars show
   try {
     await test.step('Alex ticks Leo for School on Calendars and saves', async () => {
       await admin.goto('/admin/calendars');
-      // [NFR-18] The calendar, then its Edit, are folds (WP-93).
-      await unfold(foldOf(admin, 'School e2e'));
-      await unfold(foldOf(admin, 'Edit School e2e'));
-      const edit = admin.getByRole('form', { name: 'Edit School e2e' });
+      // [CAL-09-h] The calendar's row opens its sheet; who it's for as faces, Save on its bar (WP-137).
+      await sheetRow(admin, 'School e2e').click();
+      const sheet = sheetOf(admin, 'School e2e');
+      await expect(sheet).toBeVisible();
+      const edit = sheet.getByRole('form', { name: 'Edit School e2e' });
       const who = edit.getByRole('group', { name: 'Who it’s for' });
       await expect(who.getByRole('checkbox', { name: 'Maya', exact: true })).toBeChecked();
-      await who.getByRole('checkbox', { name: 'Leo', exact: true }).check();
-      await expect(who.getByRole('checkbox', { name: 'The whole family' })).not.toBeChecked();
-      await edit.getByRole('button', { name: 'Save calendar' }).click();
+      await faces(edit, { Leo: true });
+      await expect(who.getByRole('checkbox', { name: 'Everyone', exact: true })).not.toBeChecked();
+      await sheet.getByRole('button', { name: 'Save School e2e', exact: true }).click();
       await expect(admin.getByText('Saved School e2e.')).toBeVisible();
       await expect
         .poll(() =>
@@ -381,12 +388,12 @@ test('[CAL-09-f][US-508][NFR-14-h] a calendar given two people on Calendars show
         .toBe('Leo, Maya');
       const line = admin
         .getByRole('list', { name: 'Calendars', exact: true })
-        .getByRole('listitem')
+        .locator(':scope > li > button.fw-cell__hit')
         .filter({ hasText: 'School e2e' })
-        .first()
-        .locator('.fw-calendar__who');
+        .locator('.fw-cell__sub')
+        .first();
       // In the family's order, children first and then by name (D-122): Leo, then Maya.
-      await expect(line).toHaveText(/Leo and Maya/);
+      await expect(line).toHaveText(/^Leo, Maya/);
     });
 
     await test.step('the board shows both their faces with School’s event', async () => {

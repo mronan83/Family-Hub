@@ -1,14 +1,10 @@
-import { Banner, Button, Icon } from '@familywise/ui';
-import {
-  type BoardSleep,
-  type SchoolDays,
-  sleepStatus,
-  hhmm,
-  IDLE_CHOICES,
-  idleLabel,
-  MISSED_CHOICES,
-  sleepSummary,
-} from '@/lib/board-sleep';
+'use client';
+
+import { Banner, Segmented, Switch } from '@familywise/ui';
+import { useState } from 'react';
+import { idleWords, MISSED_WORDS } from '@/lib/board-facts';
+import { type BoardSleep, hhmm, IDLE_CHOICES, idleLabel, MISSED_CHOICES } from '@/lib/board-sleep';
+import { FieldRow, FormGroup, PickRow } from '../form-parts';
 import { setBoardSleep } from './actions';
 
 /** The times a board without set times is offered: the mockup's (D-116). */
@@ -18,167 +14,118 @@ const DEFAULT_TIMES = {
 };
 
 /**
- * [DEV-07][US-207] A board's "Sleep and wake" on Boards (WP-34, D-116): when it counts as
- * missed, its set times for school nights and weekends, and how long untouched before it sleeps.
- * One of the groups inside a board's fold (WP-91), its line saying how it is set.
+ * [DEV-07][US-207] A board's "Sleep and wake" (WP-34, D-116): its set times for school nights and
+ * weekends, when it counts as missed, and how long untouched before it sleeps. [DEV-09-b][D-170 (5)]
+ * The one sheet a board's three Sleep and wake rows open (WP-137), grouped, Save on its bar; the
+ * fields and their names as before, so it sends what it sent.
  */
 export function SleepForm({
+  formId,
   device,
   name,
   sleep,
-  notice,
+  failed = false,
 }: {
+  /** Its id, for Save on the sheet's bar. */
+  formId: string;
   device: string;
   name: string;
   sleep: BoardSleep;
-  /** Saved, or not, just now. */
-  notice?: 'saved' | 'error' | null;
+  /** Not saved just now. */
+  failed?: boolean;
 }) {
   const times = sleep.schedule ?? DEFAULT_TIMES;
+  const [idle, setIdle] = useState(sleep.idleMinutes ? String(sleep.idleMinutes) : 'never');
   const id = (k: string) => `${k}-${device}`;
   return (
-    <div id={`sleep-${device}`} className="fw-fold__group">
-      <h3>Sleep and wake</h3>
-      <p className="fw-muted">{capitalised(sleepSummary(sleep))}.</p>
-      {notice === 'error' ? (
+    <form
+      id={formId}
+      action={setBoardSleep}
+      className="fw-form fw-groupform"
+      aria-label={`Sleep and wake for ${name}`}
+    >
+      <input type="hidden" name="id" value={device} />
+      <input type="hidden" name="name" value={name} />
+      {failed ? (
         <Banner kind="notice">
           That wasn’t saved. Give each night a sleep time and a different wake time.
         </Banner>
-      ) : notice === 'saved' ? (
-        <Banner kind="info">Saved sleep and wake for {name}. It follows them in a moment.</Banner>
       ) : null}
-      <form action={setBoardSleep} className="fw-form" aria-label={`Sleep and wake for ${name}`}>
-        <input type="hidden" name="id" value={device} />
-        <input type="hidden" name="name" value={name} />
-
-        <fieldset className="fw-field fw-fieldset">
-          <legend className="fw-field__label">Tell me when {name} isn’t seen</legend>
-          <div className="fw-sleep-choices">
+      <FormGroup>
+        <li className="fw-cell">
+          <Switch
+            label="Sleeps and wakes at set times"
+            name="scheduled"
+            defaultChecked={sleep.schedule !== null}
+          />
+        </li>
+      </FormGroup>
+      {(
+        [
+          ['school', 'School nights', 'Sunday to Thursday night, when school is the next day.'],
+          [
+            'weekend',
+            'Weekends and days off',
+            'Friday and Saturday night, and any night before a day off from school. School days come from School in Settings. Without a school year, every weekday is a school day.',
+          ],
+        ] as const
+      ).map(([k, title, help]) => (
+        <FormGroup key={k} title={title} foot={help}>
+          <FieldRow label="Sleeps at" htmlFor={id(`${k}-sleep`)}>
+            <input
+              id={id(`${k}-sleep`)}
+              className="fw-input fw-input--end"
+              type="time"
+              name={`${k}_sleep`}
+              defaultValue={hhmm(times[k].sleep)}
+            />
+          </FieldRow>
+          <FieldRow label="Wakes at" htmlFor={id(`${k}-wake`)}>
+            <input
+              id={id(`${k}-wake`)}
+              className="fw-input fw-input--end"
+              type="time"
+              name={`${k}_wake`}
+              defaultValue={hhmm(times[k].wake)}
+            />
+          </FieldRow>
+        </FormGroup>
+      ))}
+      <FormGroup
+        title={`Tell me when ${name} isn’t seen`}
+        foot={
+          <>
             {MISSED_CHOICES.map((c) => (
-              <label key={c.value} className="fw-choice fw-sleep-choice">
-                <input
-                  type="radio"
-                  name="missed"
-                  value={c.value}
-                  defaultChecked={sleep.missed === c.value}
-                />
-                <span>
-                  {c.label}
-                  <span className="fw-field__help">{c.hint}</span>
-                </span>
-              </label>
+              <span key={c.value} className="fw-sleep-hint">
+                <b>{MISSED_WORDS[c.value]}:</b> {c.hint}{' '}
+              </span>
             ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="fw-field fw-fieldset">
-          <legend className="fw-field__label">Sleep at night</legend>
-          <label className="fw-choice">
-            <input type="checkbox" name="scheduled" defaultChecked={sleep.schedule !== null} />
-            {name} sleeps and wakes at set times
-          </label>
-          <div className="fw-sleep-nights">
-            {(
-              [
-                [
-                  'school',
-                  'School nights',
-                  'Sunday to Thursday night, when school is the next day.',
-                ],
-                [
-                  'weekend',
-                  'Weekends and days off',
-                  'Friday and Saturday night, and any night before a day off from school.',
-                ],
-              ] as const
-            ).map(([k, title, help]) => (
-              <div key={k} className="fw-sleep-night">
-                <strong>{title}</strong>
-                <div className="fw-actions">
-                  <label className="fw-field" htmlFor={id(`${k}-sleep`)}>
-                    <span className="fw-field__help">Sleeps at</span>
-                    <input
-                      id={id(`${k}-sleep`)}
-                      className="fw-input"
-                      type="time"
-                      name={`${k}_sleep`}
-                      defaultValue={hhmm(times[k].sleep)}
-                    />
-                  </label>
-                  <label className="fw-field" htmlFor={id(`${k}-wake`)}>
-                    <span className="fw-field__help">Wakes at</span>
-                    <input
-                      id={id(`${k}-wake`)}
-                      className="fw-input"
-                      type="time"
-                      name={`${k}_wake`}
-                      defaultValue={hhmm(times[k].wake)}
-                    />
-                  </label>
-                </div>
-                <span className="fw-field__help">{help}</span>
-              </div>
-            ))}
-          </div>
-          <span className="fw-field__help">
-            School days come from School in Settings. Without a school year, every weekday is a
-            school day.
-          </span>
-        </fieldset>
-
-        <div className="fw-field">
-          <label className="fw-field__label" htmlFor={id('idle')}>
-            Sleep when nobody touches it
-          </label>
-          <select
-            id={id('idle')}
-            className="fw-input"
-            name="idle"
-            defaultValue={sleep.idleMinutes ? String(sleep.idleMinutes) : 'never'}
-          >
-            <option value="never">Never</option>
-            {IDLE_CHOICES.map((m) => (
-              <option key={m} value={String(m)}>
-                After {idleLabel(m)}
-              </option>
-            ))}
-          </select>
-          <span className="fw-field__help">
-            A touch, a click or moving the mouse wakes it. That first touch only wakes it: it never
-            checks off a chore or presses a button. A touch in the night wakes it for this long (5
-            minutes if Never), then it sleeps again.
-          </span>
-        </div>
-
-        <div className="fw-actions">
-          <Button type="submit" variant="secondary" icon="moon">
-            Save sleep and wake
-          </Button>
-        </div>
-      </form>
-    </div>
+          </>
+        }
+      >
+        <li className="fw-cell fw-fcell">
+          <Segmented
+            label={`Tell me when ${name} isn’t seen`}
+            name="missed"
+            options={MISSED_CHOICES.map((c) => ({ value: c.value, label: MISSED_WORDS[c.value] }))}
+            defaultValue={sleep.missed}
+          />
+        </li>
+      </FormGroup>
+      <FormGroup>
+        <PickRow
+          label="Sleep when nobody touches it"
+          name="idle"
+          choices={[
+            { value: 'never', label: 'Never' },
+            ...IDLE_CHOICES.map((m) => ({ value: String(m), label: `After ${idleLabel(m)}` })),
+          ]}
+          value={idle}
+          onChange={(v) => setIdle(v as string)}
+          rowLabel={idle === 'never' ? 'Never' : `After ${idleWords(Number(idle))}`}
+          foot="A touch, a click or moving the mouse wakes it. That first touch only wakes it: it never checks off a chore or presses a button. A touch in the night wakes it for this long (5 minutes if Never), then it sleeps again."
+        />
+      </FormGroup>
+    </form>
   );
-}
-
-const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** [DEV-07] Whether a board is asleep at its set times now, and when that changes; none without. */
-export function SleepStatus({
-  sleep,
-  now,
-  timeZone,
-  school,
-}: {
-  sleep: BoardSleep;
-  now: number;
-  timeZone: string;
-  school: SchoolDays | null;
-}) {
-  const st = sleepStatus(sleep, now, timeZone, school);
-  return st ? (
-    <span className="fw-sleep-status" data-asleep={st.asleep}>
-      <Icon name={st.asleep ? 'moon' : 'sun'} size={18} />
-      {st.text}
-    </span>
-  ) : null;
 }

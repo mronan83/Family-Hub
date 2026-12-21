@@ -10,7 +10,7 @@ import { type SchoolSection, SchoolView } from './view';
 export const metadata: Metadata = { title: 'School year' };
 
 // [SCH-01][SCH-02] The household's school years and what kind of day today is for each member, read
-// through RLS; [NFR-18] ?open= the section saved in, open again (WP-94).
+// through RLS; [D-170 (7)] ?open= a sheet: add (Add a school year), lunch, archived.
 export default async function SchoolPage({
   searchParams,
 }: {

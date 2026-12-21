@@ -1,12 +1,14 @@
 import { ThemeLock, type Theme } from '@familywise/ui';
 import type { Metadata } from 'next';
 import type { Insights } from '@/lib/history';
+import { AdminHeader } from '../../(admin)/admin/header';
 import { InsightsView, RANGES, type Range } from '../../(admin)/admin/insights/view';
 
 // The admin Insights page with a made-up member and no database (WP-17), for the UI suite: the
 // 14 days of supabase/tests/190_streak_history.test.sql, in Day or Evening (?theme=evening), and a
 // member with no history yet (?member=new). [NFR-18] ?history=rebuilt: back from a rebuild, History
-// open (WP-97).
+// open (WP-97). [RWD-12-d] On the redesign (WP-137), History is a sheet: ?history=rebuilt opens it
+// with its notice, as after a rebuild.
 export const metadata: Metadata = { title: 'Insights', robots: { index: false } };
 
 const KID = '0de00000-0000-4000-8000-00000000d0a1';
@@ -102,18 +104,24 @@ export default async function DevInsightsPage({
     // [NFR-18] In the admin app's own scope, as the other /dev admin pages are (WP-97): without it the
     // page had none of the admin's sizes (a button's 44 px).
     <div className={`admin theme-${theme}`}>
-      <main className="fw-page fw-page--wide">
+      <main className="fw-page fw-page--wide fw-plist fw-insights">
         <ThemeLock theme={theme} />
+        {/* [RWD-12-d] The menu, as the real page has it (WP-137's side-by-side). */}
+        <AdminHeader
+          current="/admin/insights"
+          waiting={0}
+          who={{ name: 'Alex', avatarKey: 'owl', color: 'member-1' }}
+        />
         <InsightsView
           members={[
-            { id: KID, name: 'Maya' },
-            { id: NEW, name: 'Leo' },
+            { id: KID, name: 'Maya', avatarKey: 'fox', color: 'member-3' },
+            { id: NEW, name: 'Leo', avatarKey: 'frog', color: 'member-4' },
           ]}
           memberId={memberId}
           range={range}
           insights={fixture(memberId)}
           weekStart={0}
-          notice={null}
+          notice={params.history === 'rebuilt' ? 'History rebuilt from every check-off.' : null}
           basePath="/dev/insights"
           rebuild={rebuild}
           rebuilt={params.history === 'rebuilt'}

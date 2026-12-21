@@ -59,15 +59,18 @@ export async function renameDevice(form: FormData): Promise<void> {
       .eq('household_id', household.id);
     if (error) log('warn', 'board not renamed', { code: error.code });
   }
-  revalidatePath('/admin/devices');
+  revalidateBoards();
   redirect(backToBoard(String(form.get('id') ?? '')));
 }
 
-/** [D-120] Back to Boards with the board just saved open (WP-91). */
+/** [D-120][D-170] Back to the board's own page after a save on it (WP-137), with what was saved. */
 function backToBoard(id: string, more: Record<string, string> = {}): string {
-  const q = new URLSearchParams({ ...more, board: id });
-  return `/admin/devices?${q}#board-${id}`;
+  const q = new URLSearchParams(more).toString();
+  return `/admin/devices/${encodeURIComponent(id)}${q ? `?${q}` : ''}`;
 }
+
+/** Boards and every board's page, after a change to any of them. */
+const revalidateBoards = () => revalidatePath('/admin/devices', 'layout');
 
 /**
  * [DEV-05] Holds a board on Day or Evening, or lets it follow the household's time (06 §4.1). The
@@ -89,8 +92,8 @@ export async function setBoardTextSize(form: FormData): Promise<void> {
 
 /**
  * [DEV-07][US-207] A board's sleep and wake (WP-34, D-116): when it counts as missed, its
- * set times and how long untouched before it sleeps. The board hears it through Realtime; Boards
- * opens on it again, saying whether it was saved.
+ * set times and how long untouched before it sleeps. The board hears it through Realtime; its page
+ * says whether it was saved (WP-137).
  */
 export async function setBoardSleep(form: FormData): Promise<void> {
   const id = String(form.get('id') ?? '');
@@ -99,19 +102,18 @@ export async function setBoardSleep(form: FormData): Promise<void> {
   const saved = sleep
     ? await saveBoardConfig(form, { sleep: sleepToConfig(sleep) }, 'board sleep not set')
     : false;
-  revalidatePath('/admin/devices');
-  const q = new URLSearchParams({ [saved ? 'did' : 'error']: 'sleep', board: id, name });
-  redirect(`/admin/devices?${q}#sleep-${id}`);
+  revalidateBoards();
+  redirect(backToBoard(id, { [saved ? 'did' : 'error']: 'sleep', name }));
 }
 
-/** Puts `change` into the board's settings, keeping the rest, then shows Boards with the board open. */
+/** Puts `change` into the board's settings, keeping the rest, then shows the board's page. */
 async function setBoardConfig(
   form: FormData,
   change: Record<string, string> | null,
   failure: string,
 ): Promise<void> {
   if (change) await saveBoardConfig(form, change, failure);
-  revalidatePath('/admin/devices');
+  revalidateBoards();
   redirect(backToBoard(String(form.get('id') ?? '')));
 }
 
@@ -144,13 +146,9 @@ export async function disconnectDevice(form: FormData): Promise<void> {
   const { db } = await context();
   const { error } = await db.rpc('revoke_device', { p_device_id: String(form.get('id') ?? '') });
   if (error) log('warn', 'board not disconnected', { code: error.code, hint: error.hint });
-  revalidatePath('/admin/devices');
-  // [D-120] The list it went to, opened; or the board still there, opened, when it didn't go.
-  redirect(
-    error
-      ? backToBoard(String(form.get('id') ?? ''))
-      : '/admin/devices?did=disconnected#disconnected',
-  );
+  revalidateBoards();
+  // [D-120] Boards with the list it went to open; or its page again when it didn't go.
+  redirect(error ? backToBoard(String(form.get('id') ?? '')) : '/admin/devices?did=disconnected');
 }
 
 /**
@@ -166,16 +164,21 @@ export async function setBoardCalendars(form: FormData): Promise<void> {
     p_calendars: form.getAll('calendars').map(String),
   });
   if (error) log('warn', 'board calendars not saved', { code: error.code });
-  revalidatePath('/admin/devices');
+  revalidateBoards();
   redirect(backToBoard(id, error ? { error: 'calendars' } : { did: 'calendars', name }));
 }
 
-/** Back to the layout just saved (the household's, or a board's, opened), its notice beside it. */
-function layoutDone(where: string, name: string, failed: boolean): string {
-  const at = `board=${encodeURIComponent(where)}#layout-${where}`;
-  return failed
-    ? `/admin/devices?error=layout&${at}`
-    : `/admin/devices?did=layout&name=${encodeURIComponent(name)}&${at}`;
+/**
+ * Back to the layout just saved, its notice beside it: the household's on Boards, a board's own on
+ * its page (WP-137). `keep` brings its sheet back open (a card moved, its own layout switched), so
+ * the next move needs no new tap on the row.
+ */
+function layoutDone(where: string, name: string, failed: boolean, keep = false): string {
+  const said: Record<string, string> = failed ? { error: 'layout' } : { did: 'layout', name };
+  if (keep) said.keep = '1';
+  return where === 'household'
+    ? `/admin/devices?${new URLSearchParams({ ...said, board: 'household' })}`
+    : backToBoard(where, said);
 }
 
 /**
@@ -204,8 +207,8 @@ export async function saveBoardLayout(form: FormData): Promise<void> {
     p_layout: layout,
   });
   if (error) log('warn', 'board layout not saved', { code: error.code, hint: error.hint });
-  revalidatePath('/admin/devices');
-  redirect(layoutDone(device ?? 'household', name, !!error));
+  revalidateBoards();
+  redirect(layoutDone(device ?? 'household', name, !!error, !!id));
 }
 
 /**
@@ -225,7 +228,7 @@ export async function setOwnLayout(form: FormData): Promise<void> {
       .eq('id', device)
       .maybeSingle();
     if (readLayout((board?.board_config as { layout?: unknown } | null)?.layout)) {
-      redirect(layoutDone(device, name, false));
+      redirect(layoutDone(device, name, false, true));
     }
     const { data } = await db
       .from('household_settings')
@@ -240,6 +243,6 @@ export async function setOwnLayout(form: FormData): Promise<void> {
     p_layout: layout,
   });
   if (error) log('warn', 'board layout not set', { code: error.code, hint: error.hint });
-  revalidatePath('/admin/devices');
-  redirect(layoutDone(device, name, !!error));
+  revalidateBoards();
+  redirect(layoutDone(device, name, !!error, true));
 }

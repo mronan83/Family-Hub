@@ -1,14 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
-import { foldOf, unfold } from '../support/fold';
+import { expect, groupOf, sheetsSettled, test, type Page } from './test';
 
-// [CAL-01][CAL-03][CAL-06][CAL-09] The household's calendars (WP-22) on /dev/calendars: made-up
-// calendars and events, no database. Each calendar's sync in words (synced, can't sync with its last
-// good sync, not synced yet), who it's for (WP-50), what's coming up, no way to add or change an event,
-// and the link never shown; the
-// layout on a phone and a laptop, in Day and Evening. Each calendar folded to its facts, opened by a
-// tap after React has taken the page over (WP-93, D-110), Tue, Oct 20, 2026 at 12:15 pm. The same
-// page runs signed in on the preview, with a real sync, in e2e/tests/calendar.spec.ts.
+// [CAL-01][CAL-03][CAL-06][CAL-09][CAL-09-h] The household's calendars (WP-22) on /dev/calendars:
+// made-up calendars and events, no database, Tue, Oct 20, 2026 at 12:15 pm. On the redesign (WP-137,
+// D-170 (6)): each calendar a row (its color, name, who it's for, its sync and what's coming up, or
+// Can't sync in amber with why) that opens a sheet with its sync line, Coming up and its fields
+// grouped (Who it's for as faces with Everyone), Save on its bar and Remove a red row that asks
+// first; + opens Add a calendar. No way to add or change an event, and the link never shown; the
+// layout on a phone and a laptop, in Day and Evening. Taps wait for React to take the page over
+// (D-110). The same page runs signed in on the preview, with a real sync, in
+// e2e/tests/calendar.spec.ts.
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -22,6 +23,48 @@ async function contrastOk(page: Page) {
   );
 }
 
+/** No sideways scroll, and every control on screen at least 44 px tall (the admin's touch size). */
+async function fits(page: Page) {
+  await sheetsSettled(page);
+  const width = page.viewportSize()!.width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  const small = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        'main button, main a.fw-pagebar__btn, main a.fw-cell__hit, main input, main select',
+      ),
+    ]
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        const type = (b as HTMLInputElement).type;
+        return (
+          r.height > 0 &&
+          r.height < 44 &&
+          !['checkbox', 'radio', 'hidden'].includes(type) &&
+          !b.classList.contains('fw-visually-hidden')
+        );
+      })
+      .map((b) => b.getAttribute('aria-label') ?? b.getAttribute('name') ?? b.textContent),
+  );
+  expect(small).toEqual([]);
+}
+
+const list = (page: Page) => page.getByRole('list', { name: 'Calendars', exact: true });
+/** A calendar's row: the button that opens its sheet, by its name. */
+const row = (page: Page, name: string) =>
+  list(page)
+    .locator(':scope > li > button.fw-cell__hit')
+    .filter({ hasText: new RegExp(`^${name}`) });
+const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: title, exact: true });
+
+/** Opens a calendar's sheet by a tap on its row, and waits until it is up. */
+async function openCalendar(page: Page, name: string) {
+  await row(page, name).click();
+  await expect(sheet(page, name)).toBeVisible();
+  await sheetsSettled(page);
+  return sheet(page, name);
+}
+
 for (const [width, height, name] of [
   [390, 844, 'a phone'],
   [1280, 800, 'a laptop'],
@@ -32,253 +75,301 @@ for (const [width, height, name] of [
       test(`[CAL-06][NFR-11] fits ${name} in ${theme}: no sideways scroll, 44 px controls, AA contrast`, async ({
         page,
       }) => {
-        await page.goto(`/dev/calendars?theme=${theme}`);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-        // Every calendar's forms open, so their fields are measured too.
-        for (const summary of await page.locator('main details > summary').all()) {
-          await summary.click();
-        }
-        const small = await page.evaluate(() =>
-          [...document.querySelectorAll('main button, main input, main select')]
-            .filter((b) => {
-              const r = b.getBoundingClientRect();
-              const type = (b as HTMLInputElement).type;
-              return r.height > 0 && r.height < 44 && type !== 'checkbox' && type !== 'radio';
-            })
-            .map((b) => b.getAttribute('aria-label') ?? b.getAttribute('name') ?? b.textContent),
-        );
-        expect(small).toEqual([]);
+        await open(page, `/dev/calendars?theme=${theme}`);
+        await fits(page);
+        await contrastOk(page);
+        // A calendar's sheet and Add a calendar's are measured too.
+        await openCalendar(page, 'School');
+        await fits(page);
+        await contrastOk(page);
+        await page.keyboard.press('Escape');
+        await expect(sheet(page, 'School')).toBeHidden();
+        await page.getByRole('button', { name: 'Add a calendar' }).first().click();
+        await expect(sheet(page, 'Add a calendar')).toBeVisible();
+        await fits(page);
         await contrastOk(page);
       });
     }
   });
 }
 
+test('[CAL-09-h][D-170] each calendar a row that opens a sheet: its sync, Coming up, its fields grouped, Save on its bar, Remove a red row that asks first; + adds', async ({
+  page,
+}) => {
+  await open(page, '/dev/calendars');
+  await test.step('the page: ‹ Settings and + in its bar, the rows in a group', async () => {
+    const bar = page.getByRole('navigation', { name: 'Calendars' });
+    await expect(bar.getByRole('link', { name: 'Settings' })).toHaveAttribute(
+      'href',
+      '/admin/settings',
+    );
+    await expect(bar.getByRole('button', { name: 'Add a calendar' })).toBeVisible();
+    await expect(
+      groupOf(page, 'Calendars').getByRole('button', { name: 'Add a calendar' }),
+    ).toBeVisible();
+    await expect(
+      list(page).locator(':scope > li > button.fw-cell__hit .fw-cell__title'),
+    ).toHaveText(['Family', 'School', 'Work']);
+    await expect(row(page, 'Family')).toHaveText(
+      'FamilyThe whole family · synced 12 min ago · 23 coming up',
+    );
+    await expect(row(page, 'School')).toHaveText(
+      'SchoolAva, BenCan’t sync: the link answers “not found”',
+    );
+    await expect(row(page, 'Work')).toHaveText('WorkAlex · not synced yet · not on the boards');
+    // Can't sync in amber, on School's row only; each row's color as a dot before its name.
+    await expect(page.locator('.fw-calrow__warn')).toHaveCount(1);
+    await expect(row(page, 'School').locator('.fw-calrow__warn')).toBeVisible();
+    await expect(row(page, 'Family').locator('.fw-calrow__dot')).toHaveAttribute(
+      'style',
+      /--member-6-line/,
+    );
+    await expect(page.getByText('Tap one to see what’s coming up and to change it.')).toBeVisible();
+  });
+
+  await test.step('Family’s sheet: the sync line, Coming up and how many more', async () => {
+    const family = await openCalendar(page, 'Family');
+    await expect(family.getByText('Synced 12 min ago · 23 events coming up')).toBeVisible();
+    const coming = family.getByRole('list', { name: 'Coming up on Family' });
+    await expect(coming.getByRole('listitem')).toHaveText([
+      'SwimTue, Oct 20, 5:00 pm',
+      'Field tripFri, Oct 23, all day',
+      'Swim (Wednesday this week)Wed, Oct 28, 6:00 pm · moved',
+      'Grandparents visitWed, Nov 25 to Sat, Nov 28',
+    ]);
+    await expect(family.getByText('And 19 more in the next four months.')).toBeVisible();
+  });
+
+  await test.step('its fields grouped: Name, Replace the link, Who it’s for as faces, Color and Show on the boards', async () => {
+    const family = sheet(page, 'Family');
+    const form = family.getByRole('form', { name: 'Edit Family' });
+    await expect(groupOf(form, 'Name').getByRole('textbox', { name: 'Name' })).toHaveValue(
+      'Family',
+    );
+    const link = groupOf(form, 'Replace the link');
+    await expect(link.getByRole('textbox', { name: 'Replace the link' })).toHaveValue('');
+    await expect(link.getByText('Optional. Leave it empty to keep the link it has.')).toBeVisible();
+    const who = form.getByRole('group', { name: 'Who it’s for' });
+    await expect(who.getByRole('checkbox')).toHaveCount(4);
+    await expect(who.getByRole('checkbox', { name: 'Everyone' })).toBeChecked();
+    await expect(who.locator('.fw-faces__one').first()).toHaveText('Everyone');
+    await expect(form.getByRole('button', { name: /^Color/ })).toHaveText('ColorTeal');
+    await expect(form.getByRole('switch', { name: 'Show on the boards' })).toBeChecked();
+    // Save is on the sheet's bar and sends this form.
+    const save = family.getByRole('button', { name: 'Save Family' });
+    await expect(save).toHaveText('Save');
+    await expect(save).toHaveAttribute('form', (await form.getAttribute('id'))!);
+    await expect(family.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
+  });
+
+  await test.step('a color is a row that opens the colors; Done keeps the one tapped', async () => {
+    const form = sheet(page, 'Family').getByRole('form', { name: 'Edit Family' });
+    await form.getByRole('button', { name: /^Color/ }).click();
+    const colors = sheet(page, 'Color');
+    await expect(colors).toBeVisible();
+    await expect(colors.getByRole('radio', { name: 'Teal' })).toBeChecked();
+    await colors.locator('label.fw-checkrow', { hasText: 'Green' }).click();
+    await colors.getByRole('button', { name: 'Done' }).click();
+    await expect(colors).toBeHidden();
+    await expect(form.getByRole('button', { name: /^Color/ })).toHaveText('ColorGreen');
+    await expect(form.locator('input[name="color"]:checked')).toHaveValue(/member-/);
+  });
+
+  await test.step('Remove Family, a red row at the end, asks first', async () => {
+    const family = sheet(page, 'Family');
+    const remove = family.locator('li.fw-cell--danger').getByRole('button', {
+      name: 'Remove Family',
+    });
+    await expect(remove).toBeVisible();
+    await expect(family.getByText('It stays in Apple Calendar.')).toBeVisible();
+    await remove.click();
+    const ask = sheet(page, 'Remove Family?');
+    await expect(ask).toBeVisible();
+    await expect(ask).toContainText('Its events leave FamilyWise and the boards.');
+    await expect(ask).toContainText('stays in Apple Calendar');
+    await expect(ask.getByRole('button', { name: 'Remove Family' })).toBeVisible();
+    await ask.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(ask).toBeHidden();
+    await family.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(family).toBeHidden();
+  });
+
+  await test.step('+ opens Add a calendar: the same fields with the public link; Add on its bar', async () => {
+    await page
+      .getByRole('navigation', { name: 'Calendars' })
+      .getByRole('button', { name: 'Add a calendar' })
+      .click();
+    const add = sheet(page, 'Add a calendar');
+    await expect(add).toBeVisible();
+    const form = add.getByRole('form', { name: 'Add a calendar' });
+    await expect(form.getByRole('textbox', { name: 'Public link' })).toHaveAttribute(
+      'required',
+      '',
+    );
+    await expect(
+      form.getByText('In Apple Calendar: the calendar’s Share, Public Calendar, Copy Link.'),
+    ).toBeVisible();
+    await expect(form.getByRole('group', { name: 'Who it’s for' })).toBeVisible();
+    await expect(form.getByRole('button', { name: /^Color/ })).toHaveText('ColorTeal');
+    await expect(form.getByRole('switch', { name: 'Show on the boards' })).toBeChecked();
+    const addBtn = add.getByRole('button', { name: 'Add', exact: true });
+    await expect(addBtn).toHaveAttribute('form', (await form.getAttribute('id'))!);
+    await expect(form.locator('li.fw-cell--danger')).toHaveCount(0);
+  });
+});
+
 test('[CAL-06][US-505] each calendar says how its sync went; a failing one keeps its last good events', async ({
   page,
 }) => {
   await open(page, '/dev/calendars');
-  await expect(page.getByRole('heading', { name: 'Calendars', level: 1 })).toBeVisible();
-  await unfold(foldOf(page, 'Family'));
-  await unfold(foldOf(page, 'School'));
-  const list = page.getByRole('list', { name: 'Calendars', exact: true });
-  const family = list.getByRole('listitem').filter({ hasText: 'Family' }).first();
-  await expect(family).toContainText('SyncedLast synced Tue, Oct 20 at 12:03 pm.');
-  await expect(family).toContainText('The whole family');
-  const coming = page.getByRole('list', { name: 'Coming up on Family' });
-  await expect(coming.getByRole('listitem')).toHaveText([
-    'Tue, Oct 20 · 5:00 pm Swim',
-    'Fri, Oct 23 · All day Field trip',
-    'Wed, Oct 28 · 6:00 pm Swim (Wednesday this week) · moved',
-    'Wed, Nov 25 – Sat, Nov 28 · All day Grandparents visit',
-    'and 19 more in the next four months',
-  ]);
-
-  const school = list.getByRole('listitem').filter({ hasText: 'School' }).first();
-  await expect(school).toContainText('Can’t sync');
+  const school = await openCalendar(page, 'School');
+  await expect(school.locator('.fw-calendar__sync')).toContainText('Can’t sync');
   await expect(school).toContainText(
     'The link answered 404 (Not Found): the calendar may no longer be public.',
   );
   await expect(school).toContainText(
     'Last good sync Mon, Oct 19 at 5:48 pm: the board keeps showing its events.',
   );
-  await expect(school).toContainText('Ava and Ben');
-  await expect(page.getByRole('list', { name: 'Coming up on School' })).toContainText(
+  await expect(school.getByRole('list', { name: 'Coming up on School' })).toContainText(
     'Picture day',
   );
+  await page.keyboard.press('Escape');
+  await expect(school).toBeHidden();
 
-  const work = list.getByRole('listitem').filter({ hasText: 'Work' }).first();
-  await expect(work).toContainText('Not synced yetIt syncs within 15 minutes.');
-  await expect(work).toContainText('Alex’s · Not on the boards');
+  const work = await openCalendar(page, 'Work');
+  await expect(work.getByText('Not synced yet · it syncs within 15 minutes')).toBeVisible();
+  await expect(work.getByRole('list', { name: /^Coming up/ })).toHaveCount(0);
+  await expect(work.getByRole('switch', { name: 'Show on the boards' })).not.toBeChecked();
 });
 
 test('[CAL-03][CAL-01] events are only read: no way to add or change one, and no link shown', async ({
   page,
 }) => {
   await open(page, '/dev/calendars');
-  await expect(page.getByRole('button', { name: /event/i })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /event/i })).toHaveCount(0);
   await expect(page.getByText('FamilyWise only reads them', { exact: false })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('icloud.com/published');
-
-  await unfold(foldOf(page, 'Family'));
-  await unfold(foldOf(page, 'Edit Family'));
-  const edit = page.getByRole('form', { name: 'Edit Family' });
-  await expect(edit.getByLabel('Name')).toHaveValue('Family');
-  await expect(edit.getByLabel('Replace the link (optional)')).toHaveValue('');
-  await expect(edit.getByText('Leave this empty to keep it.', { exact: false })).toBeVisible();
-  await expect(edit.getByRole('radio', { name: 'Teal' })).toBeChecked();
-  await expect(edit.getByRole('checkbox', { name: 'The whole family' })).toBeChecked();
-  await expect(edit.getByRole('checkbox', { name: 'Show on the boards' })).toBeChecked();
-
-  await unfold(foldOf(page, 'Add a calendar'));
-  const add = page.getByRole('form', { name: 'Add a calendar' });
-  await expect(add.getByLabel('Public link')).toHaveAttribute('required', '');
-  await expect(add.getByText('turn on Public Calendar', { exact: false })).toBeVisible();
-  await expect(add.getByRole('button', { name: 'Add calendar' })).toBeVisible();
-  await unfold(foldOf(page, 'Work'));
-  const remove = foldOf(page, 'Remove Work');
-  await unfold(remove);
-  await expect(remove.getByRole('button', { name: 'Remove Work' })).toBeVisible();
-  await expect(remove.getByText('stays in Apple Calendar', { exact: false })).toBeVisible();
+  const family = await openCalendar(page, 'Family');
+  await expect(family.getByRole('button', { name: /event/i })).toHaveCount(0);
+  await expect(family.getByRole('link', { name: /event/i })).toHaveCount(0);
+  // Coming up's events are words, not controls.
+  await expect(
+    family.getByRole('list', { name: 'Coming up on Family' }).locator('button, a, input'),
+  ).toHaveCount(0);
+  await expect(family).not.toContainText('icloud.com/published');
 });
 
-test('[CAL-09-d][US-508] who a calendar is for: The whole family or a tick a person', async ({
-  page,
-}) => {
+test('[CAL-09-d][US-508] who a calendar is for: Everyone or a face a person', async ({ page }) => {
   // [D-110] React has hydrated the page: a tick now runs its handler.
   await open(page, '/dev/calendars');
-  const school = page
-    .getByRole('list', { name: 'Calendars', exact: true })
-    .getByRole('listitem')
-    .filter({ hasText: 'School' })
-    .first();
-  // Its folded header: both faces before their names (WP-93).
-  await expect(school.locator('.fw-calendar__who')).toHaveText(
-    'Ava and Ben · last synced 18 h ago · 2 events coming up',
-  );
-  await expect(school.locator('.fw-calendar__faces > *')).toHaveCount(2);
-
-  await unfold(foldOf(page, 'School'));
-  await unfold(foldOf(page, 'Edit School'));
-  const who = page.getByRole('form', { name: 'Edit School' }).getByRole('group', {
+  await expect(row(page, 'School')).toContainText('Ava, Ben');
+  const school = await openCalendar(page, 'School');
+  const who = school.getByRole('form', { name: 'Edit School' }).getByRole('group', {
     name: 'Who it’s for',
   });
   const tick = (name: string) => who.getByRole('checkbox', { name, exact: true });
-  await expect(who.getByRole('checkbox')).toHaveCount(4); // the whole family, Ava, Ben, Alex
-  await expect(tick('Kit')).toHaveCount(0); // archived: no tick
+  const face = (name: string) => who.locator('label.fw-faces__one', { hasText: name });
+  await expect(who.getByRole('checkbox')).toHaveCount(4); // Everyone, Ava, Ben, Alex
+  await expect(tick('Kit')).toHaveCount(0); // archived: no face
   await expect(tick('Ava')).toBeChecked();
   await expect(tick('Ben')).toBeChecked();
-  await expect(tick('The whole family')).not.toBeChecked();
+  await expect(tick('Everyone')).not.toBeChecked();
 
-  await test.step('clearing every person ticks The whole family', async () => {
-    await tick('Ava').click();
-    await expect(tick('The whole family')).not.toBeChecked();
-    await tick('Ben').click();
-    await expect(tick('The whole family')).toBeChecked();
+  await test.step('clearing every person ticks Everyone', async () => {
+    await face('Ava').click();
+    await expect(tick('Everyone')).not.toBeChecked();
+    await face('Ben').click();
+    await expect(tick('Everyone')).toBeChecked();
   });
-  await test.step('ticking a person clears The whole family', async () => {
-    await tick('Alex').click();
+  await test.step('ticking a person clears Everyone', async () => {
+    await face('Alex').click();
     await expect(tick('Alex')).toBeChecked();
-    await expect(tick('The whole family')).not.toBeChecked();
+    await expect(tick('Everyone')).not.toBeChecked();
   });
-  await test.step('ticking The whole family clears the people', async () => {
-    await tick('Ben').click();
-    await tick('The whole family').click();
-    await expect(tick('The whole family')).toBeChecked();
+  await test.step('ticking Everyone clears the people', async () => {
+    await face('Ben').click();
+    await face('Everyone').click();
+    await expect(tick('Everyone')).toBeChecked();
     for (const name of ['Ava', 'Ben', 'Alex']) await expect(tick(name)).not.toBeChecked();
   });
-  // Each tick is a 44 px target, by touch and by mouse.
+  // Each face is a 44 px target, by touch and by mouse.
   for (const box of await who.locator('label').all()) {
     expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
 });
 
-test('[CAL-01] with none yet, the page says so and offers the form', async ({ page }) => {
-  await page.goto('/dev/calendars?state=empty');
-  await expect(page.getByText('No calendars yet. Add one below.')).toBeVisible();
+test('[CAL-01] with none yet, the list says so and Add a calendar is open', async ({ page }) => {
+  await open(page, '/dev/calendars?state=empty');
+  await expect(list(page)).toContainText('No calendars yet. Add one with +.');
+  await expect(sheet(page, 'Add a calendar')).toBeVisible();
   await expect(page.getByRole('form', { name: 'Add a calendar' })).toBeVisible();
   // [NFR-15] Calendars is one of Settings' pages (WP-51): Settings is marked, with the way back.
+  // The menu's current page, read whether its sheet is open or not (on a phone it is closed).
+  await expect(page.locator('#admin-menu a[aria-current="page"]')).toHaveAttribute(
+    'href',
+    '/admin/settings',
+  );
   await expect(
-    page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Settings' }),
-  ).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.fw-crumb')).toHaveText('Settings');
+    page.getByRole('navigation', { name: 'Calendars' }).getByRole('link', { name: 'Settings' }),
+  ).toHaveAttribute('href', '/admin/settings');
 });
-
-// [NFR-18][D-120] Calendars folded (WP-93), as the fold audit draws them.
-const folds = (page: Page) => page.locator('main details:is(.fw-fold, .fw-card.fw-fold > details)');
-const header = (page: Page, name: string) => foldOf(page, name).locator(':scope > summary');
 
 for (const [width, height, device] of [
   [390, 844, 'a phone'],
   [1280, 800, 'a laptop'],
 ] as const) {
-  test.describe(`Calendars folded on ${device}`, () => {
+  test.describe(`Calendars as rows on ${device}`, () => {
     test.use({ viewport: { width, height } });
     for (const theme of ['day', 'evening'] as const) {
-      test(`[NFR-18-f][US-111][CAL-06][D-120] every fold closed, then each opened by a tap, in ${theme}`, async ({
+      test(`[NFR-18-f][US-111][CAL-06][CAL-09-h] each calendar a row with its facts, each opened by a tap to its sheet, in ${theme}`, async ({
         page,
       }) => {
         await open(page, `/dev/calendars${theme === 'evening' ? '?theme=evening' : ''}`);
 
-        await test.step('folded at first: each calendar’s facts, the warning, Add a calendar’s button', async () => {
-          // Three calendars, each with Edit and Remove inside, and Add a calendar.
-          await expect(folds(page)).toHaveCount(10);
-          for (const d of await folds(page).all()) await expect(d).not.toHaveAttribute('open');
-          await expect(header(page, 'Family')).toHaveText(
-            'FamilyThe whole family · Synced 12 min ago · 23 events coming up',
+        await test.step('at first: every row with its facts, Can’t sync on School’s, no sheet open', async () => {
+          await expect(page.locator('dialog[open]')).toHaveCount(0);
+          await expect(row(page, 'Family')).toContainText(
+            'The whole family · synced 12 min ago · 23 coming up',
           );
-          await expect(header(page, 'School')).toContainText(
-            'Ava and Ben · last synced 18 h ago · 2 events coming up',
+          await expect(row(page, 'School').locator('.fw-calrow__warn')).toHaveText(
+            'Can’t sync: the link answers “not found”',
           );
-          await expect(header(page, 'Work')).toHaveText(
-            'WorkAlex’s · Not on the boards · Not synced yet · nothing coming up',
-          );
-          // School can't sync, so its folded header says so; the others don't.
-          await expect(header(page, 'School').locator('.fw-fold__flag')).toBeVisible();
-          await expect(header(page, 'School').locator('.fw-fold__flag')).toHaveText('Can’t sync');
-          await expect(page.locator('.fw-fold__flag')).toHaveCount(1);
-          await expect(header(page, 'Add a calendar').locator('.fw-fold__closed')).toHaveText(
-            'Add a calendar',
-          );
-          await expect(page.getByRole('list', { name: 'Coming up on Family' })).toBeHidden();
-          await expect(page.getByRole('form', { name: 'Add a calendar' })).toBeHidden();
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-          await contrastOk(page);
-        });
-
-        await test.step('Family opened: what’s coming up, then Edit and Remove as folds', async () => {
-          const family = foldOf(page, 'Family');
-          await header(page, 'Family').click();
-          await expect(family).toHaveAttribute('open', '');
-          const coming = page.getByRole('list', { name: 'Coming up on Family' });
-          await expect(coming).toBeVisible();
-          expect(await family.locator('h3').allTextContents()).toEqual([
-            'Edit Family',
-            'Remove Family',
-          ]);
-          const edit = foldOf(page, 'Edit Family');
-          // What's coming up comes first, above Edit.
-          expect((await coming.boundingBox())!.y).toBeLessThan((await edit.boundingBox())!.y);
-          await expect(edit).not.toHaveAttribute('open');
-          await expect(foldOf(page, 'School')).not.toHaveAttribute('open');
-          // School's warning stays on its header while Family is open.
-          await expect(header(page, 'School').locator('.fw-fold__flag')).toBeVisible();
-
-          await header(page, 'Edit Family').click();
-          await expect(page.getByRole('form', { name: 'Edit Family' })).toBeVisible();
-          await header(page, 'Remove Family').click();
-          await expect(page.getByRole('button', { name: 'Remove Family' })).toBeVisible();
-        });
-
-        await test.step('Add a calendar opened to its form; the page still fits', async () => {
-          await header(page, 'Add a calendar').click();
-          await expect(page.getByRole('form', { name: 'Add a calendar' })).toBeVisible();
-          await expect(header(page, 'Add a calendar').locator('.fw-fold__closed')).toBeHidden();
-          await header(page, 'School').click();
-          await expect(page.getByRole('list', { name: 'Coming up on School' })).toBeVisible();
-          // Each fold's header is a 44 px target, by touch and by mouse.
-          for (const s of await page.locator('main summary').all()) {
-            const box = await s.boundingBox();
-            if (box) expect(box.height).toBeGreaterThanOrEqual(44);
+          await expect(row(page, 'Work')).toContainText('not on the boards');
+          for (const name of ['Family', 'School', 'Work']) {
+            const box = (await row(page, name).boundingBox())!;
+            expect(box.height).toBeGreaterThanOrEqual(44);
           }
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+          await fits(page);
           await contrastOk(page);
+        });
+
+        await test.step('each row opened by a tap, its sheet first its sync, then Coming up, then its fields', async () => {
+          for (const name of ['Family', 'School', 'Work']) {
+            const s = await openCalendar(page, name);
+            await expect(s.getByRole('form', { name: `Edit ${name}` })).toBeVisible();
+            const form = s.getByRole('form', { name: `Edit ${name}` });
+            const first = s.locator('.fw-calsheet > p').first();
+            expect((await first.boundingBox())!.y).toBeLessThan((await form.boundingBox())!.y);
+            await s.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await expect(s).toBeHidden();
+          }
+          await groupOf(page, 'Calendars').getByRole('button', { name: 'Add a calendar' }).click();
+          await expect(sheet(page, 'Add a calendar')).toBeVisible();
+          await fits(page);
         });
       });
     }
   });
 }
 
-test('[NFR-18-i][D-120] a calendar just saved in comes back open, the others folded; with none, Add a calendar is open', async ({
+test('[NFR-18-i][D-120] a calendar just saved in comes back with its sheet open, the others closed; with none, Add a calendar is open', async ({
   page,
 }) => {
   await open(page, '/dev/calendars?open=1');
-  await expect(foldOf(page, 'Family')).toHaveAttribute('open', '');
+  await expect(sheet(page, 'Family')).toBeVisible();
   await expect(page.getByRole('list', { name: 'Coming up on Family' })).toBeVisible();
   for (const name of ['School', 'Work', 'Add a calendar']) {
-    await expect(foldOf(page, name)).not.toHaveAttribute('open');
+    await expect(sheet(page, name)).toBeHidden();
   }
   await open(page, '/dev/calendars?state=empty');
-  await expect(foldOf(page, 'Add a calendar')).toHaveAttribute('open', '');
+  await expect(sheet(page, 'Add a calendar')).toBeVisible();
 });

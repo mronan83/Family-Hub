@@ -68,6 +68,19 @@ export default defineConfig({
         'home.spec.ts',
         // [D-164] The redesign's foundation (WP-132).
         'brand-parts.spec.ts',
+        // [D-170] WP-137's Settings and set-up (the board's own sleep is the Pi's Chromium, not an
+        // iPhone's: board-sleep stays in chrome).
+        'school.spec.ts',
+        'health.spec.ts',
+        'members.spec.ts',
+        'insights.spec.ts',
+        'reminders.spec.ts',
+        'link-me.spec.ts',
+        'boards.spec.ts',
+        'calendars.spec.ts',
+        'tags.spec.ts',
+        'settings-family.spec.ts',
+        'help.spec.ts',
       ],
     },
     // [NFR-16][D-132] Safari on a Mac (WP-96): the screens WP-96 changes again in desktop WebKit at
@@ -103,6 +116,15 @@ export default defineConfig({
         'brand-parts.spec.ts',
         // [NFR-17] Home's sheets in WebKit (WP-129).
         'home.spec.ts',
+        // [D-170] WP-137's Settings and set-up.
+        'school.spec.ts',
+        'health.spec.ts',
+        'members.spec.ts',
+        'insights.spec.ts',
+        'boards.spec.ts',
+        'calendars.spec.ts',
+        'tags.spec.ts',
+        'settings-family.spec.ts',
       ],
     },
   ],

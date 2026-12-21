@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
@@ -131,12 +130,10 @@ test('[NFR-14-s][ACC-08][US-110] the done-when: a new start day waits for the ne
   await expect(admin.getByRole('heading', { name: 'Family options', level: 1 })).toBeVisible();
 
   const week = admin.getByRole('region', { name: 'The week' });
-  // [NFR-14-s] Folded to its start day (WP-94): opened before its form is used. A save or Keep sends
-  // the page back with it open.
-  await expect(week).toContainText(`Starts on ${WEEK_DAYS[start]}`);
-  await unfold(foldOf(admin, 'The week'));
-  await week.getByLabel('Start the week on').selectOption(String(next));
-  await week.getByRole('button', { name: 'Save', exact: true }).click();
+  // [ACC-08-a][D-170 (3)] A row that opens the days (WP-137); a day tapped is set.
+  await week.getByRole('button', { name: `The week starts on ${WEEK_DAYS[start]}` }).click();
+  const days = admin.getByRole('dialog', { name: 'The week starts on' });
+  await days.locator('label.fw-checkrow', { hasText: WEEK_DAYS[next]! }).click();
   await expect(admin.getByRole('status').first()).toContainText(
     'The new start day begins with the next week.',
   );
@@ -148,9 +145,11 @@ test('[NFR-14-s][ACC-08][US-110] the done-when: a new start day waits for the ne
            from public.household_settings s join public.household h on h.id = s.household_id
           where h.id = '${HOUSEHOLD}'`),
   ).toBe(`${next},true,${start}`);
-  await expect(week).toContainText(/From \w+day, \w{3} \d+, it starts on/);
+  await expect(week).toContainText(
+    new RegExp(`From \\w+day, \\w{3} \\d+, it starts on ${WEEK_DAYS[next]}`),
+  );
 
-  await week.getByRole('button', { name: /^Keep/ }).click();
+  await week.getByRole('button', { name: `Keep ${WEEK_DAYS[start]}` }).click();
   await expect(admin.getByRole('status').first()).toContainText('The week keeps its start day.');
   expect(
     sql(`select coalesce(week_start_next::text, 'none') from public.household_settings

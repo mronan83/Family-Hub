@@ -1,19 +1,16 @@
-import { Banner, Button, Fold } from '@familywise/ui';
+import { Avatar, type AvatarKey, Banner, Icon, type MemberColor } from '@familywise/ui';
 import type { ComponentProps } from 'react';
-import {
-  adminsLine,
-  checkOffsLine,
-  invitesWaiting,
-  switchDay,
-  WEEK_DAYS,
-  weekLine,
-} from '@/lib/setup-facts';
-import { revokeInvite, setApprovalMode, setWeekStart } from '../../actions';
-import { Line } from '../../fold-line';
+import { switchDay, WEEK_DAYS } from '@/lib/setup-facts';
+import type { InviteState } from '../../actions';
+import { setApprovalMode, setWeekStart } from '../../actions';
 import { AdminHeader } from '../../header';
-import { InviteForm } from '../../invite-form';
 import type { NavWho } from '../../nav';
-import { WeatherSection } from '../../weather-section';
+import { WeatherBanner, WeatherSection } from '../../weather-section';
+import { InviteAdmin, InviteMenu } from '../../invite-form';
+import { CheckOffs, FieldSheet, WeekDays } from './parts';
+import { type FamilySheet, familyOpen, inviteLine } from './words';
+
+export { familyOpen, type FamilySheet };
 
 export { WEEK_DAYS, switchDay };
 
@@ -39,34 +36,36 @@ export interface FamilyFacts {
   /** A change waiting for the next week. */
   weekStartNext: { day: number; on: string } | null;
   approvalMode: 'on' | 'off';
-  /** Each admin by the name of the member that is theirs, else their email. */
-  admins: { userId: string; email: string; name: string; role: string }[];
-  /** `expiresAt` is when it runs out; `expires` says it in words. */
-  invites: { id: string; email: string; expires: string; expiresAt: string }[];
-}
-
-/** [NFR-18] Which section comes back open after a save in it (WP-94). */
-export type FamilySection = 'week' | 'check-offs' | 'weather' | 'invite';
-
-/** The section a redirect back to Family options opens: the one saved in, or its failure. */
-export function familyOpen(params: {
-  done?: string;
-  weather?: string;
-  place?: string;
-  open?: string;
-}): FamilySection | null {
-  if (params.open === 'week' || params.open === 'check-offs') return params.open;
-  if (params.done?.startsWith('approval-')) return 'check-offs';
-  if (params.done?.startsWith('week-')) return 'week';
-  if (params.weather || params.place) return 'weather';
-  return null;
+  /** Each admin by the name of the member that is theirs, else their email, with its face. */
+  admins: {
+    userId: string;
+    email: string;
+    name: string;
+    role: string;
+    avatarKey?: AvatarKey | null;
+    color?: MemberColor;
+  }[];
+  /**
+   * `expiresAt` is when it runs out; `expires` says it in words. `sent` is the day it was made, and
+   * `by` who made it, when known.
+   */
+  invites: {
+    id: string;
+    email: string;
+    expires: string;
+    expiresAt: string;
+    sent?: string;
+    by?: string | null;
+  }[];
 }
 
 /**
  * [ACC-08][US-110] Family options (WP-57, D-84): the household's options in one place in Settings —
  * the week's start day, how check-offs count, the weather on the boards, and who manages the family.
- * [NFR-18][D-120] Set once and left alone, so each section folds to what it is set to (WP-94): a
- * change waiting to start, a failing weather read and the invites waiting show on its header.
+ * [ACC-08-a][ACC-03-a][D-170 (8)] As grouped lists (WP-137): The week a row that opens the days,
+ * Keep on its own row while a change waits; Check-offs two rows with a check; Weather; Admins as rows
+ * with + for Invite an admin; Waiting to join in amber, each invite's ⋯ with Copy link and Cancel
+ * invite. A single choice applies as it is tapped (D-170 (3)). On a laptop the admins sit beside.
  */
 export function FamilyView({
   facts,
@@ -76,178 +75,184 @@ export function FamilyView({
   now = new Date(),
   waiting,
   who,
+  shownLink,
 }: {
   facts: FamilyFacts;
-  weather: ComponentProps<typeof WeatherSection>;
+  weather: ComponentProps<typeof WeatherSection> & {
+    notice: ComponentProps<typeof WeatherBanner>['notice'];
+  };
   notice?: string | null;
-  /** The section saved in, open again. */
-  open?: FamilySection | null;
-  /** For the invites' days left; a dev page fixes it. */
+  /** A sheet open at first. */
+  open?: FamilySheet | null;
+  /** For the weather's "Not updated since"; a dev page fixes it. */
   now?: Date;
   /** For a dev page; the live page leaves them to the header. */
   waiting?: number;
   who?: NavWho | null;
+  /** A dev page's link already made, in Invite an admin or an invite's ⋯. */
+  shownLink?: InviteState;
 }) {
   const n = notice ? FAMILY_NOTICES[notice] : undefined;
   const next = facts.weekStartNext;
+  const { notice: weatherNotice, ...weatherProps } = weather;
+  const now_ = WEEK_DAYS[facts.weekStart]!;
   return (
-    <main className="fw-page fw-page--wide">
+    <main className="fw-page fw-page--wide fw-setpage">
       <AdminHeader current="/admin/settings/family" waiting={waiting} who={who} />
-      {n ? <Banner kind={n.kind}>{n.text}</Banner> : null}
-
-      <section className="fw-card" aria-labelledby="family-heading">
-        <h1 id="family-heading">Family options</h1>
-        <p className="fw-muted">
+      <header className="fw-groc__head">
+        <h1 className="fw-type-large">Family options</h1>
+        <p className="fw-type-subhead">
           {facts.name} · {facts.timezone.replaceAll('_', ' ')} · Signed in as {facts.email}
         </p>
-      </section>
+      </header>
+      {n ? <Banner kind={n.kind}>{n.text}</Banner> : null}
+      <WeatherBanner notice={weatherNotice} />
 
-      <Fold
-        id="week"
-        title="The week"
-        headingId="week-heading"
-        open={open === 'week'}
-        summary={[<Line key="w" line={weekLine(facts.weekStart, next)} />]}
-      >
-        <p>
-          The week starts on <strong>{WEEK_DAYS[facts.weekStart]}</strong>.
-          {next ? (
-            <>
-              {' '}
-              From <strong>{switchDay(next.on)}</strong>, it starts on{' '}
-              <strong>{WEEK_DAYS[next.day]}</strong>.
-            </>
-          ) : null}
-        </p>
-        <form action={setWeekStart} className="fw-form" aria-label="The week starts on">
-          <label className="fw-field">
-            <span className="fw-field__label">Start the week on</span>
-            <select
-              className="fw-input"
-              name="day"
-              defaultValue={String(next ? next.day : facts.weekStart)}
-            >
-              {WEEK_DAYS.map((d, i) => (
-                <option key={d} value={i}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="fw-field__help">
-            A change starts with the next week, so this week’s weekly reward limits, weekly goals
-            and streaks aren’t cut short. The boards, Meals and Insights follow it then.
-          </p>
-          <div className="fw-actions">
-            <Button type="submit" icon="check">
-              Save
-            </Button>
-            {next ? (
-              <Button type="submit" name="keep" value={facts.weekStart} variant="ghost" icon="undo">
-                Keep {WEEK_DAYS[facts.weekStart]}
-              </Button>
-            ) : null}
-          </div>
-        </form>
-      </Fold>
+      <div className="fw-sidecols">
+        <div>
+          <section className="fw-group" id="week" aria-labelledby="week-heading">
+            <h2 className="fw-group__title" id="week-heading">
+              <span>The week</span>
+            </h2>
+            <ul className="fw-group__list" role="list">
+              <FieldSheet
+                label="Starts on"
+                value={now_}
+                rowLabel={`The week starts on ${now_}`}
+                sheetTitle="The week starts on"
+                open={open === 'week'}
+              >
+                <WeekDays
+                  days={WEEK_DAYS}
+                  chosen={next ? next.day : facts.weekStart}
+                  keep={now_}
+                  action={setWeekStart}
+                />
+              </FieldSheet>
+              {next ? (
+                <li className="fw-cell">
+                  <div className="fw-cell__hit">
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">
+                        From {switchDay(next.on)}, it starts on {WEEK_DAYS[next.day]}
+                      </span>
+                    </span>
+                    <span className="fw-cell__end">
+                      <form action={setWeekStart}>
+                        <button
+                          type="submit"
+                          name="keep"
+                          value={facts.weekStart}
+                          className="fw-btn fw-btn--secondary fw-press fw-setuse"
+                        >
+                          Keep {now_}
+                        </button>
+                      </form>
+                    </span>
+                  </div>
+                </li>
+              ) : null}
+            </ul>
+            <p className="fw-group__foot">
+              A change starts with the next week, so this week’s goals and streaks stay as they are.
+            </p>
+          </section>
 
-      <Fold
-        id="check-offs"
-        title="Check-offs"
-        headingId="approval-heading"
-        open={open === 'check-offs'}
-        summary={[<Line key="c" line={checkOffsLine(facts.approvalMode)} />]}
-      >
-        <form action={setApprovalMode} className="fw-form" aria-label="Check-offs">
-          <fieldset className="fw-field fw-fieldset">
-            <legend className="fw-field__label">When a child checks something off</legend>
-            <label className="fw-choice">
-              <input
-                type="radio"
-                name="approval"
-                value="off"
-                defaultChecked={facts.approvalMode === 'off'}
-              />
-              It counts straight away; a parent can uncheck it later
-            </label>
-            <label className="fw-choice">
-              <input
-                type="radio"
-                name="approval"
-                value="on"
-                defaultChecked={facts.approvalMode === 'on'}
-              />
-              It waits for a parent to approve it
-            </label>
-          </fieldset>
-          <p className="fw-muted">
-            Each item can also always or never need a parent, on its own page. Switching changes
-            only what’s still to do.
-          </p>
-          <div className="fw-actions">
-            <Button type="submit" icon="check">
-              Save
-            </Button>
-          </div>
-        </form>
-      </Fold>
+          <section className="fw-group" id="check-offs" aria-labelledby="approval-heading">
+            <h2 className="fw-group__title" id="approval-heading">
+              <span>Check-offs</span>
+            </h2>
+            <CheckOffs mode={facts.approvalMode} action={setApprovalMode} />
+            <p className="fw-group__foot">When a child checks something off on the board.</p>
+          </section>
 
-      <WeatherSection {...weather} open={open === 'weather'} now={now} />
+          <WeatherSection
+            {...weatherProps}
+            now={now}
+            open={open === 'place' ? 'place' : open === 'stop' ? 'stop' : null}
+          />
+        </div>
 
-      <Fold
-        id="admins"
-        title="Admins"
-        headingId="admins-heading"
-        summary={[<Line key="a" line={adminsLine(facts.admins)} />]}
-      >
-        <ul className="fw-list" aria-label="Admins">
-          {facts.admins.map((a) => (
-            <li key={a.userId} className="fw-list__row">
-              <span>
-                {a.name}
-                {a.name !== a.email ? <span className="fw-muted"> · {a.email}</span> : null}
+        <div className="fw-sidecols__side">
+          <section className="fw-group" id="admins" aria-labelledby="admins-heading">
+            <h2 className="fw-group__title" id="admins-heading">
+              <span>Admins</span>
+              <span className="fw-group__aside">
+                <InviteAdmin open={open === 'invite'} shown={shownLink} />
               </span>
-              <span className="fw-muted">{a.role === 'owner' ? 'Owner' : 'Admin'}</span>
-            </li>
-          ))}
-        </ul>
-      </Fold>
-
-      <Fold
-        id="invite"
-        title="Invite an admin"
-        headingId="invite-heading"
-        open={open === 'invite'}
-        button={{ label: 'Invite', icon: 'plus' }}
-        waiting={invitesWaiting(
-          facts.invites.map((i) => i.expiresAt),
-          now,
-          facts.timezone,
-        )}
-      >
-        <InviteForm />
-        {facts.invites.length > 0 ? (
-          <>
-            <h3>Waiting to join</h3>
-            <ul className="fw-list" aria-label="Open invites">
-              {facts.invites.map((i) => (
-                <li key={i.id} className="fw-list__row">
-                  <span>
-                    {i.email}
-                    <span className="fw-muted"> · Expires {i.expires}</span>
-                  </span>
-                  <form action={revokeInvite}>
-                    <input type="hidden" name="id" value={i.id} />
-                    <Button type="submit" variant="ghost" icon="close">
-                      Cancel invite
-                    </Button>
-                  </form>
+            </h2>
+            <ul className="fw-group__list" role="list" aria-label="Admins">
+              {facts.admins.map((a) => (
+                <li key={a.userId} className="fw-cell fw-cell--icon">
+                  <div className="fw-cell__hit">
+                    <Avatar
+                      name={a.name}
+                      avatarKey={a.avatarKey ?? null}
+                      color={a.color}
+                      size={36}
+                      decorative
+                    />
+                    <span className="fw-cell__text">
+                      <span className="fw-cell__title">{a.name}</span>
+                      <span className="fw-cell__sub">
+                        {a.role === 'owner' ? 'Owner' : 'Admin'}
+                        {a.name !== a.email ? ` · ${a.email}` : ''}
+                      </span>
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>
-          </>
-        ) : null}
-      </Fold>
+          </section>
+
+          {facts.invites.length > 0 ? (
+            <section
+              className="fw-group fw-group--waiting"
+              id="invites"
+              aria-labelledby="invites-heading"
+            >
+              <h2 className="fw-group__title" id="invites-heading">
+                <span>Waiting to join</span>
+              </h2>
+              <ul className="fw-group__list" role="list" aria-label="Open invites">
+                {facts.invites.map((i, k) => (
+                  <li key={i.id} className="fw-cell fw-cell--icon">
+                    <div className="fw-cell__hit">
+                      <span className="fw-cell__icon" data-tone="reward">
+                        <Icon name="mail" size={20} />
+                      </span>
+                      <span className="fw-cell__text">
+                        <span className="fw-cell__title">{i.email}</span>
+                        <span className="fw-cell__sub">Runs out {i.expires}</span>
+                      </span>
+                      <span className="fw-cell__end">
+                        <InviteMenu
+                          id={i.id}
+                          email={i.email}
+                          line={inviteLine(i)}
+                          open={
+                            k > 0
+                              ? null
+                              : open === 'invite-more'
+                                ? 'menu'
+                                : open === 'invite-cancel'
+                                  ? 'cancel'
+                                  : null
+                          }
+                          shown={k === 0 && open === 'invite-more' ? shownLink : undefined}
+                        />
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="fw-group__foot">
+                They join by opening their link and signing in with this email.
+              </p>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </main>
   );
 }

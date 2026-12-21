@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.65: Settings and set-up on the redesign (WP-137, D-170): **Settings** as four groups (The family, Boards and phones, Behind the scenes, Help); on every set-up page a row says how a thing is set and opens a sheet, **+** in the page bar or on a group's heading adds, **⋯** on a row holds the rest, and a red row asks first; the week's first day, **Check-offs**, °F or °C, a board's theme and text size, who follows a school year, a device and reminders on or off apply as tapped; a board's own page; a calendar as a sheet; **School**, a school year's page, **Family options** with **+** on **Admins** to invite, **Reminders**' switch and devices, **Tags**, **Insights**, **Health** and **Members** as grouped lists; **Help**'s **Contents**; the setup page one grouped form (A1, A2, A3, A4, A8 to A14, A16, B1, B1.4 to B1.6, B1.9 to B1.14, B1.16, B4).
 > v0.64: a goal's What counts, its rule's summary and two weighted rules each a picture of its own again, with steps 6 and 7 of setting a goal back in their list (WP-142).
 > v0.63: Rewards, Goals and Penalties on the redesign (WP-136, D-168): **Rewards** with **Asked for**, **To give** and **The shop** as groups, a reward's **⋯** for **Cancel and refund**; on a phone **Points**, **Bonus points** and **Lately** are rows that open sheets, a column beside the lists on a laptop; a child's points sheet with **Change points** and **Give a penalty**; a bonus's switch and **⋯**; the points register's **Filters** as a row on a phone and a column on a laptop, **+** for **Change points**; **Goals** as cards, **History** a row that opens a sheet; a member's **Points** and **Penalties** rows (a column on a laptop), **Record paid** and **Give a penalty** as sheets, **Take back** under a penalty's **⋯**; **Settings**, **Penalties** with **Add a reason** and a reason's **⋯**, the rule form as groups with **Stop now** asking first (A6, A7, B1.6 to B1.8).
 > v0.62: Chores and every add and edit form on the redesign (WP-135, D-167): **+** on **Chores** opens the form on **Chore** or **Task**; the faces in a row; on a phone **Filters** is a row that opens a sheet, on a laptop a column beside the list; **Completed** and **Archived** rows that open sheets; a row's **⋯** and **Do again** as sheets; an item's page with **Coming up** and **Last 7 days** as rows (a column on a laptop); every form (chore, task, goal, reward, meal, member) as groups with **Save** in its bar, pickers and the **Icon** as sheets, a points stepper and tag chips; a goal's **What counts** and **Counts only when done** sheets; a member's **Points** row, penalties inside (A1, A4, A6, A7 to A7c, A15's meal library, B1.5 to B1.8).
@@ -141,9 +142,9 @@ You need a **setup code** from whoever installed FamilyWise for you. It works on
 4. Enter a **Household name**, for example "The Rivera family".
 5. Check the **Timezone**. It starts as your device's. The board's day starts and ends in this timezone.
 6. Choose when the **Week starts on**: Sunday, Monday or Saturday. Weekly limits in the shop and the Insights calendar follow it. You can change it later in **Settings**, **Family options**; a change starts with the next week.
-7. Choose **Create household**.
+7. Choose **Create household**, across the end of the form.
 
-You land on the admin app's **Home** page as the household's owner, with "Your household is ready. Invite another admin from Settings, Family options, when you like."
+The page is one form in groups: the setup code, your account when you aren't signed in, the household's name and timezone, and the week's first day as three segments. You land on the admin app's **Home** page as the household's owner, with "Your household is ready. Invite another admin from Settings, Family options, when you like."
 
 #### Sign in
 
@@ -162,11 +163,11 @@ On the **Sign in** page, either:
 
 Both parents can run FamilyWise. Each has their own sign-in.
 
-1. In **Settings**, open **Family options**. Open **Invite an admin** (folded to its **Invite** button) and enter **Their email**.
-2. Choose **Create invite link**.
+1. In **Settings**, open **Family options**. Tap **+** on the **Admins** heading: **Invite an admin** opens as a sheet. Enter **Their email**.
+2. Choose **Create link** in the sheet's bar.
 3. Choose **Copy link** (or **Share** on a phone) and send it to them yourself. No email is sent for you.
 
-The link works once, for 7 days, and only for the email it names. Anyone with the link can use it, so share it only with them. While it waits it is listed under **Waiting to join**, where **Cancel invite** cancels it, and the folded header says how many wait and when the first runs out ("1 waiting · runs out in 2 days"). A new invite to the same email replaces the open one.
+The link works once, for 7 days, and only for the email it names. Anyone with the link can use it, so share it only with them. While it waits it is a row under **Waiting to join**, in amber, with when it runs out. Its **⋯** says who sent it and when, with **Send a new link** (a new link for the same email, to copy or share; the one sent before stops working) and **Cancel invite**, in red, which asks first. A new invite to the same email replaces the open one.
 
 **For the person invited:** open the link. It says **Join** and the household's name.
 
@@ -178,7 +179,7 @@ The link works once, for 7 days, and only for the email it names. Anyone with th
 
 Everyone in the family is a **member**: children and adults. Chores, tasks, points and goals belong to members.
 
-1. Go to **Members** and choose **Add a member**. The form is a set of groups, with **Add member** in the bar at the top (above the title on a laptop).
+1. Go to **Members** and tap **+** (in the page bar, or on **The family**'s heading). The form is a set of groups, with **Add member** in the bar at the top (above the title on a laptop).
 2. Enter a **Name** (a first name or nickname is enough, up to 40 characters).
 3. Choose **Who they are**: **Child** or **Adult**. Children never sign in; they use the board.
 4. Under **Avatar**, tap an animal, or the circle with their initial. Under **Color**, tap one of sixteen; **Color name** under the circles says which one is chosen. The board shows both, so each person is easy to spot.
@@ -205,8 +206,8 @@ Only an adult can have a sign-in. If your record says Child, open it on **Member
 A board is any screen showing FamilyWise's board page: normally the wall touchscreen. It doesn't sign in like a parent. Instead, you pair it once with a code.
 
 1. On the board's screen, open FamilyWise's board page (the address ending in `/board`). It starts on **Pair this board**, with a keypad.
-2. On your phone, go to **Boards**. Tap **Add a board** to open it, enter a **Board name** (for example "Kitchen") and choose **Get a pairing code**.
-3. The code has 8 digits, shown as two groups of four. It works once, for 10 minutes.
+2. On your phone, go to **Boards** and tap **+** (in the page bar, or on **Paired boards**' heading). **Add a board** opens as a sheet: enter a **Board name** (for example "Kitchen") and choose **Get a pairing code**.
+3. The code shows large in the sheet: 8 digits, as two groups of four. It works once, for 10 minutes.
 4. Type the code on the board's keypad and choose **Pair this board**.
 
 The board shows the family's day at once. From then on it keeps itself signed in, even after a power cut or a wifi drop. Nobody needs to touch it again.
@@ -278,12 +279,12 @@ When a child changes a day's lunch on the board, Buy or Bring or what they picke
 
 #### Approval: on or off
 
-In **Settings**, open **Family options**, then **Check-offs** (folded to the choice in words). Choose what happens **When a child checks something off**:
+In **Settings**, open **Family options**. Under **Check-offs** ("When a child checks something off on the board"), two rows; the one in use has a check. Tap the other to switch at once:
 
-- **It counts straight away; a parent can uncheck it later** (the default). Points arrive at once. You check in real life and use **Uncheck** or **Not actually done** if needed.
-- **It waits for a parent to approve it.** The board shows **Waiting for a parent** and no points arrive until you approve.
+- **Count straight away** ("A parent can uncheck it later", the default). Points arrive at once. You check in real life and use **Uncheck** or **Not actually done** if needed.
+- **Wait for a parent** ("Each one waits in Waiting for you"). The board shows **Waiting for a parent** and no points arrive until you approve.
 
-Choose **Save**: **Check-offs** comes back open. Switching changes only what is still to do: check-offs already waiting stay in **Waiting for you**, and ones already done stay done.
+The page then says so, for example "Check-offs now wait for a parent. Ones already done stay done." Switching changes only what is still to do: check-offs already waiting stay in **Waiting for you**, and ones already done stay done.
 
 Approval applies only to members who earn rewards. A check-off by someone who doesn't earn rewards, like most adults, always counts straight away. Each item can also be set to **Always needs a parent's OK** or **Never needs a parent's OK**, under **Approval** in **More options** on its page.
 
@@ -365,21 +366,21 @@ An item's circle marks it done, crediting only you, and a green one unchecks it.
 **What this is.** Notifications on your phone or computer when one of your items comes due. **When.** If you want a nudge for your own tasks. Reminders are off until you turn them on, and they are yours alone: nobody else sees your settings. **How.** Open **Reminders**.
 
 1. On an iPhone or iPad, first add FamilyWise to your Home Screen (**Share**, then **Add to Home Screen**) and open it from there.
-2. On **Reminders**, choose **Turn on reminders**. Your browser asks to allow notifications: allow them.
-3. Open **My devices** and choose **Send a test**. A notification should arrive in a moment.
-4. Do the same on each phone or computer you want reminders on (the button then reads **Add this device**).
+2. On **Reminders**, under **My devices**, tap the **Turn on reminders** row. Your browser asks to allow notifications: allow them.
+3. Tap the device's **⋯** and choose **Send a test**. A notification should arrive in a moment.
+4. Do the same on each phone or computer you want reminders on (the row then reads **Add this device**).
 
-Then open **When to remind me**, set it and choose **Save**:
+Then tap the **When** row under **When to remind me**. Its sheet opens; set it and choose **Save** in its bar:
 
 | Setting | What it does |
 |---|---|
-| **Remind me about new items (each has its own bell)** | Whether a new item reminds you until you change its bell. On by default. |
+| **New items remind me** ("Each has its own bell") | Whether a new item reminds you until you change its bell. On by default. |
 | **Remind me** | **At the due time**, **15 minutes before** (default), **1 hour before** or **1 day before**. An item can say otherwise. |
-| **Items with no due time remind me at** | The time of day for items without a due time (8:00 am by default). |
-| **Daily digest** | **Send me a summary of my day** at a time you choose: what's overdue and due today. Nothing is sent on a day with nothing to do. |
-| **Quiet hours** | **Hold reminders during quiet hours**, **From** and **To** (they may run past midnight). A reminder that falls inside them comes when they end. |
-| **Approvals** | **Tell me when a check-off or a reward request waits for me**. On by default. See below. |
-| **Hide the names of private items on my lock screen** | On by default: a private item reads "Private task" or "Private chore" instead of its name. |
+| **Items with no due time** | The time of day for items without a due time (8:00 am by default). |
+| **Daily digest** | **A summary of my day**, **At** a time you choose: what's overdue and due today. Nothing is sent on a day with nothing to do. |
+| **Quiet hours** | **Hold reminders**, **From** and **To** (they may run past midnight). A reminder that falls inside them comes when they end. |
+| **Approvals** | "When a check-off or a reward request waits for me". On by default. See below. |
+| **Hide private names on my lock screen** | On by default: a private item reads "Private task" or "Private chore" instead of its name. |
 
 A reminder shows the item's name and when it is due ("Due at 3:00 pm", "Due today", "Due tomorrow at 9:00 am"). Tapping it opens the item in **My tasks**. A digest reads "Your day: 3 to do, 1 overdue" and names up to three items.
 
@@ -389,11 +390,11 @@ A reminder shows the item's name and when it is due ("Due at 3:00 pm", "Due toda
 
 The alert is only for a check-off that waits for you. With approval off in **Family options** (the default), a child's check-off counts straight away and brings no alert, unless its item is set to **Always needs a parent's OK**. To hear about every check-off, turn approval on: see [Approval: on or off](#approval-on-or-off).
 
-Folded, **My devices** says how many devices you have, which are on and when one was last reached; **When to remind me** says your settings in one line ("15 minutes before · no due time at 8:00 am · digest at 7:00 am · quiet 9:00 pm to 7:00 am · approvals on"). The one you just saved in comes back open.
+Each device under **My devices** is a row with when it was last reached, its own switch (on or off as you tap it) and **⋯**: **Send a test**, and **Remove this device**, in red, which asks first. The **When** row says your settings in one line ("15 minutes before · no due time at 8:00 am · digest at 7:00 am · quiet 9:00 pm to 7:00 am · approvals on").
 
-Reminders come only for items you are on, at most once each, and never after the item is done. **Turn off reminders** stops them all; your devices stay listed for when you **Turn reminders back on**.
+Reminders come only for items you are on, at most once each, and never after the item is done. The **Reminders** switch at the top turns them all off, or back on; your devices stay listed.
 
-![The Reminders page on a phone: reminders on; My devices opened, two devices each with Send a test, Switch off and Remove; When to remind me folded to its settings in one line.](guide/img/admin-reminders-phone.jpg "Reminders, on a phone")
+![The Reminders page on a phone: the Reminders switch on, "On. They come to the devices below."; My devices with iPhone · Safari on and Mac · Chrome off, each with its switch and ⋯, then Add this device; When to remind me with the When row and its settings in one line.](guide/img/admin-reminders-phone.jpg "Reminders, on a phone")
 
 ### A4 Setting up chores and tasks
 <!-- covers: US-301 US-302 US-308 US-311 US-312 US-313 US-314 US-315 US-320 US-321 -->
@@ -509,9 +510,9 @@ Each child has their own lunch, so a lunch-day item is always **Everyone does th
 Tags group the list, like Morning or Kitchen. Use them to filter **Chores** and to set goals that count by category.
 
 1. Open **Settings** and choose **Tags** (or **Tags** in the line under **Done and put away** on **Chores**, or **Add or change tags** in an item's form).
-2. Enter a **Name** (up to 30 characters), pick a **Color** and, optionally, an **Icon** (**People and labels** comes first among the groups; **No icon** leaves it without one), then **Add tag**.
+2. Tap **+** (in the page bar, or on **Our tags**' heading). **Add a tag** opens as a sheet: enter a **Name** (up to 30 characters), pick a **Color** and, optionally, an **Icon** (**People and labels** comes first among the groups; **No icon** leaves it without one), then **Add** in its bar.
 
-Each tag is a row with how many items use it. Tap its name, or **⋯** then **Edit**, to change it in place. Renaming a tag keeps every goal working. **⋯** then **Archive** stops offering it; goals and history that use it keep working, and **Restore** under **Archived** brings it back.
+Each tag is a row with how many items use it. Tap it to **Edit** it in a sheet, or use its **⋯**: **Edit**, **See its** (N) **items**, and **Archive** (the tag), in red, which asks first. Renaming a tag keeps every goal working. An archived tag isn't offered for new items; goals and history that use it keep working. The **Archived** row opens the archived tags, each with **Restore**.
 
 #### Private items
 
@@ -968,21 +969,21 @@ The goal's % is each rule's % times its weight ("homework 75% × 60% + reading 8
 
 **The flame.** A child's run of good days shows as a flame and a number beside their name. It grows bigger at 3, 7, 14 and 30 days, and glows once when it reaches one of them while the board is open.
 
-**Insights.** Choose a member and **Last 7 days**, **Last 30 days** or **Last 90 days**. It covers the days up to yesterday ("Today is added once it closes"):
+**Insights.** Tap a member's face and **7 days**, **30 days** or **90 days**. It covers the days up to yesterday ("Today is added once it closes"):
 
 | Section | Shows |
 |---|---|
 | **Streaks** | **Good run now**, **Best good run** and **Longest bad streak**, over all their history. |
 | **Done** | The share of routines that counted that were done. |
-| **Day by day** | Folded to the best and lowest weekday ("Best: Tuesdays, 96% · lowest: Saturdays, 61%"). Open: a calendar of the days: **Good day**, **Bad day**, **Waiting for a parent**, **Nothing that counted**. |
-| **Missed most** | Folded to the one missed most. Open: the routines missed most often. |
-| **By tag** | Folded to up to three tags, most done first ("School 94% · Kitchen 82% · Bedroom 64%"). Open: how much was done, tag by tag. |
-| **Checking** | Folded to how many a parent checked and sent back (or, while check-offs count straight away, how many a parent unchecked). Open: their **Check-offs**, how many were **Unchecked by a parent** or **Sent back**, and the **Time to check**. |
-| **History** | Folded to **Rebuild from history**, which reads every check-off again. It is kept up to date each hour, so you rarely need it. |
+| **Day by day** | A row with the best and lowest weekday ("Best: Tuesdays, 96% · lowest: Saturdays, 61%"). Its sheet: a calendar of the days: **Good day**, **Bad day**, **Waiting for a parent**, **Nothing that counted**. |
+| **Missed most** | A row with the one missed most. Its sheet: the routines missed most often. |
+| **By tag** | A row with up to three tags, most done first ("School 94% · Kitchen 82% · Bedroom 64%"). Its sheet: how much was done, tag by tag. |
+| **Checking** | A row with how many a parent checked and sent back (or, while check-offs count straight away, how many a parent unchecked). Its sheet: their **Check-offs**, how many were **Unchecked by a parent** or **Sent back**, and the **Time to check**. |
+| **History** | A row, "Up to date · rebuild from history". Its sheet has **Rebuild from history**, which reads every check-off again. It is kept up to date each hour, so you rarely need it. |
 
-**Streaks** and **Done** are always open; tap a folded section to open it.
+**Streaks** and **Done** are always in view; the rest are rows under **More about** (name) that open a sheet, on a laptop too.
 
-![Insights for Maya on a laptop: streaks and 86% done open; Day by day, Missed most, By tag, Checking and History folded to their findings.](guide/img/admin-insights-laptop.jpg "Insights, on a laptop")
+![Insights for Maya on a laptop: Maya's and Leo's faces with Maya chosen, and 7 days, 30 days and 90 days with 30 days chosen; Streaks and Done (86%) on the left; on the right, under More about Maya, rows for Day by day, Missed most, By tag, Checking and History, each with its finding.](guide/img/admin-insights-laptop.jpg "Insights, on a laptop")
 
 ### A9 Calendars
 <!-- covers: US-501 US-502 US-503 US-504 US-505 US-507 US-508 US-509 -->
@@ -992,27 +993,27 @@ The goal's % is each rule's % times its weight ("homework 75% × 60% + reading 8
 #### Connect a calendar
 
 1. In Apple Calendar, open the calendar's settings, turn on **Public Calendar** and copy the link (it starts with `webcal://`).
-2. In FamilyWise, go to **Calendars** and tap **Add a calendar** to open it (it is open already while you have none). Enter a **Name** and paste the **Public link**.
-3. Pick a **Color**, and choose **Who it's for**: leave **The whole family** ticked, or tick each person it belongs to, as many as you like (a calendar the two kids share, say). The board shows their faces with its events, and puts it on each of their screens.
-4. Keep **Show on the boards** ticked, and choose **Add calendar**.
+2. In FamilyWise, go to **Calendars** and tap **+** (in the page bar, or on the **Calendars** heading). **Add a calendar** opens as a sheet. Enter a **Name** and paste the **Public link**.
+3. Choose **Who it's for**: leave **Everyone** chosen, or tap the face of each person it belongs to, as many as you like (a calendar the two kids share, say). The board shows their faces with its events, and puts it on each of their screens. Pick a **Color** (its row opens the colors; **Done** when chosen).
+4. Keep **Show on the boards** on, and choose **Add** in the sheet's bar.
 
-FamilyWise syncs it straight away and says "Added Family and synced it.", then lists what's coming up. If the link doesn't work, it says what went wrong and what to do. The link is kept privately and never shown again; to change it, open **Edit** and fill in **Replace the link (optional)**.
+FamilyWise syncs it straight away and says "Added Family and synced it." If the link doesn't work, it says what went wrong and what to do. The link is kept privately and never shown again; to change it, open the calendar and fill in **Replace the link**.
 
-![Calendars on a phone with an empty household: the Add a calendar form filled in with the name Family and a made-up public link.](guide/img/admin-calendar-add-phone.jpg "Adding a calendar (the link here is made up)")
+![Add a calendar as a sheet on a phone, with Cancel and Add in its bar: Name Family, a made-up public link, Who it's for with Everyone chosen beside Ava, Ben and Alex, Color Teal and Show on the boards on.](guide/img/admin-calendar-add-phone.jpg "Adding a calendar (the link here is made up)")
 
 #### Keep calendars healthy
 
-Each calendar is folded to one line: its colour and name, who it's for, "Not on the boards" if hidden, when it last synced ("Synced 12 min ago") and how many events are coming up. One that can't sync says **Can't sync** on that line, so you see it without opening anything. Tap a calendar to open it: how its sync went, **Synced** (with when), **Not synced yet**, or **Can't sync** with the reason and the last good sync, then what's coming up, then **Edit** and **Remove**. After you save, the calendar comes back open. Calendars sync every 15 minutes, so a new event in Apple Calendar shows within 15 minutes. A calendar that can't sync keeps its last good events on the board, and **Health** names it too.
+Each calendar is a row: its colour and name, who it's for, when it last synced ("synced 12 min ago"), how many events are coming up, and "not on the boards" if hidden. One that can't sync says **Can't sync** and why on its row, in amber, so you see it without opening anything. Tap a calendar to open it as a sheet: how its sync went (**Can't sync** with the reason and the last good sync, when it can't), **Coming up**, then its fields in groups (**Name**, **Replace the link**, **Who it's for** as faces, **Color**, **Show on the boards**), with **Save** in the sheet's bar, and **Remove** (the calendar's name), a red row, last. Calendars sync every 15 minutes, so a new event in Apple Calendar shows within 15 minutes. A calendar that can't sync keeps its last good events on the board, and **Health** names it too.
 
-**Remove** (the calendar's name) takes its events off FamilyWise and the boards. The calendar itself stays in Apple Calendar.
+**Remove** (the calendar's name) asks first, then takes its events off FamilyWise and the boards. The calendar itself stays in Apple Calendar.
 
-![Calendars on a phone, each folded: Family (The whole family, synced 12 min ago, 23 events coming up), School (Ava and Ben, last synced 18 h ago, 2 events coming up) with Can't sync on its line, and Work (Alex's, not on the boards, not synced yet); then the Add a calendar button.](guide/img/admin-calendars-phone.jpg "Calendars, each folded to its line")
+![Calendars on a phone: + in the page bar and on the Calendars heading; Family (The whole family · synced 12 min ago · 23 coming up), School (Ava, Ben) with "Can't sync: the link answers 'not found'" in amber, and Work (Alex · not synced yet · not on the boards), each a row with its colour.](guide/img/admin-calendars-phone.jpg "Calendars, each a row")
 
 #### Who a calendar is for
 
-Open the calendar, then **Edit** (the calendar's name), and tick under **Who it's for**. Ticking a person clears **The whole family**; clearing every person ticks it again. Each calendar's line says who it's for: "The whole family", "Alex's" or "Ava and Ben", with their faces. Ticking everyone keeps it as those people: someone you add to the family later isn't on it until you tick them, so use **The whole family** for a calendar everyone should see. Someone archived stays on a calendar and is back on it when restored.
+Open the calendar and tap faces under **Who it's for**, then **Save**. Choosing a person clears **Everyone**; clearing every person chooses it again. Each calendar's row says who it's for: "The whole family", "Alex" or "Ava, Ben". Choosing everyone keeps it as those people: someone you add to the family later isn't on it until you choose them, so use **Everyone** for a calendar everyone should see. Someone archived stays on a calendar and is back on it when restored.
 
-![Editing School on a phone: under Who it's for, Ava and Ben ticked with their faces, The whole family and Alex not ticked.](guide/img/admin-calendar-who-phone.jpg "Who it's for: Ava and Ben")
+![School's sheet on a phone, with Cancel and Save in its bar: Can't sync and why, Coming up with Picture day and Parent evening, Name School, Replace the link, and Who it's for with Ava and Ben chosen, Everyone and Alex not.](guide/img/admin-calendar-who-phone.jpg "Who it's for: Ava and Ben")
 
 #### The calendar on the board
 
@@ -1041,7 +1042,7 @@ On a person's own screen, **Today** lists the events of the calendars that inclu
 
 #### Choose the calendars for each board
 
-By default, every board shows the calendars with **Show on the boards** ticked. To choose for one board, go to **Boards**, tap the board to open it, tick under **Calendars** the ones it should show, and choose **Save calendars**. From then on that board shows exactly those: a calendar you connect later stays off it until you tick it there. Other boards are not affected. The board changes within seconds.
+By default, every board shows the calendars with **Show on the boards** on. To choose for one board, go to **Boards** and tap the board to open its page. Under **What it shows**, tap **Calendars**, tick the ones it should show, and choose **Save**. From then on that board shows exactly those: a calendar you connect later stays off it until you tick it there. Other boards are not affected. The board changes within seconds.
 
 ### A10 School year and day types
 <!-- covers: US-601 US-602 -->
@@ -1060,19 +1061,19 @@ Every date is one **day type** for each person:
 
 An item's **On these days** (under **More options**) says which day types it happens on; all are ticked to start. Untick to make, for example, homework happen on **School days** only.
 
-1. On **School**, open **Add a school year** (folded to its **Add a year** button; open at first while there is none) and enter a **Name** (like "2026–27"), optionally the **School**, the **First day** and **Last day**. Keep **Default** ticked, and choose **Add school year**.
-2. Choose **Open** on the year. Open **Breaks and days off**, then **Add a day off**, and add each one: a **Name**, its **Kind**, **From** and optionally **To**, then **Add day off**. A break makes its weekdays "Break"; any other kind makes them "Day off school".
-3. Optionally, add **Terms** for reference (**Terms**, then **Add a term**).
+1. In **Settings**, open **School**. Tap **+** (in the page bar, or on **School years**' heading): **Add a school year** opens as a sheet. Enter a **Name** (like "2026–27"), optionally the **School**, the **First day** and **Last day**. Keep **Default** on, and choose **Add** in its bar.
+2. Tap the year's row to open its page. Tap **+** on **Breaks and days off** and add each one: a **Name**, its **Kind**, **From** and optionally **To**, then **Add**. A break makes its weekdays "Break"; any other kind makes them "Day off school".
+3. Optionally, add **Terms** for reference (**+** on **Terms**).
 
-On a year's page the timeline stays open; **Breaks and days off**, **Terms**, **Who follows it** and **Dates and name** fold to what they hold ("4 days off · next: Teacher day, Fri, Oct 23", "2 terms: Fall, Spring"), and **Archive** is last. The one you just saved in comes back open.
+A year's page shows a timeline of its days, then **Who follows it** as faces, **Breaks and days off** and **Terms** as rows (each with **⋯** to remove it, which asks first), **Dates and name** as rows that open the year's form, and **Archive** (the year), a red row that asks first.
 
-The top of **School** shows what kind of day today is for each person. A year's page shows a timeline of its days.
+The top of **School** shows what kind of day today is for each person.
 
 > **Note:** Until you add a school year, every weekday counts as summer, so items set to school days only don't appear.
 
 **Next year's calendar.** Add it whenever it is published, as a **Default** too. Default years can't overlap, so next year simply starts on its first day; nobody switches anything.
 
-**A child at another school.** Add that school's year without **Default**, open it, tick the child under **Who follows it** and choose **Save who follows it**. Everyone else follows the default.
+**A child at another school.** Add that school's year without **Default**, open it, and tap the child's face under **Who follows it**; it applies as you tap. Everyone else follows the default.
 
 Changes to the school year start tomorrow: today stays as it was planned. Days already past never change. The exception is **No school today** on **Home**, for a snow day called in the morning: it changes today at once (see [A2](#a2-a-parents-day)).
 
@@ -1081,20 +1082,18 @@ Changes to the school year start tomorrow: today stays as it was planned. Days a
 
 **What this is.** What the home screen's calendar shows, and which cards appear under it, in which order. **When.** Whenever the board's home screen should fit your routine better. **How.** On **Boards**.
 
-**Home screen for every board.** Under **Home screen** on **Boards**:
+**Home screen for every board.** On **Boards**, under **Every board**, tap **Home screen** (its row says the layout in one line, "5 days · meals on · Goals, Waiting, Coming up · weather on"). Its sheet opens:
 
 1. Choose what **The calendar shows**: **3 days**, **5 days** (the default), **7 days** or **Month**. In the month, a colored dot marks each calendar with something on a day.
-2. Tick or untick **Show today's meals** (above **Today's list**, on days with meals planned; see [A15](#meals-on-the-board)).
-3. Under **Under the calendar, in this order**, tick the cards to show: **Goals**, **Waiting for a parent** and **Coming up**.
-4. Move a card with **Up** or **Down**. Each move saves at once.
-5. Tick or untick **Show the weather beside the clock** (see [A13](#a13-weather-on-the-board)).
-6. Choose **Save layout**.
+2. Switch **Weather beside the clock** on or off (see [A13](#a13-weather-on-the-board)).
+3. Switch **Today's meals** on or off (above **Today's list**, on days with meals planned; see [A15](#meals-on-the-board)).
+4. Under **Under the calendar, in this order**, switch on the cards to show: **Goals**, **Waiting for a parent** and **Coming up**.
+5. Move a card with its up or down arrow. Each move saves at once.
+6. Choose **Save** in the sheet's bar.
 
 The boards change within seconds.
 
-**A board's own layout.** A board can have its own layout instead, for example a month on the kitchen board and three days in the hall. On **Boards**, tap the board to open it, then under **Home screen** tick **Give** (the board) **its own layout** and choose **Save**. It starts as a copy of the household's; then change it in the form that appears. Untick and **Save** to follow the household's layout again.
-
-> **Tip:** To change a board's own layout, use the form under it and **Save layout**. Choosing **Save** again with **Give … its own layout** still ticked keeps the layout it has.
+**A board's own layout.** A board can have its own layout instead, for example a month on the kitchen board and three days in the hall. On **Boards**, tap the board to open its page, then under **What it shows** tap **Home screen** ("The family's" or "Its own"). Switch on **Give** (the board) **its own layout**: it applies at once, starting as a copy of the household's, and the layout's form appears under it; change it and choose **Save**. Switch it off to follow the household's layout again.
 
 ![The board's home screen with the calendar showing the month, with colored dots on days with events.](guide/img/board-home-month.jpg "The home screen with the month")
 
@@ -1103,7 +1102,7 @@ The boards change within seconds.
 
 **What this is.** Two looks: **Day** (light) and **Evening** (dark, easier on the eyes at night). **When.** Automatic. **How.**
 
-- **The board** follows the household's clock: Day from 6:30 am, Evening from 7:00 pm. To hold a board on one, go to **Boards**, tap the board to open it, choose **Always Day** or **Always Evening** under **Display**, and choose **Set theme**. **Automatic, by time of day** goes back to the clock. The board switches at once.
+- **The board** follows the household's clock: Day from 6:30 am, Evening from 7:00 pm. To hold a board on one, go to **Boards**, tap the board to open its page, tap **Theme** under **Display** and choose **Always Day** or **Always Evening**; it applies as you tap. **Automatic, by time of day** goes back to the clock. The board switches at once.
 - **The admin app** follows your phone's or computer's dark mode: Evening when dark mode is on.
 
 Both looks use the same colors for the same things, never color alone: every state also has an icon and a word.
@@ -1115,11 +1114,11 @@ Both looks use the same colors for the same things, never color alone: every sta
 ### A13 Weather on the board
 <!-- covers: US-1003 -->
 
-**What this is.** The sky, the temperature now and today's high, beside the clock on the board. **When.** Once, to set your place; after that it looks after itself. **How.** In **Settings**, open **Family options**, then **Weather on the boards** (folded to the place, °F or °C and the last reading).
+**What this is.** The sky, the temperature now and today's high, beside the clock on the board. **When.** Once, to set your place; after that it looks after itself. **How.** In **Settings**, open **Family options**, then, under **Weather on the boards**, tap **Place** (it says "Not set" until you choose one).
 
-1. Under **Town or ZIP code**, type your town's name or a US ZIP code, and choose **Find**.
-2. Under the places it found, choose **Use this** beside yours. Each is named with its state and country, so two towns with the same name are easy to tell apart.
-3. Under **Show temperatures in**, choose **Fahrenheit (°F)** (the default) or **Celsius (°C)**, and choose **Save**.
+1. In the sheet, under **Town or ZIP code**, type your town's name or a US ZIP code, and choose **Find**.
+2. Under **Places found**, choose **Use this** beside yours. Each is named with its state and country, so two towns with the same name are easy to tell apart.
+3. Under **Place**, tap **°F** (the default) or **°C**. It applies as you tap.
 
 Family options says "Saved. The boards show the weather in a moment." and, once the weather is read, the last reading, like "Last read at 4:09 pm: 64°F, partly cloudy, high 68°F."
 
@@ -1130,10 +1129,10 @@ Family options says "Saved. The boards show the weather in a moment." and, once 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). The credit is here and in Family options, beside where you set your place, rather than on the board.
 
 - **How fresh it is.** FamilyWise reads the weather every 30 minutes. The board never asks the weather service itself, so it costs the board nothing.
-- **When it can't be read.** If the weather can't be read, or the last reading is more than 75 minutes old, the board simply shows no weather; nothing else on it moves. Family options says what went wrong ("Couldn't read the weather at …"), its folded header says "Not updated since" the last good reading, Home lists it under **Heads-up**, and tries again on its own.
+- **When it can't be read.** If the weather can't be read, or the last reading is more than 75 minutes old, the board simply shows no weather; nothing else on it moves. Family options says what went wrong in amber under the weather ("Not updated since" the last good reading, then "Couldn't read the weather at …"), Home lists it under **Heads-up**, and FamilyWise tries again on its own.
 - **Offline.** A board without the internet keeps showing its last reading for the rest of that day.
-- **One board without it.** Untick **Show the weather beside the clock** in that board's layout on **Boards** (see [A11](#a11-the-boards-home-screen-layout)).
-- **Stop it everywhere.** **Stop showing the weather** in Family options forgets your place.
+- **One board without it.** Switch off **Weather beside the clock** in that board's own layout on **Boards** (see [A11](#a11-the-boards-home-screen-layout)).
+- **Stop it everywhere.** **Stop showing the weather**, a red row in Family options, asks first, then forgets your place.
 
 > **Note:** FamilyWise keeps your place to about a kilometre (two decimal places), and only that goes to the weather service. Town names are found through Open-Meteo, and US ZIP codes through Zippopotam.us.
 
@@ -1143,7 +1142,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). The credi
 **What this is.** The board fills whatever screen it is on, and you choose how big its words are. **When.** When you set up a board, or when someone finds it hard to read from where they stand. **How.** The fit is automatic; the size is on **Boards**.
 
 - **Any screen.** The board is designed for a 1920 by 1080 screen and grows or shrinks to fit yours. A 4K panel shows exactly the same board twice as large, drawn with all its pixels, so it is sharper, not more crowded. A laptop shows it smaller, and it fits again when you change the window's size. A screen wider or taller than usual gives the board more room.
-- **Text size.** On **Boards**, tap the board to open it and, under **Display**, choose **Smaller text**, **Standard text**, **Larger text** or **Largest text** for a board, and choose **Set text size**. The board changes at once and keeps its size, even after a restart without the internet.
+- **Text size.** On **Boards**, tap the board to open its page and, under **Display**, tap **Smaller**, **Standard**, **Larger** or **Largest** under **Text size**. It applies as you tap, and the board changes at once and keeps its size, even after a restart without the internet.
 - **What larger text changes.** Larger words take more room. With **Larger** or **Largest**, today's list moves under the calendar instead of beside it, and the people at the top may take two rows. Scroll down for the rest.
 - **On a tablet.** A board on an iPad or another tablet works the same way, in landscape or portrait: the board fits the screen, and each chore's points stay under its own title at every text size. If a word in the rail is too long to sit beside its icon, it goes under it.
 
@@ -1299,16 +1298,16 @@ The family can pick the coming week's school lunches at the board, on a Sunday s
 ### A16 Sleep and wake
 <!-- covers: US-207 -->
 
-**What this is.** Each board can sleep at night and when nobody uses it, and you choose whether Home tells you when it hasn't been seen. **When.** When you set up a board, or when it lights up a room at night. **How.** On **Boards**, tap the board to open it, choose under **Sleep and wake**, and press **Save sleep and wake**. The board follows within a minute.
+**What this is.** Each board can sleep at night and when nobody uses it, and you choose whether Home tells you when it hasn't been seen. **When.** When you set up a board, or when it lights up a room at night. **How.** On **Boards**, tap the board to open its page. Under **Sleep and wake**, the rows **Asleep**, **Warn me if unseen** and **Idle sleep** say how it is set; tap any of them to open one sheet with all of it, set it, and choose **Save** in the sheet's bar. The board follows within a minute.
 
-- **Tell me when (the board) isn't seen.** **Always**: Home's heads-up says so after a day without it, at any hour (as before). **Only while awake**: its hours asleep don't count, and Home never says so while it is asleep; for a board switched off at the wall overnight. **Never**: for a board that is often off; Home never lists it.
-- **Sleep at night.** Tick **(the board) sleeps and wakes at set times**, then give **School nights** and **Weekends and days off** a time each to sleep and to wake. A night takes its times from the day after it: Sunday to Thursday night are school nights when school is the next day; Friday and Saturday night, and any night before a day off from school, are weekend nights. School days come from **School** in Settings; without a school year, every weekday is a school day.
+- **Tell me when (the board) isn't seen.** **Always**: Home's heads-up says so after a day without it, at any hour (as before). **While awake**: its hours asleep don't count, and Home never says so while it is asleep; for a board switched off at the wall overnight. **Never**: for a board that is often off; Home never lists it.
+- **Sleep at night.** Switch on **Sleeps and wakes at set times**, then give **School nights** and **Weekends and days off** a time each to sleep and to wake. A night takes its times from the day after it: Sunday to Thursday night are school nights when school is the next day; Friday and Saturday night, and any night before a day off from school, are weekend nights. School days come from **School** in Settings; without a school year, every weekday is a school day.
 - **Sleep when nobody touches it.** **Never**, or after 5, 10, 15 or 30 minutes, 1 hour or 2 hours untouched. After its wake time in the morning it stays on for at least this long.
 - **Asleep, the board is black.** A touch, a click or moving the mouse wakes it. **That first touch only wakes it**: it never checks off a chore or presses a button, so tap again for that. A touch in the night wakes it for its idle time (5 minutes if **Never**), then it sleeps again.
-- **On the board's folded header** Boards says "Asleep · wakes at 6:30 am" or "Awake · sleeps at 9:30 pm" while it has set times, or "Awake · no set times".
+- **On the board's row** Boards says "Asleep · wakes at 6:30 am" or "Awake · sleeps at 9:30 pm" while it has set times, or "Awake · no set times"; its page says the same under its name.
 - **Burn-in.** Every board moves its picture by a pixel every 5 minutes, within a 4-pixel square, too little to see, so nothing stays on the same pixels all day. There is nothing to set.
 
-![Boards on a laptop with Kitchen open: its header "Awake · sleeps at 9:30 pm · seen 1 min ago · Automatic · Standard text · household layout"; Display; Sleep and wake, "School nights 9:30 pm to 6:30 am, weekends 10:30 pm to 7:30 am; sleeps after 15 minutes untouched; missed only while awake.", Tell me when Kitchen isn't seen with Only while awake chosen, Sleep at night ticked with its times, Sleep when nobody touches it, After 15 minutes, Save sleep and wake.](guide/img/admin-boards-sleep-laptop.jpg "Sleep and wake on Boards, on a laptop")
+![Kitchen's page on a laptop with the Sleep and wake sheet open in the middle, Cancel and Save in its bar: Sleeps and wakes at set times on; School nights, sleeps at 9:30 and wakes at 6:30; Weekends and days off, 10:30 and 7:30; then Tell me when Kitchen isn't seen with While awake chosen.](guide/img/admin-boards-sleep-laptop.jpg "Sleep and wake on a board's page, on a laptop")
 
 **Turning the screen off on the Raspberry Pi.** A web page can't turn its screen off, so on an iPad or a laptop a sleeping board is just black (an iPad's own Auto-Lock still works as usual). On the Pi, a small helper turns the monitor off when the board sleeps and back on when it wakes. The Dell isn't switched off at its button: the Pi stops sending a picture, and the monitor goes into its own standby until the picture comes back. Install the helper once: on the Pi, in a terminal (or over SSH as the user the board runs as), type `curl -fsSL https://family-wise-topaz.vercel.app/api/kiosk/install | bash`, then `sudo reboot`. It needs no password or key, listens only on the Pi itself, and answers only FamilyWise; it starts with the Pi and again if it stops. Running the same command again updates it.
 
@@ -1492,21 +1491,25 @@ The admin app is for parents, on a phone or a laptop. On a laptop its menu is do
 | **Set-up** · **Settings** | Settings | The pages below, each with how it stands |
 | **Help** | This guide | How everything works, open even before you sign in |
 
-**Settings** holds the pages you set once and leave alone. Each tile says how that part stands right now, like "6 tags" or "On for 2 devices"; one that needs a look is in amber with a warning sign, like "School can't sync". Each of these pages has **Settings** at the top, to go back.
+**Settings** holds the pages you set once and leave alone, as one list in four groups. Each row has the page's icon, its name, and how that part stands right now, like "6 tags" or "On for 2 devices"; one that needs a look is in amber with a warning sign, like "School can't sync". Each of these pages has **‹ Settings** at the top, to go back, and says what it is for under its title.
 
-| Settings | Page | For |
+| Group | Row | For |
 |---|---|---|
-| **Family options** | The household | The week's start day, check-offs, weather, admins and invites |
-| **School** | School years | Day types, breaks, who follows which year |
-| **Calendars** | Calendars | Connecting Apple calendars |
-| **Boards** | Boards | Pairing, themes, calendars, layout, and sleep and wake per board |
-| **Tags** | Tags | Labels that group chores and let goals count by kind |
-| **Reminders** | Your reminders | Devices and when to remind you |
-| **Health** | System health | Background jobs, errors, usage |
+| **The family** | **Family options** | The week's start day, check-offs, weather, admins and invites |
+| | **School** | School years: day types, breaks, who follows which year, lunch changes |
+| | **Calendars** | Connecting Apple calendars |
+| | **Tags** | Labels that group chores and let goals count by kind |
+| | **Penalties** | Penalty reasons and rules (see [Penalties](#penalties)) |
+| **Boards and phones** | **Boards** | Pairing, and each board's page: theme, text size, sleep and wake, calendars, layout |
+| | **Reminders** | Your devices and when to remind you |
+| **Behind the scenes** | **Health** | Background jobs, errors, usage |
+| **Help** | **The user guide** | This guide (also **Help** in the menu) |
 
-![Settings on a laptop: the menu down the left in three groups with Today showing 2 and Settings marked, Help and Alex with Sign out at its foot; tiles for Family options (Week starts Sunday), School, Calendars (School can't sync), Boards, Tags, Reminders and Health (1 thing to look at).](guide/img/admin-settings-laptop.jpg "Settings, with the menu, on a laptop")
+**The set-up pages work the same way.** A row says how something is set; tap it to open a sheet with its form, with **Save** (or **Add**) in the sheet's bar and **Cancel** or **Close** at its start. **+**, in the page bar and on a group's heading, adds. What else a row does is under its **⋯**. A choice of one thing applies as you tap it, and the page says so. Removing or stopping something is a red row that asks first, in a sheet that says what will happen; **Restore** and **Put back** act at once. On a laptop a page is two columns and sheets open in the middle.
 
-![The menu open on a phone: Your day, The family two to a row, Set-up with Settings, then Help and Sign out.](guide/img/admin-menu-phone.jpg "The menu, on a phone")
+![Settings on a laptop: the menu down the left with Settings marked; The family with Family options (Week starts Sunday · check-offs count at once), School (2026–27 · ends Jun 18), Calendars (School can't sync, in amber), Tags (6 tags) and Penalties (On · 4 reasons); Boards and phones with Boards (Kitchen) and Reminders (On for 2 devices); Behind the scenes with Health (1 thing to look at, in amber); Help with The user guide.](guide/img/admin-settings-laptop.jpg "Settings, with the menu, on a laptop")
+
+![The menu open on a phone: Your day; The family with Chores, Members, Rewards, Goals, Meals, Groceries and Insights; Set-up with Settings; then Help, and Alex with Sign out.](guide/img/admin-menu-phone.jpg "The menu, on a phone")
 
 #### B1.1 Home
 <!-- covers: US-109 US-709 US-721 -->
@@ -1549,12 +1552,12 @@ Messages: "Marked … done on time. It counts for Maya's goals.", "Approved 2 lu
 
 | Part | What it shows or does |
 |---|---|
-| State | "On. Reminders come to the devices below.", "On, but no device is switched on: nothing comes yet." or "Off. Nothing is sent to you." |
-| Buttons | **Turn on reminders** (first time, on this device), **Add this device**, **Turn reminders back on**, **Turn off reminders**. |
-| **My devices** | Folded to how many devices, on or off, and when one was last reached ("2 devices, 1 on, 1 off · last reached 9:14 am"). Opened: each phone or computer: on or off, when added, when last reached. **Send a test**, **Switch off** / **Switch on**, **Remove**. |
-| **When to remind me** | Folded to the settings in one line. Opened: the settings in [A3](#a3-reminders-on-your-phone), then **Save**. |
+| **Reminders** | A switch, on or off as you tap it, with how it stands: "On. They come to the devices below.", "On, but no device is switched on: nothing comes yet." or off, with nothing sent. Shown once you have a device. |
+| **My devices** | Each phone or computer a row: on or off, when last reached or when added, its own switch, and **⋯** (**Send a test**; **Remove this device**, in red, which asks first). Then a row: **Turn on reminders** (the first time, on this device) or **Add this device**. |
+| **When to remind me** | The **When** row, with the settings in one line; it opens them as a sheet (see [A3](#a3-reminders-on-your-phone)), **Save** in its bar. On a laptop it stands beside the devices. |
+| **Which one is you?** | Shown instead when your sign-in isn't linked to a member: a row per adult with no sign-in, **I'm** (name). |
 
-If a device can no longer get notifications, it is removed and the page says so, with **1 removed** on **My devices**' folded header: turn reminders on there again. The section you saved in, or acted on a device in, comes back open.
+If a device can no longer get notifications, it is removed and the page says so: turn reminders on there again.
 
 #### B1.5 Chores
 <!-- covers: US-301 US-312 US-315 US-323 US-324 US-325 -->
@@ -1597,15 +1600,15 @@ If a device can no longer get notifications, it is removed and the page says so,
 
 **An item's page:** **‹ Chores**, its name and **Save** in the bar, a line saying what it is, the form, then **Coming up** (the next one and how many in two weeks; opened, the next two weeks with who) and **Last 7 days** (how many done, missed and skipped; opened, each day's result and who did it), rows that open a sheet on a phone and a column beside the form on a laptop, and **Archive** / **Restore** the last row, in red, asking first. **Duplicate** opens the same form for a new item, filled in and named "(copy)".
 
-**Tags page:** **Add a tag**, folded to its button (open while there is no tag): **Name** (up to 30), **Color**, **Icon (optional)**, **Add tag**; **Our tags**, open, with how many items use each (a link to them), each a row with **⋯**: **Edit** (its form under the row: **Save tag**) and **Archive**; **Archived**, folded to its count and names ("1 archived: Garden"), with **Restore**. A tag you saved comes back with its form open, and **Archived** comes back open after an archive.
+**Tags page:** **+** in the page bar and on **Our tags**' heading opens **Add a tag** as a sheet (**Name** up to 30, **Color**, **Icon**, **Add** in its bar). **Our tags**: each tag a row with its icon and how many items use it; tap it for **Edit** as a sheet (**Save** in its bar), or its **⋯**: **Edit**, **See its** (N) **items** (Chores filtered by it) and **Archive** (name), in red, which asks first. **Archived**, a row with the archived tags' names, opens them as a sheet, each with **Restore**.
 
 #### B1.6 Members
 <!-- covers: US-104 US-1106 US-1109 -->
 
 | Part | What it shows or does |
 |---|---|
-| **Members** | The title and **Add a member** above the list. Everyone still here: avatar, name, and under it **Child** or **Adult**, "Earns rewards" with their points or "No rewards", and "Signs in as" for a linked adult. **Edit** opens them. **Add a member** adds one. |
-| **Archived** (folded) | Folded to how many and who ("1 archived: Grandpa Joe"); open, members archived, with **Restore**. Open after an archive. |
+| **The family** | **+** in the page bar and on the group's heading adds a member. Everyone still here, a row each: avatar, name, and under it **Child** or **Adult**, "Earns rewards" with their points or "No rewards", and "Signs in as" for a linked adult. Tap a row to open their page. |
+| **Archived** | A row with who ("Grandpa Joe") that opens them as a sheet, each with **Restore**. Open after an archive. |
 
 **A member's page:** **‹ Members**, their name and **Save** in the bar, a line saying who they are, then:
 
@@ -1652,62 +1655,78 @@ A member who doesn't earn rewards can't be given points; what they earned before
 #### B1.9 Insights
 <!-- covers: US-408 -->
 
-One member at a time, children first; **Last 7 days**, **Last 30 days** (default) or **Last 90 days**, up to yesterday. Sections: **Streaks** and **Done** open; **Day by day**, **Missed most**, **By tag** and **Checking** folded to their one-line finding; **History** folded to **Rebuild from history**, open after a rebuild. See [A8](#a8-streaks-and-insights).
+One member at a time, a face each, children first; **7 days**, **30 days** (default) or **90 days**, up to yesterday. **Streaks** and **Done** always in view; under **More about** (name), **Day by day**, **Missed most**, **By tag** and **Checking** are rows with their one-line finding that open a sheet, on a laptop too; **History** is a row whose sheet has **Rebuild from history**, open after a rebuild. See [A8](#a8-streaks-and-insights).
 
 #### B1.10 School
 <!-- covers: US-601 US-602 -->
 
 | Part | What it shows or does |
 |---|---|
-| Today | Each person's day type today, and which school year they follow. |
-| **School years** | Each year: name, **Default** badge, dates, school; **Open**. |
-| **Lunch changes** | Folded to the cut-off ("Today's lunch can change until 8:00 am"). **Today's lunch can change until** (8:00 am to start, household time), **Save the cut-off**. After it a day is locked on the board, and a child's change still waiting is dropped. |
-| **Add a school year** | Folded to its **Add a year** button (open while there is none). **Name**, **School (optional)**, **First day**, **Last day**, **Default**, **Add school year**. |
-| **Archived** | Folded to its count and names. Archived years, with **Open**. |
+The page is called **School year**.
 
-**A school year's page:** a timeline of its days, open; then, each folded to what it holds: **Breaks and days off** (how many days off and the next; each with **Remove**; **Add a day off**, a fold: **Name**, **Kind**: **Break**, **Holiday**, **Teacher day**, **Snow day**, **Other day off**; **From**, **To (optional)**, **Add day off**); **Terms** (their names; **Remove**; **Add a term**, a fold: **Add term**); **Who follows it** (their names; **Save who follows it**); **Dates and name** (the dates and school; **Save changes**); **Archive** / **Restore**, last. Archiving stops it applying (anyone following it goes back to the default); its days off stay as a record. The section you saved in comes back open; archiving goes back to **School** with **Archived** open.
+| Part | What it shows or does |
+|---|---|
+| **Today** | Each person's day type today, and which school year they follow. |
+| **School years** | Each year a row: name, **Default** badge, dates, school; tap it to open the year's page. **+** in the page bar and on the heading opens **Add a school year** as a sheet: **Name**, **School**, **First day**, **Last day**, **Default**, **Add** in its bar. **Archived**, a row with the archived years' names, opens them as a sheet; open one to restore it. |
+| **Lunch changes** | A row, **Today's lunch can change until** with the time (8:00 am to start, household time), that opens a sheet with **Save**. After it a day is locked on the board, and a child's change still waiting is dropped. |
+
+**A school year's page:** **‹ School years** in its bar, the year's name, dates and school, then:
+
+| Part | What it shows or does |
+|---|---|
+| Timeline | Its days month by month: school days, days off, breaks and weekends, with today marked. |
+| **Who follows it** | A face for each member; tap one to add or take them off. It applies as you tap. |
+| **Breaks and days off** | Each a row with its kind and dates, and how many days off and the next under them. **+** opens **Add a day off**: **Name**, **Kind** (**Break**, **Holiday**, **Teacher day**, **Snow day**, **Other day off**), **From**, **To (optional)**, **Add**. A row's **⋯**: **Remove** (name), in red, which asks first. |
+| **Terms** | Each a row with its dates. **+** opens **Add a term**: **Name**, **From**, **To**, **Add**. A row's **⋯**: **Remove**, which asks first. |
+| **Dates and name** | Rows for **Name**, **School**, **First day**, **Last day** and **Default**, each opening the year's form as a sheet, **Save** in its bar. |
+| **Archive** (name) | A red row that asks first. Archiving stops it applying (anyone following it goes back to the default); its days off stay as a record. An archived year's page has **Restore** (name) instead. |
 
 #### B1.11 Calendars
 <!-- covers: US-501 US-504 US-505 US-111 -->
 
 | Part | What it shows or does |
 |---|---|
-| Each calendar | Folded at first to its color and name, who it's for ("The whole family", "Alex's", "Ava and Ben", with their faces), "Not on the boards" if hidden, when it synced ("Synced 12 min ago", "last synced …" while it can't, "Not synced yet") and how many events are coming up; **Can't sync** on its line, folded or open. Opened: its sync (**Synced**, **Can't sync**, **Not synced yet**) with details, and what's coming up ("· moved" for a moved event; "and N more in the next four months"), then **Edit** and **Remove**, each folded. It comes back open after a save in it. |
-| **Edit** (name) | **Name**, **Replace the link (optional)**, **Color**, **Who it's for** (**The whole family**, or a tick a person), **Show on the boards**, **Save calendar**. A new link syncs at once. |
-| **Remove** (name) | Takes its events off FamilyWise and the boards. It stays in Apple Calendar; you can add it again. |
-| **Add a calendar** | Folded to its button; open while there is no calendar. **Name** (up to 40), **Public link**, **Color**, **Who it's for**, **Show on the boards**, **Add calendar** ("Adding and syncing…"). |
+| Each calendar | A row: its color and name, who it's for ("The whole family", "Alex", "Ava, Ben"), when it synced ("synced 12 min ago", "not synced yet"), how many are coming up, and "not on the boards" if hidden; **Can't sync** and why in amber. Tap it to open it as a sheet. |
+| A calendar's sheet | Its sync (**Can't sync** with the reason and the last good sync), **Coming up** ("· moved" for a moved event; "and N more in the next four months"), then **Name**, **Replace the link** (optional; a new link syncs at once), **Who it's for** (**Everyone**, or a face a person), **Color**, **Show on the boards**; **Save** in its bar. |
+| **Remove** (name) | A red row last in its sheet, which asks first. Takes its events off FamilyWise and the boards. It stays in Apple Calendar; you can add it again. |
+| **Add a calendar** | **+** in the page bar and on the **Calendars** heading opens it as a sheet. **Name** (up to 40), **Public link**, **Who it's for**, **Color**, **Show on the boards**, **Add** in its bar. |
 
 #### B1.12 Boards
 <!-- covers: US-201 US-202 US-507 US-1004 US-1007 US-207 US-208 -->
 
-Every section starts folded: tap its header to open it, tap again to fold it. After you save something, the board (or the section) you were in comes back open.
+**Boards:**
 
 | Part | What it shows or does |
 |---|---|
-| Each board, folded | Its name, then "Awake · sleeps at 9:30 pm" or "Asleep · wakes at 6:30 am" (or "Awake · no set times"), when it was last seen ("seen 1 min ago", "seen 7 h ago", then the day and time, or "not seen yet"), its theme, its text size, and "household layout" or "its own layout". When Home lists it as not seen (by its **Tell me when** choice), "Not seen for 2 days" in amber, open or folded. |
-| **Display** | Theme and **Set theme**: **Automatic, by time of day**, **Always Day** or **Always Evening**. Text size and **Set text size**: **Smaller text**, **Standard text**, **Larger text** or **Largest text** (see [A14](#a14-screens-and-text-size)). The board changes at once. |
-| **Sleep and wake** | How it is set ("School nights 9:30 pm to 6:30 am, weekends 10:30 pm to 7:30 am; sleeps after 15 minutes untouched"); **Tell me when** (name) **isn't seen** (**Always**, **Only while awake**, **Never**), **Sleep at night** with **School nights** and **Weekends and days off**, **Sleep when nobody touches it**, **Save sleep and wake** (see [A16](#a16-sleep-and-wake)). |
-| **Calendars** | Which calendars it shows; **Save calendars** makes it choose its own. |
-| **Home screen** (a board's) | **Give** (name) **its own layout**, **Save**; then its own layout form. Without its own, it shows the household's. |
-| **Name and connection** | Set apart at the bottom. **Rename**: a new name (up to 60 characters). **Disconnect** (name): asks first, says what will happen, and **Yes, disconnect** (name) disconnects the board for good. It reads nothing more and can't sign in again; pair it again for a new start. |
-| **Home screen** | The household's layout, folded to one line ("5 days · meals on · Goals, Waiting, Coming up · weather on"). Opened: **The calendar shows**, **Show the weather beside the clock**, **Show today's meals**, **Under the calendar, in this order** with **Up** / **Down**, **Save layout**. |
-| **Add a board** | Folded to its **Add a board** button (open at first while there is no board). Opened: **Board name**, **Get a pairing code**: 8 digits, once, for 10 minutes. |
-| **Disconnected** | Folded to "2 disconnected". Opened: the boards disconnected, with when. |
+| **Paired boards** | Each board a row: its name, then "Awake · sleeps at 9:30 pm" or "Asleep · wakes at 6:30 am" (or "Awake · no set times"), and when it was last seen ("seen 1 min ago", "seen 7 h ago", then the day and time, or "not seen yet"). When Home lists it as not seen (by its **Tell me when** choice), "Not seen for 2 days" in amber. Tap it to open the board's page. |
+| **Add a board** | **+** in the page bar and on **Paired boards**' heading opens it as a sheet: **Board name**, **Get a pairing code**, then the code in large type: 8 digits, once, for 10 minutes. |
+| **Every board** · **Home screen** | The household's layout in one line ("5 days · meals on · Goals, Waiting, Coming up · weather on"). Its sheet: **The calendar shows** (**3 days**, **5 days**, **7 days**, **Month**), **Weather beside the clock**, **Today's meals**, **Under the calendar, in this order** (each card with up and down arrows and a switch), **Save** in its bar. |
+| **Every board** · **Disconnected** | A row with their names, shown once a board is disconnected; it opens them as a sheet, with when. |
 
-![Boards on a phone, every section folded: Kitchen "Awake · sleeps at 9:30 pm · seen 1 min ago · Automatic · Standard text · household layout"; Hallway tablet "Asleep · wakes at 8:00 am · seen 7 h ago · Always Day · Larger text · its own layout"; Playroom "Awake · no set times · seen Tue, Oct 13 at 7:12 am", with "Not seen for 2 days" in amber; then Home screen "5 days · meals on · Goals, Waiting, Coming up · weather on", Add a board with its button, and Disconnected, "2 disconnected".](guide/img/admin-boards-phone.jpg "Boards, folded, on a phone")
+![Boards on a phone: + in the page bar and on Paired boards; Kitchen (Awake · sleeps at 9:30 pm · seen 1 min ago), Hallway tablet (Asleep · wakes at 8:00 am · seen 7 h ago) and Playroom (Awake · no set times) with "Not seen for 2 days" in amber; then Every board with Home screen (5 days · meals on · Goals, Waiting, Coming up · weather on) and Disconnected (Old iPad, Test board).](guide/img/admin-boards-phone.jpg "Boards, on a phone")
+
+**A board's page:** **‹ Boards** in its bar, the board's name and how it stands under it, then:
+
+| Part | What it shows or does |
+|---|---|
+| **Display** | **Theme**, a row that opens a picker: **Automatic, by time of day**, **Always Day** or **Always Evening**. **Text size**, four segments: **Smaller**, **Standard**, **Larger**, **Largest** (see [A14](#a14-screens-and-text-size)). Both apply as you tap; the board changes at once. |
+| **Sleep and wake** | **Asleep** (its times), **Warn me if unseen** (**Always**, **While awake**, **Never**) and **Idle sleep**: rows that open one sheet with **Sleeps and wakes at set times**, **School nights** and **Weekends and days off**, **Tell me when** (name) **isn't seen**, **Sleep when nobody touches it**, **Save** in its bar (see [A16](#a16-sleep-and-wake)). |
+| **What it shows** | **Calendars** (which it shows; **Save** in its sheet makes it choose its own) and **Home screen** ("The family's" or "Its own"; its sheet has **Give** (name) **its own layout**, applied as switched, then its own layout form). |
+| **Name** | A row that opens a sheet to rename it (up to 60 characters). |
+| **Disconnect** (name) | A red row that asks first, saying what will happen; its red **Disconnect** (name) disconnects the board for good. It reads nothing more and can't sign in again; pair it again with a new code from **Add a board**. |
 
 #### B1.13 Health
 <!-- covers: US-904 US-909 -->
 
 **System health** says whether everything behind the scenes is working: "Everything is running normally.", or which background jobs need attention, which calendars can't sync, and whether usage is near a free-plan limit.
 
-The verdict stays open; the three parts below fold to their counts, and a problem shows on the folded header: a failing or late job by name ("Calendar sync: Failing"), and "Near a limit" with the limit's name.
+The verdict is at the top, in amber while something needs a look ("A background job needs attention: Calendar sync."). Then grouped lists, to read only; on a laptop in two columns.
 
 | Part | What it shows |
 |---|---|
-| **Background jobs** | Folded to how many run fine and how many fail, are late or haven't run. Opened: each job (**Day close**, **Occurrence gen**, **Calendar sync**, **Reminders**, **Progress reconcile**, **Status check**, **Heartbeat**, **Purge history**) with when it last worked and its state: **Running fine**, **Running now**, **Late**, **Failing** or **Not run yet**. |
-| **Server errors** | Folded to how many in the last 30 days and the day of the latest. Opened: your household's server errors in the last 30 days, newest first. |
-| **Usage** | Folded to the highest share of a free plan ("Highest: Database, 31% of the free plan"). Opened: use against the free plans' monthly limits, with FamilyWise's own share. Vercel's figures are read once a day. |
+| **Background jobs** | Each job (**Day close**, **Occurrence gen**, **Calendar sync**, **Reminders**, **Progress reconcile**, **Status check**, **Heartbeat**, **Purge history**, **Weather**, **Menu import**) a row with when it last worked, and its state at the row's end: **Running fine**, **Running now**, **Late**, **Failing** or **Not run yet**. Under them, how many run fine and how many fail. |
+| **Server errors** | Your household's server errors in the last 30 days, newest first; under them, how many and the day of the latest. |
+| **Usage** | Use against the free plans' monthly limits, each with a bar and FamilyWise's own share; under them, the highest ("Highest: Database, 31% of the free plan"). Vercel's figures are read once a day. |
 
 The jobs that matter most to the family: **Occurrence gen** plans the next two weeks, **Day close** closes each day, **Calendar sync** reads calendars, **Reminders** sends reminders, **Progress reconcile** works out goals.
 
@@ -1718,7 +1737,8 @@ The jobs that matter most to the family: **Occurrence gen** plans the next two w
 |---|---|
 | **Sign in** | **With your password** (**Email**, **Password**, **Sign in**, **Forgot your password?**); **With a link by email** (**Email**, **Email me a link**). A wrong password says only that the email and password don't match an account. **Help: how FamilyWise works** opens this guide. |
 | Reset password | **Email**, **Email me a reset link**, **Back to sign in**; then **New password**, **Save password**. |
-| **Set up your household** | **Setup code**, (**Your email**, **Choose a password**), **Household name**, **Timezone**, **Week starts on**, **Create household**. **Help: getting started, step by step** opens [A1 Getting started](#a1-getting-started). |
+| **Set up your household** | One form in groups: **Setup code**, (**Your account**: **Your email**, **Choose a password**), **Household name**, **Timezone**, **Week starts on** (three segments), and **Create household** across its end. **Help: getting started, step by step** opens [A1 Getting started](#a1-getting-started). |
+| **Help** | This guide, with **‹ FamilyWise** in its bar. On a laptop, its sections are listed beside it; on a phone, the **Contents** row opens them as a sheet. |
 | Invite | **Join** (household): **Join household**, or **Create account and join**, or **Sign out** to switch account. |
 
 #### B1.15 Meals
@@ -1743,18 +1763,18 @@ The jobs that matter most to the family: **Occurrence gen** plans the next two w
 #### B1.16 Family options
 <!-- covers: US-110 US-310 US-103 US-1003 -->
 
-In **Settings**, the first tile. It says the day the week starts on and how check-offs count. Each section is folded to what it is set to; the one you saved in comes back open.
+In **Settings**, the first row of **The family**. It says the day the week starts on and how check-offs count.
 
-![Family options on a phone, every section folded: The week (Starts on Sunday · from Monday, Oct 19 it starts on Monday), Check-offs (A child's check-off counts straight away; a parent can uncheck it later), Weather on the boards (Springfield, Illinois, United States · °F · last reading 54°F), Admins (Alex (Owner) · Sam (Admin)) and Invite an admin (1 waiting · runs out in 2 days, and its Invite button).](guide/img/admin-family-phone.jpg "Family options, on a phone")
+![Family options on a phone: the household's name, timezone and who is signed in; The week, Starts on Sunday, with "From Monday, Oct 19, it starts on Monday" and Keep Sunday; Check-offs with Count straight away checked and Wait for a parent; Weather on the boards with Place Springfield, Illinois, °F chosen beside °C, Stop showing the weather in red and the last reading; Admins with + on its heading, Alex (Owner) and Sam (Admin); Waiting to join, in amber, grandma@example.com, runs out Sat, Oct 17, with its ⋯.](guide/img/admin-family-phone.jpg "Family options, on a phone")
 
 | Part | What it shows or does |
 |---|---|
-| The household | Its name, timezone, and who you are signed in as. |
-| **The week** | Folded to the start day, and a change waiting with the day it starts. The day the week starts on. **Start the week on** and **Save**: a change starts with the next week (the page says from which day), so this week's weekly limits, goals and streaks aren't cut short. **Keep** (the day it is now) cancels a change. |
-| **Check-offs** | Folded to the choice in words. **When a child checks something off**: **It counts straight away; a parent can uncheck it later** or **It waits for a parent to approve it**. **Save** applies it to what's still to do. |
-| **Weather on the boards** | Folded to the place, °F or °C and the last reading; "Not updated since" on the header when a read failed. The place the boards show the weather for, and the last reading (or why it failed). **Town or ZIP code** (or **Change the place**) and **Find**; **Use this** on a place found; **Show temperatures in**: **Fahrenheit (°F)** or **Celsius (°C)**, **Save**; **Stop showing the weather**. |
-| **Admins** | Folded to their names and roles. Everyone who can manage the household, as **Owner** or **Admin**, with their email. |
-| **Invite an admin** | Folded to its **Invite** button, with how many invites wait and when the first runs out. **Their email**, **Create invite link**, then **Copy link** or **Share**. **Waiting to join** lists open invites with when they expire, and **Cancel invite**. |
+| The household | Its name, timezone, and who you are signed in as, under the title. |
+| **The week** | **Starts on**, a row with the day, that opens **The week starts on** as a sheet: tap a day and it applies. A change starts with the next week (a row says from which day, with **Keep** (the day it is now) to cancel it), so this week's weekly limits, goals and streaks aren't cut short. |
+| **Check-offs** | Two rows, the one in use with a check: **Count straight away** ("A parent can uncheck it later") or **Wait for a parent** ("Each one waits in Waiting for you"). Tap one and it applies to what's still to do. |
+| **Weather on the boards** | **Place**, a row with the place, that opens the search as a sheet: **Town or ZIP code** and **Find**, then **Use this** on a place found. **°F** or **°C**, applied as tapped. **Stop showing the weather**, a red row that asks first. Under them the last reading, or in amber "Not updated since" and why the read failed. |
+| **Admins** | Everyone who can manage the household, a row each, as **Owner** or **Admin**, with their email. **+** on its heading opens **Invite an admin**: **Their email**, **Create link** in its bar, then the link with **Copy link** and **Share**. |
+| **Waiting to join** | In amber while an invite waits: each a row with when it runs out, and **⋯**: who sent it and when, **Send a new link** (a new link, to copy or share; the old one stops working), and **Cancel invite**, in red, which asks first. |
 
 #### B1.17 Groceries
 <!-- covers: US-714 US-718 US-719 US-721 US-717 US-724 -->
@@ -1963,7 +1983,7 @@ Messages: "Sent. A parent will look at it.", "Back as it was.", "That day can't 
 | A tap's answer | At once; the board shows it before the server answers. |
 | Changes from the admin app | Within about **3 seconds** while connected. |
 | "Updated … ago" | When the board's information is over **5 minutes** old. A board reads everything again every 4 minutes. |
-| "seen …" on a board's header on **Boards** | The board reports in every 5 minutes while open, asleep or not. |
+| "seen …" on a board's row on **Boards** | The board reports in every 5 minutes while open, asleep or not. |
 | Sending saved check-offs | Retried after 1, 2, 5 and 10 seconds, then every 30 seconds, and at once when the network returns. |
 | Goal celebration | Once per achievement, on one board; up to 10 seconds. |
 | Goal payout | Once per achievement, when it is reached. Undone once if the goal goes back to going (points taken back, a reward not yet given called off); paid again when it is reached again. |
@@ -2075,29 +2095,29 @@ A parent can still mark a missed chore done later (late credit). Waiting check-o
 | Board: **Reconnecting…** | The live connection dropped. | Usually fixes itself; it reads everything again when back. |
 | Board: black | It is asleep: its set times, or nobody touched it for a while ([A16](#a16-sleep-and-wake)). | Touch it, click or move the mouse. The first touch only wakes it; tap again to check something off. |
 | The Pi's monitor stays on while the board is black | The screen helper isn't installed or isn't running, or the Pi hasn't restarted since it was installed. | On the Pi, type `curl -s http://127.0.0.1:8737/status`: no answer means it isn't running, and `systemctl --user status familywise-screen` says why. Install it again (A16), then `sudo reboot`. |
-| Board: words too small, or too big, to read from where you stand | Its text size suits a different spot. | On **Boards**, tap the board to open it, choose a text size under **Display** and **Set text size**. |
-| Board: today's list is under the calendar | It has **Larger** or **Largest** text, which leaves no room beside the calendar. | Scroll down; or choose **Standard text** on **Boards**. |
-| Board in a laptop's browser: the browser's zoom does nothing | The board fits the window, whatever its zoom. | Use the board's **Text size** on **Boards** instead. |
+| Board: words too small, or too big, to read from where you stand | Its text size suits a different spot. | On **Boards**, tap the board to open its page, and tap a text size under **Display**. |
+| Board: today's list is under the calendar | It has **Larger** or **Largest** text, which leaves no room beside the calendar. | Scroll down; or choose **Standard** on the board's page on **Boards**. |
+| Board in a laptop's browser: the browser's zoom does nothing | The board fits the window, whatever its zoom. | Use **Text size** on the board's page on **Boards** instead. |
 | Board: **Today's list may be out of date** | Planning or day closing is late or failing. | Open **Health** in the admin app. |
 | Board: **Can't reach FamilyWise** | The page couldn't load. | It tries again every 30 seconds. Check the wifi. |
-| Board: **Pair this board** with "This board was disconnected" | Someone disconnected it on **Boards**. | Get a new code on **Boards**, **Add a board**, and pair it again. |
+| Board: **Pair this board** with "This board was disconnected" | Someone disconnected it on **Boards**. | On **Boards**, tap **+** for **Add a board**, get a new code, and pair it again. |
 | Board: a chore isn't there | It isn't due today for that person, it's private, its person is archived, it doesn't happen on today's day type, or it follows lunch days and that child's lunch today is the other one. | Check the item on **Chores** (**Coming up**, **How often**, **On these days**, **School lunch**), **School**, and the child's lunch on **Meals**. |
 | Board: a child's tap shows **Waiting for a parent** | Approval is on, or the item always needs a parent. | Approve it on **Today**. |
 | Board: "Too late to undo here. Ask a parent." | The 2-minute undo window has passed. | Uncheck it on **Today**. |
-| Board: a calendar note "hasn't updated since" | That calendar can't sync. | Open **Calendars**: its line says why and what to do. |
-| Calendars: **Can't sync**, "may no longer be public" | The link stopped working. | In Apple Calendar, share it publicly again; **Edit** and **Replace the link**. |
+| Board: a calendar note "hasn't updated since" | That calendar can't sync. | Open **Calendars**: its row says why, and its sheet what to do. |
+| Calendars: **Can't sync**, "may no longer be public" | The link stopped working. | In Apple Calendar, share it publicly again; open the calendar and fill in **Replace the link**. |
 | Calendars: "didn't return a calendar" | The link isn't a public calendar link. | Copy the public link (it starts with `webcal://`). |
 | Calendars: "took more than 15 seconds" | The calendar's server was slow. | Nothing: it tries again in 15 minutes. |
-| An event isn't on the board yet | Calendars sync every 15 minutes. | Wait up to 15 minutes. Check **Show on the boards** and the board's **Calendars** on **Boards**. |
-| Reminders: none arrive | Reminders are off, no device is switched on, the bell is off, quiet hours hold them, or the item is done or not yours. | On **Reminders**: check the state, **Send a test**. In **My tasks**: check the item's bell. |
-| Reminders: "On an iPhone or iPad, add FamilyWise to your Home Screen first" | iPhone notifications need the Home Screen app. | **Share**, **Add to Home Screen**, open it from there, then **Turn on reminders**. |
+| An event isn't on the board yet | Calendars sync every 15 minutes. | Wait up to 15 minutes. Check **Show on the boards**, and **Calendars** on the board's page on **Boards**. |
+| Reminders: none arrive | Reminders are off, no device is switched on, the bell is off, quiet hours hold them, or the item is done or not yours. | On **Reminders**: check the switch and the device's switch; **Send a test** under its **⋯**. In **My tasks**: check the item's bell. |
+| Reminders: "Not from Safari: add FamilyWise to the Home Screen first" | iPhone notifications need the Home Screen app. | **Share**, **Add to Home Screen**, open it from there, then **Turn on reminders**. |
 | Reminders: "Notifications are blocked" | The browser was told not to allow them. | Allow notifications for FamilyWise in the browser's or phone's settings. |
 | Reminders: "Reminders aren't set up on this site yet." | Sending isn't switched on for this installation. | Ask whoever runs FamilyWise for you. |
 | **My tasks** or **Reminders**: **Which one is you?** | Your sign-in isn't linked to a member. | Choose **I'm** (your name). See [Link your own sign-in](#link-your-own-sign-in). |
 | Sign in: a link by email never arrives | FamilyWise has no email service of its own yet. | Use your password. |
 | Points didn't arrive | The person doesn't earn rewards, the check-off waits for a parent, or it was undone. | Check **Members** (**Earns rewards**) and **Today**. |
 | Health: a job **Late** or **Failing** | A background job is behind. | It usually recovers by itself; if it stays, tell whoever runs FamilyWise. |
-| Board: no weather beside the clock | No place is set, the board's layout turns it off, or the weather couldn't be read for over 75 minutes. | In **Settings**, **Family options**, check **Weather on the boards** (it says why a read failed); on **Boards**, check **Show the weather beside the clock**. |
+| Board: no weather beside the clock | No place is set, the board's layout turns it off, or the weather couldn't be read for over 75 minutes. | In **Settings**, **Family options**, check **Weather on the boards** (it says why a read failed); on **Boards**, check **Weather beside the clock** in the board's **Home screen**. |
 | Home: "No places found" | The name or code didn't match a place. | Try the town's name, or another code. |
 
 ### B5 Questions and answers
@@ -2106,7 +2126,7 @@ A parent can still mark a missed chore done later (late credit). Waiting check-o
 
 **Can I give credit for yesterday?** Yes. On **Today**, choose **‹** and tap the item's circle. It counts as done by a parent, with its points, and streaks and goals catch up.
 
-**Does a sleeping board still count as seen?** Yes. Asleep it is still on and reports in, so it never goes missing by sleeping. **Only while awake** is for a board that is switched off at the wall overnight.
+**Does a sleeping board still count as seen?** Yes. Asleep it is still on and reports in, so it never goes missing by sleeping. **While awake** is for a board that is switched off at the wall overnight.
 
 **Why didn't my tap check it off?** The board was asleep. The tap that wakes it only wakes it, so a child's tap in the dark never checks something off by mistake.
 

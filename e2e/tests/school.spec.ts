@@ -2,7 +2,6 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { sql as query } from '../support/db';
 import { householdToday } from '../support/day';
-import { foldOf, unfold } from '../support/fold';
 import { openSetting } from '../support/settings';
 import { signIn as signInAs } from '../support/session';
 import { ownHousehold } from '../support/household';
@@ -12,6 +11,8 @@ import { ownHousehold } from '../support/household';
 // child who follows another school's calendar. Dates come from the database, so the spec works on
 // any day of the year. The database is read with psql to confirm what was saved. What the spec adds
 // (a snow day, a non-default year with its break and its follower) is removed at the end, by name.
+// [D-170 (7)] On the redesign (WP-137): + opens Add a school year, Add a day off as sheets with Add on
+// their bar; a day off's ⋯ holds Remove; Who follows it applies as tapped; Archive asks first.
 const family = ownHousehold('school');
 const db = process.env.SUPABASE_DB_URL;
 const HOUSEHOLD = family.id;
@@ -117,8 +118,7 @@ test('[SCH-01] a school year’s timeline counts its school days, breaks and day
   );
   await expect(page.getByTestId('day-counts')).toContainText(`${counts.school_day} school days`);
   await expect(page.getByTestId('day-counts')).toContainText(`${counts.break} break days`);
-  // [NFR-18] Folded to how many and the next (WP-94).
-  await unfold(foldOf(page, 'Breaks and days off'));
+  // [D-170 (7)] Breaks and days off stand open as a group, its line under it.
   const closures = page.getByRole('list', { name: 'Breaks and days off' });
   for (const name of [
     'Teacher planning day',
@@ -152,22 +152,28 @@ test('[SCH-01][SCH-02][SCH-03] a snow day added for a coming school day makes it
   if (planned) expect(homework()).toBe('1');
   await signIn(page);
   await page.goto(`/admin/school/${yearId}`);
-  await unfold(foldOf(page, 'Breaks and days off'));
-  await unfold(foldOf(page, 'Add a day off'));
-  const form = page.getByRole('form', { name: 'Add a day off' });
+  await page.getByRole('link', { name: 'Add a day off' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Add a day off' });
+  const form = sheet.getByRole('form', { name: 'Add a day off' });
   await form.getByLabel('Name').fill(SNOW);
-  await form.getByLabel('Kind').selectOption('Snow day');
+  // Kind: rows with a check.
+  await form.getByText('Snow day', { exact: true }).click();
+  await expect(form.getByRole('radio', { name: 'Snow day' })).toBeChecked();
   await form.getByLabel('From').fill(date);
-  await form.getByRole('button', { name: 'Add day off' }).click();
+  await sheet.getByRole('button', { name: 'Add day off' }).click();
   await expect(page.getByRole('status')).toHaveText(`Saved ${SNOW}.`);
+  await expect(sheet).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Breaks and days off' })).toContainText(SNOW);
   expect(dayType('Maya', date)).toBe('no_school');
   expect(dayType('Alex', date)).toBe('no_school');
   if (planned) expect(homework()).toBe('0');
 
   // Removing re-renders the year's page with no status line: the day off leaving the list is the
-  // sign the server has removed it.
-  await page.getByRole('button', { name: `Remove ${SNOW}` }).click();
+  // sign the server has removed it. [D-170 (4)] Remove is in its ⋯, which says what happens first.
+  await page.getByRole('button', { name: `More for ${SNOW}` }).click();
+  const more = page.getByRole('dialog', { name: SNOW });
+  await expect(more).toContainText('Those days count as school days again.');
+  await more.getByRole('button', { name: `Remove ${SNOW}` }).click();
   await expect(page.getByRole('list', { name: 'Breaks and days off' })).not.toContainText(SNOW);
   expect(dayType('Maya', date)).toBe('school_day');
   if (planned) expect(homework()).toBe('1');
@@ -190,20 +196,25 @@ test('[SCH-01][SCH-02] two default school years may not overlap; one that isn’
   await test.step('two default school years may not overlap; one that isn’t the default may', async () => {
     const before = years();
     await signIn(page);
-    await unfold(foldOf(page, 'Add a school year'));
-    const form = page.getByRole('form', { name: 'Add a school year' });
+    // + in the page bar opens Add a school year as a sheet, Add on its bar.
+    await page.getByRole('link', { name: 'Add a school year' }).first().click();
+    const sheet = page.getByRole('dialog', { name: 'Add a school year' });
+    const form = sheet.getByRole('form', { name: 'Add a school year' });
     await form.getByLabel('Name', { exact: true }).fill(CAMP);
     await form.getByLabel('First day').fill(date);
     await form.getByLabel('Last day').fill(end);
-    await expect(form.getByRole('switch', { name: 'Default' })).toBeChecked();
-    await form.getByRole('button', { name: 'Add school year' }).click();
+    const isDefault = form.getByRole('switch', { name: 'Default' });
+    await expect(isDefault).toBeChecked();
+    await sheet.getByRole('button', { name: 'Add school year' }).click();
+    // Refused: the sheet stays open with the reason, and what was typed.
     await expect(form.getByRole('status')).toContainText(
       'Another default school year covers some of these dates',
     );
     await expect(form.getByLabel('Name', { exact: true })).toHaveValue(CAMP);
 
-    await form.getByRole('switch', { name: 'Default' }).uncheck();
-    await form.getByRole('button', { name: 'Add school year' }).click();
+    await form.getByText('Default', { exact: true }).click();
+    await expect(isDefault).not.toBeChecked();
+    await sheet.getByRole('button', { name: 'Add school year' }).click();
     await expect(page.getByRole('status')).toHaveText(`Saved ${CAMP}.`);
     await expect(page.getByRole('heading', { name: CAMP, level: 1 })).toBeVisible();
     expect(years()).toBe(before + 1);
@@ -215,30 +226,41 @@ test('[SCH-01][SCH-02] two default school years may not overlap; one that isn’
     );
     // Still signed in from the step before: /sign-in would send a signed-in parent on to Home.
     await page.goto(`/admin/school/${camp}`);
-    await unfold(foldOf(page, 'Breaks and days off'));
-    await unfold(foldOf(page, 'Add a day off'));
-    const closure = page.getByRole('form', { name: 'Add a day off' });
+    await page.getByRole('link', { name: 'Add a day off' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Add a day off' });
+    const closure = sheet.getByRole('form', { name: 'Add a day off' });
     await closure.getByLabel('Name').fill('Camp break');
-    await closure.getByLabel('Kind').selectOption('Break');
+    await closure.getByText('Break', { exact: true }).click();
+    await expect(closure.getByRole('radio', { name: 'Break' })).toBeChecked();
     await closure.getByLabel('From').fill(date);
-    await closure.getByRole('button', { name: 'Add day off' }).click();
+    await sheet.getByRole('button', { name: 'Add day off' }).click();
     await expect(page.getByRole('status')).toHaveText('Saved Camp break.');
 
-    // Breaks and days off comes back open after the save; Who follows it is folded.
-    await expect(foldOf(page, 'Breaks and days off')).toHaveAttribute('open', '');
-    await unfold(foldOf(page, 'Who follows it'));
+    // The sheet closes with the save, the new day off in its group.
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Breaks and days off' })).toContainText(
+      'Camp break',
+    );
+    // [D-170 (3)] Who follows it applies as Leo's face is tapped.
     const who = page.getByRole('form', { name: 'Who follows this school year' });
-    await who.getByRole('checkbox', { name: 'Leo', exact: true }).check();
-    await who.getByRole('button', { name: 'Save who follows it' }).click();
+    await who.getByText('Leo', { exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Saved who follows this school year.');
+    await expect(who.getByRole('checkbox', { name: 'Leo', exact: true })).toBeChecked();
     expect(dayType('Leo', date)).toBe('break');
     expect(dayType('Maya', date)).toBe('school_day');
 
-    await unfold(foldOf(page, 'Archive'));
-    await page.getByRole('button', { name: `Archive ${CAMP}` }).click();
-    // Back on School with Archived open (WP-94).
+    // [D-170 (4)] Archive asks first, in a sheet that says what happens.
+    await page.getByRole('button', { name: `Archive ${CAMP}…` }).click();
+    const ask = page.getByRole('dialog', { name: `Archive ${CAMP}?` });
+    await expect(ask).toContainText('It stops applying.');
+    await ask.getByRole('button', { name: `Archive ${CAMP}`, exact: true }).click();
+    // Back on School with Archived's sheet open (WP-94).
     await page.waitForURL(/\/admin\/school\?open=archived$/);
-    await expect(page.getByRole('list', { name: 'Archived school years' })).toContainText(CAMP);
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Archived' })
+        .getByRole('list', { name: 'Archived school years' }),
+    ).toContainText(CAMP);
     expect(dayType('Leo', date)).toBe('school_day');
   });
 });

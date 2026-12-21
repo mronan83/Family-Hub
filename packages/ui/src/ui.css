@@ -11675,3 +11675,657 @@ a.fw-segmented__opt {
 .fw-group__list a.fw-checkrow[aria-current] {
   font-weight: 600;
 }
+
+/* [NFR-13][D-170] WP-137: Settings and set-up as grouped lists and sheets. Each area keeps to its own
+   block below. */
+/* WP-137 settings-family { */
+/* [NFR-15][ACC-08][ACC-01][D-170] Settings, Family options, Help and the first-run set-up as grouped
+   lists (WP-137): groups flush with the page's column, a row's line in amber with its sign when it
+   asks for a look, a field's search and its button, and a reading page with its contents beside it. */
+.fw-setpage .fw-group,
+.fw-helppage .fw-group,
+.fw-setup .fw-group {
+  margin-inline: 0;
+}
+/* A sheet opened from a row sits inside that row: its groups and its search keep the sheet's gutter. */
+.fw-setpage .fw-bsheet__body .fw-group,
+.fw-helppage .fw-bsheet__body .fw-group {
+  margin-inline: var(--gutter);
+}
+.fw-setpage .fw-bsheet__body .fw-setsearch {
+  margin: 8px var(--gutter) 0;
+}
+/* A sheet's footnote with no group of its own (the place's search) keeps a group's inset. */
+.fw-setpage .fw-bsheet__body > div > .fw-group__foot {
+  margin-inline: calc(var(--gutter) + 14px);
+}
+.fw-setpage .fw-sidecols > div > .fw-group:first-child {
+  margin-top: 0;
+}
+@media (max-width: 899px) {
+  .fw-setpage .fw-sidecols > div + div > .fw-group:first-child {
+    margin-top: var(--section-gap);
+  }
+}
+/* [NFR-11-k] How a page stands, in amber with its sign when it asks for a look (never color alone). */
+.fw-setstat[data-warn] {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-setstat[data-warn] > .fw-icon {
+  flex: none;
+  margin-top: 0.15em;
+}
+.fw-group__foot.fw-setstat[data-warn] {
+  font-weight: 400;
+}
+.fw-setpage .fw-group__foot a,
+.fw-setup .fw-group__foot a {
+  color: var(--primary-text);
+  font-weight: inherit;
+}
+/* A red row that asks first opens a sheet, but reads as an act, not a page: no chevron. */
+.fw-setpage .fw-cell--danger .fw-cell__chevron {
+  display: none;
+}
+/* °F | °C, and the week's segments in set-up, as wide as their row. */
+.fw-setseg {
+  flex: 1;
+  min-width: 0;
+}
+.fw-setseg .fw-segmented {
+  width: 100%;
+}
+/* A place's search: the field, then Find. */
+.fw-setsearch {
+  display: flex;
+  gap: var(--s-2);
+  margin: 8px var(--gutter) 0;
+}
+.fw-setsearch .fw-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch);
+  font-size: 16px;
+}
+.fw-setsearch .fw-btn,
+.fw-setuse {
+  flex: none;
+  min-height: var(--touch);
+  padding-inline: 14px;
+}
+.fw-setpage .fw-cell__end > form {
+  display: flex;
+}
+/* An invite's link, to read before it is copied. */
+.fw-setlink {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--text);
+  font: var(--type-subhead);
+  overflow-wrap: anywhere;
+}
+.fw-setwords {
+  margin: 6px 0 0;
+  color: var(--text);
+  font: var(--type-body);
+}
+.fw-setpage .fw-bsheet__body .fw-sheetline + .fw-group {
+  margin-top: var(--s-3);
+}
+.fw-setpage .fw-bsheet__body .fw-group + .fw-group,
+.fw-helppage .fw-bsheet__body .fw-group + .fw-group {
+  margin-top: var(--section-gap);
+}
+/* The setup code, a name or an email in its row: the field fills it. */
+.fw-setup .fw-fcell > .fw-input,
+.fw-setpage .fw-fcell > .fw-input {
+  flex: 1;
+}
+.fw-setup .fw-fcell .fw-fcell__label {
+  flex: none;
+}
+.fw-setup .fw-fcell .fw-segmented,
+.fw-setup .fw-setup__zone select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* [NFR-15-e][D-170 (12)] Help: ‹ FamilyWise in its bar; the guide, with its contents beside it on a
+   laptop (a Contents row and its sheet on a phone). */
+.fw-help.fw-helppage {
+  max-width: 1120px;
+}
+.fw-helppage__bar,
+.fw-setup__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+.fw-helppage__bar .fw-pagebar__back {
+  margin-right: -8px;
+}
+.fw-helppage__cols {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.fw-helppage__cols > .fw-help__body {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .fw-helppage__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+    gap: 0 var(--s-8);
+    align-items: start;
+  }
+  .fw-helppage__side > .fw-group:first-child {
+    margin-top: 0;
+  }
+}
+
+/* [ACC-01-a][D-170 (13)] First-run set-up: one grouped form, Create household at its end. */
+.fw-setup {
+  max-width: 560px;
+}
+.fw-setup > *,
+.fw-setup__form {
+  min-width: 0;
+}
+.fw-setup .fw-setup__zone select {
+  width: 100%;
+}
+.fw-setup__form .fw-group:first-child {
+  margin-top: 0;
+}
+.fw-setup__foot {
+  margin: 0 14px;
+}
+/* } WP-137 settings-family */
+
+/* ---- */
+
+/* WP-137 school { */
+/* [SCH-01][D-170 (7)] School and a school year's page: rows that open a sheet by the address, the
+   Default tag, the timeline in its group, and the Default row's switch drawn as it stands. */
+.fw-school a.fw-fcell {
+  box-sizing: border-box;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.fw-school a.fw-fcell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fw-fcell .fw-input--end.fw-school__text {
+  flex: 1 1 auto;
+}
+.fw-school__tag {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 1px 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font: var(--type-footnote);
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.fw-school .fw-groupbox .fw-group__list {
+  padding: 14px;
+}
+.fw-school .fw-group > .fw-form {
+  gap: 0;
+}
+/* The timeline as the mockup draws it: each month a small grid of squares, the key under them.
+   Each day keeps its date and type as a tooltip; the counts say the same in words. */
+.fw-school .fw-cal {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--s-3) var(--s-4);
+}
+.fw-school .fw-cal__label {
+  color: var(--text-soft);
+  font: var(--type-subhead);
+  font-weight: 600;
+}
+.fw-school .fw-cal__grid {
+  gap: 3px;
+}
+.fw-school .fw-cal__head {
+  display: none;
+}
+.fw-school .fw-cal__day {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 3px;
+  color: transparent;
+  font-size: 0;
+}
+.fw-school .fw-cal__day--today {
+  outline: 2px solid var(--text);
+  outline-offset: 0;
+}
+.fw-school .fw-cal__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.fw-school .fw-cal--school_day {
+  background: var(--primary);
+}
+.fw-school .fw-cal--break {
+  background: var(--reward);
+}
+.fw-school .fw-cal--no_school {
+  background: var(--reward-tint);
+  box-shadow: inset 0 0 0 2px var(--reward);
+}
+.fw-school .fw-cal--weekend,
+.fw-school .fw-cal--summer {
+  background: var(--field);
+  box-shadow: none;
+}
+.fw-school .fw-legend {
+  color: var(--text-soft);
+  font: var(--type-footnote);
+}
+.fw-school__switch {
+  pointer-events: none;
+}
+.fw-school__switch[data-on] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.fw-school__switch[data-on] .fw-switch__knob {
+  left: 22px;
+  background: var(--on-primary);
+}
+/* } WP-137 school */
+
+/* ---- */
+
+/* WP-137 calendars-tags { */
+/* [CAL-09-h] A calendar's row: its color as a dot before its words, Can't sync in amber with why. */
+.fw-calrow__dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline: 6px;
+  border-radius: 50%;
+}
+.fw-calrow__warn {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-calrow__warn .fw-icon {
+  flex: none;
+  margin-top: 2px;
+}
+/* A color on its row and in its sheet of colors. */
+.fw-calrow__swatch {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  vertical-align: -3px;
+}
+.fw-checkrow .fw-calrow__swatch {
+  margin-inline-end: 0;
+}
+/* A calendar's sheet: the sync line in the page's text, then Coming up, its fields, Remove. */
+.fw-calsheet__line {
+  margin: 4px var(--gutter) var(--s-3);
+  color: var(--text);
+  font: var(--type-body);
+  letter-spacing: var(--track-body);
+}
+.fw-calsheet__none {
+  color: var(--text-soft);
+}
+.fw-calsheet__sync {
+  margin: 4px var(--gutter) var(--s-3);
+}
+/* Can't sync in amber in the sheet too, as on its row (D-170 (6)). */
+.fw-calsheet__sync[data-state='error'] .fw-health__state {
+  color: var(--reward-text);
+}
+.fw-calsheet .fw-groupform,
+.fw-calsheet .fw-calsheet__end {
+  margin-top: var(--s-3);
+}
+.fw-calsheet .fw-groupform .fw-group + .fw-group {
+  margin-top: var(--s-3);
+}
+.fw-calsheet > .fw-groupform > .fw-sheetline,
+.fw-calsheet > .fw-groupform > .fw-banner {
+  margin-inline: var(--gutter);
+}
+/* [CHR-10-a] A tag's row: a tap on its words opens Edit, ⋯ at its end; its icon in its color. */
+.fw-tagrow > .fw-cell__hit {
+  padding-block: 0;
+  padding-inline-end: 6px;
+}
+.fw-tagrow__hit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--row-gap);
+  min-width: 0;
+  min-height: var(--row-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fw-tagrow__icon {
+  background: color-mix(in srgb, var(--tag-c) 16%, transparent);
+  color: var(--tag-c);
+}
+.fw-tagrow__hit:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A red row that asks first is drawn without a chevron, as the mockup draws it. */
+.fw-ctpage .fw-bsheet .fw-cell--danger .fw-cell__chevron {
+  display: none;
+}
+/* The page's parts as the mockup spaces them: the bar, the title, a notice, then the groups. */
+.admin .fw-page.fw-ctpage {
+  gap: 0;
+}
+.fw-ctpage > .fw-pagebar {
+  margin-top: 14px;
+}
+.fw-ctpage > .fw-groc__head {
+  margin-top: 8px;
+}
+.fw-ctpage > .fw-banner {
+  margin-block: 8px 0;
+}
+.fw-ctpage > .fw-banner + .fw-group {
+  margin-top: 20px;
+}
+/* } WP-137 calendars-tags */
+
+/* ---- */
+
+/* WP-137 boards { */
+/* [DEV-09][D-170 (5)] Boards and a board's page: Home's not-seen warning in amber with its sign, the
+   pairing code large, Text size's label over its segments, and a card's row in the layout sheet (its
+   name, ↑ ↓ and its switch). */
+.fw-boards__warn {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--reward-text);
+  font-weight: 600;
+}
+.fw-boards__warn .fw-icon {
+  flex: none;
+}
+.fw-boards__code {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+}
+.fw-boards__code b {
+  font: var(--type-headline);
+  color: var(--text);
+}
+.fw-boards__code .fw-pairing-code {
+  font-size: 34px;
+  line-height: 1.2;
+  color: var(--text);
+}
+.fw-boards__seglabel {
+  display: block;
+  margin: 4px 0 8px;
+  font: var(--type-footnote);
+  font-weight: 600;
+  letter-spacing: var(--track-footnote);
+  color: var(--text-soft);
+}
+.fw-boards__card {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--row-min);
+  padding: 4px 14px;
+}
+.fw-boards__card > .fw-cell__title {
+  flex: 1;
+  min-width: 0;
+}
+.fw-boards__move {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.fw-boards__move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fw-boards__show.fw-toggle {
+  flex: none;
+  padding: 0 0 0 8px;
+}
+.fw-boards .fw-sheetline.fw-boards__words {
+  margin-top: 12px;
+  margin-bottom: 16px;
+  color: var(--text);
+  font: var(--type-body);
+}
+.fw-boards__words small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font: var(--type-subhead);
+}
+/* } WP-137 boards */
+
+/* ---- */
+
+/* WP-137 reminders-health-insights-members { */
+/* [CHR-15-a] Reminders: the switch row (the whole row is the switch), each device's switch and ⋯ at
+   its end, and Add this device's row with its live line under it. */
+.fw-reminders [role='switch'] .fw-toggle__track {
+  pointer-events: none;
+}
+.fw-reminders [role='switch'][aria-checked='true'] .fw-toggle__track {
+  background: var(--switch-on);
+}
+.fw-reminders [role='switch'][aria-checked='true'] .fw-toggle__knob {
+  transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+}
+.fw-reminders__switch:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--group-r);
+}
+.fw-reminders__devswitch .fw-swbtn:focus-visible {
+  outline: none;
+}
+.fw-reminders__devswitch .fw-swbtn:focus-visible .fw-toggle__track {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fw-reminders__device .fw-cell__end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -8px;
+}
+.fw-reminders__devswitch {
+  display: contents;
+}
+.fw-reminders__add > [aria-live] > .fw-banner {
+  margin: 0 var(--s-3) var(--s-3);
+}
+.fw-reminders__add button.fw-cell__hit:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.fw-reminders .fw-group button.fw-cell__hit:disabled {
+  cursor: default;
+}
+.fw-reminders .fw-group button.fw-cell__hit:disabled .fw-cell__title {
+  color: var(--text-soft);
+}
+.fw-linkme .fw-avatar {
+  flex: none;
+}
+
+/* [NFR-07-a] Health: the verdict on top, each job's state at its row's end (amber when it needs a
+   look), and a usage row's share over its bar. */
+.fw-health__verdict {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.fw-health__verdict:empty {
+  display: none;
+}
+.fw-health__job .fw-health__state {
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.fw-health__job:is([data-state='failing'], [data-state='stale']) .fw-health__state {
+  color: var(--reward-text);
+}
+.fw-health__job .fw-health__message {
+  margin-top: 0;
+}
+.fw-health__route {
+  overflow-wrap: anywhere;
+}
+.fw-usage__row {
+  display: grid;
+  gap: 6px;
+}
+.fw-usage__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s-3);
+}
+.fw-usage__row .fw-usage__bar {
+  display: block;
+  width: 100%;
+  background: var(--field);
+}
+.fw-health .fw-banner + .fw-group__list {
+  margin-top: var(--s-2);
+}
+
+/* [RWD-12-d] Insights: whose as faces (links), the range as a segmented control of links, and
+   Streaks and Done in a group's box. */
+.fw-insights__pick {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-1) 0 var(--s-2);
+}
+@media (min-width: 900px) {
+  .fw-insights__pick {
+    grid-template-columns: auto minmax(260px, 1fr);
+    align-items: center;
+    gap: var(--s-2) var(--s-6);
+  }
+}
+.fw-insights__faces {
+  padding: 4px 0 0;
+}
+.admin .fw-insights__faces a.fw-faces__one,
+.admin .fw-insights__range a.fw-segmented__opt {
+  border-bottom: 0;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+.admin .fw-insights__faces a.fw-faces__one[aria-current='page'],
+.admin .fw-insights__range a.fw-segmented__opt[aria-current='page'] {
+  color: var(--text);
+}
+.fw-insights__faces .fw-faces__one[aria-current='page'] {
+  color: var(--text);
+}
+.fw-insights__faces .fw-faces__one[aria-current='page'] .fw-faces__face {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--primary);
+}
+.fw-insights__faces .fw-faces__one[aria-current='page'] .fw-faces__tick {
+  display: grid;
+}
+.fw-insights__faces .fw-faces__one:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.fw-insights__range {
+  flex: none;
+}
+.fw-insights__range .fw-segmented__opt {
+  min-height: var(--touch);
+}
+.fw-insights__range .fw-segmented__opt[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-seg);
+}
+.fw-insights__box {
+  display: grid;
+  gap: var(--s-3);
+  padding: 14px;
+}
+.fw-insights__stats--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.fw-insights__stats--three dd {
+  font-size: 1.375rem;
+}
+.fw-insights__tag {
+  flex-wrap: wrap;
+  gap: 6px var(--row-gap);
+}
+.fw-insights__tag .fw-cell__text {
+  flex: 1 1 auto;
+}
+.fw-insights__tag .fw-insights__meter {
+  flex: 1 1 100%;
+  height: 8px;
+  background: var(--field);
+}
+.fw-insights__box .fw-insights__meter {
+  background: var(--field);
+}
+.fw-bsheet .fw-insights__legend {
+  margin: 0;
+}
+
+/* [ACC-04-f] Members: Restore at the end of an archived member's row. */
+.fw-members__restore {
+  min-height: var(--touch);
+  padding-inline: var(--s-4);
+}
+/* } WP-137 reminders-health-insights-members */

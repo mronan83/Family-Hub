@@ -8,6 +8,11 @@ import { foldOf, unfold } from '../support/fold';
 // (WP-133, D-165): a row's circle, its ⋯, Who did it?, Select, and the day's title with its ring.
 
 async function contrastOk(page: Page) {
+  // [D-110] Read once nothing is fading: Who did it?'s Done fades from its disabled look as a person
+  // is ticked, and in WebKit axe read it mid-fade at 2.39:1 (WP-137's CI, a race in this test).
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running'),
+  );
   const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
     [],

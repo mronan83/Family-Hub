@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '../support/test';
 import { foldOf, unfold } from '../support/fold';
-import { chosenIn, pick, pickRow, saveOf } from '../support/forms';
+import { chosenIn, pick, pickRow, saveOf, setSwitch, sheetOf, switchOf } from '../support/forms';
 import { sql as query } from '../support/db';
 import { signIn } from '../support/session';
 import { ownHousehold } from '../support/household';
 
 // [CHR-15][CHR-16][CHR-17] A parent's own reminders on the preview (WP-40, D-58), as Alex of the demo
 // family: his settings saved and read back, a device switched off, tested and removed, the bell on
-// an item in My tasks, and an item's reminder lead time in the editor. Sending is tested on the
+// an item in My tasks, and an item's reminder lead time in the editor. [CHR-15-a] On the redesign
+// (WP-137): When to remind me a sheet, a device's switch and its ⋯. Sending is tested on the
 // runner against a mocked push service (reminders-job.spec.ts); a preview holds no VAPID private key,
 // so a test notification says it works on the live app. Everything it changes it puts back.
 const family = ownHousehold('reminders');
@@ -46,7 +47,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(() => putBack());
 
-test('[CHR-15][CHR-16][CHR-17][US-319] Alex’s own settings: off until he turns them on; saved and read back', async () => {
+test('[CHR-15][CHR-16][CHR-17][US-319][CHR-15-a] Alex’s own settings: off until he turns them on; saved in When to remind me’s sheet and read back', async () => {
   await page.goto('/admin/reminders');
   await expect(page.getByRole('heading', { name: 'Reminders', level: 1 })).toBeVisible();
   await expect(page.getByText('Off. Nothing is sent to you.')).toBeVisible();
@@ -55,65 +56,89 @@ test('[CHR-15][CHR-16][CHR-17][US-319] Alex’s own settings: off until he turns
   await expect(
     page
       .getByRole('button', { name: 'Turn on reminders' })
+      .or(page.getByRole('button', { name: 'Add this device' }))
       .or(page.getByText('Reminders aren’t set up on this site yet.')),
   ).toBeVisible();
 
-  // [NFR-18] Folded to its settings in one line (WP-94); open again after the save.
-  await unfold(foldOf(page, 'When to remind me'));
+  // [CHR-15-a] When to remind me is a row with its settings in a line; it opens the sheet, Save on
+  // its bar (WP-137).
+  await page.getByRole('link', { name: /^When/ }).click();
+  const sheet = sheetOf(page, 'When to remind me');
+  await expect(sheet).toBeVisible();
   const form = page.getByRole('form', { name: 'When to remind me' });
-  await form.getByRole('combobox', { name: /^Remind me/ }).selectOption('60');
-  await form.getByLabel(/no due time/).fill('07:30');
-  await form.getByRole('checkbox', { name: 'Send me a summary of my day' }).check();
-  await form.getByLabel(/^At/).fill('06:45');
-  await form.getByRole('checkbox', { name: 'Hold reminders during quiet hours' }).check();
+  await pick(page, form, 'Remind me', '1 hour before');
+  await form.getByLabel('Items with no due time remind me at').fill('07:30');
+  await setSwitch(form, 'A summary of my day', true);
+  await form.getByLabel('At', { exact: true }).fill('06:45');
+  await setSwitch(form, 'Hold reminders', true);
   await form.getByLabel('From', { exact: true }).fill('22:00');
   await form.getByLabel('To', { exact: true }).fill('06:30');
-  await form.getByRole('checkbox', { name: /Hide the names of private items/ }).uncheck();
+  await setSwitch(form, 'Hide private names on my lock screen', false);
   // [CHR-20] Approvals, on by default, switched off.
-  await form.getByRole('checkbox', { name: /a check-off or a reward request waits/ }).uncheck();
-  await form.getByRole('button', { name: 'Save' }).click();
+  await setSwitch(form, 'Approvals', false);
+  await saveOf(page, 'when-to-remind').click();
   await expect(page.getByRole('status')).toHaveText('Saved.');
+  await expect(sheet).toBeHidden();
   expect(
     sql(`select concat_ws('|', enabled, default_lead_minutes, morning_time, digest_time, quiet_start, quiet_end,
                           hide_private_titles, approval_alerts)
            from public.reminder_preference where member_id = '${alex()}'`),
   ).toBe('f|60|07:30:00|06:45:00|22:00:00|06:30:00|f|f');
 
-  await page.reload();
-  await expect(form.getByRole('combobox', { name: /^Remind me/ })).toHaveValue('60');
+  // Read back: on the row's line, and in the sheet.
+  await page.goto('/admin/reminders');
+  await expect(page.getByRole('link', { name: /^When/ })).toContainText(
+    '1 hour before · no due time at 7:30 am · digest at 6:45 am · quiet 10:00 pm to 6:30 am · approvals off',
+  );
+  await page.getByRole('link', { name: /^When/ }).click();
+  await expect(sheetOf(page, 'When to remind me')).toBeVisible();
+  await expect(chosenIn(form, 'defaultLeadMinutes')).toHaveValue('60');
   await expect(form.getByLabel('From', { exact: true })).toHaveValue('22:00');
-  await expect(form.getByRole('checkbox', { name: /Hide the names/ })).not.toBeChecked();
-  await expect(
-    form.getByRole('checkbox', { name: /a check-off or a reward request waits/ }),
-  ).not.toBeChecked();
+  await expect(switchOf(form, 'Hide private names on my lock screen')).not.toBeChecked();
+  await expect(switchOf(form, 'Approvals')).not.toBeChecked();
 });
 
-test('[CHR-15][US-317] a device: switched off and on, a test (live app only), removed', async () => {
+test('[CHR-15][US-317][CHR-15-a] a device: switched off and on by its switch; a test (live app only) and Remove, which asks first, under its ⋯', async () => {
   const user = sql(`select user_id from public.member where id = '${alex()}'`);
   sql(`insert into public.push_subscription (household_id, member_id, user_id, endpoint, p256dh, auth_secret, device_label)
        values ('${HOUSEHOLD}', '${alex()}', '${user}', '${ENDPOINT}', '${'B'.repeat(87)}', '${'a'.repeat(22)}', 'E2E phone')`);
   await page.goto('/admin/reminders');
-  // [NFR-18] Folded to how many devices (WP-94); open again after each device's action.
-  await unfold(foldOf(page, 'My devices'));
   const devices = page.getByRole('list', { name: 'My devices' });
   // Only the device this test added: Alex may have others (reminders-job.spec adds its own).
-  await expect(devices.getByRole('listitem').filter({ hasText: 'E2E phone' })).toHaveCount(1);
+  await expect(devices.locator('[data-device]').filter({ hasText: 'E2E phone' })).toHaveCount(1);
+  const onOff = devices.getByRole('switch', { name: 'E2E phone', exact: true });
+  await expect(onOff).toHaveAttribute('aria-checked', 'true');
 
-  await devices.getByRole('button', { name: 'Switch off E2E phone' }).click();
+  await onOff.click();
   await expect(page.getByRole('status')).toHaveText('That device is switched off.');
-  await expect(devices.getByRole('button', { name: 'Send a test to E2E phone' })).toBeDisabled();
+  await expect(onOff).toHaveAttribute('aria-checked', 'false');
   expect(sql(`select enabled from public.push_subscription where endpoint = '${ENDPOINT}'`)).toBe(
     'f',
   );
-  await devices.getByRole('button', { name: 'Switch on E2E phone' }).click();
-  await expect(page.getByRole('status')).toHaveText('That device is switched on.');
+  // Switched off, it can't be sent a test.
+  await page.getByRole('button', { name: 'More for E2E phone' }).click();
+  let menu = sheetOf(page, 'E2E phone');
+  await expect(menu.getByRole('button', { name: 'Send a test to E2E phone' })).toBeDisabled();
+  await menu.getByRole('button', { name: 'Close' }).click();
+  await expect(menu).toBeHidden();
 
-  await devices.getByRole('button', { name: 'Send a test to E2E phone' }).click();
+  await onOff.click();
+  await expect(page.getByRole('status')).toHaveText('That device is switched on.');
+  await expect(onOff).toHaveAttribute('aria-checked', 'true');
+
+  await page.getByRole('button', { name: 'More for E2E phone' }).click();
+  menu = sheetOf(page, 'E2E phone');
+  await menu.getByRole('button', { name: 'Send a test to E2E phone' }).click();
   await expect(page.getByRole('status')).toHaveText(
     'Test notifications work on the live app once reminders are set up there.',
   );
 
-  await devices.getByRole('button', { name: 'Remove E2E phone' }).click();
+  // Remove asks first, on a page of the same sheet.
+  await page.getByRole('button', { name: 'More for E2E phone' }).click();
+  await sheetOf(page, 'E2E phone').getByRole('button', { name: 'Remove this device' }).click();
+  const ask = sheetOf(page, 'Remove E2E phone?');
+  await expect(ask).toContainText('E2E phone gets nothing more.');
+  await ask.getByRole('button', { name: 'Remove E2E phone' }).click();
   await expect(page.getByRole('status')).toHaveText('Removed. That device gets nothing more.');
   expect(sql(`select count(*) from public.push_subscription where endpoint = '${ENDPOINT}'`)).toBe(
     '0',

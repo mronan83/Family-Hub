@@ -1,19 +1,24 @@
 import type { Metadata } from 'next';
 import { AdminHeader } from '../../(admin)/admin/header';
+import { BoardView, type BoardSheet } from '../../(admin)/admin/devices/board-view';
 import { BoardsView } from '../../(admin)/admin/devices/view';
 import { DEFAULT_LAYOUT } from '@/lib/board-layout';
 import { localInstant } from '@/lib/board-sleep';
 
-// [DEV-07][US-207][DEV-09][D-118] Boards (WP-91, WP-34) with the made-up family and no database, for the UI
-// suite and the guide, as in the fold audit's mockup. It is Thursday 15 October 2026 at 7:42 am.
+// [DEV-07][US-207][DEV-09][D-118][D-170] Boards (WP-91, WP-34, WP-137) and a board's own page with the
+// made-up family and no database, for the UI suite, the screen shots and the guide, as in the approved
+// mockup. It is Thursday 15 October 2026 at 7:42 am.
 //   - Kitchen: awake (school nights 9:30 pm to 6:30 am, weekends 10:30 pm to 7:30 am, 15 minutes
 //     untouched, missed only while awake), seen a minute ago, Automatic, Standard text, the
 //     household's layout.
 //   - Hallway tablet: asleep until 8 am, seen 7 hours ago, Always Day, Larger text, its own layout.
 //   - Playroom: no set times, missed always, seen two days ago, so Home lists it as not seen.
 //   - Two boards disconnected.
-// ?theme=evening; ?open=kitchen|hallway|playroom|household|disconnected for a fold open as after a
-// save there; ?notice=saved|error for Kitchen's sleep and wake notice after a save.
+// ?theme=evening. Boards: ?open=household|disconnected|add|code for a sheet open (code: Add a board
+// with a code given), ?saved=layout for the notice after the household's layout is saved. A board's
+// page: ?page=kitchen|hallway|playroom, with &open=theme|sleep|calendars|layout|name|disconnect for
+// its sheet open, and &notice=saved|error for the sleep and wake notice after a save (error opens the
+// sheet), &notice=calendars for the calendars' notice.
 export const metadata: Metadata = { title: 'Boards', robots: { index: false } };
 
 const TZ = 'America/New_York';
@@ -86,39 +91,80 @@ const DISCONNECTED = [
 export default async function DevBoardsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; open?: string; notice?: string }>;
+  searchParams: Promise<{
+    theme?: string;
+    open?: string;
+    notice?: string;
+    page?: string;
+    saved?: string;
+  }>;
 }) {
   const p = await searchParams;
   const theme = p.theme === 'evening' ? 'theme-evening' : 'theme-day';
-  const params =
-    p.open === 'disconnected'
-      ? { did: 'disconnected' }
-      : {
-          board: p.notice ? 'kitchen' : p.open,
-          ...(p.notice === 'saved'
-            ? { did: 'sleep' }
-            : p.notice === 'error'
-              ? { error: 'sleep' }
-              : {}),
-        };
+  const evening = p.theme === 'evening' ? '&theme=evening' : '';
+  const header = (
+    <AdminHeader
+      current="/admin/devices"
+      waiting={2}
+      who={{ name: 'Alex', avatarKey: 'owl', color: 'member-1' }}
+      crumb={false}
+    />
+  );
+  const board = BOARDS.find((b) => b.id === p.page);
+  if (board) {
+    const sheets: BoardSheet[] = ['theme', 'sleep', 'calendars', 'layout', 'name', 'disconnect'];
+    return (
+      <div className={`admin ${theme}`}>
+        <BoardView
+          header={header}
+          board={board}
+          calendars={CALENDARS}
+          now={NOW}
+          timeZone={TZ}
+          school={null}
+          params={
+            p.notice === 'saved'
+              ? { did: 'sleep' }
+              : p.notice === 'error'
+                ? { error: 'sleep' }
+                : p.notice === 'calendars'
+                  ? { did: 'calendars' }
+                  : {}
+          }
+          open={sheets.find((s) => s === p.open) ?? null}
+          backHref={`/dev/boards${evening ? `?${evening.slice(1)}` : ''}`}
+        />
+      </div>
+    );
+  }
   return (
     <div className={`admin ${theme}`}>
       <BoardsView
-        header={
-          <AdminHeader
-            current="/admin/devices"
-            waiting={2}
-            who={{ name: 'Alex', avatarKey: 'owl', color: 'member-1' }}
-          />
-        }
+        header={header}
         boards={BOARDS}
         disconnected={DISCONNECTED}
-        calendars={CALENDARS}
         householdLayout={DEFAULT_LAYOUT}
         now={NOW}
         timeZone={TZ}
         school={null}
-        params={params}
+        params={p.saved === 'layout' ? { did: 'layout', board: 'household' } : {}}
+        open={
+          p.open === 'household' || p.open === 'disconnected' || p.open === 'add'
+            ? p.open
+            : p.open === 'code'
+              ? 'add'
+              : null
+        }
+        boardHref={(id) => `/dev/boards?page=${id}${evening}`}
+        pairing={
+          p.open === 'code'
+            ? {
+                code: '48271953',
+                name: 'Playroom 2',
+                expiresAt: new Date(NOW + 15 * 60_000).toISOString(),
+              }
+            : undefined
+        }
       />
     </div>
   );

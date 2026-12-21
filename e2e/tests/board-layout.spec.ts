@@ -1,7 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { expect, test, type Page } from '../support/test';
-import { boardFold, pairBoard, retireBoard } from '../support/board';
-import { unfold } from '../support/fold';
+import { boardPage, boardSheet, pairBoard, retireBoard } from '../support/board';
 import { sql as query } from '../support/db';
 import { ownHousehold } from '../support/household';
 
@@ -9,7 +8,8 @@ import { ownHousehold } from '../support/household';
 // here opens on the family dashboard: the calendar (five days unless set), today's list, then the
 // cards. The done-when: Alex moves a card on Boards, and the board shows the new order within 3
 // seconds, 10 times in 11. Alex then gives this board its own layout (the month, without Goals); the household's
-// stays as it was. The household's layout and the board are put back at the end.
+// stays as it was. The household's layout and the board are put back at the end. [DEV-09][D-170] On the
+// redesign (WP-137): every board's Home screen is a sheet on Boards, a board's own is on its page.
 const family = ownHousehold('board-layout');
 const db = process.env.SUPABASE_DB_URL;
 const HOUSEHOLD = family.id;
@@ -34,8 +34,18 @@ const putBack = () =>
   );
 
 const cards = () => board.locator('.fw-dash__cards > section h2');
+/** [DEV-09-a][D-170] Every board's Home screen on Boards: a row that opens the layout as a sheet (WP-137). */
+const everyBoardSheet = () => admin.getByRole('dialog', { name: 'Home screen', exact: true });
 const everyBoard = () =>
-  admin.getByRole('form', { name: 'Home screen for every board', exact: true });
+  everyBoardSheet().getByRole('form', { name: 'Home screen for every board', exact: true });
+async function openEveryBoard() {
+  await expect(admin.locator('html')).toHaveAttribute('data-hydrated', 'true');
+  await admin
+    .getByRole('list', { name: 'Every board', exact: true })
+    .getByRole('button', { name: /^Home screen/ })
+    .click();
+  await expect(everyBoard()).toBeVisible();
+}
 
 /**
  * [D-110] Waits for the server's answer to the save a click starts, and says when it came: a latency
@@ -107,8 +117,8 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
       ORDERS[(i + 1) % 2]!.split('|'),
     );
     await admin.goto('/admin/devices');
-    // [DEV-09][D-118] The household's Home screen, folded at first to one line (WP-91).
-    await unfold(admin.locator('#layout-household > details'));
+    // [DEV-09-a][D-170] Every board's Home screen, a row that opens its sheet (WP-137).
+    await openEveryBoard();
     const up = i % 2 === 0;
     const move = everyBoard().getByRole('button', {
       name: `Move Coming up ${up ? 'up' : 'down'}`,
@@ -136,8 +146,8 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
     saves.push(save.saved - save.pressed);
     samples.push(at === null ? 15_000 : Math.max(0, at - save.saved));
     reads.push(await lastRead());
-    // Saved, said beside the form it came from, before the next move.
-    await expect(admin.locator('#layout-household').getByRole('status')).toHaveText(
+    // Saved, said in the sheet, which a move keeps open, before the next move.
+    await expect(everyBoardSheet().getByRole('status')).toHaveText(
       'Saved the home screen for every board. It shows the change in a moment.',
     );
   }
@@ -170,25 +180,32 @@ test('[BRD-05][D-67][NFR-14-d] a board with its own layout: the month and no Goa
     );
   const householdBefore = household();
   await admin.goto('/admin/devices');
-  // [DEV-09][D-118] The board's fold opened (WP-91), its Home screen inside.
-  const fold = await boardFold(admin, BOARD);
-  await expect(fold.locator(':scope > summary')).toContainText('household layout');
-  const own = fold.getByRole('form', { name: `Layout for ${BOARD}`, exact: true });
-  await own.getByLabel(`Give ${BOARD} its own layout`).check();
-  await own.getByRole('button', { name: 'Save', exact: true }).click();
-  // It starts as a copy of the household's, the board opened where it was saved.
-  const mine = admin.getByRole('form', { name: `Home screen on ${BOARD}`, exact: true });
-  await expect(mine).toBeVisible();
-  await expect(fold.locator(':scope > summary')).toContainText('its own layout');
-  await mine.getByRole('radio', { name: 'Month', exact: true }).check();
-  await mine.getByRole('checkbox', { name: /^Goals/ }).uncheck();
-  await mine.getByRole('button', { name: 'Save layout', exact: true }).click();
-  const id = sql(
-    `select id from public.device where household_id = '${HOUSEHOLD}' and name = '${BOARD}' and status = 'active'`,
+  // [DEV-09-b][D-170] The board's own page (WP-137): its Home screen a row that opens a sheet.
+  await boardPage(admin, BOARD);
+  const row = admin.getByRole('main').getByRole('button', { name: /^Home screen/ });
+  await expect(row).toContainText('The family’s');
+  const sheet = await boardSheet(admin, 'Home screen');
+  const own = sheet.getByRole('form', { name: `Layout for ${BOARD}`, exact: true });
+  // Switched on, it applies at once and starts as a copy of the household's, the sheet staying open.
+  await saved(() =>
+    own.locator('label.fw-toggle', { hasText: `Give ${BOARD} its own layout` }).click(),
   );
-  await expect(admin.locator(`#layout-${id}`).getByRole('status')).toHaveText(
+  const mine = sheet.getByRole('form', { name: `Home screen on ${BOARD}`, exact: true });
+  await expect(mine).toBeVisible();
+  await expect(own.getByRole('switch', { name: `Give ${BOARD} its own layout` })).toBeChecked();
+  await mine.locator('label.fw-segmented__opt', { hasText: 'Month' }).click();
+  await expect(mine.getByRole('radio', { name: 'Month', exact: true })).toBeChecked();
+  await mine
+    .getByRole('listitem')
+    .filter({ has: admin.locator('.fw-cell__title', { hasText: /^Goals$/ }) })
+    .locator('label.fw-toggle')
+    .click();
+  await expect(mine.getByRole('switch', { name: 'Goals', exact: true })).not.toBeChecked();
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(admin.getByRole('main').getByRole('status')).toHaveText(
     `Saved the home screen for ${BOARD}. It shows the change in a moment.`,
   );
+  await expect(row).toContainText('Its own');
 
   await home();
   await expect(board.locator('.fw-dash')).toHaveAttribute('data-span', 'month');
@@ -201,17 +218,12 @@ test('[BRD-05][D-67][NFR-14-d] a board with its own layout: the month and no Goa
   // The household's is as it was.
   expect(household(), 'the household’s layout').toBe(householdBefore);
 
-  // Save again with "its own layout" still ticked: the board keeps the layout it has, rather than
-  // starting again from the household's (found while writing the user guide).
-  // The status from the first save is still shown, so wait for this save's own answer.
-  await saved(() =>
-    admin
-      .locator(`#layout-${id}`)
-      .getByRole('form', { name: `Layout for ${BOARD}`, exact: true })
-      .getByRole('button', { name: 'Save', exact: true })
-      .click(),
-  );
-  await expect(admin.locator(`#layout-${id}`).getByRole('status')).toBeVisible();
+  // Sent again with "its own layout" on: the board keeps the layout it has, rather than starting
+  // again from the household's (found while writing the user guide). The switch sends only a change
+  // (WP-137), so its form is sent as it stands, as a second tab still showing it would.
+  await boardSheet(admin, 'Home screen');
+  await saved(() => own.evaluate((f: HTMLFormElement) => f.requestSubmit()));
+  await expect(admin).toHaveURL(/[?&]did=layout/);
   expect(
     sql(`select board_config -> 'layout' ->> 'calendar' from public.device
           where household_id = '${HOUSEHOLD}' and name = '${BOARD}'`),

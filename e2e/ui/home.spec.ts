@@ -343,30 +343,25 @@ test.describe('what Home says', () => {
 test.describe('Family options', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  // [D-170] On the redesign (WP-137): groups, each choice a row; settings-family.spec.ts taps them.
   test('[ACC-08][US-110] the week starts on a day; a change waits for next week, and can be kept as is', async ({
     page,
   }) => {
     await page.goto('/dev/family');
     const week = page.getByRole('region', { name: 'The week' });
-    await unfold(foldOf(page, 'The week'));
-    await expect(week).toContainText('The week starts on Sunday.');
+    await expect(week.getByRole('button', { name: 'The week starts on Sunday' })).toBeVisible();
     await expect(week.getByRole('button', { name: /^Keep/ })).toHaveCount(0);
     await page.goto('/dev/family?state=pending');
-    await unfold(foldOf(page, 'The week'));
-    await expect(week).toContainText(
-      'The week starts on Sunday. From Monday, Oct 19, it starts on Monday.',
-    );
-    await expect(week.getByLabel('Start the week on')).toHaveValue('1');
+    await expect(week).toContainText('From Monday, Oct 19, it starts on Monday');
     await expect(week.getByRole('button', { name: 'Keep Sunday' })).toBeVisible();
   });
 
   test('[CHR-05][NFR-16] check-offs: each choice on a line of its own', async ({ page }) => {
     await page.goto('/dev/family');
-    await unfold(foldOf(page, 'Check-offs'));
     const form = page.getByRole('form', { name: 'Check-offs', exact: true });
     const [a, b] = await Promise.all([
-      form.getByText('It counts straight away').boundingBox(),
-      form.getByText('It waits for a parent').boundingBox(),
+      form.getByText('Count straight away').boundingBox(),
+      form.getByText('Wait for a parent').boundingBox(),
     ]);
     expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height);
   });
@@ -375,9 +370,10 @@ test.describe('Family options', () => {
     page,
   }) => {
     await page.goto('/dev/family');
-    for (const name of ['Check-offs', 'Weather on the boards', 'Admins', 'Invite an admin']) {
+    for (const name of ['Check-offs', 'Weather on the boards', 'Admins', 'Waiting to join']) {
       await expect(page.getByRole('region', { name })).toBeVisible();
     }
+    await expect(page.getByRole('button', { name: 'Invite an admin' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Settings' }).last()).toHaveAttribute(
       'href',
       '/admin/settings',

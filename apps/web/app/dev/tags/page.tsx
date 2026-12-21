@@ -2,25 +2,31 @@ import type { Metadata } from 'next';
 import type { TagRow } from '../../(admin)/admin/chores/data';
 import { TagsView } from '../../(admin)/admin/tags/view';
 
-// [CHR-10][NFR-18] Tags (WP-94) with the made-up family and no database, for the UI suite and the
-// side-by-side: Morning, Kitchen, Bedroom and School in use, Garden archived. ?open= a fold open, as
-// after a save in it (add, archived, or a tag's name for its Edit); ?state=empty for a household with
-// no tag yet; ?menu= a tag's ⋯ open (WP-96); ?theme=evening.
+// [CHR-10][CHR-10-a] Tags (WP-137) with the made-up family and no database, for the UI suite and the
+// side-by-side: Morning, Kitchen, Bedroom and School in use, each with its icon, Garden archived.
+// ?open= a sheet open, as after a save in it (add, archived, or a tag's name for its Edit);
+// ?state=empty for a household with no tag yet; ?menu= a tag's ⋯ open; ?theme=evening.
 export const metadata: Metadata = { title: 'Tags', robots: { index: false } };
 
-const tag = (n: number, name: string, color: TagRow['color'], archived = false): TagRow => ({
+const tag = (
+  n: number,
+  name: string,
+  color: TagRow['color'],
+  icon: TagRow['icon'],
+  archived = false,
+): TagRow => ({
   id: `c4000000-0000-4000-8000-00000000000${n}`,
   name,
   color,
-  icon: null,
+  icon,
   archivedAt: archived ? '2026-09-01T12:00:00Z' : null,
 });
 const TAGS = [
-  tag(1, 'Morning', 'member-6'),
-  tag(2, 'Kitchen', 'member-3'),
-  tag(3, 'Bedroom', 'member-4'),
-  tag(4, 'School', 'member-1'),
-  tag(5, 'Garden', 'member-5', true),
+  tag(1, 'Morning', 'member-6', 'sun'),
+  tag(2, 'Kitchen', 'member-3', 'utensils'),
+  tag(3, 'Bedroom', 'member-4', 'bed-single'),
+  tag(4, 'School', 'member-1', 'backpack'),
+  tag(5, 'Garden', 'member-5', 'chore-plant', true),
 ];
 
 export default async function DevTagsPage({

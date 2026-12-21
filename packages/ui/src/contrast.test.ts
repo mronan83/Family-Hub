@@ -262,3 +262,34 @@ describe.each([
     expect(contrast(hexOf(tokens, fg), ground)).toBeGreaterThanOrEqual(min);
   });
 });
+
+// [NFR-11-k] Settings and set-up's new parts (WP-137, D-170), from the rules in ui.css: a row's line in
+// amber with its sign when it asks for a look (on a row, and in a group's foot on the page), a red row
+// that asks first (its words, and its icon on its tint), a picked row's check, and a switch on and off
+// (its track against the row, its knob against the track).
+const SETTINGS_PARTS: [string, string, number, string][] = [
+  ['--reward-text', '--surface', 4.5, "a row's amber warning line and its sign"],
+  [
+    '--reward-text',
+    '--bg',
+    4.5,
+    "a group's foot in amber (a failed weather read), Waiting to join",
+  ],
+  ['--missed-text', '--surface', 4.5, 'a red row’s words'],
+  ['--missed-text', '--missed-tint', 3, 'a red row’s icon on its tint'],
+  ['--primary-text', '--surface', 3, "a picked row's check"],
+  ['--switch-on', '--surface', 3, 'a switch on, against its row'],
+  ['--switch-off', '--surface', 3, 'a switch off, against its row'],
+  ['--on-primary', '--primary', 3, 'a switch on: its knob on the track'],
+  ['--primary', '--surface', 3, 'a switch on: its track against its row'],
+  ['--field-edge', '--surface', 3, 'a switch off: its edge against its row'],
+];
+
+describe.each([
+  ['Day', day],
+  ['Evening', evening],
+])('%s: Settings and set-up', (_name, tokens: Tokens) => {
+  it.each(SETTINGS_PARTS)('[NFR-11-k] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+});

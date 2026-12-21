@@ -1,6 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import { expect, test, type Page } from '../support/test';
-import { foldOf, unfold } from '../support/fold';
 import { sql as query } from '../support/db';
 
 // [ACC-01][ACC-02][ACC-03][ACC-05] Admin sign-in, invites and setup on the preview, as the demo
@@ -24,12 +23,19 @@ async function oneTap(page: Page, name: string) {
 async function newInviteLink(page: Page, to: string): Promise<string> {
   // Invites are in Settings, Family options (WP-57, D-84).
   await page.goto('/admin/settings/family');
-  // [NFR-18] Folded to its button (WP-94).
-  await unfold(foldOf(page, 'Invite an admin'));
-  await page.getByLabel('Their email').fill(to);
-  await page.getByRole('button', { name: 'Create invite link' }).click();
-  await expect(page.getByTestId('invite-link')).toHaveText(/\/invite#[0-9a-f]{48}$/);
-  return ((await page.getByTestId('invite-link').textContent()) ?? '').trim();
+  // [ACC-03-a][D-170 (8)] + on Admins opens Invite an admin as a sheet; Create link on its bar (WP-137).
+  await page
+    .getByRole('region', { name: 'Admins' })
+    .getByRole('button', { name: 'Invite an admin' })
+    .click();
+  const sheet = page.getByRole('dialog', { name: 'Invite an admin' });
+  await sheet.getByRole('textbox', { name: 'Their email' }).fill(to);
+  await sheet.getByRole('button', { name: 'Create link' }).click();
+  await expect(sheet.getByTestId('invite-link')).toHaveText(/\/invite#[0-9a-f]{48}$/);
+  const link = ((await sheet.getByTestId('invite-link').textContent()) ?? '').trim();
+  await sheet.getByRole('button', { name: 'Cancel' }).click();
+  await expect(sheet).toBeHidden();
+  return link;
 }
 
 test.skip(
@@ -155,19 +161,28 @@ test('[ACC-01] Riley starts a household with a setup code and becomes its owner'
 
   await oneTap(page, 'Riley');
   await expect(page).toHaveURL(/\/setup$/);
-  await page.getByLabel('Setup code').fill(code.toLowerCase().replace(/(.{4})/g, '$1-'));
-  await page.getByLabel('Household name').fill('Riley e2e household');
-  await page.getByLabel('Timezone').selectOption('America/Chicago');
-  await page.getByLabel('Week starts on').selectOption('1');
+  // [ACC-01-a] Each field in a group named as it is (WP-137): the field itself by its role.
+  await page
+    .getByRole('textbox', { name: 'Setup code' })
+    .fill(code.toLowerCase().replace(/(.{4})/g, '$1-'));
+  await page.getByRole('textbox', { name: 'Household name' }).fill('Riley e2e household');
+  await page.getByRole('combobox', { name: 'Timezone' }).selectOption('America/Chicago');
+  // [ACC-01-a] Week starts on: three segments (WP-137).
+  await page
+    .getByRole('group', { name: 'Week starts on' })
+    .locator('label', { hasText: 'Monday' })
+    .click();
   await page.getByRole('button', { name: 'Create household' }).click();
 
   await expect(page.getByRole('heading', { name: 'Riley e2e household', level: 1 })).toBeVisible();
   await page.goto('/admin/settings/family');
   await expect(page.getByText('America/Chicago', { exact: false }).first()).toBeVisible();
-  // [NFR-18] The week, folded to its start day (WP-94).
-  await expect(foldOf(page, 'The week').locator(':scope > summary')).toContainText(
-    'Starts on Monday',
-  );
+  // [ACC-08-a] The week, a row with its start day (WP-137).
+  await expect(
+    page.getByRole('region', { name: 'The week' }).getByRole('button', {
+      name: 'The week starts on Monday',
+    }),
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Admins' })).toContainText('Owner');
   expect(
     sql(`select a.actor_type || ':' || u.email from public.audit_log a
