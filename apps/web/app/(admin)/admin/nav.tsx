@@ -1,8 +1,8 @@
 'use client';
 
-import { Avatar, type AvatarKey, Icon, Logo, type MemberColor } from '@familywise/ui';
+import { Avatar, type AvatarKey, Icon, Logo, type MemberColor, Sheet } from '@familywise/ui';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { NAV_GROUPS } from '@/lib/admin-nav';
 import { signOut } from './actions';
 
@@ -23,9 +23,90 @@ function Count({ n }: { n: number }) {
 }
 
 /**
- * [NFR-15][US-107] The admin app's one menu (WP-51, D-81). On a laptop it stays down the left of
- * every page; on a phone a Menu button opens it over the page, and Close or Escape shuts it. Today
- * carries how many check-offs wait for a parent.
+ * The menu's pages, Help, who is signed in and Sign out: the same list down the laptop's side and in
+ * the phone's sheet.
+ */
+function MenuList({
+  current,
+  countOf,
+  who,
+  onGo,
+}: {
+  current: string;
+  countOf: (href: string) => number | null;
+  who: NavWho | null;
+  onGo?: () => void;
+}) {
+  return (
+    <>
+      <div className="fw-shell__pages">
+        {NAV_GROUPS.map((g) => (
+          <div key={g.label} className="fw-shell__group" role="group" aria-label={g.label}>
+            <p className="fw-shell__label" aria-hidden>
+              {g.label}
+            </p>
+            <ul className="fw-shell__list" data-pages={g.pages.length}>
+              {g.pages.map((p) => (
+                <li key={p.href}>
+                  <Link
+                    href={p.href}
+                    className="fw-shell__link fw-press"
+                    aria-current={p.href === current ? 'page' : undefined}
+                    aria-label={
+                      countOf(p.href) ? `${p.label}, ${countOf(p.href)} waiting for you` : undefined
+                    }
+                    onClick={onGo}
+                  >
+                    <Icon name={p.icon} size={22} />
+                    <span className="fw-shell__text">{p.label}</span>
+                    {countOf(p.href) ? <Count n={countOf(p.href)!} /> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="fw-shell__foot">
+        <ul className="fw-shell__list">
+          <li>
+            <Link href="/help" className="fw-shell__link fw-press" onClick={onGo}>
+              <Icon name="book-open" size={22} />
+              <span className="fw-shell__text">Help</span>
+            </Link>
+          </li>
+        </ul>
+        <div className="fw-shell__who">
+          {who ? (
+            <>
+              <Avatar
+                name={who.name}
+                avatarKey={who.avatarKey}
+                color={who.color}
+                size={32}
+                decorative
+              />
+              <span className="fw-shell__name">{who.name}</span>
+            </>
+          ) : (
+            <span className="fw-shell__name" />
+          )}
+          <form action={signOut}>
+            <button type="submit" className="fw-shell__out fw-press">
+              Sign out
+            </button>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/**
+ * [NFR-15][US-107] The admin app's one menu (WP-51, D-81), on the redesign (WP-138). On a laptop it
+ * stays down the left of every page, on the bar's material; on a phone a bar stays at the top of the
+ * page with Menu, which opens the same list as a sheet: Close, Escape, the scrim or a drag shuts it.
+ * Today carries how many check-offs wait for a parent.
  */
 export function AdminNav({
   current,
@@ -41,19 +122,6 @@ export function AdminNav({
   who: NavWho | null;
 }) {
   const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLButtonElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    close.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      menu.current?.focus();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
   const count = waiting > 0 ? waiting : null;
   const total = waiting + asks > 0 ? waiting + asks : null;
   // Today counts check-offs and lunch changes; Groceries the grocery asks.
@@ -63,97 +131,31 @@ export function AdminNav({
   return (
     <header className="fw-shell">
       <div className="fw-shell__top">
-        <Logo width={136} />
+        <Logo width={128} />
         <button
-          ref={menu}
           type="button"
-          className="fw-shell__menu"
+          className="fw-shell__menu fw-press"
           aria-expanded={open}
-          aria-controls="admin-menu"
+          aria-haspopup="dialog"
           aria-label={total ? `Menu, ${total} waiting for you` : undefined}
           onClick={() => setOpen(true)}
         >
-          <Icon name="menu" size={22} />
+          <Icon name="menu" size={20} />
           Menu
           {total ? <Count n={total} /> : null}
         </button>
       </div>
-      <nav
-        id="admin-menu"
-        aria-label="Admin"
-        className="fw-shell__nav"
-        data-open={open || undefined}
-      >
+      <nav aria-label="Admin" className="fw-shell__nav">
         <div className="fw-shell__head">
-          <Logo width={168} />
-          <button
-            ref={close}
-            type="button"
-            className="fw-shell__close"
-            onClick={() => {
-              setOpen(false);
-              menu.current?.focus();
-            }}
-          >
-            <Icon name="close" size={22} />
-            Close
-          </button>
+          <Logo width={148} />
         </div>
-        {NAV_GROUPS.map((g) => (
-          <div key={g.label} className="fw-shell__group" role="group" aria-label={g.label}>
-            <p className="fw-shell__label" aria-hidden>
-              {g.label}
-            </p>
-            <ul className="fw-shell__list" data-pages={g.pages.length}>
-              {g.pages.map((p) => (
-                <li key={p.href}>
-                  <Link
-                    href={p.href}
-                    className="fw-shell__link"
-                    aria-current={p.href === current ? 'page' : undefined}
-                    aria-label={
-                      countOf(p.href) ? `${p.label}, ${countOf(p.href)} waiting for you` : undefined
-                    }
-                    onClick={() => setOpen(false)}
-                  >
-                    <Icon name={p.icon} size={22} />
-                    <span className="fw-shell__text">{p.label}</span>
-                    {countOf(p.href) ? <Count n={countOf(p.href)!} /> : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div className="fw-shell__foot">
-          <Link href="/help" className="fw-shell__link">
-            <Icon name="book-open" size={22} />
-            <span className="fw-shell__text">Help</span>
-          </Link>
-          <div className="fw-shell__who">
-            {who ? (
-              <>
-                <Avatar
-                  name={who.name}
-                  avatarKey={who.avatarKey}
-                  color={who.color}
-                  size={36}
-                  decorative
-                />
-                <span className="fw-shell__name">{who.name}</span>
-              </>
-            ) : (
-              <span className="fw-shell__name" />
-            )}
-            <form action={signOut}>
-              <button type="submit" className="fw-shell__out">
-                <Icon name="logout" size={20} />
-                Sign out
-              </button>
-            </form>
-          </div>
-        </div>
+        <MenuList current={current} countOf={countOf} who={who} />
       </nav>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Menu" cancelLabel="Close">
+        <nav aria-label="Admin" className="fw-shell__sheet">
+          <MenuList current={current} countOf={countOf} who={who} onGo={() => setOpen(false)} />
+        </nav>
+      </Sheet>
     </header>
   );
 }
