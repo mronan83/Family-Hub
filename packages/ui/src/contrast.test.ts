@@ -293,3 +293,35 @@ describe.each([
     expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
   });
 });
+
+// [NFR-11-l] The admin shell (WP-138, D-171), from the rules in ui.css: the phone's bar and the
+// laptop's sidebar are the bar's material over the page, so a row's words, a group's name, its teal
+// icon and Sign out are read against that; the page you are on is teal on its tint; a count is on
+// the reward colour; the sheet's rows sit on a card.
+const SHELL_ON_BAR: [string, number, string][] = [
+  ['--text', 4.5, "a page's name in the sidebar, Menu's words"],
+  ['--text-soft', 4.5, "a group's name"],
+  ['--primary-text', 4.5, 'Sign out'],
+  ['--primary-text', 3, "a row's icon"],
+];
+const SHELL_PARTS: [string, string, number, string][] = [
+  ['--primary-text', '--primary-tint', 4.5, 'the page you are on'],
+  ['--on-reward', '--reward', 4.5, 'how many wait, on Today, Groceries and Menu'],
+  ['--text', '--surface', 4.5, "a page's name in the sheet, Menu's words on its pill"],
+  ['--text-soft', '--bg', 4.5, "a group's name in the sheet"],
+  ['--primary-text', '--bg', 4.5, 'Sign out and Close in the sheet'],
+];
+
+describe.each([
+  ['Day', day],
+  ['Evening', evening],
+])('%s: the admin shell', (_name, tokens: Tokens) => {
+  it.each(SHELL_ON_BAR)('[NFR-11-l] %s on the bar over the page meets %s:1 (%s)', (fg, min) => {
+    const ground = colorOf(tokens, '--mat-bar', hexOf(tokens, '--bg')) as string;
+    expect(contrast(hexOf(tokens, fg), ground)).toBeGreaterThanOrEqual(min);
+  });
+
+  it.each(SHELL_PARTS)('[NFR-11-l] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+});

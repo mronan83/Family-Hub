@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.31: WP-138's test cases, NFR-15-f to NFR-15-k and NFR-11-l (D-171): the UI suite for the phone's bar, the menu's sheet, the sidebar, a laptop's widths (1024 px included, where no admin page was opened before), fit and contrast, and more contrast; Vitest for the shell's contrast; the catalogue regenerated (WP-138).
 > v0.8.30: WP-143's test cases, NFR-12-n to NFR-12-v (D-169): node:test for e2e on a pull request (what runs, what is refused, the line it waits in, the comment, the measurements, the workflow's shape and the deliver skill's rule) and for `e2e-run.mjs --results`; §5 notes the run on request; the catalogue regenerated (WP-143).
 > v0.8.29: WP-142's test cases, MENU-03-a, RWD-01-d and NFR-11-j: the UI suite for School menus' file form and a goal rule's Counts sheet keeping their sheets open, Vitest and the UI suite for Help's picture sizes; the catalogue regenerated (WP-142).
 > v0.8.28: WP-136's test cases, NFR-11-i, PTS-01-c, PTS-03-e, PTS-03-f, PTS-04-c, PTS-04-d, PTS-05-b, PTS-05-c, PTS-08-n, PTS-09-n to PTS-09-p, PTS-10-q, PTS-10-r, PTS-12-e, PTS-12-f, RWD-09-b to RWD-09-d, CHR-24-o, ACC-04-d and ACC-04-e (D-168): Vitest for the new parts' contrast, where Change points comes back to, a member's Penalties row and which sheet opens; the UI suite's Rewards, register, penalties and Goals specs (§9, regenerated).
@@ -293,7 +294,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3749** tests: Unit 1190 · DB 1957 · UI 452 · E2E 150. 3225 name at least one ID; 524 name none.
+**3757** tests: Unit 1192 · DB 1957 · UI 458 · E2E 150. 3233 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -302,7 +303,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 525 (with a test: 525) |
+| Test cases | 532 (with a test: 532) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -326,9 +327,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 35 | 11 | 143 |
 | Boards and devices | 74 | 113 | 18 | 13 | 218 |
 | Admin and members | 30 | 87 | 19 | 15 | 151 |
-| Platform | 276 | 172 | 77 | 19 | 544 |
+| Platform | 278 | 172 | 83 | 19 | 552 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1190** | **1957** | **452** | **150** | **3749** |
+| **Total** | **1192** | **1957** | **458** | **150** | **3757** |
 
 ### 9.3 By requirement
 
@@ -474,7 +475,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-j | U 32 · UI 40 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-j | U 34 · UI 40 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -489,7 +490,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
 | NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | U 36 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-13-y, NFR-13-z | U 39 · UI 64 · E2E 7 |
-| NFR-15 | S | Covered | US-107 | WP-51, WP-125, WP-137 | NFR-15-a, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e | U 5 · UI 12 · E2E 1 |
+| NFR-15 | S | Covered | US-107 | WP-51, WP-125, WP-137, WP-138 | NFR-15-a, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e, NFR-15-f, NFR-15-g, NFR-15-h, NFR-15-i, NFR-15-j, NFR-15-k | U 5 · UI 18 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x, NFR-16-y, NFR-16-z | U 23 · DB 10 · UI 42 |
 | NFR-17 | S | Covered | US-109 | WP-57, WP-129 | NFR-17-a, NFR-17-b, NFR-17-c, NFR-17-d, NFR-17-e, NFR-17-f, NFR-17-g | U 13 · DB 2 · UI 8 · E2E 3 |
 | NFR-18 | S | Covered | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97, WP-137 | NFR-18-a, NFR-18-b, NFR-18-c, NFR-18-d, NFR-18-e, NFR-18-f, NFR-18-g, NFR-18-h, NFR-18-i, NFR-18-j, NFR-18-k, NFR-18-l, NFR-18-m, NFR-18-n, NFR-18-o, NFR-18-p, NFR-18-q, NFR-18-r, NFR-18-s, NFR-18-t, NFR-18-u, NFR-18-v, NFR-18-w, NFR-18-x, NFR-18-y, NFR-18-z | U 34 · UI 10 · E2E 7 |
@@ -635,7 +636,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-135 | Done | NFR-11-h, NFR-13-y, NFR-13-z, CHR-21-j, CHR-23-d, CHR-01-a, CHR-01-b, CHR-01-c, RWD-01-a, RWD-01-b, RWD-01-c, PTS-03-d, MEAL-02-a, ACC-04-c, NFR-16-z | 15 of 15 | — |
 | WP-136 | Done | NFR-11-i, PTS-04-c, PTS-04-d, PTS-03-e, PTS-03-f, PTS-05-b, PTS-05-c, PTS-01-c, PTS-12-e, PTS-12-f, PTS-08-n, RWD-09-b, RWD-09-c, RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e, PTS-09-n, PTS-09-o, PTS-09-p, PTS-10-q, PTS-10-r | 22 of 22 | U 4 |
 | WP-137 | Done | NFR-11-k, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e, ACC-08-a, BRD-04-a, ACC-03-a, ACC-01-a, SCH-01-a, SCH-01-b, CAL-09-h, CHR-10-a, DEV-09-a, DEV-09-b, CHR-15-a, NFR-07-a, RWD-12-d, ACC-04-f | 19 of 19 | — |
-| WP-138 | Queued | — | — | — |
+| WP-138 | Done | NFR-15-f, NFR-15-g, NFR-15-h, NFR-15-i, NFR-15-j, NFR-15-k, NFR-11-l | 7 of 7 | — |
 | WP-139 | Queued | — | — | — |
 | WP-140 | Queued | — | — | — |
 | WP-141 | Queued | — | — | — |
@@ -1159,6 +1160,13 @@ Test cases and the tests that prove them:
 | NFR-07-a | WP-137 | Health: what needs a look on top; Background jobs as rows with their state at the row's end; Server errors and Usage as groups; nothing to tap but the links | UI | E2E `e2e/tests/health.spec.ts`: `[NFR-18-x][NFR-07][NFR-07-a] a failing job is named on top and shows in its row with its message and state, and the household’s server errors are listed`<br>UI `e2e/ui/health.spec.ts`: `on ${name} › [NFR-07-a][NFR-11] Health fits ${name} in ${theme}: no sideways scroll, AA contrast`<br>UI `e2e/ui/health.spec.ts`: `[NFR-07-a][NFR-07][NFR-08] what needs a look on top; the jobs as rows with their state at the end; Server errors and Usage as groups; nothing to tap but the li…`<br>UI `e2e/ui/health.spec.ts`: `[NFR-07-a] on a laptop the jobs are on the left, the errors and usage on the right` |
 | RWD-12-d | WP-137 | Insights: whose as faces and the range as 7, 30 and 90 days; Streaks and Done open; Day by day, Missed most, By tag, Checking and History rows that open sheets; Rebuild from history in History's sheet | UI | UI `e2e/ui/day-folds.spec.ts`: `[RWD-12-b][RWD-12-d] Insights: Streaks and Done open; the details rows with their findings that open sheets; History’s sheet open after a rebuild`<br>UI `e2e/ui/insights.spec.ts`: `[RWD-12-d] whose as faces and the range as 7, 30 and 90 days; Streaks and Done open; the rest rows that open sheets; Rebuild from history in History’s sheet`<br>UI `e2e/ui/insights.spec.ts`: `[RWD-12-d][NFR-11] fits ${label} in ${theme}: no sideways scroll, 44 px faces, range and rows, AA contrast, its sheets too` |
 | ACC-04-f | WP-137 | Members: each member a row that opens their page; + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore | UI | E2E `e2e/tests/members.spec.ts`: `[ACC-04][ACC-04-f] archiving takes a member off the list and keeps them; restoring brings them back`<br>UI `e2e/ui/members.spec.ts`: `on ${name} › [ACC-04-f][NFR-11] Members fits ${name} in ${theme}, and its Archived sheet: no sideways scroll, 44 px, AA contrast`<br>UI `e2e/ui/members.spec.ts`: `[ACC-04-f] each member a row that opens their page; + in the bar and on the heading adds one; Archived a row that opens a sheet with Restore` |
+| NFR-15-f | WP-138 | On a phone the bar with the logo and Menu stays at the top as the page scrolls, 56 px, on the bar's material, Menu saying how many wait; Groceries' add field sticks under it; a new item's form hides it and its own bar sticks at the top | UI | UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-f][US-107] the bar stays at the top as the page scrolls, Menu and its count on it`<br>UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-f] a new item’s form hides the bar, and its own bar sticks at the top` |
+| NFR-15-g | WP-138 | Menu opens the menu as a sheet with Close focused: the three groups, the page you are on marked, Today's count, Help, the name and Sign out, The family two to a row, all without scrolling at 390 × 844; Escape (the focus back on Menu), Close and a tap outside shut it; a row goes to its page | UI | UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-g][US-107] Menu opens the menu as a sheet; Close, Escape or a tap outside shuts it` |
+| NFR-15-h | WP-138 | On a laptop the menu is 240 px down the left in three groups, the page beside it, the page you are on marked and Today's count; a closed sheet holds no second copy; in a short window the pages scroll and Help, the name and Sign out stay | UI | UI `e2e/ui/admin-menu.spec.ts`: `on a laptop › [NFR-15-h][US-107] the menu in three groups beside the page, Settings marked, Today’s count`<br>UI `e2e/ui/admin-menu.spec.ts`: `on a laptop › [NFR-15-h] in a short window the pages scroll and Help, the name and Sign out stay` |
+| NFR-15-i | WP-138 | A wide page is 752 px across at 1024, 976 px at 1280 and 1080 px at 1440, and a form keeps its column; a page of every area sits beside the menu at 1024 and 1280 with no sideways scroll | UI | UI `e2e/ui/admin-menu.spec.ts`: `on a laptop › [NFR-15-i] a wide page is ${wide} px across at ${width}, and a form keeps its column`<br>UI `e2e/ui/admin-menu.spec.ts`: `on a laptop › [NFR-15-i] every area’s page sits beside the menu at 1024 and 1280, with no sideways scroll` |
+| NFR-15-j | WP-138 | The shell on a phone (the bar, the open menu) and on a laptop, Day and Evening: every control at least 44 px, AA contrast, no sideways scroll | UI | UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-j][NFR-11] Settings and the open menu fit a phone in ${theme}: 44 px, AA contrast, no sideways scroll`<br>UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-j][NFR-11] on a laptop in ${theme}: 44 px, AA contrast, no sideways scroll` |
+| NFR-15-k | WP-138 | More contrast draws an edge on Menu and on the page you are on | UI | UI `e2e/ui/admin-menu.spec.ts`: `[NFR-15-k] more contrast draws an edge on Menu and on the page you are on` |
+| NFR-11-l | WP-138 | The shell's contrast, Day and Evening: a row's words, a group's name, Sign out and a row's icon on the bar's material over the page; the page you are on; a count; the sheet's rows | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s: the admin shell › [NFR-11-l] %s on the bar over the page meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the admin shell › [NFR-11-l] %s on %s meets %s:1 (%s)` |
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
 | RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
@@ -1184,7 +1192,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-104 | ACC-04 | Gap | — |
 | US-105 | ACC-05 | Gap | — |
 | US-106 | ACC-06 | Not built | — |
-| US-107 | NFR-15 | Covered | U 1 · UI 4 · E2E 1 |
+| US-107 | NFR-15 | Covered | U 1 · UI 5 · E2E 1 |
 | US-108 | ACC-07 | Not built | — |
 | US-109 | NFR-17 | Covered | U 11 · DB 1 · UI 2 · E2E 1 |
 | US-110 | ACC-08 | Covered | DB 1 · UI 2 · E2E 1 |
@@ -3439,16 +3447,22 @@ UI · 10 tests
 
 #### `e2e/ui/admin-menu.spec.ts`
 
-UI · 6 tests
+UI · 12 tests
 
 | Test | Names |
 |---|---|
-| `on a laptop › [NFR-15][US-107] the menu in three groups beside the page, Settings marked, Today’s count` | NFR-15, US-107 |
+| `on a laptop › [NFR-15-h][US-107] the menu in three groups beside the page, Settings marked, Today’s count` | NFR-15-h, US-107 |
+| `on a laptop › [NFR-15-h] in a short window the pages scroll and Help, the name and Sign out stay` | NFR-15-h |
+| `on a laptop › [NFR-15-i] a wide page is ${wide} px across at ${width}, and a form keeps its column` | NFR-15-i |
+| `on a laptop › [NFR-15-i] every area’s page sits beside the menu at 1024 and 1280, with no sideways scroll` | NFR-15-i |
 | `on a laptop › [NFR-15][US-107] Settings: a row for each of its pages, with how it stands` | NFR-15, US-107 |
 | `on a laptop › [NFR-15] a page Settings holds marks Settings, with the way back to it` | NFR-15 |
-| `on a phone › [NFR-15][US-107] Menu opens the menu over the page; Close or Escape shuts it` | NFR-15, US-107 |
-| `on a phone › [NFR-15][NFR-11] Settings and the open menu fit a phone in ${theme}: 44 px, AA contrast, no sideways scroll` | NFR-11, NFR-15 |
-| `on a phone › [NFR-15][NFR-11] on a laptop in ${theme}: 44 px, AA contrast, no sideways scroll` | NFR-11, NFR-15 |
+| `on a phone › [NFR-15-f][US-107] the bar stays at the top as the page scrolls, Menu and its count on it` | NFR-15-f, US-107 |
+| `on a phone › [NFR-15-f] a new item’s form hides the bar, and its own bar sticks at the top` | NFR-15-f |
+| `on a phone › [NFR-15-g][US-107] Menu opens the menu as a sheet; Close, Escape or a tap outside shuts it` | NFR-15-g, US-107 |
+| `on a phone › [NFR-15-j][NFR-11] Settings and the open menu fit a phone in ${theme}: 44 px, AA contrast, no sideways scroll` | NFR-15-j, NFR-11 |
+| `on a phone › [NFR-15-j][NFR-11] on a laptop in ${theme}: 44 px, AA contrast, no sideways scroll` | NFR-15-j, NFR-11 |
+| `[NFR-15-k] more contrast draws an edge on Menu and on the page you are on` | NFR-15-k |
 
 #### `e2e/ui/board-calendar.spec.ts`
 
@@ -4517,7 +4531,7 @@ Unit · 19 tests
 
 #### `packages/ui/src/contrast.test.ts`
 
-Unit · 17 tests
+Unit · 19 tests
 
 | Test | Names |
 |---|---|
@@ -4538,6 +4552,8 @@ Unit · 17 tests
 | `%s: Groceries and Meals › [NFR-11-g] %s on %s meets %s:1 (%s)` | NFR-11-g |
 | `%s: Groceries and Meals › [NFR-11-g] %s on the bar over %s meets %s:1 (%s)` | NFR-11-g |
 | `%s: Settings and set-up › [NFR-11-k] %s on %s meets %s:1 (%s)` | NFR-11-k |
+| `%s: the admin shell › [NFR-11-l] %s on the bar over the page meets %s:1 (%s)` | NFR-11-l |
+| `%s: the admin shell › [NFR-11-l] %s on %s meets %s:1 (%s)` | NFR-11-l |
 
 #### `packages/ui/src/icons.test.tsx`
 

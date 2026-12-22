@@ -145,16 +145,19 @@ export function AdminNav({
           {total ? <Count n={total} /> : null}
         </button>
       </div>
-      <nav aria-label="Admin" className="fw-shell__nav">
+      <nav id="admin-menu" aria-label="Admin" className="fw-shell__nav">
         <div className="fw-shell__head">
           <Logo width={148} />
         </div>
         <MenuList current={current} countOf={countOf} who={who} />
       </nav>
+      {/* The sheet's list is drawn only while it is open, so a closed menu holds each link once. */}
       <Sheet open={open} onClose={() => setOpen(false)} title="Menu" cancelLabel="Close">
-        <nav aria-label="Admin" className="fw-shell__sheet">
-          <MenuList current={current} countOf={countOf} who={who} onGo={() => setOpen(false)} />
-        </nav>
+        {open ? (
+          <nav aria-label="Admin" className="fw-shell__sheet">
+            <MenuList current={current} countOf={countOf} who={who} onGo={() => setOpen(false)} />
+          </nav>
+        ) : null}
       </Sheet>
     </header>
   );

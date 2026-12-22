@@ -368,8 +368,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  min-height: 56px;
-  padding: 6px var(--gutter);
+  height: 56px;
+  padding: 0 var(--gutter);
   background: var(--mat-bar);
   -webkit-backdrop-filter: var(--mat-blur);
   backdrop-filter: var(--mat-blur);
@@ -526,14 +526,6 @@ body {
 .fw-shell__sheet .fw-shell__who {
   padding: 0 var(--s-1) 0 var(--s-3);
 }
-@media (prefers-reduced-transparency: reduce) {
-  .fw-shell__top,
-  .fw-shell__nav {
-    background: var(--mat-bar-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 @media (prefers-contrast: more) {
   .admin .fw-shell a.fw-shell__link[aria-current='page'] {
     outline: 1px solid var(--edge-more);
@@ -580,9 +572,9 @@ body {
     width: var(--shell-side);
     box-sizing: border-box;
     padding: var(--s-4) 10px 10px;
-    background: var(--mat-bar);
-    -webkit-backdrop-filter: var(--mat-blur);
-    backdrop-filter: var(--mat-blur);
+    /* The bar's material over the page is the page's own tone, and nothing scrolls under a sidebar,
+       so it is drawn solid: the same pixels, without a blur that could never show. */
+    background: var(--mat-bar-solid);
     border-right: 0.5px solid var(--sep);
   }
   .fw-shell__head {
@@ -626,6 +618,11 @@ body {
   /* [NFR-13] A 13-inch laptop's width is the page's: 1080 px at most, 32 px at its sides. */
   .admin .fw-page--wide {
     max-width: 1080px;
+  }
+  /* A page's parts keep to its width: beside the menu at 1024 px, Goals' two cards across asked for
+     776 px of a 752 px page and the window scrolled sideways. */
+  .admin:has(.fw-shell) .fw-page {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (min-width: 1200px) {
