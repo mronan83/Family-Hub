@@ -74,6 +74,9 @@ export const ADMIN = [
   // sheets, Help and the first-run set-up; School and a school year; Calendars; Tags; Boards and a
   // board; Reminders; Health; Insights; Members.
   ['settings', '/dev/settings'],
+  // [NFR-15-g][D-171] WP-138's shell: the phone's menu open as a sheet (on a laptop it is the
+  // sidebar, so the laptop's picture is Settings as it stands).
+  ['menu', '/dev/settings', 'Menu'],
   ['family', '/dev/family'],
   ['family-week', '/dev/family?open=week'],
   ['family-weather', '/dev/family?place=Springfield'],

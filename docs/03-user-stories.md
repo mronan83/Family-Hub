@@ -1,6 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.83: US-107 as built on the redesign (WP-138, D-171): on a phone the menu is a sheet opened from a bar that stays at the top; on a laptop a sidebar with Help and Sign out kept at its foot.
 > v0.8.82: US-725 and US-726 as built (WP-131, MEAL-32, MEAL-33, D-163): Bought before under Got recently with Add, On the list, Add back, a search and Show all; the add field on Groceries and Home recalling things bought before; staples learned by rhythm, with up to 2 skips in the 90 days up to the last buy; Got recently's Add again keeping the buy.
 > v0.8.81: US-725 and US-726 added at the owner's request (WP-131, MEAL-32, MEAL-33, D-163): Bought before, to add back anything the household has ever bought; staples learned by rhythm, with up to 2 skips in 90 days.
 > v0.8.80: US-109 as built (WP-129, NFR-17, D-162): Groceries above Home's quick actions; the quick actions as tiles, Give a penalty, Add a meal and School today opening a sheet; Refresh school menu gone from Home.
@@ -158,6 +159,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given any admin page on a phone or a laptop, when I open the menu, then I see the pages in groups (the day, the family's set-up, Settings), the page I am on marked.
 - Given Settings, when I open it, then School, Calendars, Boards, Tags, Reminders and Health are each one tap away.
 - As built (WP-51, D-81): the menu's groups are **Your day**, **The family** and **Set-up** (Settings); on a laptop it stays down the left, on a phone **Menu** opens it. **Settings** shows a tile for each of its six pages with how it stands; **Today** in the menu says how many check-offs wait for you.
+- As built on the redesign (WP-138, D-171): on a phone a bar with **Menu** stays at the top of every page and **Menu** opens the menu as a sheet (**Close**, Escape, a tap outside or a drag down shut it); on a laptop the menu is a 240 px sidebar, and **Help**, your name and **Sign out** stay at its foot when the window is short.
 
 
 ### US-108 — Use our own AI account

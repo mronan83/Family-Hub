@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.66: the menu on the redesign (WP-138, D-171): on a phone **Menu** stays at the top of every page and opens the menu as a sheet; on a laptop **Help** and **Sign out** stay at the foot of the menu; the admin app's pictures retaken.
 > v0.65: Settings and set-up on the redesign (WP-137, D-170): **Settings** as four groups (The family, Boards and phones, Behind the scenes, Help); on every set-up page a row says how a thing is set and opens a sheet, **+** in the page bar or on a group's heading adds, **⋯** on a row holds the rest, and a red row asks first; the week's first day, **Check-offs**, °F or °C, a board's theme and text size, who follows a school year, a device and reminders on or off apply as tapped; a board's own page; a calendar as a sheet; **School**, a school year's page, **Family options** with **+** on **Admins** to invite, **Reminders**' switch and devices, **Tags**, **Insights**, **Health** and **Members** as grouped lists; **Help**'s **Contents**; the setup page one grouped form (A1, A2, A3, A4, A8 to A14, A16, B1, B1.4 to B1.6, B1.9 to B1.14, B1.16, B4).
 > v0.64: a goal's What counts, its rule's summary and two weighted rules each a picture of its own again, with steps 6 and 7 of setting a goal back in their list (WP-142).
 > v0.63: Rewards, Goals and Penalties on the redesign (WP-136, D-168): **Rewards** with **Asked for**, **To give** and **The shop** as groups, a reward's **⋯** for **Cancel and refund**; on a phone **Points**, **Bonus points** and **Lately** are rows that open sheets, a column beside the lists on a laptop; a child's points sheet with **Change points** and **Give a penalty**; a bonus's switch and **⋯**; the points register's **Filters** as a row on a phone and a column on a laptop, **+** for **Change points**; **Goals** as cards, **History** a row that opens a sheet; a member's **Points** and **Penalties** rows (a column on a laptop), **Record paid** and **Give a penalty** as sheets, **Take back** under a penalty's **⋯**; **Settings**, **Penalties** with **Add a reason** and a reason's **⋯**, the rule form as groups with **Stop now** asking first (A6, A7, B1.6 to B1.8).
@@ -1475,7 +1476,7 @@ A grown-up's ask goes straight on the list. A child's waits for a grown-up when 
 ### B1 The admin app, page by page
 <!-- covers: US-107 -->
 
-The admin app is for parents, on a phone or a laptop. On a laptop its menu is down the left of every page; on a phone, tap **Menu** at the top (and **Close** to put it away). The menu has three groups, then **Help** (this guide), who is signed in, and **Sign out**, which signs this browser out. **Today** shows how many check-offs are waiting for you.
+The admin app is for parents, on a phone or a laptop. On a laptop its menu is down the left of every page, with **Help**, your name and **Sign out** always at its foot. On a phone, **Menu** stays at the top as you scroll: tap it and the menu slides up; tap a page to go there, or **Close**, or outside the menu, or drag it down, to put it away. The menu has three groups, then **Help** (this guide), who is signed in, and **Sign out**, which signs this browser out. **Today** shows how many check-offs are waiting for you.
 
 | Menu | Page | For |
 |---|---|---|
@@ -1509,7 +1510,7 @@ The admin app is for parents, on a phone or a laptop. On a laptop its menu is do
 
 ![Settings on a laptop: the menu down the left with Settings marked; The family with Family options (Week starts Sunday · check-offs count at once), School (2026–27 · ends Jun 18), Calendars (School can't sync, in amber), Tags (6 tags) and Penalties (On · 4 reasons); Boards and phones with Boards (Kitchen) and Reminders (On for 2 devices); Behind the scenes with Health (1 thing to look at, in amber); Help with The user guide.](guide/img/admin-settings-laptop.jpg "Settings, with the menu, on a laptop")
 
-![The menu open on a phone: Your day; The family with Chores, Members, Rewards, Goals, Meals, Groceries and Insights; Set-up with Settings; then Help, and Alex with Sign out.](guide/img/admin-menu-phone.jpg "The menu, on a phone")
+![The menu open on a phone, as a sheet over Settings with Close at its top: Your day with Home, Today (2 waiting) and My tasks; The family with Chores, Members, Rewards, Goals, Meals, Groceries and Insights, two to a row; Set-up with Settings, marked; then Help, and Alex with Sign out.](guide/img/admin-menu-phone.jpg "The menu, on a phone")
 
 #### B1.1 Home
 <!-- covers: US-109 US-709 US-721 -->
