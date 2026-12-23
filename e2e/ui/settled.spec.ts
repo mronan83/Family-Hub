@@ -57,9 +57,12 @@ test('[NFR-11-m] a size and a place are read once a transition has ended, not on
   page,
 }) => {
   expect(await start(page, 'grow')).toBe(1);
-  expect(await measure(page.locator('#grow'), (el) => el.getBoundingClientRect().width)).toBe(300);
+  // To a tenth of a pixel: an iPhone's WebKit, at 3 device pixels a pixel, reads 299.99997.
+  expect(
+    await measure(page.locator('#grow'), (el) => el.getBoundingClientRect().width),
+  ).toBeCloseTo(300, 1);
   await page.locator('#grow').evaluate((el) => el.classList.remove('on'));
-  expect((await boxOf(page.locator('#grow')))!.width).toBe(100);
+  expect((await boxOf(page.locator('#grow')))!.width).toBeCloseTo(100, 1);
   expect(await pageWidth(page)).toBe(page.viewportSize()!.width);
 });
 
