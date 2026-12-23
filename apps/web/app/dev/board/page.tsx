@@ -28,6 +28,9 @@ import { KITCHEN_SLEEP } from './fixture';
 // ?penalties=below, the same with her points below zero, as points to earn back).
 // [PTS-11] Paid back through a goal (WP-122: ?penalties=payback, Maya's "Folder home every school day"
 // paying back $1 a week won on the $2 she owes for Folder home; ?penalties=paused, nothing owed).
+// [BRD-09][BRD-05] The redesigned Home and rail (WP-139): a family of seven (?family=big); a new
+// family's Home with no goals and nothing coming up (?home=new); two things waiting for a parent,
+// Maya's ask for Movie night and her Homework to check (?home=waiting).
 export const metadata: Metadata = { title: 'Board Today', robots: { index: false } };
 
 export default async function DevBoardPage({
@@ -55,6 +58,8 @@ export default async function DevBoardPage({
     missed?: string;
     groceries?: string;
     penalties?: string;
+    family?: string;
+    home?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -132,6 +137,8 @@ export default async function DevBoardPage({
               ? params.penalties
               : undefined
         }
+        family={params.family === 'big' ? 'big' : undefined}
+        home={params.home === 'new' || params.home === 'waiting' ? params.home : undefined}
       />
     </div>
   );

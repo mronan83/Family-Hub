@@ -4,9 +4,9 @@ import { ThemeLock, type TextSize, type Theme } from '@familywise/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { boardHealth, type JobHealth } from '@/lib/board-health';
 import { openBoardStore } from '@/lib/board-store';
-import { day, isoDay, time } from '@/lib/format';
+import { isoDay } from '@/lib/format';
 import { DeployWatch } from '../../(board)/board/deploy-watch';
-import { HealthLines } from '../../(board)/board/health-lines';
+import { BoardBar } from '../../(board)/board/bar';
 import { useMinute } from '../../(board)/board/use-minute';
 import { useOnline } from '../../(board)/board/use-online';
 import { useBoardTextSize } from '../../(board)/board/use-text-size';
@@ -33,6 +33,9 @@ import {
   fixtureSnapshot,
   fixtureWeather,
   reachedBike,
+  withBigFamily,
+  withNothingYet,
+  withWaiting,
   withRepeating,
   withPerfect,
   withPayback,
@@ -73,6 +76,8 @@ export function DevBoard({
   missed = false,
   groceries,
   penalties,
+  family,
+  home,
 }: {
   theme: Theme;
   stale: boolean;
@@ -111,6 +116,10 @@ export function DevBoard({
    * [PTS-11] Paid back through her goal, paying back or paused (WP-122): see withPayback.
    */
   penalties?: 'on' | 'below' | 'payback' | 'paused';
+  /** [BRD-09-b] A family of seven on the rail (WP-139). */
+  family?: 'big';
+  /** [BRD-05] Home with nothing yet, or with two things waiting for a parent (WP-139). */
+  home?: 'new' | 'waiting';
 }) {
   // The family is made once, as of when the page opened; the clock ticks on like a board's.
   const [opened] = useState(() => new Date());
@@ -160,6 +169,9 @@ export function DevBoard({
     if (penalties === 'payback' || penalties === 'paused') {
       s = withPayback(s, opened, penalties === 'paused');
     } else if (penalties) s = withPenalties(s, opened, penalties === 'below');
+    if (family === 'big') s = withBigFamily(s);
+    if (home === 'new') s = withNothingYet(s);
+    if (home === 'waiting') s = withWaiting(s, opened);
     return celebrate ? reachedBike(s, opened) : s;
   });
   const post = useMemo(() => fixturePost(snapshot), [snapshot]);
@@ -215,29 +227,24 @@ export function DevBoard({
       <main className="fw-board" data-asleep={asleep ? 'true' : 'false'}>
         {deploy ? <DeployWatch version={deploy} /> : null}
         <ThemeLock theme={theme} />
-        <header className="fw-board__bar">
-          <div className="fw-board__title">
-            <h1>{snapshot.household.name}</h1>
-            <p className="fw-board__date">
-              {day(now, TZ)}
-              <span className="fw-board__device"> · {snapshot.device.name}</span>
-            </p>
-          </div>
-          <div className="fw-board__status">
-            <div className="fw-board__now">
-              {effectiveLayout(snapshot.layout.household, snapshot.layout.board).weather ? (
-                <WeatherNow weather={snapshot.weather} today={isoDay(TZ, now)} />
-              ) : null}
-              <time className="fw-board__clock" dateTime={now.toISOString()}>
-                {time(now, TZ)}
-              </time>
-            </div>
-            <HealthLines offline={health.offline} stale={health.stale} />
-          </div>
-        </header>
         <Today
           snapshot={snapshot}
           now={now}
+          bar={(lines) => (
+            <BoardBar
+              household={snapshot.household.name}
+              device={snapshot.device.name}
+              now={now}
+              timeZone={TZ}
+              weather={
+                effectiveLayout(snapshot.layout.household, snapshot.layout.board).weather ? (
+                  <WeatherNow weather={snapshot.weather} today={isoDay(TZ, now)} />
+                ) : null
+              }
+              health={health}
+              lines={lines}
+            />
+          )}
           post={post}
           store={store}
           onQueue={setQueue}

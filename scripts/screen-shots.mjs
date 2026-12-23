@@ -306,13 +306,35 @@ export const ADMIN = [
   ['penalty-register-payback', '/dev/rewards/points?penalties=1&type=penalty_payback'],
 ];
 /**
- * [name, query, person, whole, then] per board screen: Maya's goal cards; with `whole`, a screen of
+ * [name, query, person, whole, then] per board screen: with no person, the board's Home as it opens
+ * (WP-139), after a tap on `then` if given (the count that opens what waits); Maya's goal cards; with `whole`, a screen of
  * the rail drawn as the board shows it (WP-104's Groceries), after a tap on `then` if given (WP-105).
  * [MEAL-22] `then` may be a list of taps (WP-107): the first on the screen, the rest in the dialog it
  * opens (a single letter is a key of the board's keyboard); the picture waits for the dialog, or for
  * the bar when the last tap closed it.
  */
 export const BOARD = [
+  // [NFR-13][D-172] WP-139: the board's Home and rail on the redesign, as its mockup's frames: as the
+  // board opens; a crowded moment (old data, two things waiting, Maya owing, five asks, more all-day
+  // events) and what waits, opened; the month, 7 and 3 days; Larger, Largest and Smaller text; a
+  // family of seven; and a new family. No person: the board's own Home, as the screen shows it.
+  ['board-home', '?groceries=1'],
+  ['board-home-busy', '?groceries=full&penalties=1&allday=1&stale=1&jobs=1&home=waiting'],
+  [
+    'board-home-waiting',
+    '?groceries=full&penalties=1&allday=1&stale=1&jobs=1&home=waiting',
+    null,
+    'whole',
+    '2 waiting for a parent',
+  ],
+  ['board-home-month', '?groceries=1&span=month'],
+  ['board-home-7', '?groceries=1&span=7'],
+  ['board-home-3', '?groceries=1&span=3'],
+  ['board-home-larger', '?groceries=1&text=larger'],
+  ['board-home-largest', '?groceries=1&text=largest'],
+  ['board-home-smaller', '?groceries=1&text=smaller'],
+  ['board-home-family', '?groceries=1&family=big'],
+  ['board-home-new', '?groceries=1&home=new'],
   // [PTS-12] WP-123: Maya's whole screen, her points list with a parent's reason for points taken away.
   ['board-person', '?x=1', 'Maya', 'whole'],
   // [PTS-09] WP-120: Maya's whole screen with a points penalty and what she owes, and the rail's chip.

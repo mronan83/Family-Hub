@@ -10,6 +10,9 @@ import { ownHousehold } from '../support/household';
 // seconds, 10 times in 11. Alex then gives this board its own layout (the month, without Goals); the household's
 // stays as it was. The household's layout and the board are put back at the end. [DEV-09][D-170] On the
 // redesign (WP-137): every board's Home screen is a sheet on Boards, a board's own is on its page.
+// [BRD-05][D-172] On the board's redesign (WP-139) a card with nothing to show is a line in the top
+// bar and what waits for a parent is always one, so the order Boards sets is read from the home
+// screen itself (`data-cards`), and seen in its lines and cards.
 const family = ownHousehold('board-layout');
 const db = process.env.SUPABASE_DB_URL;
 const HOUSEHOLD = family.id;
@@ -33,7 +36,31 @@ const putBack = () =>
     `update public.household_settings set board_layout = '{}' where household_id = '${HOUSEHOLD}'`,
   );
 
-const cards = () => board.locator('.fw-dash__cards > section h2');
+/** The cards Boards shows on Home, in its order, as the home screen says them (WP-139). */
+const dash = () => board.locator('.fw-dash');
+const ORDER = {
+  default: 'goals waiting coming',
+  comingUp: 'goals coming waiting',
+  noGoals: 'waiting coming',
+} as const;
+/**
+ * [BRD-05][D-172] What the family sees of that order: each card is a line in the top bar (nothing
+ * to show, or what waits) or a card with its name on Home, and each kind is in Boards' order.
+ */
+async function seenInOrder(order: string) {
+  const want = order.split(' ');
+  const seen = async (selector: string) =>
+    board.locator(selector).evaluateAll((els) => els.map((el) => el.getAttribute('data-card')));
+  const [lines, cards] = await Promise.all([
+    seen('.fw-board__line[data-card]'),
+    seen('.fw-dash__card[data-card]'),
+  ]);
+  expect([...lines, ...cards].sort(), 'every card shown is a line or a card').toEqual(
+    [...want].sort(),
+  );
+  expect(lines, 'the lines in Boards’ order').toEqual(want.filter((c) => lines.includes(c)));
+  expect(cards, 'the cards in Boards’ order').toEqual(want.filter((c) => cards.includes(c)));
+}
 /** [DEV-09-a][D-170] Every board's Home screen on Boards: a row that opens the layout as a sheet (WP-137). */
 const everyBoardSheet = () => admin.getByRole('dialog', { name: 'Home screen', exact: true });
 const everyBoard = () =>
@@ -87,8 +114,9 @@ test('[BRD-01][BRD-05][D-66] a new board opens on the dashboard: five days, toda
   await expect(board.locator('.fw-dash')).toHaveAttribute('data-span', '5');
   await expect(board.locator('.fw-dash .fw-tgrid__head')).toHaveCount(5);
   await expect(board.getByRole('heading', { name: 'Today’s list', level: 2 })).toBeVisible();
-  // [D-80] Today's meals sit above Today's list (WP-28), not among the cards.
-  await expect(cards()).toHaveText(['Goals', 'Waiting for a parent', 'Coming up']);
+  // [D-172] Today's meals have their own card under the calendar (WP-139), not among these.
+  await expect(dash()).toHaveAttribute('data-cards', ORDER.default);
+  await seenInOrder(ORDER.default);
 });
 
 test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the board shows the new order within 3 seconds (p90 of 11)', async () => {
@@ -99,7 +127,7 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
   // slow end for each of the 11.
   test.setTimeout(11 * 30_000);
   await home();
-  const ORDERS = ['Goals|Coming up|Waiting for a parent', 'Goals|Waiting for a parent|Coming up'];
+  const ORDERS = [ORDER.comingUp, ORDER.default];
   const samples: number[] = [];
   const saves: number[] = [];
   // [WP-128] Each sample's board read (its last read's span), so a slow p90 says whether the
@@ -113,8 +141,9 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
     });
   for (let i = 0; i < 11; i++) {
     // Each sample starts from a known order: the one the last move left (or the household's default).
-    await expect(cards(), `the order before move ${i + 1}`).toHaveText(
-      ORDERS[(i + 1) % 2]!.split('|'),
+    await expect(dash(), `the order before move ${i + 1}`).toHaveAttribute(
+      'data-cards',
+      ORDERS[(i + 1) % 2]!,
     );
     await admin.goto('/admin/devices');
     // [DEV-09-a][D-170] Every board's Home screen, a row that opens its sheet (WP-137).
@@ -131,9 +160,7 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
     const shown = board
       .waitForFunction(
         (want) =>
-          [...document.querySelectorAll('.fw-dash__cards > section h2')]
-            .map((h) => h.textContent?.trim())
-            .join('|') === want && Date.now(),
+          document.querySelector('.fw-dash')?.getAttribute('data-cards') === want && Date.now(),
         ORDERS[i % 2],
         { polling: 50, timeout: 15_000 },
       )
@@ -161,7 +188,8 @@ test('[BRD-05][US-1004] the done-when: Alex moves a card on Boards, and the boar
     `BRD-05 p90 over 3 s: samples ${samples.join(', ')} ms; the saves took ${saves.join(', ')} ms; the board's reads took ${reads.join(', ')} ms`,
   ).toBeLessThanOrEqual(3_000);
   // An odd number of moves leaves Coming up a place higher than the seed had it.
-  await expect(cards()).toHaveText(['Goals', 'Coming up', 'Waiting for a parent']);
+  await expect(dash()).toHaveAttribute('data-cards', ORDER.comingUp);
+  await seenInOrder(ORDER.comingUp);
   expect(
     sql(
       `select board_layout -> 'cards' -> 2 ->> 'id' from public.household_settings where household_id = '${HOUSEHOLD}'`,
@@ -210,7 +238,8 @@ test('[BRD-05][D-67][NFR-14-d] a board with its own layout: the month and no Goa
   await home();
   await expect(board.locator('.fw-dash')).toHaveAttribute('data-span', 'month');
   // The default's cards less Goals, in the default's order.
-  await expect(cards()).toHaveText(['Waiting for a parent', 'Coming up']);
+  await expect(dash()).toHaveAttribute('data-cards', ORDER.noGoals);
+  await seenInOrder(ORDER.noGoals);
   expect(
     sql(`select board_config -> 'layout' ->> 'calendar' from public.device
           where household_id = '${HOUSEHOLD}' and name = '${BOARD}'`),

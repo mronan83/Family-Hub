@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.33: WP-139's test cases, BRD-01-a, BRD-03-a, BRD-05-a to BRD-05-d, BRD-08-b, BRD-09-a, BRD-09-b, CAL-04-a, CAL-04-b and NFR-11-n (D-172): Vitest for the bar's lines and the contrast of the new parts; the UI suite for the bar, its lines, what waits in its sheet, one screen with the whole demo day in view, the rail, titles that wrap, the now line, and Larger and Largest text. `floors` (the board's sizes) leaves out a button that isn't drawn, such as one in a closed sheet. The catalogue regenerated.
 > v0.8.32: WP-144's test cases, NFR-12-w to NFR-12-y and NFR-11-m: a UI spec measures only once the page has settled, through `e2e/ui/test.ts` (§7, rule 13); the database test files run one at a time; a test near its limit says where its time went (§7, rule 5).
 > v0.8.31: WP-138's test cases, NFR-15-f to NFR-15-k and NFR-11-l (D-171): the UI suite for the phone's bar, the menu's sheet, the sidebar, a laptop's widths (1024 px included, where no admin page was opened before), fit and contrast, and more contrast; Vitest for the shell's contrast; the catalogue regenerated (WP-138).
 > v0.8.30: WP-143's test cases, NFR-12-n to NFR-12-v (D-169): node:test for e2e on a pull request (what runs, what is refused, the line it waits in, the comment, the measurements, the workflow's shape and the deliver skill's rule) and for `e2e-run.mjs --results`; §5 notes the run on request; the catalogue regenerated (WP-143).
@@ -296,7 +297,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3769** tests: Unit 1199 · DB 1957 · UI 463 · E2E 150. 3245 name at least one ID; 524 name none.
+**3782** tests: Unit 1205 · DB 1957 · UI 470 · E2E 150. 3258 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -305,7 +306,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 536 (with a test: 536) |
+| Test cases | 548 (with a test: 548) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -322,16 +323,16 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Chores | 144 | 234 | 57 | 35 | 470 |
 | Points | 93 | 257 | 49 | 14 | 413 |
 | Goals and rewards | 198 | 140 | 50 | 8 | 396 |
-| Calendar | 69 | 92 | 20 | 5 | 186 |
+| Calendar | 69 | 92 | 21 | 5 | 187 |
 | School year | 10 | 50 | 3 | 4 | 67 |
 | Meals and lunch | 179 | 229 | 105 | 22 | 535 |
 | School menu | 30 | 14 | 9 | 3 | 56 |
-| Board | 29 | 68 | 35 | 11 | 143 |
+| Board | 33 | 68 | 41 | 11 | 153 |
 | Boards and devices | 74 | 113 | 18 | 13 | 218 |
 | Admin and members | 30 | 87 | 19 | 15 | 151 |
-| Platform | 285 | 172 | 88 | 19 | 564 |
+| Platform | 287 | 172 | 88 | 19 | 566 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1199** | **1957** | **463** | **150** | **3769** |
+| **Total** | **1205** | **1957** | **470** | **150** | **3782** |
 
 ### 9.3 By requirement
 
@@ -404,7 +405,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | CAL-01 | M | Covered | US-501 | WP-22 | — | U 6 · DB 19 · UI 2 · E2E 1 |
 | CAL-02 | M | Covered | US-502 | WP-22 | — | U 5 · DB 11 · E2E 1 |
 | CAL-03 | M | Covered | US-501 | WP-22 | — | DB 3 · UI 1 |
-| CAL-04 | M | Covered | US-503, US-1008 | WP-23 | — | U 8 · DB 4 · UI 11 · E2E 1 |
+| CAL-04 | M | Covered | US-503, US-1008 | WP-23, WP-139 | CAL-04-a, CAL-04-b | U 8 · DB 4 · UI 12 · E2E 1 |
 | CAL-05 | M | Covered | US-504, US-507 | WP-23, WP-46, WP-70 | — | U 11 · DB 11 · UI 3 · E2E 2 |
 | CAL-06 | M | Covered | US-505 | WP-22 | — | U 11 · DB 7 · UI 4 · E2E 2 |
 | CAL-07 | M | Covered | US-502 | WP-22 | — | U 17 · DB 6 · E2E 1 |
@@ -456,15 +457,15 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MENU-04 | M | Covered | US-803 | WP-27 | — | U 4 · DB 1 · UI 2 · E2E 1 |
 | MENU-05 | S | Covered | US-803 | WP-27 | — | U 5 · DB 3 · E2E 1 |
 | MENU-06 | S | Covered | US-804 | WP-64, WP-78 | — | U 10 · DB 4 · UI 1 · E2E 1 |
-| BRD-01 | M | Covered | US-303, US-1001 | WP-11, WP-35 | — | U 1 · DB 2 · UI 2 · E2E 3 |
+| BRD-01 | M | Covered | US-303, US-1001 | WP-11, WP-35, WP-139 | BRD-01-a | U 1 · DB 2 · UI 3 · E2E 3 |
 | BRD-02 | M | Covered | US-1002 | WP-11 | — | U 1 |
-| BRD-03 | M | Covered | US-905 | WP-11 | — | UI 10 |
+| BRD-03 | M | Covered | US-905 | WP-11, WP-139 | BRD-03-a | UI 12 |
 | BRD-04 | C | Covered | US-1003 | WP-45, WP-137 | BRD-04-a | U 14 · DB 33 · UI 10 · E2E 3 |
-| BRD-05 | S | Covered | US-1004 | WP-35 | — | U 7 · DB 22 · UI 2 · E2E 3 |
+| BRD-05 | S | Covered | US-1004 | WP-35, WP-139 | BRD-05-a, BRD-05-b, BRD-05-c, BRD-05-d | U 11 · DB 22 · UI 5 · E2E 3 |
 | BRD-06 | M | Covered | US-1005 | WP-14, WP-35 | — | UI 2 |
 | BRD-07 | M | Covered | US-1006 | WP-11, WP-35 | — | U 3 · DB 1 · UI 4 · E2E 2 |
-| BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71 | — | U 4 · DB 11 · UI 8 · E2E 1 |
-| BRD-09 | S | Covered | US-1008 | WP-48, WP-71 | — | UI 5 · E2E 1 |
+| BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71, WP-139 | BRD-08-b | U 4 · DB 11 · UI 9 · E2E 1 |
+| BRD-09 | S | Covered | US-1008 | WP-48, WP-71, WP-139 | BRD-09-a, BRD-09-b | UI 6 · E2E 1 |
 | BRD-10 | S | Not built | US-1009 | WP-68 | — | — |
 | BRD-11 | M | Not built | US-1010 | WP-72 | — | — |
 | NFR-01 | M | Covered | US-205 | WP-13, WP-44 | — | U 11 · UI 2 · E2E 2 |
@@ -477,7 +478,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-j, NFR-11-m | U 34 · UI 45 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-n, NFR-11-j, NFR-11-m | U 36 · UI 45 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -639,7 +640,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-136 | Done | NFR-11-i, PTS-04-c, PTS-04-d, PTS-03-e, PTS-03-f, PTS-05-b, PTS-05-c, PTS-01-c, PTS-12-e, PTS-12-f, PTS-08-n, RWD-09-b, RWD-09-c, RWD-09-d, CHR-24-o, ACC-04-d, ACC-04-e, PTS-09-n, PTS-09-o, PTS-09-p, PTS-10-q, PTS-10-r | 22 of 22 | U 4 |
 | WP-137 | Done | NFR-11-k, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e, ACC-08-a, BRD-04-a, ACC-03-a, ACC-01-a, SCH-01-a, SCH-01-b, CAL-09-h, CHR-10-a, DEV-09-a, DEV-09-b, CHR-15-a, NFR-07-a, RWD-12-d, ACC-04-f | 19 of 19 | — |
 | WP-138 | Done | NFR-15-f, NFR-15-g, NFR-15-h, NFR-15-i, NFR-15-j, NFR-15-k, NFR-11-l | 7 of 7 | — |
-| WP-139 | Queued | — | — | — |
+| WP-139 | Done | BRD-09-a, BRD-09-b, BRD-01-a, BRD-05-a, BRD-05-b, BRD-05-c, BRD-05-d, CAL-04-a, CAL-04-b, BRD-03-a, BRD-08-b, NFR-11-n | 12 of 12 | — |
 | WP-140 | Queued | — | — | — |
 | WP-141 | Queued | — | — | — |
 | WP-142 | Done | MENU-03-a, RWD-01-d, NFR-11-j | 3 of 3 | — |
@@ -1170,6 +1171,18 @@ Test cases and the tests that prove them:
 | NFR-15-j | WP-138 | The shell on a phone (the bar, the open menu) and on a laptop, Day and Evening: every control at least 44 px, AA contrast, no sideways scroll | UI | UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-j][NFR-11] Settings and the open menu fit a phone in ${theme}: 44 px, AA contrast, no sideways scroll`<br>UI `e2e/ui/admin-menu.spec.ts`: `on a phone › [NFR-15-j][NFR-11] on a laptop in ${theme}: 44 px, AA contrast, no sideways scroll` |
 | NFR-15-k | WP-138 | More contrast draws an edge on Menu and on the page you are on | UI | UI `e2e/ui/admin-menu.spec.ts`: `[NFR-15-k] more contrast draws an edge on Menu and on the page you are on` |
 | NFR-11-l | WP-138 | The shell's contrast, Day and Evening: a row's words, a group's name, Sign out and a row's icon on the bar's material over the page; the page you are on; a count; the sheet's rows | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s: the admin shell › [NFR-11-l] %s on the bar over the page meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the admin shell › [NFR-11-l] %s on %s meets %s:1 (%s)` |
+| BRD-09-a | WP-139 | At Standard text on 1920 × 1080 the demo day is one screen: the page doesn't scroll; the rail ends with Groceries in sight, with a person's Owes and the count of asks; the calendar, Today's meals, the cards and Today's list are inside the screen; Today's meals holds every line inside its card; all 8 rows of Today's list are in view | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-01][BRD-09][BRD-09-a][US-1008][D-74] one screen: the page never scrolls; the rail to Groceries, the bar, the meals, every card and all of today’s list are…` |
+| BRD-09-b | WP-139 | The rail: Home on top and Chores, Calendar, Meals and Groceries at its foot stay in sight while the people between them scroll; with five people or more each person is a row (face, name and points beside it) | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them` |
+| BRD-01-a | WP-139 | The top bar: the date is its title; the family's name, the board's name and the connection's status are under it; the clock's digits are 96 px with am or pm smaller, and its words read as before ("11:00 am") | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-01-a][D-172] the top bar: the date leads; the family’s and the board’s names under it; the clock’s digits 96 px with am or pm smaller` |
+| BRD-05-a | WP-139 | A card with nothing to show is a line in the top bar with the card's words (No goals yet, Nothing waiting for a parent, Nothing coming up in the next three weeks), in the order Boards sets, and only for a card that is shown; what waits for a parent is always a line, a count when something waits | Unit | Unit `apps/web/lib/dashboard.test.ts`: `the top bar’s lines › [BRD-05-a] a card with nothing to show is a line with its words, in Boards’ order`<br>Unit `apps/web/lib/dashboard.test.ts`: `the top bar’s lines › [BRD-05-a] a card with something to show has no line; what waits is a count`<br>Unit `apps/web/lib/dashboard.test.ts`: `the top bar’s lines › [BRD-05-a] a card Boards hides has no line, whatever it holds; meals never has one`<br>Unit `apps/web/lib/dashboard.test.ts`: `the top bar’s lines › [BRD-05-a] the cards left on Home are Goals and Coming up with something to show, in order` |
+| BRD-05-b | WP-139 | One line sits in the bar beside the weather; more than one (a card's, offline, old data) take a row of their own under it; no card stays on Home to say it is empty | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-b][BRD-05-d][D-172] an empty card is a line in the top bar: one beside the weather, more on a row of their own; no card stays to say it is empty` |
+| BRD-05-c | WP-139 | "N waiting for a parent" opens a sheet with each thing waiting (whose, what, a reward's cost); a tap on one opens that person's screen; Close and Escape close it | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}` |
+| BRD-05-d | WP-139 | Goals and Coming up share the place beside Today's meals in the order Boards sets, each scrolling inside itself; with Today's meals hidden they take the width, and with no card to show Today's meals does | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-b][BRD-05-d][D-172] an empty card is a line in the top bar: one beside the weather, more on a row of their own; no card stays to say it is empty`<br>UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s meals, each scrolling inside itself; with no meals today they take the width` |
+| CAL-04-a | WP-139 | On Home's 3, 5 and 7 days no title ends in "…": a long title takes a second line by whole words inside its block, a word wider than its day breaks, and nothing is clipped | UI | UI `e2e/ui/dashboard.spec.ts`: `[CAL-04-a][D-172] no title ends in “…”: one too long for its day takes a second line inside its block, in three, five and seven days` |
+| CAL-04-b | WP-139 | The now line and its time are the text's colour, not red, on Home and on the Calendar's Week and Day, in Day and Evening | UI | UI `e2e/ui/dashboard.spec.ts`: `[CAL-04-b][D-172] the now line and its time are the text’s colour, not red, on Home and on the Calendar in ${theme}` |
+| BRD-03-a | WP-139 | The new parts keep the board's sizes: the bar's lines, the count button, the sheet's rows and the rail's rows have text of 28 px or more and buttons of 56 px or more | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}`<br>UI `e2e/ui/dashboard.spec.ts`: `[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them` |
+| BRD-08-b | WP-139 | At Larger and Largest text the calendar is on top with Today's list on the left and Today's meals and the cards on the right under it, the page has no sideways scroll, and the rail's people are rows, so the rail still ends with Groceries in sight | UI | UI `e2e/ui/board-fit.spec.ts`: `text sizes on a 1080p screen › [BRD-08-b] ${size}: the calendar on top; Today’s list on the left under it, Today’s meals and the cards on the right; the rail’s…` |
+| NFR-11-n | WP-139 | Contrast, Day and Evening: the now line's time on its tag; the count button's words on its fill; a bar line's words on its pill; Owes on its chip. With reduced motion a press dims and nothing scales | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] %s on %s meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] with reduced motion a press on the board dims and nothing scales` |
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
 | RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
@@ -1814,7 +1827,7 @@ Unit · 4 tests
 
 #### `apps/web/lib/dashboard.test.ts`
 
-Unit · 8 tests
+Unit · 12 tests
 
 | Test | Names |
 |---|---|
@@ -1826,6 +1839,10 @@ Unit · 8 tests
 | `the calendar panel › [CAL-05] a dot per calendar with something on a day, up to four` | CAL-05 |
 | `the cards › [PTS-04][CHR-05] waiting for a parent: rewards asked for, then check-offs to approve` | CHR-05, PTS-04 |
 | `the cards › [CAL-04][D-66] coming up: all-day events after today within three weeks, soonest first` | CAL-04 |
+| `the top bar’s lines › [BRD-05-a] a card with nothing to show is a line with its words, in Boards’ order` | BRD-05-a |
+| `the top bar’s lines › [BRD-05-a] a card with something to show has no line; what waits is a count` | BRD-05-a |
+| `the top bar’s lines › [BRD-05-a] a card Boards hides has no line, whatever it holds; meals never has one` | BRD-05-a |
+| `the top bar’s lines › [BRD-05-a] the cards left on Home are Goals and Coming up with something to show, in order` | BRD-05-a |
 
 #### `apps/web/lib/day-folds.test.ts`
 
@@ -3492,12 +3509,13 @@ UI · 12 tests
 
 #### `e2e/ui/board-fit.spec.ts`
 
-UI · 8 tests
+UI · 9 tests
 
 | Test | Names |
 |---|---|
 | `on ${screen} › [BRD-08][BRD-03] fits ${width}×${height}: zoomed to the canvas, no sideways scroll, everything in proportion` | BRD-03, BRD-08 |
 | `text sizes on a 1080p screen › [BRD-08][US-1007] ${size.label}: zoomed ${size.scale}×, ${size.scale > 1 ? 'the list under the calendar' : 'the list beside the…` | BRD-08, US-1007 |
+| `text sizes on a 1080p screen › [BRD-08-b] ${size}: the calendar on top; Today’s list on the left under it, Today’s meals and the cards on the right; the rail’s…` | BRD-08-b |
 | `text sizes on a 1080p screen › [BRD-08] at Largest, More info opens whole on the screen` | BRD-08 |
 | `text sizes on a 1080p screen › [BRD-08] stays fitted when React has to draw the page afresh` | BRD-08 |
 | `text sizes on a 1080p screen › [BRD-08] the board fits again when the window changes size` | BRD-08 |
@@ -3537,11 +3555,11 @@ UI · 7 tests
 | Test | Names |
 |---|---|
 | `[MEAL-06][US-705] the home screen: today’s four meals, and each child buying or bringing lunch` | MEAL-06, US-705 |
-| `[MEAL-06] nothing planned, or a layout that hides them: no meals, and Today’s list has the column` | MEAL-06 |
+| `[MEAL-06] nothing planned, or a layout that hides them: no meals, and the cards take their place` | MEAL-06 |
 | `[MEAL-06][US-705] the Meals screen: the week a day a column, today marked, school lunch, read-only` | MEAL-06, US-705 |
 | `[MEAL-06] on Maya’s own screen: what’s for everyone and what’s hers, not Leo’s lunch` | MEAL-06 |
 | `[MEAL-10][US-708] a meal for some of the family: each one’s face, and on their own screens only` | MEAL-10, US-708 |
-| `[MENU-06][US-804] the school menu by section: the entree on one line, a tap shows it all, a row a section on Meals` | MENU-06, US-804 |
+| `[MENU-06][US-804] the school menu by section: the entree whole beside Buys, a tap shows it all, a row a section on Meals` | MENU-06, US-804 |
 | `[BRD-03][NFR-11] meals in ${theme}: 56 px targets, 28 px text, AA contrast, no sideways scroll` | BRD-03, NFR-11 |
 
 #### `e2e/ui/board-recipe.spec.ts`
@@ -3701,7 +3719,7 @@ UI · 6 tests
 
 #### `e2e/ui/dashboard.spec.ts`
 
-UI · 17 tests
+UI · 23 tests
 
 | Test | Names |
 |---|---|
@@ -3712,16 +3730,22 @@ UI · 17 tests
 | `[CHR-04][D-30] a shared item: the face tapped is who did it, and the others are covered` | CHR-04 |
 | `[CAL-04][D-66] the month: a dot per calendar on a day with events; a tap opens that day` | CAL-04 |
 | `[CAL-04][D-82] home: all-day events across the top, a row for each hour something starts in, lined up; now a line across today` | CAL-04 |
-| `[CAL-04][D-82] a title too long for its day ends in “…” inside its block, in five and seven days` | CAL-04 |
+| `[CAL-04-a][D-172] no title ends in “…”: one too long for its day takes a second line inside its block, in three, five and seven days` | CAL-04-a |
+| `[CAL-04-b][D-172] the now line and its time are the text’s colour, not red, on Home and on the Calendar in ${theme}` | CAL-04-b |
 | `[CAL-04][D-66] a day’s head in the columns opens that day too` | CAL-04 |
 | `[BRD-05][US-1004] the cards show in the layout’s order, and only those shown` | BRD-05, US-1004 |
 | `[CAL-09-b][US-508] Coming up shows each of an event’s calendar’s people` | CAL-09-b, US-508 |
 | `[D-66] "More info" opens an item in full; Escape closes it` | — |
 | `[D-66] every tile in a list is one height, on Chores and on a person’s screen` | — |
-| `[BRD-01][BRD-09][US-1008][D-74] one screen: the page never scrolls; the rail, the bar and every card are in sight` | BRD-01, BRD-09, US-1008 |
+| `[BRD-01][BRD-09][BRD-09-a][US-1008][D-74] one screen: the page never scrolls; the rail to Groceries, the bar, the meals, every card and all of today’s list are…` | BRD-09-a, BRD-01, US-1008 |
 | `[CAL-04][BRD-09][US-1008][D-74] the calendar’s view is chosen on the board: Month, 7, 5 or 3 days` | BRD-09, CAL-04, US-1008 |
 | `[BRD-06][BRD-09][D-74] a screen scrolls inside itself, the rail and bar still; untouched, home, the top, and the board’s own view` | BRD-06, BRD-09 |
 | `[BRD-09][US-1008][D-74] a goal, a request and an event on the cards open what they are about` | BRD-09, US-1008 |
+| `[BRD-01-a][D-172] the top bar: the date leads; the family’s and the board’s names under it; the clock’s digits 96 px with am or pm smaller` | BRD-01-a |
+| `[BRD-05-b][BRD-05-d][D-172] an empty card is a line in the top bar: one beside the weather, more on a row of their own; no card stays to say it is empty` | BRD-05-b, BRD-05-d |
+| `[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s meals, each scrolling inside itself; with no meals today they take the width` | BRD-05-d |
+| `[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}` | BRD-03-a, BRD-05-c |
+| `[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them` | BRD-03-a, BRD-09-b |
 
 #### `e2e/ui/day-folds.spec.ts`
 
@@ -4550,7 +4574,7 @@ Unit · 19 tests
 
 #### `packages/ui/src/contrast.test.ts`
 
-Unit · 19 tests
+Unit · 21 tests
 
 | Test | Names |
 |---|---|
@@ -4573,6 +4597,8 @@ Unit · 19 tests
 | `%s: Settings and set-up › [NFR-11-k] %s on %s meets %s:1 (%s)` | NFR-11-k |
 | `%s: the admin shell › [NFR-11-l] %s on the bar over the page meets %s:1 (%s)` | NFR-11-l |
 | `%s: the admin shell › [NFR-11-l] %s on %s meets %s:1 (%s)` | NFR-11-l |
+| `%s: the board’s Home and rail › [NFR-11-n] %s on %s meets %s:1 (%s)` | NFR-11-n |
+| `%s: the board’s Home and rail › [NFR-11-n] with reduced motion a press on the board dims and nothing scales` | NFR-11-n |
 
 #### `packages/ui/src/icons.test.tsx`
 

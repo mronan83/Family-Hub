@@ -325,3 +325,39 @@ describe.each([
     expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
   });
 });
+
+// [NFR-11-n] The board's Home and rail on the redesign (WP-139, D-172), from the rules in ui.css:
+// the now line's time is the page's colour on the text's colour (off red, D-18); the count of what
+// waits is on the reward's tint; a bar line is soft words on a card; Owes is on the missed tint;
+// the weather's icon and the day's number are read on the page and the card.
+const BOARD_HOME: [string, string, number, string][] = [
+  ['--surface', '--text', 4.5, "the now line's time on its tag"],
+  ['--text', '--bg', 3, 'the now line across today, on the page'],
+  ['--reward-text', '--reward-tint', 4.5, '"2 waiting for a parent"'],
+  ['--text-soft', '--surface', 4.5, "a bar line's words on its pill, a card's count"],
+  ['--missed-text', '--missed-tint', 4.5, 'Owes on its chip'],
+  ['--missed-text', '--surface', 4.5, "Overdue, the list's first part"],
+  ['--primary-text', '--bg', 4.5, 'a pressed row of the rail on the page'],
+  ['--text-soft', '--bg', 4.5, "the family's and the board's names under the date"],
+];
+
+describe.each([
+  ['Day', day],
+  ['Evening', evening],
+])('%s: the board’s Home and rail', (_name, tokens: Tokens) => {
+  it.each(BOARD_HOME)('[NFR-11-n] %s on %s meets %s:1 (%s)', (fg, bg, min) => {
+    expect(contrast(hexOf(tokens, fg), hexOf(tokens, bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it('[NFR-11-n] with reduced motion a press on the board dims and nothing scales', () => {
+    const css = readFileSync(new URL('./generated/tokens.css', import.meta.url), 'utf8');
+    const reduced = css.slice(css.indexOf('(prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/--press-scale:\s*1\b/);
+    expect(reduced).toMatch(/--press-dim:\s*0?\.\d+/);
+    // The board's own rules add no motion of their own: the press is the only transition.
+    const ui = readFileSync(new URL('./ui.css', import.meta.url), 'utf8');
+    const block = ui.slice(ui.indexOf("The board's Home and rail on the redesign (WP-139)"));
+    expect(block).not.toMatch(/\b(transition|animation)\s*:/);
+    expect(block).not.toMatch(/backdrop-filter|blur\(/);
+  });
+});

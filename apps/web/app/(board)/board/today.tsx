@@ -1,6 +1,16 @@
 'use client';
 
-import { Avatar, Button, ChoreTile, GoalMeter, Icon, PointsChip } from '@familywise/ui';
+import {
+  Avatar,
+  Button,
+  ChoreTile,
+  GoalMeter,
+  Icon,
+  type IconName,
+  PointsChip,
+  PressFeedback,
+  Sheet,
+} from '@familywise/ui';
 import { money, owedTotal } from '@/lib/penalties';
 import { owedLine } from '@/lib/penalty-rules';
 import { goalPaybacks, owesPaybackLine, owesPaybacks } from '@/lib/paybacks';
@@ -49,11 +59,20 @@ import {
 } from '@/lib/today';
 import { type PinWish, wishLine } from '@/lib/wishes';
 import { calendarsFor, eventsOn, eventWhen } from '@/lib/board-calendar';
-import { type CalendarSpan, effectiveLayout } from '@/lib/board-layout';
+import { type BoardLayout, type CalendarSpan, effectiveLayout } from '@/lib/board-layout';
 import { calendarDay, clock, DAY_PART_LABELS, dayPart } from '@/lib/chores';
-import { type Chip, CHIP_WORDS, familyList, type ListRow } from '@/lib/dashboard';
+import {
+  barLines,
+  type Chip,
+  CHIP_WORDS,
+  comingUp,
+  familyList,
+  type LineCard,
+  type ListRow,
+  waitingFor,
+} from '@/lib/dashboard';
 import { CalendarScreen, type LoadCalendar } from './calendar-ui';
-import { Dashboard } from './dashboard';
+import { Dashboard, Who } from './dashboard';
 import { GroceriesBoard } from './groceries-ui';
 import type { PostGroceries } from '@/lib/grocery-asks';
 import type { LoadRecipes, SignRecipeFiles } from '@/lib/board-recipes';
@@ -930,9 +949,127 @@ const noSeen: SeenLunch = async () => false;
  * tapped on the dashboard. Every screen goes back to the dashboard after a while untouched. A reached
  * goal is celebrated once, whoever is showing.
  */
+/** [BRD-05][D-172] The icon of each card's line in the top bar (WP-139). */
+const LINE_ICONS: Record<LineCard, IconName> = {
+  goals: 'target',
+  waiting: 'bell',
+  coming: 'sparkles',
+};
+
+/**
+ * [BRD-05-a][BRD-05-b][D-172] The home screen's lines in the top bar (WP-139): a card with nothing
+ * to show says so, and what waits for a parent is a count that opens them.
+ */
+function HomeLines({
+  snapshot,
+  items,
+  layout,
+  onWaiting,
+}: {
+  snapshot: BoardSnapshot;
+  items: TodayItem[];
+  layout: BoardLayout;
+  onWaiting: () => void;
+}) {
+  const lines = barLines(layout, {
+    goals: snapshot.goals.length,
+    waiting: waitingFor(snapshot, items).length,
+    coming: comingUp(snapshot.calendar, snapshot.today).length,
+  });
+  return (
+    <>
+      {lines.map((l) =>
+        l.count ? (
+          <button
+            key={l.card}
+            type="button"
+            className="fw-board__line fw-board__line--count fw-press"
+            data-card={l.card}
+            aria-haspopup="dialog"
+            onClick={onWaiting}
+          >
+            <Icon name={LINE_ICONS[l.card]} size={30} />
+            <span>{l.text}</span>
+            <Icon name="chevron-right" size={28} />
+          </button>
+        ) : (
+          <p key={l.card} className="fw-board__line" data-card={l.card}>
+            <Icon name={LINE_ICONS[l.card]} size={30} />
+            <span>{l.text}</span>
+          </p>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * [BRD-05-c][D-172] What waits for a parent, opened from its count in the top bar (WP-139): each as
+ * its card listed it; a tap opens that person's screen, or everyone's when it is several people's.
+ * Its list is drawn only while it is open, so a closed sheet holds no second copy of an item.
+ */
+function WaitingSheet({
+  open,
+  snapshot,
+  items,
+  onClose,
+  onOpen,
+}: {
+  open: boolean;
+  snapshot: BoardSnapshot;
+  items: TodayItem[];
+  onClose: () => void;
+  onOpen: (memberId: string | null) => void;
+}) {
+  const waits = waitingFor(snapshot, items);
+  const people = new Map(snapshot.members.map((m) => [m.id, m]));
+  const name = (id: string) => people.get(id)?.displayName ?? 'someone';
+  return (
+    <Sheet
+      open={open && waits.length > 0}
+      onClose={onClose}
+      title="Waiting for a parent"
+      cancelLabel="Close"
+      surface="board"
+    >
+      {open ? (
+        <ul className="fw-waits" aria-label="Waiting for a parent">
+          {waits.map((w) => {
+            const one = w.memberIds.length === 1 ? w.memberIds[0]! : null;
+            return (
+              <li key={w.key}>
+                <button
+                  type="button"
+                  className="fw-waits__row fw-press"
+                  aria-label={`Open ${one ? name(one) : 'everyone'}: ${w.text}`}
+                  onClick={() => onOpen(one)}
+                >
+                  <Who ids={w.memberIds} people={people} />
+                  <span className="fw-waits__text">
+                    <strong>{w.text}</strong>
+                    <span>
+                      {w.memberIds.map(name).join(' and ')} ·{' '}
+                      {w.cost !== null
+                        ? 'a parent says yes or no in the app'
+                        : 'a parent checks it in the app'}
+                    </span>
+                  </span>
+                  {w.cost !== null ? <PointsChip points={w.cost} size="board" /> : null}
+                  <Icon name="chevron-right" size={32} className="fw-waits__go" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </Sheet>
+  );
+}
+
 export function Today({
   snapshot,
   now,
+  bar,
   post,
   store = null,
   onQueue,
@@ -953,6 +1090,12 @@ export function Today({
   snapshot: BoardSnapshot;
   /** The current minute. */
   now: Date;
+  /**
+   * [BRD-05][D-172] Draws the top bar around the home screen's lines (WP-139): what its empty cards
+   * say, and how many wait for a parent. The bar is the board's; the lines come from today's items,
+   * and show only while Home does (the cards are Home's).
+   */
+  bar?: (lines: ReactNode) => ReactNode;
   post: Post;
   /** [PTS-06] Pins the reward a child is saving for (POST /api/wishes on a board). */
   pinWish?: PinWish;
@@ -1010,6 +1153,8 @@ export function Today({
   const [wishing, setWishing] = useState<string | null>(null);
   // Whose shop is open, and a reward to ask about straight away.
   const [shopping, setShopping] = useState<{ member: string; item: string | null } | null>(null);
+  // [BRD-05][D-172] What waits for a parent opens from its line in the top bar (WP-139).
+  const [waitingOpen, setWaitingOpen] = useState(false);
   const nowTime = localTime(now, household.timezone);
   const names = useMemo(() => new Map(members.map((m) => [m.id, m.displayName])), [members]);
   const name = useCallback((id: string) => names.get(id) ?? 'someone', [names]);
@@ -1040,6 +1185,7 @@ export function Today({
       setCalDay(null);
       setLunchFor(null);
       setDetails(null);
+      setWaitingOpen(false);
       setWishing(null);
       setShopping(null);
       // An unanswered "Who did …?" closes too, recording nothing, as Cancel does.
@@ -1109,11 +1255,23 @@ export function Today({
 
   return (
     <div className="fw-today" onPointerDown={touched} onKeyDown={touched}>
+      {/* [NFR-11][D-164] A press answers at once on the board too (WP-139). */}
+      <PressFeedback />
+      {bar?.(
+        view === 'home' ? (
+          <HomeLines
+            snapshot={snapshot}
+            items={t.items}
+            layout={layout}
+            onWaiting={() => setWaitingOpen(true)}
+          />
+        ) : null,
+      )}
       <ul className="fw-today__people" aria-label="Family">
-        <li>
+        <li className="fw-today__home">
           <button
             type="button"
-            className="fw-today__person fw-today__person--all"
+            className="fw-today__person fw-today__person--all fw-press"
             aria-pressed={view === 'home'}
             onClick={() => open('home')}
           >
@@ -1122,10 +1280,10 @@ export function Today({
           </button>
         </li>
         {members.map((m) => (
-          <li key={m.id}>
+          <li key={m.id} className="fw-today__who">
             <button
               type="button"
-              className="fw-today__person"
+              className="fw-today__person fw-press"
               aria-pressed={view === m.id}
               onClick={() => open(m.id)}
             >
@@ -1136,31 +1294,33 @@ export function Today({
                 size={64}
                 decorative
               />
-              <span className="fw-today__person-name">{m.displayName}</span>
-              {/* [PTS-02][D-66] Each balance in the top bar, in sight while the dashboard scrolls. */}
-              {m.points ? (
-                <span
-                  className="fw-today__pill-balance"
-                  data-pill-balance={t.balance(m)}
-                  aria-hidden
-                >
-                  <PointsChip points={t.balance(m)} compact />
-                </span>
-              ) : null}
-              {/* [PTS-09][D-156] What they owe, in sight from everyone's view (WP-120). */}
-              {m.owes && m.owes.length > 0 ? (
-                <span className="fw-today__owes-chip" data-owes={owedTotal(m.owes)} aria-hidden>
-                  Owes {money(owedTotal(m.owes))}
-                </span>
-              ) : null}
+              <span className="fw-today__person-words">
+                <span className="fw-today__person-name">{m.displayName}</span>
+                {/* [PTS-02][D-66] Each balance on the rail, in sight while the dashboard scrolls. */}
+                {m.points ? (
+                  <span
+                    className="fw-today__pill-balance"
+                    data-pill-balance={t.balance(m)}
+                    aria-hidden
+                  >
+                    <PointsChip points={t.balance(m)} compact />
+                  </span>
+                ) : null}
+                {/* [PTS-09][D-156] What they owe, in sight from everyone's view (WP-120). */}
+                {m.owes && m.owes.length > 0 ? (
+                  <span className="fw-today__owes-chip" data-owes={owedTotal(m.owes)} aria-hidden>
+                    Owes {money(owedTotal(m.owes))}
+                  </span>
+                ) : null}
+              </span>
             </button>
           </li>
         ))}
         {/* [BRD-07][D-66] Everyone's day in a column each. */}
-        <li className="fw-today__rail-end">
+        <li className="fw-today__page fw-today__rail-end">
           <button
             type="button"
-            className="fw-today__person fw-today__person--all"
+            className="fw-today__person fw-today__person--all fw-press"
             aria-pressed={view === 'chores'}
             onClick={() => open('chores')}
           >
@@ -1169,10 +1329,10 @@ export function Today({
           </button>
         </li>
         {/* [CAL-04] The family's calendar (WP-23). */}
-        <li>
+        <li className="fw-today__page">
           <button
             type="button"
-            className="fw-today__person fw-today__person--all"
+            className="fw-today__person fw-today__person--all fw-press"
             aria-pressed={view === 'calendar'}
             onClick={() => open('calendar')}
           >
@@ -1181,10 +1341,10 @@ export function Today({
           </button>
         </li>
         {/* [MEAL-06] The week's meals (WP-28, D-80). */}
-        <li>
+        <li className="fw-today__page">
           <button
             type="button"
-            className="fw-today__person fw-today__person--all"
+            className="fw-today__person fw-today__person--all fw-press"
             aria-pressed={view === 'meals'}
             onClick={() => open('meals')}
           >
@@ -1194,10 +1354,10 @@ export function Today({
         </li>
         {/* [MEAL-18] The grocery list (WP-104), once the household has had its first item. */}
         {snapshot.groceries?.ever ? (
-          <li>
+          <li className="fw-today__page">
             <button
               type="button"
-              className="fw-today__person fw-today__person--all"
+              className="fw-today__person fw-today__person--all fw-press"
               data-rail="groceries"
               aria-pressed={view === 'groceries'}
               onClick={() => open('groceries')}
@@ -1626,6 +1786,17 @@ export function Today({
           }}
         />
       ) : null}
+
+      <WaitingSheet
+        open={waitingOpen}
+        snapshot={snapshot}
+        items={t.items}
+        onClose={() => setWaitingOpen(false)}
+        onOpen={(memberId) => {
+          setWaitingOpen(false);
+          open(memberId ?? 'chores');
+        }}
+      />
 
       {details ? (
         <ItemDetails

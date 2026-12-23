@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.67: the board's home screen and rail on the redesign (WP-139, D-172): the date leads the bar, with the family's and the board's names under it; **Today's list** has the whole column beside the calendar and **Today's meals** is a card under it; **Goals** and **Coming up** share one card; a card with nothing to show, and what waits for a parent, are lines in the bar, and **N waiting for a parent** opens them; no name is cut short with "…"; the now line is no longer red; the rail's pages are always in sight; the board's pictures retaken (A5, A11, A13, A14, A15, B2.1, B2.2).
 > v0.66: the menu on the redesign (WP-138, D-171): on a phone **Menu** stays at the top of every page and opens the menu as a sheet; on a laptop **Help** and **Sign out** stay at the foot of the menu; the admin app's pictures retaken.
 > v0.65: Settings and set-up on the redesign (WP-137, D-170): **Settings** as four groups (The family, Boards and phones, Behind the scenes, Help); on every set-up page a row says how a thing is set and opens a sheet, **+** in the page bar or on a group's heading adds, **⋯** on a row holds the rest, and a red row asks first; the week's first day, **Check-offs**, °F or °C, a board's theme and text size, who follows a school year, a device and reminders on or off apply as tapped; a board's own page; a calendar as a sheet; **School**, a school year's page, **Family options** with **+** on **Admins** to invite, **Reminders**' switch and devices, **Tags**, **Insights**, **Health** and **Members** as grouped lists; **Help**'s **Contents**; the setup page one grouped form (A1, A2, A3, A4, A8 to A14, A16, B1, B1.4 to B1.6, B1.9 to B1.14, B1.16, B4).
 > v0.64: a goal's What counts, its rule's summary and two weighted rules each a picture of its own again, with steps 6 and 7 of setting a goal back in their list (WP-142).
@@ -524,20 +525,22 @@ Switch on **Private** for a surprise or a personal item. A private item never sh
 
 **What this is.** The wall board: the family's day, for everyone. **When.** All day. **How.** Just tap. Every button on the board is big enough for a child's finger and answers at once.
 
-![The board's home screen: the rail down the left with Home, Leo and Maya with their points, Alex, Sam, then Chores, Calendar and Meals; the bar with the household name, date, weather and clock; the next five days of the calendar with Month, 7 days, 5 days and 3 days; Today's meals at the top right (breakfast, snacks, Leo buying lunch and Maya bringing hers, dinner), then Today's list with a face for each person on each item; Goals, Waiting for a parent and Coming up in a row under the calendar.](guide/img/board-home.jpg "The board's home screen")
+![The board's home screen: the rail down the left with Home, Leo and Maya with their points, Alex, Sam, then Chores, Calendar and Meals; the bar with the date, the family's and the board's names under it, Nothing waiting for a parent, the weather and the clock; the next five days of the calendar with Month, 7 days, 5 days and 3 days; Today's list down the right with a face for each person on each item; under the calendar, Today's meals (breakfast, snacks, Leo buying lunch and Maya bringing hers, dinner) and a card with Goals and Coming up.](guide/img/board-home.jpg "The board's home screen")
 
 #### The home screen
 
-The home screen fits the screen: nothing hides under the bar, and the page never scrolls. It has three parts:
+The home screen fits the screen: nothing hides under the bar, and the page never scrolls. It has four parts:
 
-- **The calendar** on the left: the next few days (5 by default). All-day events run across the top; when a day has more than fit, its heading says how many more ("+2"). Under them, each hour with something on has a row, lined up across the days, with the time it starts and a red line at now. Tap an event to see it in full. Tap a day's heading to open it in **Calendar**. To look further ahead, tap **Month**, **7 days**, **5 days** or **3 days** at the top of the calendar. That changes only this board, and only for now: when the board goes home after 90 seconds untouched, it is back to the view set on **Boards**.
-- **Today's meals** at the top on the right, on a day with meals planned: **Breakfast**, **Snack**, **Lunch** and **Dinner**, each with its picture, and a face for each person it's for (none when it's for everyone). On **Lunch**, each child says **Buys** with the day's entree choices ("Cheese Pizza or Turkey sandwich with Pretzels", cut short with "…" when it doesn't fit), or **Brings** with what is planned for their lunch. Tap a buy day's choices to see the day's whole menu, a section at a time (Entree, Fruits & Vegetables, Milk); **Close** shuts it. A parent can hide it (see [A11](#a11-the-boards-home-screen-layout)).
-- **Today's list** on the right, under today's meals: one list for the whole family, grouped into **Overdue**, **Morning**, **After school**, **Evening** and **Anytime**, with "2 of 9 done" at the top. Each row shows the item, its points, and a face for each person it is for.
-- **Cards** in a row under the calendar: **Goals**, **Waiting for a parent** and **Coming up** (all-day events in the next three weeks). A parent chooses which cards show, and in what order (see [A11](#a11-the-boards-home-screen-layout)). Tap a goal to open that child's screen (a family goal opens **Chores**), a request to open the child who asked, or an event to open **Calendar** on its day. When a list is longer than its card, it scrolls inside the card.
+- **The calendar** on the left: the next few days (5 by default). All-day events run across the top; when a day has more than fit, its heading says how many more ("+2"). Under them, each hour with something on has a row, lined up across the days, with the time it starts and a dark line at now. A long name takes a second line; none is cut short. Tap an event to see it in full. Tap a day's heading to open it in **Calendar**. To look further ahead, tap **Month**, **7 days**, **5 days** or **3 days** at the top of the calendar. That changes only this board, and only for now: when the board goes home after 90 seconds untouched, it is back to the view set on **Boards**.
+- **Today's meals** in a card under the calendar, on a day with meals planned: **Breakfast**, **Snack**, **Lunch** and **Dinner**, each with its picture, and a face for each person it's for (none when it's for everyone). On **Lunch**, each child says **Buys** with the day's entree choices ("Cheese Pizza or Turkey sandwich with Pretzels", in full), or **Brings** with what is planned for their lunch. Tap a buy day's choices to see the day's whole menu, a section at a time (Entree, Fruits & Vegetables, Milk); **Close** shuts it. A parent can hide it (see [A11](#a11-the-boards-home-screen-layout)).
+- **Today's list** down the right, the whole column: one list for the whole family, grouped into **Overdue**, **Morning**, **After school**, **Evening** and **Anytime**, with "2 of 9 done" at the top. Each row shows the item, its points, and a face for each person it is for. A long name takes a second line.
+- **Goals** and **Coming up** (all-day events in the next three weeks) in one card beside today's meals, each with how many it holds. A parent chooses which show, and in what order (see [A11](#a11-the-boards-home-screen-layout)). Tap a goal to open that child's screen (a family goal opens **Chores**), or an event to open **Calendar** on its day. When one is longer than its part of the card, it scrolls inside it.
 
-Down the left is the rail: **Home**, a button for each person (with their points, if they earn rewards), and **Chores**, **Calendar** and **Meals** at the bottom. It never moves. Every other screen scrolls inside itself, under the bar and beside the rail.
+The bar along the top says what there is nothing of, so no card sits empty: **Nothing waiting for a parent**, **No goals yet**, **Nothing coming up in the next three weeks**. One line sits in the bar; more than one take a row under it. When something does wait for a parent (a reward a child asked for, a check-off to approve), the line is a button, **2 waiting for a parent**: tap it to see each one, and tap one to open that child's screen. **Close** shuts it.
 
-![The home screen scrolled down to the cards: Waiting for a parent lists a reward Maya asked for and Homework to check; Coming up lists the grandparents' visit and picture day; Goals shows each goal's progress.](guide/img/board-home-cards.jpg "The cards, here in the order Waiting for a parent, Coming up, Goals")
+Down the left is the rail: **Home**, a button for each person (with their points, if they earn rewards), and **Chores**, **Calendar**, **Meals** and **Groceries** at the bottom. **Home** and those pages never move. With five people or more each person is a row, the face beside the name; in a larger family still, the people scroll between **Home** and the pages. Every other screen scrolls inside itself, under the bar and beside the rail.
+
+![Waiting for a parent, opened from the bar: Asked for Stay up 30 minutes late, Maya, a parent says yes or no in the app, 25 points; Homework: check it's done, Maya, a parent checks it in the app; Close at the top.](guide/img/board-home-cards.jpg "What waits for a parent, opened from its count in the bar")
 
 #### Check something off with a face
 
@@ -597,7 +600,7 @@ A tap on a tile credits that column's person when it is their own item or an ite
 
 #### More info
 
-Every tile is the same height and a name may be cut short. A row or tile whose name doesn't fit, or that has a description, has a small **i** button: **More info**. It opens the item in full: its description, **When** it's due, its **Points**, and **Who** it is for with how each person stands. **Close** shuts it.
+On a person's screen and on **Chores** every tile is the same height and a name may be cut short: a tile whose name doesn't fit, or that has a description, has a small **i** button, **More info**. On the home screen a name takes a second line, so a row has **More info** when its item has a description. It opens the item in full: its description, **When** it's due, its **Points**, and **Who** it is for with how each person stands. **Close** shuts it.
 
 ![More info for Homework: "Reading log and spelling words, then show a grown-up.", When: By 4:00 pm (after school), Points +10, Who: Maya, past its time.](guide/img/board-more-info.jpg "More info opens an item in full")
 
@@ -1024,12 +1027,12 @@ It reads like the calendar on your phone:
 
 - **All-day events** run across the top, each in its calendar's color. One that lasts several days is one bar across them. When a day has more than fit, its heading says how many more ("+1"); tap the heading to see the day, with all of them.
 - **The hours** run down the side, from 8 am to 8 pm, or earlier and later when something is on then (or when it's that early or late now). Each event sits at its time, as tall as it lasts. Two at once sit side by side.
-- **Now** is a red line across today, with the time beside it.
+- **Now** is a dark line across today, with the time beside it.
 - **Tap an event** to see it in full: **When**, **Where** (when it has a place in Apple Calendar), its **Calendar**, and **Whose** it is: each of the calendar's people with their face, or **Everyone**. Tap **Close** to go back. Its notes stay in Apple Calendar.
 
 A month's day shows three events and "+N more"; tap it to see the day.
 
-![The board's calendar in Week view: all-day events across the top, Grandparents visit as one bar over three days and "+1" on today; the hours down the side; a red line at now across today.](guide/img/board-calendar-week.jpg "Calendar: Week")
+![The board's calendar in Week view: all-day events across the top, Grandparents visit as one bar over three days and "+1" on today; the hours down the side; a dark line at now across today.](guide/img/board-calendar-week.jpg "Calendar: Week")
 
 ![The board's calendar in Day view: the dentist in the morning, and the team meeting and the orthodontist side by side in the afternoon.](guide/img/board-calendar-day.jpg "Calendar: Day, with two events at once")
 
@@ -1087,8 +1090,8 @@ Changes to the school year start tomorrow: today stays as it was planned. Days a
 
 1. Choose what **The calendar shows**: **3 days**, **5 days** (the default), **7 days** or **Month**. In the month, a colored dot marks each calendar with something on a day.
 2. Switch **Weather beside the clock** on or off (see [A13](#a13-weather-on-the-board)).
-3. Switch **Today's meals** on or off (above **Today's list**, on days with meals planned; see [A15](#meals-on-the-board)).
-4. Under **Under the calendar, in this order**, switch on the cards to show: **Goals**, **Waiting for a parent** and **Coming up**.
+3. Switch **Today's meals** on or off (a card under the calendar, on days with meals planned; see [A15](#meals-on-the-board)).
+4. Under **Under the calendar, in this order**, switch on the cards to show: **Goals**, **Waiting for a parent** and **Coming up**. **Goals** and **Coming up** share a card on the board; **Waiting for a parent** is its line in the bar. A card switched off shows nothing, not even its line.
 5. Move a card with its up or down arrow. Each move saves at once.
 6. Choose **Save** in the sheet's bar.
 
@@ -1123,7 +1126,7 @@ Both looks use the same colors for the same things, never color alone: every sta
 
 Family options says "Saved. The boards show the weather in a moment." and, once the weather is read, the last reading, like "Last read at 4:09 pm: 64°F, partly cloudy, high 68°F."
 
-![The board's bar with the weather beside the clock: a rain cloud, 50°, and Rain · High 52° on one line.](guide/img/board-weather.jpg "The weather beside the clock")
+![The board's bar with the weather beside the clock: a rain cloud, 50°, and Rain over High 52°.](guide/img/board-weather.jpg "The weather beside the clock")
 
 **On the board** the weather sits beside the clock: an icon and a word for the sky (**Sunny**, **Partly cloudy**, **Rain**, **Snow** and so on), the temperature now in large numbers, and **High** with today's high. Temperatures are whole degrees. The sky and today's high share one line, like "Partly cloudy · High 61°".
 
@@ -1144,10 +1147,10 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). The credi
 
 - **Any screen.** The board is designed for a 1920 by 1080 screen and grows or shrinks to fit yours. A 4K panel shows exactly the same board twice as large, drawn with all its pixels, so it is sharper, not more crowded. A laptop shows it smaller, and it fits again when you change the window's size. A screen wider or taller than usual gives the board more room.
 - **Text size.** On **Boards**, tap the board to open its page and, under **Display**, tap **Smaller**, **Standard**, **Larger** or **Largest** under **Text size**. It applies as you tap, and the board changes at once and keeps its size, even after a restart without the internet.
-- **What larger text changes.** Larger words take more room. With **Larger** or **Largest**, today's list moves under the calendar instead of beside it, and the people at the top may take two rows. Scroll down for the rest.
+- **What larger text changes.** Larger words take more room. With **Larger** or **Largest**, the calendar is across the top, with today's list on the left under it and today's meals and the cards on the right; the people on the rail become rows. Scroll down for the rest.
 - **On a tablet.** A board on an iPad or another tablet works the same way, in landscape or portrait: the board fits the screen, and each chore's points stay under its own title at every text size. If a word in the rail is too long to sit beside its icon, it goes under it.
 
-![The board's home screen at Largest text: the clock, the people over two rows, and the calendar across the whole width; today's list follows further down.](guide/img/board-home-largest.jpg "Largest text, on a 1080p screen")
+![The board's home screen at Largest text: the rail with each person as a row, the bar with its line under it, and the calendar across the whole width; today's list and today's meals follow further down.](guide/img/board-home-largest.jpg "Largest text, on a 1080p screen")
 
 > **Tip:** Stand where the family usually reads the board. If the words for each item are hard to make out, try **Larger text**. On a 32-inch 4K panel read from about two metres, **Larger** suits most families; a smaller screen, or one read from further away, may want **Largest**.
 
@@ -1264,7 +1267,7 @@ The same thing is only ever on the list once: "Onions" from two meals is one ite
 
 What you plan shows on the boards within seconds; nothing about meals can be changed on a board.
 
-- **Home:** **Today's meals** above **Today's list**: today's breakfast, snacks, lunch and dinner, each with the face of each person it's for (none when it's for everyone), with each child's school lunch (**Buys** and the day's entree choices, or **Brings** and what you planned for their lunch, like "Leftover spaghetti" for that child). A tap on a buy day's choices shows the day's whole menu by section. A lunch planned for a child who brings theirs goes with them; if it's for others too, it stays under **Lunch** with their faces. A day with nothing planned and no school lunch shows nothing.
+- **Home:** **Today's meals**, a card under the calendar: today's breakfast, snacks, lunch and dinner, each with the face of each person it's for (none when it's for everyone), with each child's school lunch (**Buys** and the day's entree choices, or **Brings** and what you planned for their lunch, like "Leftover spaghetti" for that child). A tap on a buy day's choices shows the day's whole menu by section. A lunch planned for a child who brings theirs goes with them; if it's for others too, it stays under **Lunch** with their faces. A day with nothing planned and no school lunch shows nothing.
 - **Meals** in the rail: the whole week, a column a day (today marked) and a row for each meal of the day, then **School lunch**: who buys and who brings, each day; **Weekend** or **No school** when there is none. Under it, **School menu** and the menu's name, then a row a section (**Entree**, **Fruits & Vegetables**, **Milk**): each day's options a line each, what comes with one in grey after "with". The menu shows on every school day, whoever buys.
 - **A person's screen:** their part of today's meals: what's for everyone, and each thing they are one of the people for.
 - **A recipe:** on **Meals**, a meal with a recipe has a book on it. A tap opens its recipe full screen, to cook from: its photos and PDFs (tap a chip under it to switch), its ingredients, and the steps its link publishes. **Close** goes back. Nothing on it can be changed.
@@ -1822,19 +1825,20 @@ Any screen can fall asleep: black, at the board's set times or when nobody touch
 
 | Part | What it shows or does |
 |---|---|
-| Household name, date and the board's name | Always shown, in the bar along the top. |
-| Clock | In the household's timezone. |
-| Weather | Beside the clock, when the household has a place: the sky's icon, the temperature now, and the sky's word with **High** and today's high on one line. Not shown when the layout turns it off or the last reading is over 75 minutes old. |
-| Connection | **Live** (changes arrive within seconds), **Connecting…**, or **Reconnecting…** (the board reads everything again when it reconnects). |
-| Health lines | **Offline: your check-offs are saved**; **Updated N minutes ago**; **Today's list may be out of date**. |
+| Date, household name and the board's name | Always shown, in the bar along the top: the date large, the names under it. |
+| The bar's lines | What the home screen has nothing of (**Nothing waiting for a parent**, **No goals yet**, **Nothing coming up in the next three weeks**), for the cards **Boards** shows; **N waiting for a parent**, a button that opens them, when something waits. Only while **Home** shows. One line sits in the bar; more take a row under it. |
+| Clock | In the household's timezone, am or pm smaller beside it. |
+| Weather | Beside the clock, when the household has a place: the sky's icon, the temperature now, and the sky's word over **High** and today's high. Not shown when the layout turns it off or the last reading is over 75 minutes old. |
+| Connection | Under the date, after the board's name: **Live** (changes arrive within seconds), **Connecting…**, or **Reconnecting…** (the board reads everything again when it reconnects). |
+| Health lines | Among the bar's lines: **Offline: your check-offs are saved**; **Updated N minutes ago**; **Today's list may be out of date**. |
 | **Home** | The family dashboard. The rail's buttons are down the left of every screen. |
-| A button per person | Children first, then adults, each by name. Someone who earns rewards has their points on their button. Opens their screen. |
+| A button per person | Children first, then adults, each by name. Someone who earns rewards has their points on their button. Opens their screen. With five people or more, and at **Larger** and **Largest** text, each is a row; more than fit scroll between **Home** and the pages. |
 | **Chores** | Everyone's day, a column each. |
 | **Calendar** | The family's calendar. |
 | **Meals** | The week's meals (see [B2.9](#b29-meals)). |
-| **Groceries** | The grocery list (see [B2.11](#b211-groceries)), once the list has had its first thing. With it in the rail, the rail's pages are a little shorter so everything still fits. |
+| **Groceries** | The grocery list (see [B2.11](#b211-groceries)), once the list has had its first thing, with how many asks wait. The four pages stay at the rail's foot. |
 
-The board's name is beside the date.
+The board's name is beside the household's, under the date.
 
 #### B2.2 Home
 <!-- covers: US-1001 US-1006 US-705 US-804 -->
@@ -1842,12 +1846,12 @@ The board's name is beside the date.
 | Part | What it shows or does |
 |---|---|
 | Calendar | **Month**, **7 days**, **5 days** and **3 days** at the top choose the view on this board until it goes home (90 seconds untouched); the one set on **Boards** shows otherwise. "Next 5 days" (or 3 or 7) from today with the dates, a column per day with its events (time or "All day", the event, whose avatar). Or the month ("Tap a day to see it") with a dot per calendar on each day with events, up to four. Tapping a day opens it in **Calendar**. |
-| **Today's list** | "N of M done", then **Overdue**, **Morning**, **After school**, **Evening**, **Anytime**. A row per item: icon, name, points, **More info** when needed, and faces. |
+| **Today's list** | "N of M done", then **Overdue**, **Morning**, **After school**, **Evening**, **Anytime**. A row per item: icon, name (on a second line when long), points, **More info** when it has a description, and faces. |
 | Faces | Tap an open face: done for that person. Tap a done face twice (within 4 seconds, inside the undo window): undone. **Anyone**: asks who. |
-| **Goals** card | Every goal in play, whose (an avatar or **Family**), a meter per rule, when it ends; "Reached! A grown-up will sort out the reward." Tap one: that child's screen (a family goal: **Chores**). |
-| **Waiting for a parent** card | "Asked for" rewards with their cost, and check-offs to approve ("Homework: check it's done"). Parents decide them in the admin app. Tap one: the child who asked. |
-| **Coming up** card | Up to five all-day events in the next three weeks, with "Tomorrow" or "In N days". Tap one: **Calendar** on that day. |
-| **Today's meals** | Above **Today's list**, on a day with meals planned, unless the layout hides it: **Breakfast**, **Snack**, **Lunch**, **Dinner**, each thing planned with its picture and, when it's one person's, their face. On **Lunch**, each child: **Buys** and the day's entree choices on one line (or **No menu yet**), or **Brings** and what is planned for their lunch. Tap a buy day's choices: the day's whole menu, a section at a time, with **Close**. |
+| **Goals** | In the card beside today's meals, with how many: every goal in play, whose (an avatar or **Family**), a meter per rule, when it ends; "Reached! A grown-up will sort out the reward." Tap one: that child's screen (a family goal: **Chores**). |
+| **Waiting for a parent** | A line in the bar. **N waiting for a parent** opens them: "Asked for" rewards with their cost, and check-offs to approve ("Homework: check it's done"), each with whose it is. Parents decide them in the admin app. Tap one: that child's screen. **Close** or Escape shuts it. |
+| **Coming up** | In the same card, with how many: up to five all-day events in the next three weeks, with "Tomorrow" or "In N days". Tap one: **Calendar** on that day. |
+| **Today's meals** | A card under the calendar, on a day with meals planned, unless the layout hides it: **Breakfast**, **Snack**, **Lunch**, **Dinner**, each thing planned with its picture and, when it's one person's, their face. On **Lunch**, each child: **Buys** and the day's entree choices in full (or **No menu yet**), or **Brings** and what is planned for their lunch. Tap a buy day's choices: the day's whole menu, a section at a time, with **Close**. |
 
 #### B2.3 A person's screen
 <!-- covers: US-1002 US-1102 US-1108 US-403 US-1114 -->
@@ -2097,7 +2101,7 @@ A parent can still mark a missed chore done later (late credit). Waiting check-o
 | Board: black | It is asleep: its set times, or nobody touched it for a while ([A16](#a16-sleep-and-wake)). | Touch it, click or move the mouse. The first touch only wakes it; tap again to check something off. |
 | The Pi's monitor stays on while the board is black | The screen helper isn't installed or isn't running, or the Pi hasn't restarted since it was installed. | On the Pi, type `curl -s http://127.0.0.1:8737/status`: no answer means it isn't running, and `systemctl --user status familywise-screen` says why. Install it again (A16), then `sudo reboot`. |
 | Board: words too small, or too big, to read from where you stand | Its text size suits a different spot. | On **Boards**, tap the board to open its page, and tap a text size under **Display**. |
-| Board: today's list is under the calendar | It has **Larger** or **Largest** text, which leaves no room beside the calendar. | Scroll down; or choose **Standard** on the board's page on **Boards**. |
+| Board: today's list is under the calendar | It has **Larger** or **Largest** text, which leaves no room beside the calendar. | Scroll down (today's meals and the cards are beside it); or choose **Standard** on the board's page on **Boards**. |
 | Board in a laptop's browser: the browser's zoom does nothing | The board fits the window, whatever its zoom. | Use **Text size** on the board's page on **Boards** instead. |
 | Board: **Today's list may be out of date** | Planning or day closing is late or failing. | Open **Health** in the admin app. |
 | Board: **Can't reach FamilyWise** | The page couldn't load. | It tries again every 30 seconds. Check the wifi. |

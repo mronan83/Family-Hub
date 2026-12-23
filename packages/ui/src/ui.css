@@ -1922,15 +1922,6 @@ html:has(.board) {
 .fw-today__person--all > span {
   max-width: 100%;
 }
-/* [MEAL-18] With Groceries in it too (WP-104), the rail's pages are a little shorter and their icons
-   smaller, so the family and every page still fit a 1080 px board without scrolling. */
-.fw-today__people:has([data-rail='groceries']) .fw-today__person--all {
-  min-height: 76px;
-}
-.fw-today__people:has([data-rail='groceries']) .fw-today__person--all svg {
-  width: 40px;
-  height: 40px;
-}
 .fw-today__people svg {
   width: 48px;
   height: 48px;
@@ -2572,7 +2563,9 @@ html:has(.board) {
   --gutter: 92px;
   --t-cal: 24px;
   --t-cal-meta: 20px;
-  --now: var(--member-7-line);
+  /* [CAL-04-b][D-172] Now is the text's colour (WP-139): red is kept off the board (D-18), and no
+     calendar has this colour. */
+  --now: var(--text);
   min-width: 0;
   min-height: 0;
 }
@@ -4618,45 +4611,6 @@ details[open] > .fw-lunchday__head .fw-lunchday__chev {
 }
 .fw-dash__cards {
   grid-area: cards;
-}
-/* [BRD-08] Larger text leaves less of the 1920 px canvas (D-73): under 1800 px the list goes under
-   the calendar, so neither is squeezed. */
-@container board (max-width: 1800px) {
-  .fw-dash {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'cal' 'list' 'cards';
-    grid-template-rows: auto;
-  }
-  /* Too big for one screen: the screen scrolls, and each part is as tall as it needs. */
-  .fw-board .fw-today__screen[data-screen='home'] {
-    display: block;
-  }
-  .fw-board .fw-dash {
-    min-height: auto;
-  }
-  .fw-dash .fw-dash__cal,
-  .fw-dash .fw-dash__todo {
-    grid-template-rows: auto auto;
-    overflow: visible;
-  }
-  .fw-dash .fw-dash__list,
-  .fw-dash .fw-dash__meals {
-    overflow: visible;
-  }
-  .fw-dash .fw-dash__list-body,
-  .fw-dash .fw-hgrid__body,
-  .fw-dash .fw-dash__card {
-    height: auto;
-    max-height: none;
-    overflow: visible;
-  }
-  .fw-dash .fw-dash__cells {
-    grid-auto-rows: auto;
-  }
-  .fw-dash .fw-dash__cards {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .fw-dash__cal,
 .fw-dash__list,
@@ -12427,5 +12381,745 @@ a.fw-segmented__opt {
   }
   .admin:has(.fw-page--sheet .fw-shell__top) {
     --shell-bar: 0px;
+  }
+}
+
+/* ==========================================================================================
+   [NFR-13][NFR-16][D-164][D-172] The board's Home and rail on the redesign (WP-139), from the
+   approved mockup. Solid surfaces with one soft shadow and no blur (D-164 (2)); nothing cut off;
+   an empty card as a line in the top bar; the rail's pages always in sight; a press answers at
+   once and nothing else moves. Text 28 px and up and buttons 56 px and up, the calendar at the
+   sizes D-82 set.
+   ========================================================================================== */
+.fw-board {
+  --rail-w: 232px;
+}
+/* The rail's column: the page's own colour behind a hairline. */
+.fw-board::before {
+  border-right: var(--border-w) solid var(--sep);
+  background: transparent;
+}
+
+/* The top bar: the date leads; the family, the board and the connection under it; the lines; the
+   weather; the clock. */
+.fw-board__bar {
+  flex-wrap: nowrap;
+  gap: 10px 28px;
+  min-height: 96px;
+  padding: 18px var(--s-8) 0 0;
+}
+.fw-board__title {
+  flex: none;
+  max-width: 100%;
+  margin-right: 0;
+}
+.fw-board__date {
+  margin: 0;
+  color: var(--text);
+  font: var(--type-large);
+  letter-spacing: var(--track-large);
+}
+.fw-board__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--t-small);
+  line-height: 34px;
+  white-space: nowrap;
+}
+.fw-board__title h1 {
+  overflow: visible;
+  font: inherit;
+  font-weight: 500;
+  white-space: pre;
+}
+.fw-board__device {
+  white-space: pre;
+}
+.fw-board__sub .fw-live {
+  gap: 10px;
+  font-size: inherit;
+}
+.fw-board__sub .fw-live::before {
+  content: ' ·';
+  white-space: pre;
+}
+/* [BRD-05-b] One line sits in the bar; more than one take a row of their own under it. */
+.fw-board__lines {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: flex-end;
+  gap: var(--s-2) var(--s-3);
+  min-width: 0;
+}
+.fw-board__lines:not(:has(.fw-banner, .fw-board__line)) {
+  display: none;
+}
+/* Two lines or more, of either kind (offline and old data, or a card's). */
+.fw-board__bar:has(.fw-board__lines .fw-banner ~ .fw-banner),
+.fw-board__bar:has(.fw-board__lines > .fw-board__line ~ .fw-board__line),
+.fw-board__bar:has(.fw-board__lines .fw-banner):has(.fw-board__lines > .fw-board__line) {
+  flex-wrap: wrap;
+}
+.fw-board__bar:has(.fw-board__lines .fw-banner ~ .fw-banner) .fw-board__lines,
+.fw-board__bar:has(.fw-board__lines > .fw-board__line ~ .fw-board__line) .fw-board__lines,
+.fw-board__bar:has(.fw-board__lines .fw-banner):has(.fw-board__lines > .fw-board__line)
+  .fw-board__lines {
+  order: 5;
+  flex: 1 1 100%;
+  justify-content: flex-start;
+}
+.fw-board__health {
+  display: contents;
+}
+.fw-board__line,
+.fw-board__lines .fw-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin: 0;
+  padding: var(--s-1) 22px;
+  border: 0;
+  border-radius: 26px;
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 1.15;
+  text-align: left;
+}
+.fw-board__line {
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  color: var(--text-soft);
+}
+.fw-board__line > svg {
+  flex: none;
+}
+/* [BRD-05-c] Something waits: its count, a button that opens them. */
+.fw-board__line--count {
+  min-height: var(--touch-min);
+  background: var(--reward-tint);
+  box-shadow: none;
+  color: var(--reward-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+.fw-board__status {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+.fw-board__now {
+  gap: 28px;
+}
+.fw-weather__more {
+  display: grid;
+  line-height: 1.15;
+}
+/* The sky over the high: the dot between them is for a reader, not the eye. */
+.fw-weather__dot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+}
+.fw-board__clock {
+  display: block;
+  height: 96px;
+  font-size: 96px;
+  line-height: 96px;
+  letter-spacing: -0.03em;
+}
+.fw-board__clock small {
+  font-size: 40px;
+  line-height: 0;
+  letter-spacing: -0.01em;
+}
+
+/* [BRD-09-b] The rail: Home on top and the pages at its foot stay; the people scroll between them
+   when they don't all fit. Each row's space above it is its own, so what stays covers what scrolls. */
+.fw-today__people {
+  gap: 0;
+  padding: 0 var(--s-4);
+  scrollbar-width: none;
+}
+.fw-today__people > li + li {
+  padding-top: 10px;
+}
+.fw-today__home,
+.fw-today__page {
+  position: sticky;
+  z-index: 2;
+  background: var(--bg);
+}
+.fw-today__home {
+  top: 0;
+  padding-top: 18px;
+}
+.fw-today__page {
+  bottom: 0;
+}
+.fw-today__page:last-child {
+  padding-bottom: 18px;
+}
+.fw-today__page:nth-last-child(2) {
+  bottom: 88px;
+}
+.fw-today__page:nth-last-child(3) {
+  bottom: 158px;
+}
+.fw-today__page:nth-last-child(4) {
+  bottom: 228px;
+}
+.fw-today__person {
+  gap: var(--s-1);
+  min-height: 60px;
+  padding: 10px var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--shadow-group);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.fw-today__person--all {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  padding: 0 var(--s-3);
+}
+.fw-today__home .fw-today__person {
+  min-height: 72px;
+}
+.fw-today__people .fw-today__person--all > svg {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.fw-today__person-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+  max-width: 100%;
+}
+.fw-today__people .fw-points {
+  min-height: 0;
+  padding-block: 3px;
+}
+.fw-today__owes-chip {
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* A person as a row, the face beside the name and points: when five or more people wouldn't fit as
+   cards (and at larger text, below). */
+.fw-today__people:has(> .fw-today__who:nth-child(n + 6)) .fw-today__who .fw-today__person {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+}
+.fw-today__people:has(> .fw-today__who:nth-child(n + 6)) .fw-today__person-words {
+  align-items: flex-start;
+}
+
+/* Home: the calendar over Today's meals and the cards, Today's list down the column beside them. */
+.fw-today__screen[data-screen='home'] {
+  padding: 14px var(--s-8) 18px 0;
+}
+.fw-dash {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) 540px;
+  grid-template-areas:
+    'cal cal list'
+    'meals cards list';
+  grid-template-rows: minmax(0, 1fr) minmax(300px, auto);
+  gap: var(--s-4);
+}
+.fw-dash__meals {
+  grid-area: meals;
+}
+.fw-dash:not(:has(.fw-dash__meals)) {
+  grid-template-areas:
+    'cal cal list'
+    'cards cards list';
+  grid-template-rows: minmax(0, 1fr) 360px;
+}
+.fw-dash:not(:has(.fw-dash__cards)) {
+  grid-template-areas:
+    'cal cal list'
+    'meals meals list';
+}
+.fw-dash:not(:has(.fw-dash__meals)):not(:has(.fw-dash__cards)) {
+  grid-template-areas: 'cal cal list';
+  grid-template-rows: minmax(0, 1fr);
+}
+.fw-dash__cal,
+.fw-dash__list,
+.fw-dash__meals,
+.fw-dash__cards {
+  padding: 18px var(--s-6) 20px;
+  border: 0;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.fw-dash__cal {
+  gap: 10px var(--s-4);
+}
+.fw-dash__head > svg {
+  flex: none;
+}
+.fw-dash__spans {
+  background: var(--field);
+}
+.fw-dash__span {
+  padding: 0 22px;
+}
+/* The month: a day is a quiet block; today is tinted and ringed. */
+.fw-dash__cell {
+  border: 0;
+  background: var(--bg);
+}
+.fw-dash__cells [data-outside] .fw-dash__cell {
+  background: transparent;
+}
+.fw-dash__cells [data-today] .fw-dash__cell {
+  background: var(--primary-tint);
+  box-shadow: inset 0 0 0 3px var(--primary);
+}
+
+/* [CAL-04-a] No title ends in "…": on Home's days a long title takes a second line by whole words
+   inside its block, at D-82's sizes; a word wider than its day breaks. */
+.fw-hgrid {
+  --gutter: 84px;
+}
+.fw-hgrid .fw-tgrid__bar {
+  padding-block: 5px;
+}
+.fw-hgrid .fw-bcal__event.fw-tgrid__event {
+  display: block;
+  flex: none;
+  overflow: visible;
+  padding: 5px 6px 5px var(--s-2);
+  font-size: var(--t-cal);
+  line-height: 1.2;
+}
+/* An hour's row is as tall as its events, and an hour's height at least. */
+.fw-hgrid__rule {
+  min-height: var(--hrow);
+}
+.fw-hgrid .fw-tgrid__title {
+  overflow: visible;
+  letter-spacing: -0.01em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.fw-hgrid .fw-tgrid__event .fw-tgrid__title {
+  display: inline;
+}
+.fw-hgrid .fw-tgrid__time {
+  margin-right: 6px;
+}
+
+/* Today's list: the whole column; a long title wraps, and the faces stay the control. */
+.fw-dash__todo {
+  gap: 10px;
+}
+.fw-dash__list-body {
+  gap: 0;
+}
+.fw-dash__part {
+  gap: 0;
+}
+.fw-dash__part .fw-today__part-title {
+  margin-top: var(--s-1);
+  line-height: 1.2;
+}
+.fw-dash__part:first-child .fw-today__part-title {
+  margin-top: 0;
+}
+.fw-dash__part .fw-today__part-title[data-part='overdue'] {
+  color: var(--missed-text);
+}
+.fw-dash__row {
+  gap: 14px;
+  min-height: 68px;
+  /* [BRD-08] 4 px of the row's own under a points chip, so it never reaches the next row (WP-71). */
+  padding-block: var(--s-1);
+  border-top-color: var(--sep);
+}
+.fw-dash__icon {
+  width: 40px;
+  height: 40px;
+}
+.fw-dash__what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.fw-dash__title {
+  overflow: visible;
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.fw-dash__faces .fw-face {
+  width: 60px;
+  height: 60px;
+}
+.fw-dash__faces .fw-face__anyone {
+  width: 48px;
+  height: 48px;
+}
+/* The points beside a title: the board's chip at the list's size. */
+.fw-dash__what .fw-points {
+  min-height: 40px;
+  padding: 2px 14px 2px 10px;
+  font-size: var(--t-small);
+}
+.fw-dash__what .fw-points svg {
+  width: 26px;
+  height: 26px;
+}
+.fw-dash__row .fw-info-btn {
+  border: 0;
+  background: var(--bg);
+}
+
+/* [MEAL-06] Today's meals, a card under the calendar: every line inside it. A child's school lunch
+   has their face and Buys or Brings where the meal's name is, and the menu whole beside them. */
+.fw-dash__meals {
+  --meal-label: 164px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 460px;
+  overflow: hidden;
+}
+.fw-dash__meals .fw-meals {
+  grid-template-columns: var(--meal-label) minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s-1) 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fw-dash__meals .fw-meals dt {
+  padding-top: 0;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.fw-dash__meals .fw-meals__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) 18px;
+}
+.fw-dash__meals .fw-meals__entry,
+.fw-dash__meals .fw-meals__lunch {
+  gap: 2px 10px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.fw-dash__meals .fw-meals__entry .fw-avatar {
+  margin-block: -2px;
+}
+.fw-dash__meals .fw-meals__slot[data-slot='dinner'] .fw-meals__entry {
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+.fw-dash__meals .fw-meals__lunch {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: 44px calc(var(--meal-label) - 30px) minmax(0, 1fr);
+  align-items: center;
+  margin-left: calc(-1 * (var(--meal-label) + 14px));
+}
+.fw-dash__meals .fw-meals__mode {
+  justify-self: start;
+  padding-block: 0;
+}
+.fw-dash__meals .fw-meals__lunch > :nth-child(n + 4) {
+  grid-column: 3;
+}
+/* A lunch with no meal before it starts under the meal's name, not on it. */
+.fw-dash__meals dd:has(.fw-meals__lunch:first-child) {
+  padding-top: 40px;
+}
+.fw-dash__meals .fw-meals__menu {
+  min-height: var(--touch-min);
+  /* 56 px to press, in the height of its words: the rest reaches over the lines' gaps. */
+  margin-block: -6px;
+  padding: 0;
+  border: 0;
+}
+.fw-dash__meals .fw-meals__menu-text {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* [BRD-05-d] Goals and Coming up: one card, its parts in Boards' order, each scrolling inside
+   itself; the longer part gives way first. */
+.fw-dash__cards {
+  grid-area: cards;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  box-sizing: border-box;
+  height: 0;
+  min-height: 100%;
+  padding: var(--s-4) 20px var(--s-3);
+  overflow: hidden;
+}
+.fw-dash__card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--s-1);
+  height: auto;
+  min-height: 112px;
+  padding: 0 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  scrollbar-width: none;
+}
+/* Coming up is whole while Goals still has its name and a line; past that it scrolls too. */
+.fw-dash__card[data-card='coming']:not(:only-child) {
+  flex: none;
+  max-height: calc(100% - 122px);
+}
+.fw-dash__card + .fw-dash__card {
+  padding-top: 10px;
+  border-top: var(--border-w) solid var(--sep);
+}
+/* A part's name stays while its lines scroll under it, with how many it holds at the end. */
+.fw-dash__card-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-3);
+  padding-bottom: var(--s-1);
+  background: var(--surface);
+}
+.fw-dash__card h2 {
+  gap: 10px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+.fw-dash__count {
+  margin-left: auto;
+  color: var(--text-soft);
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.fw-dash__card .fw-dash__lines {
+  gap: var(--s-1);
+}
+/* Coming up: the event and whose it is, then the day and how far off, under it. */
+.fw-dash__card .fw-dash__coming {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  min-height: var(--touch-min);
+  padding-left: var(--s-3);
+  border-left-width: 6px;
+  line-height: 1.2;
+}
+.fw-dash__coming .fw-dash__line-text {
+  order: 1;
+  flex: 1 0 calc(100% - 110px);
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.fw-dash__coming .fw-dash__who {
+  order: 2;
+}
+.fw-dash__coming .fw-dash__who .fw-avatar {
+  margin-block: -4px;
+}
+.fw-dash__coming .fw-dash__line-date {
+  order: 3;
+  font-weight: 500;
+}
+.fw-dash__coming .fw-dash__line-when {
+  order: 4;
+}
+.fw-dash__coming .fw-dash__line-when::before {
+  content: '· ';
+}
+/* A goal on Home: the compact goal as it was, at the list's size. */
+.fw-dash__card .fw-today__goal-list {
+  gap: 0;
+}
+.fw-dash__card .fw-today__goal {
+  gap: 2px;
+  padding-block: 2px var(--s-2);
+  line-height: 1.2;
+}
+.fw-dash__card .fw-today__goal + .fw-today__goal {
+  padding-top: var(--s-3);
+  border-top: var(--border-w) solid var(--sep);
+}
+.fw-dash__card .fw-meter__head {
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin-bottom: var(--s-1);
+  font-size: var(--t-small);
+}
+.fw-dash__card .fw-meter__label {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+.fw-dash__card .fw-meter__value {
+  white-space: nowrap;
+}
+.fw-dash__card .fw-meter__track {
+  height: 14px;
+}
+
+/* [BRD-05-c] What waits for a parent, in the sheet its count opens. */
+.fw-waits {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  list-style: none;
+  overflow: hidden;
+}
+.fw-waits > li + li {
+  border-top: var(--border-w) solid var(--sep);
+}
+.fw-waits__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: 80px;
+  padding: var(--s-2) var(--s-6);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-small);
+  text-align: left;
+  cursor: pointer;
+}
+.fw-waits__row .fw-avatar,
+.fw-waits__row .fw-avatar svg {
+  width: 56px;
+  height: 56px;
+}
+.fw-waits__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.fw-waits__text strong {
+  font-weight: 600;
+}
+.fw-waits__text span {
+  color: var(--text-soft);
+}
+.fw-waits__go {
+  flex: none;
+  color: var(--tert);
+}
+
+/* [BRD-08-b] Larger text leaves less of the 1920 px canvas (D-73): under 1800 px the screen
+   scrolls; the calendar is on top, Today's list on the left under it, and Today's meals and the
+   cards on the right. The lines take their own row, and the rail's people are rows. */
+@container board (max-width: 1800px) {
+  .fw-board .fw-board__bar {
+    flex-wrap: wrap;
+  }
+  .fw-board .fw-board__lines {
+    order: 5;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+  .fw-today__who .fw-today__person {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    text-align: left;
+  }
+  .fw-today__who .fw-today__person-words {
+    align-items: flex-start;
+  }
+  .fw-board .fw-today__screen[data-screen='home'] {
+    display: block;
+  }
+  .fw-board .fw-dash {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'cal cal'
+      'list meals'
+      'list cards';
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-items: start;
+    min-height: auto;
+  }
+  .fw-board .fw-dash:not(:has(.fw-dash__meals)) {
+    grid-template-areas:
+      'cal cal'
+      'list cards';
+  }
+  .fw-board .fw-dash:not(:has(.fw-dash__cards)) {
+    grid-template-areas:
+      'cal cal'
+      'list meals';
+  }
+  .fw-board .fw-dash:not(:has(.fw-dash__meals)):not(:has(.fw-dash__cards)) {
+    grid-template-areas:
+      'cal cal'
+      'list list';
+  }
+  .fw-dash .fw-dash__cal,
+  .fw-dash .fw-dash__todo {
+    grid-template-rows: auto auto;
+    overflow: visible;
+  }
+  .fw-dash .fw-dash__list,
+  .fw-dash .fw-dash__meals,
+  .fw-dash .fw-dash__cards {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  .fw-dash .fw-dash__list-body,
+  .fw-dash .fw-hgrid__body,
+  .fw-dash .fw-dash__card,
+  .fw-dash .fw-meals {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  .fw-dash .fw-dash__cells {
+    grid-auto-rows: auto;
   }
 }

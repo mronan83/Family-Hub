@@ -8,7 +8,10 @@ export function floors({ buttons, text }: { buttons: string; text: string }) {
   const within = (sel: string) => document.querySelector(sel) ?? document.body;
   const inGrid = (el: Element) =>
     !!el.closest('.fw-hgrid, .fw-tgrid') && !el.closest('[role="dialog"]');
+  // A button that isn't drawn (in a sheet that is closed, WP-139) has no box to be too small: it is
+  // measured when its sheet is open. One that is drawn with no height still counts.
   const small = [...within(buttons).querySelectorAll('button')]
+    .filter((b) => b.getClientRects().length > 0)
     .filter((b) => b.getBoundingClientRect().height < (inGrid(b) ? 30 : 56))
     .map((b) => b.getAttribute('aria-label') ?? b.textContent);
   const tiny = [...within(text).querySelectorAll('*')]

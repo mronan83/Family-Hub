@@ -5,7 +5,9 @@ import { floors } from '../support/floors';
 // /dev/board: the board's home screen, its calendar (?span=3|5|7|month), today's list with a face per
 // person, the cards in the layout's order (?cards=…), "More info", tiles of one height, and (D-74)
 // one screen with the rail, the calendar's view chosen on the board, the cards' rows opening what
-// they are about, and the idle return. At the board's 1920×1080. Saving a layout on Boards and seeing it on a
+// they are about, and the idle return. On the redesign (WP-139, D-172): the top bar and its lines,
+// what waits for a parent in a sheet, Today's meals under the calendar, the rail's pages always in
+// sight, no title cut short, and the now line off red. At the board's 1920×1080. Saving a layout on Boards and seeing it on a
 // real board within 3 seconds runs in e2e/tests/board-layout.spec.ts.
 test.use({ viewport: { width: 1920, height: 1080 } });
 
@@ -29,8 +31,9 @@ const posts = (page: Page) =>
 const fit = (page: Page) => measure(page, floors, { buttons: '.fw-board', text: '.fw-today' });
 
 /**
- * Text in the dashboard that runs out of its box: a long title in a card; in the calendar, a title
- * too long for its block that isn't cut short with "…" inside it (D-82).
+ * [CAL-04-a] Text in the dashboard that runs out of its box or is cut short: a long title in the
+ * list; in the calendar, a title whose words reach past its block's edges or that is cut with "…"
+ * (WP-139: a long title takes a second line inside its block, at D-82's sizes).
  */
 const spills = (page: Page) =>
   measure(page, () => [
@@ -45,11 +48,15 @@ const spills = (page: Page) =>
     ...[...document.querySelectorAll<HTMLElement>('.fw-dash .fw-tgrid__title')]
       .filter((el) => {
         const block = el.closest('button')!.getBoundingClientRect();
-        const own = el.getBoundingClientRect();
-        const cut = el.scrollWidth > el.clientWidth + 1;
-        return (
-          own.right > block.right + 1 || (cut && getComputedStyle(el).textOverflow !== 'ellipsis')
-        );
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const words = range.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const cut =
+          style.textOverflow === 'ellipsis' &&
+          style.overflow !== 'visible' &&
+          el.scrollWidth > el.clientWidth + 1;
+        return cut || words.right > block.right + 1 || words.bottom > block.bottom + 1;
       })
       .map((el) => el.textContent),
   ]);
@@ -86,12 +93,11 @@ test('[BRD-01][D-66] home is the dashboard: the calendar first, today’s list b
     'Evening',
     'Anytime',
   ]);
-  // The cards, in the default order (meals are hidden until there are meals).
-  await expect(page.locator('.fw-dash__cards > section h2')).toHaveText([
-    'Goals',
-    'Waiting for a parent',
-    'Coming up',
-  ]);
+  // [BRD-05][D-172] The cards with something to show, in the default order (WP-139); nothing waits
+  // for a parent, which is a line in the top bar, not a card.
+  await expect(page.locator('.fw-dash')).toHaveAttribute('data-cards', 'goals waiting coming');
+  await expect(page.locator('.fw-dash__cards > section h2')).toHaveText(['Goals', 'Coming up']);
+  await expect(page.locator('.fw-board__line')).toHaveText(['Nothing waiting for a parent']);
   // [PTS-02] Each child's points in their button; adults have none.
   await expect(people(page).locator('[data-pill-balance]')).toHaveCount(2);
   await expect(
@@ -209,15 +215,69 @@ test('[CAL-04][D-82] home: all-day events across the top, a row for each hour so
   await expect(page.getByRole('dialog', { name: 'Dentist' })).toContainText('12 Made-up Street');
 });
 
-test('[CAL-04][D-82] a title too long for its day ends in “…” inside its block, in five and seven days', async ({
+test('[CAL-04-a][D-172] no title ends in “…”: one too long for its day takes a second line inside its block, in three, five and seven days', async ({
   page,
 }) => {
-  for (const span of ['5', '7']) {
+  for (const span of ['3', '5', '7']) {
     await page.goto(`/dev/board?span=${span}&allday=1`);
     await expect(page.locator('.fw-tgrid__bar', { hasText: 'Grandparents' })).toBeVisible();
     expect(await spills(page), `${span} days`).toEqual([]);
+    // Every title in whole, never "…".
+    const titles = await measure(page, () =>
+      [...document.querySelectorAll<HTMLElement>('.fw-dash .fw-tgrid__title')].map((el) => ({
+        text: el.textContent,
+        ellipsis:
+          getComputedStyle(el).textOverflow === 'ellipsis' &&
+          getComputedStyle(el).whiteSpace === 'nowrap',
+      })),
+    );
+    expect(
+      titles.filter((t) => t.ellipsis).map((t) => t.text),
+      `${span} days`,
+    ).toEqual([]);
   }
+  // Five days: Team meeting is on two lines, Dentist on one, each inside its block.
+  await page.goto('/dev/board?span=5');
+  const [meeting, dentist] = await Promise.all(
+    ['Team meeting', 'Dentist'].map((t) =>
+      boxOf(page.locator('.fw-dash .fw-tgrid__event', { hasText: t })),
+    ),
+  );
+  expect(meeting!.height).toBeGreaterThan(dentist!.height * 1.5);
 });
+
+for (const theme of ['day', 'evening'] as const) {
+  test(`[CAL-04-b][D-172] the now line and its time are the text’s colour, not red, on Home and on the Calendar in ${theme}`, async ({
+    page,
+  }) => {
+    await page.goto(`/dev/board?theme=${theme}`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const colours = (grid: string, line: string) =>
+      measure(
+        page,
+        ([g, l]) => {
+          const bg = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).backgroundColor;
+          const root = document.querySelector(g)!;
+          const mark = root.querySelector(l)!;
+          return {
+            text: getComputedStyle(document.querySelector('.fw-board')!).color,
+            // The line is the mark itself (the Calendar) or drawn before it (Home).
+            line: [bg(mark), bg(mark, '::before')],
+            tag: bg(root.querySelector('.fw-tgrid__now-tag')!),
+          };
+        },
+        [grid, line] as const,
+      );
+    const home = await colours('.fw-hgrid', '.fw-tgrid__now');
+    expect(home.tag).toBe(home.text);
+    expect(home.line).toContain(home.text);
+    await people(page).getByRole('button', { name: 'Calendar', exact: true }).click();
+    await expect(page.locator('.fw-tgrid__col > .fw-tgrid__now')).toBeVisible();
+    const week = await colours('.fw-tgrid', '.fw-tgrid__col > .fw-tgrid__now');
+    expect(week.tag).toBe(week.text);
+    expect(week.line).toContain(week.text);
+  });
+}
 
 test('[CAL-04][D-66] a day’s head in the columns opens that day too', async ({ page }) => {
   await page.goto('/dev/board?span=3');
@@ -234,7 +294,10 @@ test('[BRD-05][US-1004] the cards show in the layout’s order, and only those s
   page,
 }) => {
   await page.goto('/dev/board?cards=coming,goals');
+  await expect(page.locator('.fw-dash')).toHaveAttribute('data-cards', 'coming goals');
   await expect(page.locator('.fw-dash__cards > section h2')).toHaveText(['Coming up', 'Goals']);
+  // What waits for a parent is hidden by this layout: no card, and no line in the bar either.
+  await expect(page.locator('.fw-board__line')).toHaveCount(0);
   await expect(page.locator('.fw-dash__coming')).toContainText([
     'Grandparents visit',
     'Picture day',
@@ -292,18 +355,24 @@ const screen = (page: Page) => page.locator('.fw-today__screen');
 const scrolled = (page: Page) => screen(page).evaluate((el) => el.scrollTop);
 const view = (page: Page) => page.getByRole('group', { name: 'Calendar view' });
 
-test('[BRD-01][BRD-09][US-1008][D-74] one screen: the page never scrolls; the rail, the bar and every card are in sight', async ({
+test('[BRD-01][BRD-09][BRD-09-a][US-1008][D-74] one screen: the page never scrolls; the rail to Groceries, the bar, the meals, every card and all of today’s list are in sight', async ({
   page,
 }) => {
-  await page.goto('/dev/board');
+  // The grocery list has 2 asks waiting, and Maya owes $3 (penalties on): the rail's fullest.
+  await page.goto('/dev/board?groceries=1&penalties=1');
   await expect(page.locator('.fw-dash')).toBeVisible();
   expect(await measure(page, () => document.documentElement.scrollHeight)).toBe(1080);
+  await expect(people(page).locator('[data-owes]')).toHaveText('Owes $3');
   for (const part of [
+    people(page).getByRole('button', { name: 'Home', exact: true }),
     people(page).getByRole('button', { name: 'Calendar', exact: true }),
+    people(page).getByRole('button', { name: /^Groceries/ }),
+    people(page).locator('.fw-today__railcount'),
     page.locator('.fw-board__bar'),
     page.locator('.fw-dash__cal'),
     list(page),
-    ...['Goals', 'Waiting for a parent', 'Coming up'].map((name) =>
+    page.getByRole('region', { name: 'Today’s meals', exact: true }),
+    ...['Goals', 'Coming up'].map((name) =>
       page.locator('.fw-dash__card').filter({ has: page.getByRole('heading', { name }) }),
     ),
   ]) {
@@ -316,6 +385,37 @@ test('[BRD-01][BRD-09][US-1008][D-74] one screen: the page never scrolls; the ra
   const bar = (await boxOf(page.locator('.fw-board__bar')))!;
   expect(rail.x).toBe(0);
   expect(bar.x).toBeGreaterThanOrEqual(rail.x + rail.width);
+  // [BRD-09-a] Nothing to scroll to: the rail, today's meals, the calendar's hours and today's
+  // list each hold all they have, and all 8 rows of the list are inside it.
+  const inside = await measure(page, () => {
+    const over = (s: string) => {
+      const el = document.querySelector(s)!;
+      return el.scrollHeight - el.clientHeight;
+    };
+    const body = document.querySelector('.fw-dash__list-body')!.getBoundingClientRect();
+    const rows = [...document.querySelectorAll('.fw-dash__list li[data-row]')].map((r) =>
+      r.getBoundingClientRect(),
+    );
+    return {
+      rail: over('.fw-today__people'),
+      meals: over('.fw-dash__meals .fw-meals'),
+      hours: over('.fw-hgrid__body'),
+      list: over('.fw-dash__list-body'),
+      rows: rows.length,
+      rowsInView: rows.filter((r) => r.top >= body.top - 1 && r.bottom <= body.bottom + 1).length,
+    };
+  });
+  expect(inside).toEqual({ rail: 0, meals: 0, hours: 0, list: 0, rows: 8, rowsInView: 8 });
+  // The lunch menu is whole, on its own lines beside Buys.
+  await expect(page.locator('.fw-dash__meals .fw-meals__menu-text')).toHaveText(
+    'Cheese Pizza or Turkey sandwich with Pretzels',
+  );
+  expect(
+    await measure(page.locator('.fw-dash__meals .fw-meals__menu-text'), (el) => ({
+      cut: el.scrollWidth > el.clientWidth + 1,
+      ellipsis: getComputedStyle(el).whiteSpace === 'nowrap',
+    })),
+  ).toEqual({ cut: false, ellipsis: false });
 });
 
 test('[CAL-04][BRD-09][US-1008][D-74] the calendar’s view is chosen on the board: Month, 7, 5 or 3 days', async ({
@@ -389,9 +489,244 @@ test('[BRD-09][US-1008][D-74] a goal, a request and an event on the cards open w
   await late.getByRole('button', { name: 'Ask for this: Stay up 30 minutes late' }).click();
   await page.getByRole('button', { name: 'Yes, ask' }).click();
   await people(page).getByRole('button', { name: 'Home', exact: true }).click();
-  const waiting = page.locator('.fw-dash__card').filter({
-    has: page.getByRole('heading', { name: 'Waiting for a parent' }),
-  });
-  await waiting.locator('.fw-dash__open').first().click();
+  // [BRD-05-c][D-172] It waits as a count in the top bar, which opens it in a sheet (WP-139).
+  await page.getByRole('button', { name: '1 waiting for a parent', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Waiting for a parent' })
+    .getByRole('button', { name: 'Open Maya: Asked for Stay up 30 minutes late', exact: true })
+    .click();
   await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Waiting for a parent' })).toHaveCount(0);
+});
+
+// ---- WP-139: the top bar, its lines, what waits, the cards' place, the rail (D-172) ----
+
+test('[BRD-01-a][D-172] the top bar: the date leads; the family’s and the board’s names under it; the clock’s digits 96 px with am or pm smaller', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-10-15T11:00:00-04:00'));
+  await page.goto('/dev/board');
+  const bar = page.locator('.fw-board__bar');
+  await expect(bar.locator('.fw-board__date')).toHaveText('Thu, Oct 15');
+  await expect(bar.getByRole('heading', { name: 'Demo family', level: 1 })).toBeVisible();
+  await expect(bar.locator('.fw-board__sub')).toHaveText('Demo family · Kitchen');
+  // The clock reads as it always did; its digits are large and am or pm smaller.
+  await expect(bar.locator('.fw-board__clock')).toHaveText('11:00 am');
+  const m = await measure(page, () => {
+    const px = (s: string) => parseFloat(getComputedStyle(document.querySelector(s)!).fontSize);
+    const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+    return {
+      date: px('.fw-board__date'),
+      sub: px('.fw-board__sub'),
+      name: px('.fw-board__title h1'),
+      clock: px('.fw-board__clock'),
+      ampm: px('.fw-board__clock small'),
+      dateOverSub: box('.fw-board__date').bottom <= box('.fw-board__sub').top + 1,
+      // Left to right: the title, the bar's line, the weather, the clock.
+      order: ['.fw-board__title', '.fw-board__line', '.fw-weather', '.fw-board__clock'].map((s) =>
+        Math.round(box(s).left),
+      ),
+    };
+  });
+  expect(m).toMatchObject({ date: 56, sub: 28, name: 28, clock: 96, ampm: 40, dateOverSub: true });
+  expect(m.order).toEqual([...m.order].sort((a, b) => a - b));
+});
+
+test('[BRD-05-b][BRD-05-d][D-172] an empty card is a line in the top bar: one beside the weather, more on a row of their own; no card stays to say it is empty', async ({
+  page,
+}) => {
+  const rowsOf = () =>
+    measure(page, () => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const title = box(document.querySelector('.fw-board__title')!);
+      const lines = [...document.querySelectorAll('.fw-board__lines > *, .fw-board__health > *')]
+        .filter((el) => el.getClientRects().length)
+        .map(box);
+      return {
+        beside: lines.filter((l) => l.top < title.bottom && l.left >= title.right).length,
+        under: lines.filter((l) => l.top >= title.bottom - 1).length,
+        dash: Math.round(box(document.querySelector('.fw-dash')!).top),
+        barEnd: Math.round(box(document.querySelector('.fw-board__bar')!).bottom),
+      };
+    });
+  // The demo family: goals and things coming up, nothing waiting. One line, in the bar.
+  await page.goto('/dev/board');
+  await expect(page.locator('.fw-board__line')).toHaveText(['Nothing waiting for a parent']);
+  const one = await rowsOf();
+  expect(one).toMatchObject({ beside: 1, under: 0 });
+  expect(one.dash).toBeGreaterThanOrEqual(one.barEnd);
+
+  // A new family: each card is a line, in Boards' order, on a row of their own under the bar.
+  await page.goto('/dev/board?home=new');
+  await expect(page.locator('.fw-board__line')).toHaveText([
+    'No goals yet',
+    'Nothing waiting for a parent',
+    'Nothing coming up in the next three weeks',
+  ]);
+  const three = await rowsOf();
+  expect(three).toMatchObject({ beside: 0, under: 3 });
+  expect(three.dash).toBeGreaterThanOrEqual(three.barEnd);
+  // No card is left on Home, and nothing there says it is empty; Today's meals takes the width.
+  await expect(page.locator('.fw-dash__card')).toHaveCount(0);
+  await expect(page.locator('.fw-dash')).not.toContainText('No goals yet');
+  const [cal, meals] = await Promise.all(
+    ['.fw-dash__cal', '.fw-dash__meals'].map((s) => boxOf(page.locator(s))),
+  );
+  expect(Math.abs(meals!.x - cal!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(meals!.width - cal!.width)).toBeLessThanOrEqual(1);
+  expect(await measure(page, () => document.documentElement.scrollHeight)).toBe(1080);
+
+  // Old data too: two lines, so they take the row under the bar.
+  await page.goto('/dev/board?stale=1');
+  await expect(page.locator('[data-health="stale"]')).toBeVisible();
+  expect(await rowsOf()).toMatchObject({ beside: 0, under: 2 });
+});
+
+test('[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s meals, each scrolling inside itself; with no meals today they take the width', async ({
+  page,
+}) => {
+  await page.goto('/dev/board');
+  const boxes = () =>
+    Promise.all(
+      ['.fw-dash__cal', '.fw-dash__meals', '.fw-dash__cards'].map((s) =>
+        page
+          .locator(s)
+          .count()
+          .then((n) => (n ? boxOf(page.locator(s)) : null)),
+      ),
+    );
+  const [cal, meals, cards] = await boxes();
+  // Under the calendar: the meals on the left, the cards beside them, to the calendar's edge.
+  expect(meals!.y).toBeGreaterThanOrEqual(cal!.y + cal!.height);
+  expect(Math.abs(cards!.y - meals!.y)).toBeLessThanOrEqual(1);
+  expect(cards!.x).toBeGreaterThanOrEqual(meals!.x + meals!.width);
+  expect(Math.abs(cards!.x + cards!.width - (cal!.x + cal!.width))).toBeLessThanOrEqual(1);
+  expect(Math.abs(cards!.height - meals!.height)).toBeLessThanOrEqual(1);
+  // Each part keeps its name in sight and scrolls inside itself; Coming up is in view whole.
+  const parts = await measure(page, () =>
+    [...document.querySelectorAll<HTMLElement>('.fw-dash__card')].map((c) => {
+      const box = c.getBoundingClientRect();
+      const card = c.parentElement!.getBoundingClientRect();
+      return {
+        card: c.dataset.card,
+        inside: box.top >= card.top && box.bottom <= card.bottom + 1,
+        scrolls: getComputedStyle(c).overflowY,
+        more: c.scrollHeight > c.clientHeight + 1,
+      };
+    }),
+  );
+  expect(parts).toEqual([
+    { card: 'goals', inside: true, scrolls: 'auto', more: true },
+    { card: 'coming', inside: true, scrolls: 'auto', more: false },
+  ]);
+  const goals = page.locator('.fw-dash__card[data-card="goals"]');
+  await measure(goals, (el) => el.scrollTo({ top: el.scrollHeight }));
+  await expect(goals.getByText('Pizza night')).toBeInViewport();
+  await expect(goals.getByRole('heading', { name: 'Goals', level: 2 })).toBeInViewport();
+
+  // No meals planned today: the cards take the width under the calendar.
+  await page.goto('/dev/board?meals=none');
+  await expect(page.locator('.fw-dash__meals')).toHaveCount(0);
+  const [cal2, , cards2] = await boxes();
+  expect(Math.abs(cards2!.x - cal2!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(cards2!.width - cal2!.width)).toBeLessThanOrEqual(1);
+});
+
+for (const theme of ['day', 'evening'] as const) {
+  test(`[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}`, async ({
+    page,
+  }) => {
+    await page.goto(`/dev/board?home=waiting&theme=${theme}`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const count = page.getByRole('button', { name: '2 waiting for a parent', exact: true });
+    await expect(count).toBeVisible();
+    // The bar's line and its count keep the board's sizes, closed and open.
+    expect(await fit(page)).toEqual({ wide: 1920, small: [], tiny: [] });
+    await count.click();
+    const sheet = page.getByRole('dialog', { name: 'Waiting for a parent' });
+    const rows = sheet.getByRole('list', { name: 'Waiting for a parent' }).getByRole('listitem');
+    await expect(rows).toHaveText([
+      /Asked for Movie night.*Maya · a parent says yes or no in the app.*30/,
+      /Homework: check it’s done.*Maya · a parent checks it in the app/,
+    ]);
+    expect(await fit(page)).toEqual({ wide: 1920, small: [], tiny: [] });
+    const box = (await boxOf(sheet.locator('.fw-bsheet__panel')))!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(1080);
+    await contrastOk(page, (axe) => axe.include('.fw-bsheet__panel'));
+
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await count.click();
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(sheet).toHaveCount(0);
+
+    await count.click();
+    await sheet
+      .getByRole('button', { name: 'Open Maya: Homework: check it’s done', exact: true })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
+    await expect(sheet).toHaveCount(0);
+  });
+}
+
+test('[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them', async ({
+  page,
+}) => {
+  const rail = () =>
+    measure(page, () => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const ul = document.querySelector('.fw-today__people')!;
+      const button = (li: Element) => li.querySelector('button')!;
+      return {
+        rows: [...ul.querySelectorAll('.fw-today__who .fw-today__person')].map((p) => {
+          const face = box(p.querySelector('.fw-avatar')!);
+          const name = box(p.querySelector('.fw-today__person-name')!);
+          return name.left >= face.right && name.top < face.bottom && name.bottom > face.top;
+        }),
+        home: Math.round(box(button(ul.querySelector('.fw-today__home')!)).top),
+        pages: [...ul.querySelectorAll('.fw-today__page')].map((li) => [
+          button(li).textContent!.trim().replace(/\d.*$/, ''),
+          Math.round(box(button(li)).bottom),
+        ]),
+        first: Math.round(box(ul.querySelector('.fw-today__who')!).top),
+        scrolls: ul.scrollHeight - ul.clientHeight,
+        height: innerHeight,
+      };
+    });
+  // Standard text: seven people as rows, and the whole rail on the screen.
+  await page.goto('/dev/board?family=big&groceries=1');
+  await expect(people(page).getByRole('button', { name: 'Gran', exact: true })).toBeVisible();
+  const standard = await rail();
+  expect(standard.rows).toEqual(Array(7).fill(true));
+  expect(standard.pages.map(([name]) => name)).toEqual([
+    'Chores',
+    'Calendar',
+    'Meals',
+    'Groceries',
+  ]);
+  expect(standard.scrolls).toBeLessThanOrEqual(0);
+  expect(standard.pages.at(-1)![1]).toBeLessThanOrEqual(standard.height);
+  expect(await fit(page)).toEqual({ wide: 1920, small: [], tiny: [] });
+  // Four people are cards: the face over the name.
+  await page.goto('/dev/board?groceries=1');
+  expect((await rail()).rows).toEqual(Array(4).fill(false));
+
+  // Largest text: less of the canvas, so seven people don't all fit. They scroll between Home and
+  // the pages, which stay where they are.
+  await page.goto('/dev/board?family=big&groceries=1&text=largest');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest');
+  const before = await rail();
+  expect(before.scrolls).toBeGreaterThan(0);
+  expect(before.pages.at(-1)![1]).toBeLessThanOrEqual(before.height);
+  await measure(people(page), (ul) => ul.scrollTo({ top: ul.scrollHeight }));
+  const after = await rail();
+  // To the px: where a row sticks is a fraction of one at this zoom.
+  expect(Math.abs(after.home - before.home)).toBeLessThanOrEqual(1);
+  expect(after.pages.map(([name]) => name)).toEqual(before.pages.map(([name]) => name));
+  for (const [i, [, bottom]] of after.pages.entries()) {
+    expect(Math.abs(Number(bottom) - Number(before.pages[i]![1]))).toBeLessThanOrEqual(1);
+  }
+  expect(after.first).toBeLessThan(before.first);
+  await expect(people(page).getByRole('button', { name: 'Gran', exact: true })).toBeInViewport();
 });

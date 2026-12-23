@@ -4,8 +4,9 @@ import { expect, test, type Page, measure, boxOf, pageWidth } from './test';
 // [BRD-08] The board fits the screen it is on (WP-47, D-73), on /dev/board with the made-up family:
 // laid out on the 1920×1080 canvas and zoomed to the screen, so a 4K panel shows it twice as large
 // (sharper, the same layout), a laptop smaller, and a wider or taller screen gives it more room. Each
-// text size zooms it further; with larger text the dashboard puts the list under the calendar and
-// scrolls inside the screen (D-74), never the page. The
+// text size zooms it further; with larger text the dashboard puts the list under the calendar, with
+// today's meals and the cards beside it (WP-139, D-172), and scrolls inside the screen (D-74), never
+// the page. The
 // zoom follows the window, swipes are measured in the board's own px, and the board starts at the
 // text size it last had before it has read anything. The preview's done-when is in
 // e2e/tests/board-fit.spec.ts.
@@ -74,6 +75,54 @@ test.describe('text sizes on a 1080p screen', () => {
       ]);
       if (size.scale > 1) expect(list!.y).toBeGreaterThanOrEqual(cal!.y + cal!.height);
       else expect(list!.x).toBeGreaterThanOrEqual(cal!.x + cal!.width);
+    });
+  }
+
+  for (const size of ['larger', 'largest'] as const) {
+    test(`[BRD-08-b] ${size}: the calendar on top; Today’s list on the left under it, Today’s meals and the cards on the right; the rail’s people are rows and it ends with Groceries in sight`, async ({
+      page,
+    }) => {
+      await page.goto(`/dev/board?text=${size}&groceries=1`);
+      await expect(page.locator('html')).toHaveAttribute('data-text-size', size);
+      await expect(page.locator('.fw-dash__row').first()).toBeVisible();
+      expect(await pageWidth(page)).toBe(1920);
+      const [cal, list, meals, cards] = await Promise.all(
+        ['.fw-dash__cal', '.fw-dash__list', '.fw-dash__meals', '.fw-dash__cards'].map((s) =>
+          boxOf(page.locator(s)),
+        ),
+      );
+      // The list and the meals start under the calendar, side by side; the cards under the meals.
+      expect(list!.y).toBeGreaterThanOrEqual(cal!.y + cal!.height);
+      expect(Math.abs(list!.x - cal!.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(meals!.y - list!.y)).toBeLessThanOrEqual(1);
+      expect(meals!.x).toBeGreaterThanOrEqual(list!.x + list!.width);
+      expect(Math.abs(cards!.x - meals!.x)).toBeLessThanOrEqual(1);
+      expect(cards!.y).toBeGreaterThanOrEqual(meals!.y + meals!.height);
+      expect(Math.abs(cal!.x + cal!.width - (meals!.x + meals!.width))).toBeLessThanOrEqual(1);
+      const rail = await measure(page, () => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const people = [...document.querySelectorAll('.fw-today__who .fw-today__person')];
+        const last = [...document.querySelectorAll('.fw-today__page')].at(-1)!;
+        return {
+          // A row: the face and the name on one line.
+          rows: people.map((p) => {
+            const face = box(p.querySelector('.fw-avatar')!);
+            const name = box(p.querySelector('.fw-today__person-name')!);
+            return name.left >= face.right && name.top < face.bottom && name.bottom > face.top;
+          }),
+          last: last.textContent,
+          lastBottom: box(last.querySelector('button')!).bottom,
+          height: innerHeight,
+          scrolls: (() => {
+            const ul = document.querySelector('.fw-today__people')!;
+            return ul.scrollHeight - ul.clientHeight;
+          })(),
+        };
+      });
+      expect(rail.rows).toEqual([true, true, true, true]);
+      expect(rail.last).toContain('Groceries');
+      expect(rail.lastBottom).toBeLessThanOrEqual(rail.height);
+      expect(rail.scrolls, 'the rail fits: nothing to scroll').toBeLessThanOrEqual(0);
     });
   }
 
