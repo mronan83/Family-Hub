@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  barLines,
   chipState,
   comingUp,
   dotsOn,
   familyList,
+  homeCards,
   inDays,
   spanDates,
   waitingFor,
@@ -242,5 +244,72 @@ describe('the cards', () => {
     ]);
     expect(comingUp(null, TODAY)).toEqual([]);
     expect([inDays(1), inDays(4)]).toEqual(['Tomorrow', 'In 4 days']);
+  });
+});
+
+// [BRD-05][D-172] WP-139: an empty card is a line in the top bar; what waits is always one.
+describe('the top bar’s lines', () => {
+  const cards = (...ids: string[]) => ({
+    cards: ids.map((id) => {
+      const off = id.startsWith('-');
+      return {
+        id: (off ? id.slice(1) : id) as 'meals' | 'goals' | 'waiting' | 'coming',
+        show: !off,
+      };
+    }),
+  });
+  const all = cards('meals', 'goals', 'waiting', 'coming');
+
+  it('[BRD-05-a] a card with nothing to show is a line with its words, in Boards’ order', () => {
+    expect(barLines(all, { goals: 0, waiting: 0, coming: 0 })).toEqual([
+      { card: 'goals', text: 'No goals yet' },
+      { card: 'waiting', text: 'Nothing waiting for a parent' },
+      { card: 'coming', text: 'Nothing coming up in the next three weeks' },
+    ]);
+    expect(
+      barLines(cards('coming', 'waiting', 'goals', 'meals'), {
+        goals: 0,
+        waiting: 0,
+        coming: 0,
+      }).map((l) => l.card),
+    ).toEqual(['coming', 'waiting', 'goals']);
+  });
+
+  it('[BRD-05-a] a card with something to show has no line; what waits is a count', () => {
+    expect(barLines(all, { goals: 4, waiting: 0, coming: 2 })).toEqual([
+      { card: 'waiting', text: 'Nothing waiting for a parent' },
+    ]);
+    expect(barLines(all, { goals: 4, waiting: 2, coming: 2 })).toEqual([
+      { card: 'waiting', text: '2 waiting for a parent', count: 2 },
+    ]);
+    expect(barLines(all, { goals: 0, waiting: 1, coming: 0 }).map((l) => l.text)).toEqual([
+      'No goals yet',
+      '1 waiting for a parent',
+      'Nothing coming up in the next three weeks',
+    ]);
+  });
+
+  it('[BRD-05-a] a card Boards hides has no line, whatever it holds; meals never has one', () => {
+    const hidden = cards('meals', '-goals', '-waiting', 'coming');
+    expect(barLines(hidden, { goals: 0, waiting: 3, coming: 0 })).toEqual([
+      { card: 'coming', text: 'Nothing coming up in the next three weeks' },
+    ]);
+    expect(
+      barLines(cards('-meals', '-goals', '-waiting', '-coming'), {
+        goals: 0,
+        waiting: 0,
+        coming: 0,
+      }),
+    ).toEqual([]);
+  });
+
+  it('[BRD-05-a] the cards left on Home are Goals and Coming up with something to show, in order', () => {
+    expect(homeCards(all, { goals: 4, coming: 2 })).toEqual(['goals', 'coming']);
+    expect(homeCards(cards('coming', 'goals'), { goals: 4, coming: 2 })).toEqual([
+      'coming',
+      'goals',
+    ]);
+    expect(homeCards(all, { goals: 0, coming: 2 })).toEqual(['coming']);
+    expect(homeCards(cards('-goals', 'coming'), { goals: 4, coming: 0 })).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 import { addDays, eventsOn, rangeFor } from './board-calendar';
-import type { CalendarSpan } from './board-layout';
+import type { BoardLayout, CalendarSpan, CardId } from './board-layout';
 import type { BoardCalendar, BoardCalendarSource, BoardEvent, BoardSnapshot } from './snapshot';
 import { isDone, isOpen, type SectionKey, sections, type TodayItem } from './today';
 
@@ -225,4 +225,51 @@ export function comingUp(
 /** "Tomorrow", "In 4 days". */
 export function inDays(days: number): string {
   return days === 1 ? 'Tomorrow' : `In ${days} days`;
+}
+
+/** A card of the home screen that has a line in the top bar. */
+export type LineCard = Exclude<CardId, 'meals'>;
+
+/** A card's line in the top bar: its words, and how many wait when it is the count's button. */
+export interface BarLine {
+  card: LineCard;
+  text: string;
+  /** Only on what waits for a parent with something waiting: the line opens them. */
+  count?: number;
+}
+
+/** What an empty card says, as its line in the top bar. */
+export const EMPTY_LINES: Record<LineCard, string> = {
+  goals: 'No goals yet',
+  waiting: 'Nothing waiting for a parent',
+  coming: 'Nothing coming up in the next three weeks',
+};
+
+/**
+ * [BRD-05][D-172] The home screen's cards as lines in the top bar (WP-139): a card with nothing to
+ * show is a line saying so, not a card holding a place; what waits for a parent is always a line, a
+ * count that opens them when something waits. In the order Boards sets, and only for a card shown.
+ */
+export function barLines(
+  layout: Pick<BoardLayout, 'cards'>,
+  has: { goals: number; waiting: number; coming: number },
+): BarLine[] {
+  return layout.cards.flatMap((c): BarLine[] => {
+    if (!c.show || c.id === 'meals') return [];
+    const n = has[c.id];
+    if (c.id === 'waiting' && n > 0) {
+      return [{ card: 'waiting', text: `${n} waiting for a parent`, count: n }];
+    }
+    return n === 0 ? [{ card: c.id, text: EMPTY_LINES[c.id] }] : [];
+  });
+}
+
+/** [BRD-05][D-172] The cards that stay on Home: Goals and Coming up with something to show, in order. */
+export function homeCards(
+  layout: Pick<BoardLayout, 'cards'>,
+  has: { goals: number; coming: number },
+): ('goals' | 'coming')[] {
+  return layout.cards.flatMap((c) =>
+    c.show && (c.id === 'goals' || c.id === 'coming') && has[c.id] > 0 ? [c.id] : [],
+  );
 }

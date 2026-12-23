@@ -56,12 +56,12 @@ const SHOTS = [
   // The board ----------------------------------------------------------------------------------
   { name: 'board-home', device: 'board', url: '/dev/board' },
   {
-    // The cards in another order (Waiting for a parent first), with something waiting: Maya asks
-    // for a reward and checks off Homework, which needs a parent. Since WP-48 the cards are on the
-    // first screen, so this is the whole home screen.
+    // Something waiting for a parent: Maya asks for a reward and checks off Homework, which needs
+    // a parent. Since WP-139 what waits is a count in the top bar that opens them in a sheet
+    // (D-172; a card on Home before), so this is the sheet, open over the home screen.
     name: 'board-home-cards',
     device: 'board',
-    url: '/dev/board?cards=waiting,coming,goals',
+    url: '/dev/board',
     act: async (page) => {
       await person(page, 'Maya').click();
       await page.locator('.fw-today__card-head button', { hasText: 'Shop' }).click();
@@ -69,6 +69,8 @@ const SHOTS = [
       await tap(page, 'Yes, ask').click();
       await person(page, 'Home').click();
       await tap(page, 'Check off Homework for Maya').click();
+      await tap(page, '2 waiting for a parent').click();
+      await page.getByRole('dialog', { name: 'Waiting for a parent' }).waitFor();
     },
     wait: 1600,
   },

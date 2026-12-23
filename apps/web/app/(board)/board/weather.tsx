@@ -25,9 +25,12 @@ export function WeatherNow({ weather, today }: { weather: BoardWeather | null; t
       <span className="fw-weather__now" aria-hidden>
         {now}°
       </span>
-      {/* One line beside the clock (D-74). Open-Meteo's credit (CC BY 4.0) is in Help and on Home. */}
+      {/* The sky over the high, beside the clock (WP-139). Open-Meteo's credit (CC BY 4.0) is in
+          Help and on Home. */}
       <span className="fw-weather__more" aria-hidden>
-        {sky.word} · High {high}°
+        <span>{sky.word}</span>
+        <span className="fw-weather__dot"> · </span>
+        <span>High {high}°</span>
       </span>
     </div>
   );

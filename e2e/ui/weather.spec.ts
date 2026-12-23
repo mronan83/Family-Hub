@@ -33,13 +33,24 @@ test.describe('on the board', () => {
       await expect(weather(page)).toContainText('54°');
       await expect(weather(page)).toContainText('Partly cloudy');
       await expect(weather(page)).toContainText('High 61°');
-      // [D-74] One line, and the licence's credit off the board (Help and Home carry it).
+      // The licence's credit is off the board (Help and Home carry it).
       await expect(weather(page)).not.toContainText('Open-Meteo');
-      const lines = await measure(page, () => {
-        const more = document.querySelector<HTMLElement>('.fw-weather__more')!;
-        return Math.round(more.offsetHeight / parseFloat(getComputedStyle(more).lineHeight));
+      // [BRD-01-a][D-172] The sky over the high, two lines beside the temperature (WP-139; one
+      // line before, D-74), no taller than the clock.
+      const more = await measure(page, () => {
+        const el = document.querySelector<HTMLElement>('.fw-weather__more')!;
+        const words = [...el.children].filter(
+          (c) => c.getClientRects().length && !c.classList.contains('fw-weather__dot'),
+        );
+        return {
+          tops: words.map((w) => Math.round(w.getBoundingClientRect().top)),
+          height: el.offsetHeight,
+          clock: document.querySelector<HTMLElement>('.fw-board__clock')!.offsetHeight,
+        };
       });
-      expect(lines).toBe(1);
+      expect(more.tops).toHaveLength(2);
+      expect(more.tops[1]).toBeGreaterThan(more.tops[0]!);
+      expect(more.height).toBeLessThanOrEqual(more.clock);
       const sizes = await measure(page, () =>
         [...document.querySelectorAll('.fw-weather *')]
           .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))

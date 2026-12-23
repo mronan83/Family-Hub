@@ -268,6 +268,8 @@ export function TodayMeals({
   const day = forMember(mealDay(meals, today), memberId);
   if (!hasMeals(day)) return null;
   const id = memberId ? 'me-meals' : 'dash-meals';
+  // [D-172] On Home the lines are closer (WP-139), so their icons and faces are a little smaller.
+  const size = memberId ? 40 : 34;
   return (
     <section className={memberId ? 'fw-today__card' : 'fw-dash__meals'} aria-labelledby={id}>
       {memberId ? (
@@ -289,10 +291,10 @@ export function TodayMeals({
               <dd>
                 <ul className="fw-meals__list">
                   {entries.map((e) => (
-                    <Entry key={e.id} e={e} people={people} size={40} />
+                    <Entry key={e.id} e={e} people={people} size={size} />
                   ))}
                   {lunch.map((l) => (
-                    <Lunch key={l.memberId} l={l} people={people} size={40} onOpen={setOpen} />
+                    <Lunch key={l.memberId} l={l} people={people} size={size} onOpen={setOpen} />
                   ))}
                 </ul>
               </dd>

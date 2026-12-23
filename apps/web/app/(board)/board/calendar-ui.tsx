@@ -560,7 +560,9 @@ export function HourRowsGrid({
   const line: number[] = [];
   hours.forEach((h, i) => {
     if (i > 0 && h - hours[i - 1]! > 1) rows.push('var(--s-3)');
-    rows.push('minmax(var(--hrow), auto)');
+    // As tall as its events (a long title takes a second line, WP-139), an hour's height at least
+    // (its rule's); never squeezed when there are more hours than the card holds: they scroll.
+    rows.push('auto');
     line.push(rows.length);
   });
   const ti = days.indexOf(today);

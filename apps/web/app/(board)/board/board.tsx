@@ -4,7 +4,7 @@ import { BoardThemeController, Icon } from '@familywise/ui';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boardHealth, type JobHealth, laterSnapshot } from '@/lib/board-health';
 import { type BoardStore, openBoardStore } from '@/lib/board-store';
-import { day, isoDay, time } from '@/lib/format';
+import { isoDay } from '@/lib/format';
 import { boardTopic, coalesce, listen, pendingReads, readsFor, readSoon } from '@/lib/live';
 import { postCompletions } from '@/lib/outbox';
 import { readGroceries, withGroceries } from '@/lib/board-groceries';
@@ -19,8 +19,8 @@ import { postGroceries } from '@/lib/grocery-asks';
 import { postLunch, postLunchSeen } from '@/lib/lunch-picks';
 import type { LoadLunches } from './lunches-ui';
 import { effectiveLayout } from '@/lib/board-layout';
+import { BoardBar } from './bar';
 import { DeployWatch } from './deploy-watch';
-import { HealthLines } from './health-lines';
 import { driftStyle, SleepCover, useBoardSleep, useScreenPower } from './sleep';
 import type { PhotoUrl } from './picture';
 import { type QueueState, Today } from './today';
@@ -394,37 +394,28 @@ export function Board({ initial, appVersion }: { initial: BoardSnapshot; appVers
       >
         <DeployWatch version={appVersion} />
         <BoardThemeController timeZone={tz} override={device.theme} />
-        <header className="fw-board__bar">
-          <div className="fw-board__title">
-            <h1>{household.name}</h1>
-            <p className="fw-board__date" suppressHydrationWarning>
-              {day(now, tz)}
-              {/* Which board this is, beside the date (D-74). */}
-              <span className="fw-board__device"> · {device.name}</span>
-            </p>
-          </div>
-          <div className="fw-board__status">
-            <div className="fw-board__now">
-              {/* [BRD-04] The weather beside the clock (WP-45), unless the layout turns it off. */}
-              {hydrated &&
-              effectiveLayout(snapshot.layout.household, snapshot.layout.board).weather ? (
-                <WeatherNow weather={snapshot.weather} today={localDay} />
-              ) : null}
-              <time
-                className="fw-board__clock"
-                dateTime={now.toISOString()}
-                suppressHydrationWarning
-              >
-                {time(now, tz)}
-              </time>
-            </div>
-            <LiveStatus link={link} events={events} status={status} />
-            {hydrated ? <HealthLines offline={health.offline} stale={health.stale} /> : null}
-          </div>
-        </header>
         <Today
           snapshot={snapshot}
           now={now}
+          bar={(lines) => (
+            <BoardBar
+              household={household.name}
+              device={device.name}
+              now={now}
+              timeZone={tz}
+              hydrated={hydrated}
+              live={<LiveStatus link={link} events={events} status={status} />}
+              weather={
+                // [BRD-04] The weather beside the clock (WP-45), unless the layout turns it off.
+                hydrated &&
+                effectiveLayout(snapshot.layout.household, snapshot.layout.board).weather ? (
+                  <WeatherNow weather={snapshot.weather} today={localDay} />
+                ) : null
+              }
+              health={health}
+              lines={lines}
+            />
+          )}
           post={postCompletions}
           store={store}
           onQueue={setQueue}

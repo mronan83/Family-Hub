@@ -1,25 +1,19 @@
 'use client';
 
 import { Avatar, Icon, PointsChip } from '@familywise/ui';
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { addDays, dayName, eventsOn, heading, spanRange } from '@/lib/board-calendar';
-import {
-  type BoardLayout,
-  type CalendarSpan,
-  type CardId,
-  SPAN_LABELS,
-  SWITCH_SPANS,
-} from '@/lib/board-layout';
+import { type BoardLayout, type CalendarSpan, SPAN_LABELS, SWITCH_SPANS } from '@/lib/board-layout';
 import {
   type Chip,
   CHIP_WORDS,
   comingUp,
   dotsOn,
   familyList,
+  homeCards,
   inDays,
   type ListRow,
   spanDates,
-  waitingFor,
 } from '@/lib/dashboard';
 import type { BoardMember, BoardSnapshot } from '@/lib/snapshot';
 import { progress, type TodayItem } from '@/lib/today';
@@ -38,18 +32,6 @@ function Open({ label, onOpen }: { label: string; onOpen: () => void }) {
 
 /** How long "Tap again to undo" waits for the second tap. */
 const ARM_MS = 4_000;
-
-/** Whether a line of text is cut short in its box (a single line, or a clamp of several). */
-function useClipped<T extends HTMLElement>(text: string) {
-  const ref = useRef<T>(null);
-  const [clipped, setClipped] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setClipped(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
-  }, [text]);
-  return { ref, clipped };
-}
 
 function Face({
   chip,
@@ -84,7 +66,7 @@ function Face({
     <li>
       <button
         type="button"
-        className="fw-face"
+        className="fw-face fw-press"
         data-state={chip.state}
         data-armed={armed || undefined}
         aria-label={label}
@@ -96,12 +78,12 @@ function Face({
             name={member.displayName}
             avatarKey={member.avatarKey}
             color={member.color}
-            size={64}
+            size={48}
             decorative
           />
         ) : (
           <span className="fw-face__anyone">
-            <Icon name="family" size={40} />
+            <Icon name="family" size={32} />
           </span>
         )}
         {chip.state === 'done' || chip.state === 'waiting' ? (
@@ -131,7 +113,6 @@ function Row({
   onFace: (chip: Chip) => void;
   onMore: (row: ListRow) => void;
 }) {
-  const { ref, clipped } = useClipped<HTMLSpanElement>(row.title);
   const allDone = row.chips.every((c) => !['open', 'late', 'overdue'].includes(c.state));
   return (
     <li
@@ -142,12 +123,11 @@ function Row({
     >
       <Icon name={iconOf(row.icon)} size={48} className="fw-dash__icon" />
       <span className="fw-dash__what">
-        <span ref={ref} className="fw-dash__title">
-          {row.title}
-        </span>
+        <span className="fw-dash__title">{row.title}</span>
         {row.points ? <PointsChip points={row.points} signed size="board" /> : null}
       </span>
-      {row.description || clipped ? (
+      {/* [D-172] A long title wraps (WP-139), so More info is for an item with a description. */}
+      {row.description ? (
         <button
           type="button"
           className="fw-info-btn"
@@ -262,7 +242,7 @@ function MonthDots({
   );
 }
 
-function Who({ ids, people }: { ids: string[]; people: Map<string, BoardMember> }) {
+export function Who({ ids, people }: { ids: string[]; people: Map<string, BoardMember> }) {
   return (
     <span className="fw-dash__who">
       {ids.map((id) => {
@@ -284,10 +264,11 @@ function Who({ ids, people }: { ids: string[]; people: Map<string, BoardMember> 
 
 /**
  * [BRD-01][BRD-05][BRD-07][US-1006] The board's home screen: a family dashboard (WP-35, D-66). The
- * calendar leads (3, 5 or 7 days, or the month; a day opens as a day), today's list sits beside it
- * with a face for each person on an item (a tap checks it off for them) under today's meals (WP-28,
- * D-80), and the cards follow in the order the layout sets: goals, what waits for a parent, and
- * what's coming up.
+ * calendar leads (3, 5 or 7 days, or the month; a day opens as a day); today's list has the column
+ * beside it, a face for each person on an item (a tap checks it off for them); under the calendar
+ * are today's meals (WP-28) and, beside them, Goals and Coming up in the order the layout sets
+ * (WP-139, D-172). A card with nothing to show, and what waits for a parent, are lines in the top
+ * bar (barLines), so none holds a place to say it is empty.
  */
 export function Dashboard({
   snapshot,
@@ -356,124 +337,101 @@ export function Dashboard({
     } else setArmed(key);
   };
 
-  const cards: Record<CardId, () => ReactNode> = {
-    // [MEAL-06][D-80] Today's meals sit above Today's list, not in the row of cards.
-    meals: () => null,
-    goals: () => {
-      const goals = snapshot.goals;
-      return (
-        <section key="goals" className="fw-dash__card" aria-labelledby="dash-goals">
+  const ahead = comingUp(snapshot.calendar, today);
+  const cards: Record<'goals' | 'coming', () => ReactNode> = {
+    goals: () => (
+      <section key="goals" className="fw-dash__card" data-card="goals" aria-labelledby="dash-goals">
+        <div className="fw-dash__card-head">
           <h2 id="dash-goals">
-            <Icon name="target" size={40} />
+            <Icon name="target" size={32} />
             Goals
           </h2>
-          {goals.length ? (
-            <ul className="fw-today__goal-list" aria-labelledby="dash-goals">
-              {goals.map((g) => (
-                <GoalItem
-                  key={g.id}
-                  goal={g}
-                  today={today}
-                  photoUrl={photoUrl}
-                  members={snapshot.members}
-                  compact
-                  action={
-                    <Open
-                      label={
-                        g.memberId
-                          ? `Open ${people.get(g.memberId)?.displayName ?? 'their'}’s goals`
-                          : 'Open everyone’s goals'
-                      }
-                      onOpen={() => (g.memberId ? onOpenPerson(g.memberId) : onOpenFamily())}
-                    />
+          <span className="fw-dash__count">{snapshot.goals.length}</span>
+        </div>
+        <ul className="fw-today__goal-list" aria-labelledby="dash-goals">
+          {snapshot.goals.map((g) => (
+            <GoalItem
+              key={g.id}
+              goal={g}
+              today={today}
+              photoUrl={photoUrl}
+              members={snapshot.members}
+              compact
+              action={
+                <Open
+                  label={
+                    g.memberId
+                      ? `Open ${people.get(g.memberId)?.displayName ?? 'their'}’s goals`
+                      : 'Open everyone’s goals'
                   }
-                  who={
-                    g.memberId ? (
-                      <Who ids={[g.memberId]} people={people} />
-                    ) : (
-                      <span className="fw-pill">Family</span>
-                    )
-                  }
+                  onOpen={() => (g.memberId ? onOpenPerson(g.memberId) : onOpenFamily())}
                 />
-              ))}
-            </ul>
-          ) : (
-            <p className="fw-today__muted">No goals yet.</p>
-          )}
-        </section>
-      );
-    },
-    waiting: () => {
-      const waits = waitingFor(snapshot, items);
-      return (
-        <section key="waiting" className="fw-dash__card" aria-labelledby="dash-waiting">
-          <h2 id="dash-waiting">
-            <Icon name="bell" size={40} />
-            Waiting for a parent
-          </h2>
-          {waits.length ? (
-            <ul className="fw-dash__lines fw-dash__waiting" aria-labelledby="dash-waiting">
-              {waits.map((w) => (
-                <li key={w.key}>
-                  <Who ids={w.memberIds} people={people} />
-                  <span className="fw-dash__line-text">{w.text}</span>
-                  {w.cost !== null ? <PointsChip points={w.cost} size="board" /> : null}
-                  {w.memberIds.length === 1 ? (
-                    <Open
-                      label={`Open ${people.get(w.memberIds[0]!)?.displayName ?? 'them'}: ${w.text}`}
-                      onOpen={() => onOpenPerson(w.memberIds[0]!)}
-                    />
-                  ) : (
-                    <Open label={`Open everyone: ${w.text}`} onOpen={onOpenFamily} />
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="fw-today__muted">Nothing is waiting for a parent.</p>
-          )}
-        </section>
-      );
-    },
-    coming: () => {
-      const ahead = comingUp(snapshot.calendar, today);
-      return (
-        <section key="coming" className="fw-dash__card" aria-labelledby="dash-coming">
+              }
+              who={
+                g.memberId ? (
+                  <Who ids={[g.memberId]} people={people} />
+                ) : (
+                  <span className="fw-pill">Family</span>
+                )
+              }
+            />
+          ))}
+        </ul>
+      </section>
+    ),
+    coming: () => (
+      <section
+        key="coming"
+        className="fw-dash__card"
+        data-card="coming"
+        aria-labelledby="dash-coming"
+      >
+        <div className="fw-dash__card-head">
           <h2 id="dash-coming">
-            <Icon name="sparkles" size={40} />
+            <Icon name="sparkles" size={32} />
             Coming up
           </h2>
-          {ahead.length ? (
-            <ul className="fw-dash__lines" aria-labelledby="dash-coming">
-              {ahead.map((u) => (
-                <li
-                  key={`${u.date}:${u.event.id}`}
-                  className="fw-dash__coming"
-                  style={{ ['--cal' as string]: `var(--${u.calendar?.color ?? 'member-6'}-line)` }}
-                >
-                  <span className="fw-dash__line-date">{dayName(u.date)}</span>
-                  <span className="fw-dash__line-text">{u.event.title || 'Untitled event'}</span>
-                  {u.calendar?.memberIds.length ? (
-                    <Who ids={u.calendar.memberIds} people={people} />
-                  ) : null}
-                  <span className="fw-dash__line-when">{inDays(u.days)}</span>
-                  <Open
-                    label={`Open ${dayName(u.date)}: ${u.event.title || 'Untitled event'}`}
-                    onOpen={() => onOpenDay(u.date)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="fw-today__muted">Nothing coming up in the next three weeks.</p>
-          )}
-        </section>
-      );
-    },
+          <span className="fw-dash__count">{ahead.length}</span>
+        </div>
+        <ul className="fw-dash__lines" aria-labelledby="dash-coming">
+          {ahead.map((u) => (
+            <li
+              key={`${u.date}:${u.event.id}`}
+              className="fw-dash__coming"
+              style={{ ['--cal' as string]: `var(--${u.calendar?.color ?? 'member-6'}-line)` }}
+            >
+              <span className="fw-dash__line-date">{dayName(u.date)}</span>
+              <span className="fw-dash__line-text">{u.event.title || 'Untitled event'}</span>
+              {u.calendar?.memberIds.length ? (
+                <Who ids={u.calendar.memberIds} people={people} />
+              ) : null}
+              <span className="fw-dash__line-when">{inDays(u.days)}</span>
+              <Open
+                label={`Open ${dayName(u.date)}: ${u.event.title || 'Untitled event'}`}
+                onOpen={() => onOpenDay(u.date)}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ),
   };
+  // [BRD-05][D-172] Goals and Coming up with something to show, in Boards' order (WP-139).
+  const shown = homeCards(layout, { goals: snapshot.goals.length, coming: ahead.length });
+  const meals = showMeals ? (
+    <TodayMeals meals={snapshot.meals} today={today} members={members} />
+  ) : null;
 
   return (
-    <div className="fw-dash" data-span={span}>
+    <div
+      className="fw-dash"
+      data-span={span}
+      // The cards Boards shows, in its order (their lines are in the top bar when they are empty).
+      data-cards={layout.cards
+        .filter((c) => c.show && c.id !== 'meals')
+        .map((c) => c.id)
+        .join(' ')}
+    >
       <section className="fw-dash__cal" aria-labelledby="dash-cal">
         <h2 id="dash-cal" className="fw-dash__head">
           <Icon name="calendar" size={40} />
@@ -490,7 +448,7 @@ export function Dashboard({
             <button
               key={s}
               type="button"
-              className="fw-dash__span"
+              className="fw-dash__span fw-press"
               aria-pressed={s === span}
               onClick={() => onSpan(s)}
             >
@@ -511,7 +469,6 @@ export function Dashboard({
         )}
       </section>
       <div className="fw-dash__list">
-        {showMeals ? <TodayMeals meals={snapshot.meals} today={today} members={members} /> : null}
         <section className="fw-dash__todo" aria-labelledby="dash-list">
           <h2 id="dash-list" className="fw-dash__head">
             <Icon name="list-check" size={40} />
@@ -549,9 +506,9 @@ export function Dashboard({
           </div>
         </section>
       </div>
-      <div className="fw-dash__cards">
-        {layout.cards.filter((c) => c.show).map((c) => cards[c.id]())}
-      </div>
+      {/* [MEAL-06][D-172] Today's meals under the calendar (WP-139; above the list before, D-80). */}
+      {meals}
+      {shown.length ? <div className="fw-dash__cards">{shown.map((id) => cards[id]())}</div> : null}
     </div>
   );
 }

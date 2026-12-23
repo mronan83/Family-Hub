@@ -64,16 +64,21 @@ test('[MEAL-06][US-705] the home screen: today’s four meals, and each child bu
   ]);
   // [US-705] A picture with each meal: the library meal's icon, else the meal of the day's.
   await expect(meals(page).locator('.fw-meals__entry svg.fw-meals__icon')).toHaveCount(6);
-  // Above Today's list, which keeps its heading and its rows.
-  const [m, l] = await Promise.all([
+  // [D-172] A card of its own under the calendar, beside Today's list, which has the whole column
+  // (WP-139; above the list before, D-80).
+  const [m, cal, l] = await Promise.all([
     boxOf(meals(page)),
-    boxOf(page.getByRole('heading', { name: 'Today’s list', level: 2 })),
+    boxOf(page.locator('.fw-dash__cal')),
+    boxOf(page.locator('.fw-dash__list')),
   ]);
-  expect(l!.y).toBeGreaterThan(m!.y + m!.height - 1);
+  expect(m!.y).toBeGreaterThanOrEqual(cal!.y + cal!.height);
+  expect(m!.x + m!.width).toBeLessThanOrEqual(l!.x);
+  expect(Math.abs(l!.y - cal!.y)).toBeLessThanOrEqual(1);
+  expect(l!.y + l!.height).toBeGreaterThanOrEqual(m!.y + m!.height - 1);
   await expect(page.locator('.fw-dash__list li[data-row]').first()).toBeVisible();
 });
 
-test('[MEAL-06] nothing planned, or a layout that hides them: no meals, and Today’s list has the column', async ({
+test('[MEAL-06] nothing planned, or a layout that hides them: no meals, and the cards take their place', async ({
   page,
 }) => {
   await page.goto('/dev/board?meals=none');
@@ -83,11 +88,10 @@ test('[MEAL-06] nothing planned, or a layout that hides them: no meals, and Toda
   await page.goto('/dev/board?cards=goals,waiting,coming');
   await expect(page.getByRole('heading', { name: 'Today’s list', level: 2 })).toBeVisible();
   await expect(meals(page)).toHaveCount(0);
-  await expect(page.locator('.fw-dash__cards > section h2')).toHaveText([
-    'Goals',
-    'Waiting for a parent',
-    'Coming up',
-  ]);
+  await expect(page.locator('.fw-dash')).toHaveAttribute('data-cards', 'goals waiting coming');
+  // [D-172] Goals and Coming up have something to show; nothing waits, which is the bar's line.
+  await expect(page.locator('.fw-dash__cards > section h2')).toHaveText(['Goals', 'Coming up']);
+  await expect(page.locator('.fw-board__line')).toHaveText(['Nothing waiting for a parent']);
 });
 
 test('[MEAL-06][US-705] the Meals screen: the week a day a column, today marked, school lunch, read-only', async ({
@@ -194,20 +198,30 @@ test('[MEAL-10][US-708] a meal for some of the family: each one’s face, and on
   await expect(card.getByRole('listitem', { name: 'Ham wraps, for Sam' })).toBeVisible();
 });
 
-test('[MENU-06][US-804] the school menu by section: the entree on one line, a tap shows it all, a row a section on Meals', async ({
+test('[MENU-06][US-804] the school menu by section: the entree whole beside Buys, a tap shows it all, a row a section on Meals', async ({
   page,
 }) => {
   await page.goto('/dev/board');
-  // The home screen: the entree's options on one line, cut short with "…" when they don't fit.
+  // [D-172] The home screen: the entree's options whole, on as many lines as they need beside
+  // Buys (WP-139; one line cut short with "…" before, D-94).
   const leo = meals(page).locator('[data-slot="lunch"] li').nth(1);
   const line = leo.getByRole('button', { name: 'Show Leo’s whole lunch menu' });
   await expect(line).toHaveText('Cheese Pizza or Turkey sandwich with Pretzels');
   expect(
-    await measure(line.locator('.fw-meals__menu-text'), (el) => [
-      getComputedStyle(el).whiteSpace,
-      getComputedStyle(el).textOverflow,
-    ]),
-  ).toEqual(['nowrap', 'ellipsis']);
+    await measure(line.locator('.fw-meals__menu-text'), (el) => {
+      // Its lines' box inside the button.
+      const own = el.getBoundingClientRect();
+      const box = el.closest('button')!.getBoundingClientRect();
+      return {
+        wraps: getComputedStyle(el).whiteSpace,
+        inside:
+          own.right <= box.right + 1 && own.bottom <= box.bottom + 1 && own.top >= box.top - 1,
+        // Nothing can hide a word: it doesn't clip, and no line is wider than its box. (Its
+        // letters' own height is a little over the line's, so the height isn't compared.)
+        cut: getComputedStyle(el).overflow !== 'visible' || el.scrollWidth > el.clientWidth + 1,
+      };
+    }),
+  ).toEqual({ wraps: 'normal', inside: true, cut: false });
   expect((await boxOf(line))!.height).toBeGreaterThanOrEqual(56);
   // A tap shows the day's whole menu, a section a heading; Close or Escape shuts it.
   await line.click();

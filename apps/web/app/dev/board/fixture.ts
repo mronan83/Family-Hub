@@ -764,6 +764,99 @@ export function withPenalties(s: BoardSnapshot, now: Date, below = false): Board
 }
 
 /**
+ * [BRD-09-b] A family of seven (WP-139): three more people on the rail, so its people are rows and
+ * Home and the pages stay in sight. Noah and Ivy earn points; Gran does not.
+ */
+export function withBigFamily(s: BoardSnapshot): BoardSnapshot {
+  const like = (
+    of: string,
+    id: string,
+    name: string,
+    avatarKey: BoardMember['avatarKey'],
+    balance: number | null,
+  ): BoardMember => {
+    const m = s.members.find((x) => x.id === of)!;
+    return {
+      ...m,
+      id,
+      displayName: name,
+      avatarKey,
+      points: m.points && balance !== null ? { balance, recent: [] } : m.points,
+      available: balance ?? m.available,
+      requests: [],
+      wish: null,
+      owes: null,
+    };
+  };
+  return {
+    ...s,
+    members: [
+      ...s.members,
+      like(LEO, 'f1000000-0000-4000-8000-000000000005', 'Noah', 'panda', 8),
+      like(MAYA, 'f1000000-0000-4000-8000-000000000006', 'Ivy', 'bunny', 20),
+      like(ALEX, 'f1000000-0000-4000-8000-000000000007', 'Gran', 'cat', null),
+    ],
+  };
+}
+
+/**
+ * [BRD-05-b] A new family's home screen (WP-139): no goals yet and nothing coming up, so each card
+ * is a line in the top bar.
+ */
+export function withNothingYet(s: BoardSnapshot): BoardSnapshot {
+  return {
+    ...s,
+    goals: [],
+    calendar: s.calendar
+      ? {
+          ...s.calendar,
+          events: s.calendar.events.filter((e) => !e.allDay || e.startDate <= s.today),
+        }
+      : s.calendar,
+  };
+}
+
+/**
+ * [BRD-05-c] Two things waiting for a parent (WP-139): Maya has asked for Movie night, and her
+ * Homework waits to be checked.
+ */
+export function withWaiting(s: BoardSnapshot, now: Date): BoardSnapshot {
+  return {
+    ...s,
+    members: s.members.map((m) =>
+      m.id === MAYA
+        ? {
+            ...m,
+            available: (m.available ?? 0) - 30,
+            requests: [
+              {
+                id: 'q-movie',
+                itemId: 'r-movie-ask',
+                title: 'Movie night',
+                icon: 'ticket',
+                cost: 30,
+                status: 'requested' as const,
+                at: new Date(now.getTime() - 20 * 60_000).toISOString(),
+              },
+              ...m.requests,
+            ],
+          }
+        : m,
+    ),
+    occurrences: s.occurrences.map((i) =>
+      i.id === 'homework'
+        ? {
+            ...i,
+            status: 'pending_approval' as const,
+            doneBy: [MAYA],
+            checkedAt: new Date(now.getTime() - 10 * 60_000).toISOString(),
+          }
+        : i,
+    ),
+  };
+}
+
+/**
  * [PTS-11] Penalties paid back through a goal (WP-122, the approved mockup, ?penalties=payback or
  * ?penalties=paused): Maya's weekly goal "Folder home every school day", the week from its Monday with
  * every school day so far done, pays back $1 a week won on the rule "Folder home". Paying back, Maya
