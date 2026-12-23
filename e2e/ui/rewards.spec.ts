@@ -1,17 +1,18 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page } from './test';
+import {
+  expect,
+  test,
+  type Page,
+  measure,
+  measureAll,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [PTS-03][PTS-04][PTS-05] Rewards for a parent on /dev/rewards: a made-up family, no database. On the
 // redesign (WP-136, D-168): what waits first, the shop as rows, and Points, Bonus points and Lately as
 // rows that open sheets on a phone and a column beside the list on a laptop. The same page runs
 // signed in against the database in e2e/tests/rewards.spec.ts.
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 
 async function hydrated(page: Page, url: string) {
   await page.goto(url);
@@ -32,10 +33,8 @@ for (const [device, viewport] of [
         page,
       }) => {
         await page.goto(`/dev/rewards?theme=${theme}`);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-          viewport.width,
-        );
-        const small = await page.evaluate(() =>
+        expect(await pageWidth(page)).toBe(viewport.width);
+        const small = await measure(page, () =>
           [...document.querySelectorAll('main button, main a.fw-cell__hit, main a.fw-pagebar__btn')]
             .filter((b) => b.getClientRects().length > 0 && b.getBoundingClientRect().height < 44)
             .map((b) => b.getAttribute('aria-label') ?? b.textContent),
@@ -73,11 +72,9 @@ test('[PTS-04-c][US-1105] what waits first: Asked for, oldest first, Approve fil
     give.getByRole('button', { name: 'More for Ice cream trip for Maya' }),
   ).toBeVisible();
   // Only Approve and Given are filled on the page (one button hierarchy, D-168 (1)).
-  const filled = await page
-    .locator('main .fw-btn--primary')
-    .evaluateAll((els) =>
-      els.filter((e) => e.getClientRects().length > 0).map((e) => e.textContent),
-    );
+  const filled = await measureAll(page.locator('main .fw-btn--primary'), (els) =>
+    els.filter((e) => e.getClientRects().length > 0).map((e) => e.textContent),
+  );
   expect(filled).toEqual(['Approve', 'Approve', 'Given', 'Given']);
 });
 
@@ -87,7 +84,7 @@ test('[PTS-04-d][RWD-13] To give’s ⋯: what was approved, and Cancel and refu
   await hydrated(page, '/dev/rewards');
   await page.getByRole('button', { name: 'More for Ice cream trip for Maya' }).click();
   const sheet = page.getByRole('dialog', { name: 'Ice cream trip for Maya' });
-  await sheetsSettled(page);
+  await settled(page);
   await expect(sheet).toContainText('40 points spent');
   const cancel = sheet.getByRole('button', { name: 'Cancel Ice cream trip for Maya and refund' });
   await expect(cancel).toHaveAttribute('value', 'cancel:a3');
@@ -164,7 +161,7 @@ test.describe('on a laptop', () => {
       .getByRole('button', { name: 'More for 20 points for 7 good days in a row' })
       .click();
     const more = page.getByRole('dialog', { name: '20 points for 7 good days in a row' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(more.getByRole('link', { name: /See it in the register/ })).toHaveAttribute(
       'href',
       '/admin/rewards/points?rule=b1',
@@ -195,7 +192,7 @@ test.describe('on a laptop', () => {
     await hydrated(page, '/dev/rewards');
     await page.getByRole('button', { name: 'Maya’s points: 120 points' }).click();
     const sheet = page.getByRole('dialog', { name: 'Maya’s points' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(sheet.locator('.fw-balance')).toContainText('120');
     const entries = sheet.getByRole('list', { name: 'Maya’s points', exact: true });
     await expect(entries.getByRole('listitem').first()).toContainText('Make bed');
@@ -233,7 +230,7 @@ test.describe('on a phone', () => {
     await expect(more.getByRole('button', { name: /^Points/ })).toContainText('Maya 120 · Leo 64');
     await more.getByRole('button', { name: /^Bonus points/ }).click();
     const bonus = page.getByRole('dialog', { name: 'Bonus points' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(bonus.getByRole('switch')).toHaveCount(2);
     await bonus.getByRole('button', { name: 'Close' }).click();
     await expect(bonus).toBeHidden();

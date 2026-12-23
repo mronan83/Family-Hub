@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, measureAll, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [MEAL-22][MEAL-30][US-717][US-723] Asking, ticking off and taking off on the board's Groceries
@@ -17,13 +16,7 @@ const asked = (page: Page) => screen(page).getByRole('region', { name: 'Asked fo
 const gotToday = (page: Page) => screen(page).getByRole('region', { name: 'Got today' });
 const bar = (page: Page) => screen(page).locator('.fw-bgroc__bar');
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-const fit = (page: Page) => page.evaluate(floors, { buttons: '.fw-board', text: '.fw-today' });
+const fit = (page: Page) => measure(page, floors, { buttons: '.fw-board', text: '.fw-today' });
 
 async function openGroceries(page: Page, query: string) {
   await page.goto(`/dev/board?${query}`);
@@ -208,22 +201,23 @@ test.describe('a long list, by touch', () => {
   }) => {
     await openGroceries(page, 'groceries=long');
     await expect(screen(page)).toContainText('35 to get');
-    const over = await screen(page)
-      // The list's names, and (WP-107 follow-up) those on the Asked for and Got today cards.
-      .locator('.fw-bgroc__nm, .fw-bgroc__ask-nm, .fw-bgroc__got-nm')
-      .evaluateAll((els) =>
+    const over = await measureAll(
+      screen(page)
+        // The list's names, and (WP-107 follow-up) those on the Asked for and Got today cards.
+        .locator('.fw-bgroc__nm, .fw-bgroc__ask-nm, .fw-bgroc__got-nm'),
+      (els) =>
         els
           .filter((e) => {
             const line = parseFloat(getComputedStyle(e).lineHeight);
             return Math.round(e.getBoundingClientRect().height / line) > 2;
           })
           .map((e) => e.textContent),
-      );
+    );
     expect(over).toEqual([]);
     // The screen scrolls inside itself; the list's last thing is below the fold until it does.
     const scroller = page.locator('.fw-today__screen');
     expect(
-      await scroller.evaluate((s) => ({
+      await measure(scroller, (s) => ({
         overflow: getComputedStyle(s).overflowY,
         more: s.scrollHeight > s.clientHeight,
       })),

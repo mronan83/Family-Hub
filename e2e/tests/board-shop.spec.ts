@@ -133,64 +133,73 @@ test("[PTS-02][RWD-07][US-403] Maya's day: her balance, her goals, and a nudge n
 });
 
 test('[PTS-04][US-1104][US-1105] the done-when: Maya earns, asks for a reward, Alex approves, the board shows it', async () => {
+  // [D-110] Measured on the test database: 55.9 s at its slowest (run 322; under 24 s in runs 325
+  // and 326), so 3× that and more. Its steps say where the time goes (the run's summary, NFR-12-x).
+  test.setTimeout(180_000);
   const maya = memberId('Maya');
   await people().getByRole('button', { name: 'Maya', exact: true }).click();
   await expect(board.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
   const before = balance(maya);
-  // Earn: her bed, on the board.
-  await board.getByRole('button', { name: 'Check off Make bed', exact: true }).click();
-  await expect.poll(() => balance(maya)).toBe(before + 5);
+  await test.step('earn: her bed, on the board', async () => {
+    await board.getByRole('button', { name: 'Check off Make bed', exact: true }).click();
+    await expect.poll(() => balance(maya)).toBe(before + 5);
+  });
 
-  // Ask: from her shop, once more to be sure.
-  await board.getByRole('button', { name: 'Shop', exact: true }).click();
-  const shop = board.getByRole('dialog', { name: 'Maya’s shop' });
-  await shop.getByRole('button', { name: `Ask for this: ${STAY_UP_TITLE}`, exact: true }).click();
-  await shop.getByRole('button', { name: 'Yes, ask', exact: true }).click();
-  await expect(shop).toHaveCount(0);
   const asked = board.getByRole('region', { name: 'Asked for' });
   // Newest first: a retry also lists the first attempt's request, refunded ("Called off").
   const row = asked.getByRole('listitem').filter({ hasText: STAY_UP_TITLE }).first();
-  await expect(row).toContainText('Waiting for a grown-up');
-  // The row may show before the request is stored: wait for the database to have it.
   const requested = () =>
     sql(
       `select coalesce(string_agg(id::text, ','), '') from public.redemption
         where member_id = '${maya}' and catalog_item_id = '${STAY_UP}' and status = 'requested'`,
     );
-  await expect.poll(requested, { message: 'Maya’s request stored as requested' }).not.toBe('');
-  const id = requested();
-  expect(id, 'one request waiting').not.toContain(',');
-  expect(
-    sql(
-      `select requested_by_type || ':' || cost_snapshot from public.redemption where id = '${id}'`,
-    ),
-  ).toBe('device:25');
-  // Waiting, it holds its cost: what she can spend is 25 less, her balance the same.
-  await expect(board.locator('.fw-today__spend')).toContainText('25 waiting for a grown-up');
+  const id = await test.step('ask: from her shop, once more to be sure', async () => {
+    await board.getByRole('button', { name: 'Shop', exact: true }).click();
+    const shop = board.getByRole('dialog', { name: 'Maya’s shop' });
+    await shop.getByRole('button', { name: `Ask for this: ${STAY_UP_TITLE}`, exact: true }).click();
+    await shop.getByRole('button', { name: 'Yes, ask', exact: true }).click();
+    await expect(shop).toHaveCount(0);
+    await expect(row).toContainText('Waiting for a grown-up');
+    // The row may show before the request is stored: wait for the database to have it.
+    await expect.poll(requested, { message: 'Maya’s request stored as requested' }).not.toBe('');
+    const id = requested();
+    expect(id, 'one request waiting').not.toContain(',');
+    expect(
+      sql(
+        `select requested_by_type || ':' || cost_snapshot from public.redemption where id = '${id}'`,
+      ),
+    ).toBe('device:25');
+    // Waiting, it holds its cost: what she can spend is 25 less, her balance the same.
+    await expect(board.locator('.fw-today__spend')).toContainText('25 waiting for a grown-up');
+    return id;
+  });
 
-  // Approve, in the admin app.
-  await admin.goto('/admin/rewards');
-  await admin
-    .getByRole('button', { name: `Approve ${STAY_UP_TITLE} for Maya`, exact: true })
-    .click();
-  await expect(admin.getByRole('status')).toHaveText('Approved. The points are spent.');
-  expect(
-    sql(`select string_agg(entry_type || ' ' || amount, ',') from public.points_ledger
+  await test.step('approve, in the admin app', async () => {
+    await admin.goto('/admin/rewards');
+    await admin
+      .getByRole('button', { name: `Approve ${STAY_UP_TITLE} for Maya`, exact: true })
+      .click();
+    await expect(admin.getByRole('status')).toHaveText('Approved. The points are spent.');
+    expect(
+      sql(`select string_agg(entry_type || ' ' || amount, ',') from public.points_ledger
           where redemption_id = '${id}'`),
-  ).toBe('spend -25');
+    ).toBe('spend -25');
+  });
 
-  // The board hears it: a yes, the balance down by the cost, and the spend in her points. A tap on
-  // Maya keeps her screen and starts the board's 90 s idle again, so it stays on her screen to show it.
-  await people().getByRole('button', { name: 'Maya', exact: true }).click();
-  await expect(row).toContainText('Yes! It’s coming');
-  await expect(board.locator('.fw-today__me-head [data-balance]')).toHaveAttribute(
-    'data-balance',
-    String(before + 5 - 25),
-  );
-  await expect(board.getByRole('list', { name: 'Points', exact: true })).toContainText(
-    STAY_UP_TITLE,
-  );
-  await expect(board.locator('.fw-today__spend')).toHaveCount(0);
+  // A yes, the balance down by the cost, and the spend in her points. A tap on Maya keeps her
+  // screen and starts the board's 90 s idle again, so it stays on her screen to show it.
+  await test.step('the board hears it', async () => {
+    await people().getByRole('button', { name: 'Maya', exact: true }).click();
+    await expect(row).toContainText('Yes! It’s coming');
+    await expect(board.locator('.fw-today__me-head [data-balance]')).toHaveAttribute(
+      'data-balance',
+      String(before + 5 - 25),
+    );
+    await expect(board.getByRole('list', { name: 'Points', exact: true })).toContainText(
+      STAY_UP_TITLE,
+    );
+    await expect(board.locator('.fw-today__spend')).toHaveCount(0);
+  });
 });
 
 test('[RWD-08][US-404] a goal reached is celebrated once, by the board that shows it, and recorded', async () => {

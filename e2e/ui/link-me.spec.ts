@@ -1,18 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk } from './test';
 
 // [CHR-14][CHR-15][ACC-04] "Which one is you?" (D-61): a parent whose sign-in isn't linked to anyone in
 // the family links it to themselves in one tap, on Reminders (/dev/reminders?state=unlinked) and My
 // tasks (/dev/admin?view=unlinked), made-up members and no database. [CHR-15-a][D-170 (9)] A group
 // with a row per adult, each its face, Members and Add yourself in its foot (WP-137). The tap itself
 // runs signed in on the preview in e2e/tests/link-me.spec.ts.
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 
 const PAGES = [
   ['/dev/reminders?state=unlinked', 'Reminders'],
@@ -67,8 +59,8 @@ for (const [width, height, name] of [
       }) => {
         for (const [path] of PAGES) {
           await page.goto(`${path}&theme=${theme}`);
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-          const small = await page.evaluate(() =>
+          expect(await pageWidth(page)).toBe(width);
+          const small = await measure(page, () =>
             [...document.querySelectorAll('.fw-linkme button')]
               .filter((b) => b.tagName === 'BUTTON' && b.getBoundingClientRect().height < 44)
               .map((b) => b.textContent),

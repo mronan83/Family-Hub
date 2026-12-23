@@ -1,20 +1,11 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk as contrast } from './test';
 
 // [D-72] Help: the user guide (docs/07) in the app at /help, open signed in or not. Its pictures
 // load, its four diagrams are drawn and readable on a phone and a laptop, its contents links land on
 // their sections, and the admin menu, sign-in and setup lead to it.
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withRules(['color-contrast'])
-    // The diagrams are drawn by mermaid in its own theme; their words are checked by eye.
-    .exclude('.fw-help__diagram')
-    .analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
+// The diagrams are drawn by mermaid in its own theme; their words are checked by eye.
+const contrastOk = (page: Page) => contrast(page, (axe) => axe.exclude('.fw-help__diagram'));
 
 async function drawn(page: Page) {
   await expect(page.locator('.fw-help')).toHaveAttribute('data-diagrams', 'drawn', {
@@ -43,7 +34,7 @@ for (const [width, height, device] of [
         await page.goto('/help');
         await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
         await drawn(page);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await pageWidth(page)).toBe(width);
         // [NFR-11-j] Every picture has its size (laid out before it loads) and its file answers.
         const pictures = await page
           .locator('.fw-help__shot img')
@@ -66,7 +57,7 @@ for (const [width, height, device] of [
           .poll(() => inView.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
           .toBeGreaterThan(0);
         // Each diagram is drawn at a size its words can be read at: at least 60% of its own size.
-        const shrunk = await page.evaluate(() =>
+        const shrunk = await measure(page, () =>
           [...document.querySelectorAll<SVGSVGElement>('.fw-help__diagram svg')]
             .map((svg) => svg.getBoundingClientRect().width / svg.viewBox.baseVal.width)
             .filter((s) => s < 0.6),

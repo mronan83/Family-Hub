@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [MEAL-18][MEAL-23][US-714] Groceries on the board (WP-104, D-138) on /dev/board, at the board's
@@ -13,13 +12,7 @@ test.use({ viewport: { width: 1920, height: 1080 } });
 const people = (page: Page) => page.getByRole('list', { name: 'Family', exact: true });
 const screen = (page: Page) => page.getByRole('region', { name: /^Groceries/ });
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-const fit = (page: Page) => page.evaluate(floors, { buttons: '.fw-board', text: '.fw-today' });
+const fit = (page: Page) => measure(page, floors, { buttons: '.fw-board', text: '.fw-today' });
 
 async function openGroceries(page: Page, query: string) {
   await page.goto(`/dev/board?${query}`);
@@ -74,7 +67,7 @@ for (const theme of ['day', 'evening'] as const) {
     expect(await fit(page)).toEqual({ wide: 1920, small: [], tiny: [] });
     // The rail and the family still fit beside it, without scrolling.
     expect(
-      await page.evaluate(() => {
+      await measure(page, () => {
         const r = document.querySelector('.fw-today__people')!;
         return r.scrollHeight <= r.clientHeight;
       }),

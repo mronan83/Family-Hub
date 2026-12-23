@@ -35,6 +35,9 @@ const owed = (id: string) =>
 test('[PTS-09-m][NFR-17-g][US-1111] a parent turns penalties on, adds a reason, gives, records paid and takes back', async ({
   page,
 }) => {
+  // [D-110] Measured on the test database: 32.2, 30.1 and 33.0 s (runs 322, 325 and 326), so 3× the
+  // slowest and more. Its steps say where the time goes (the run's summary, NFR-12-x).
+  test.setTimeout(120_000);
   const leoId = leo();
   const before = balance(leoId);
   try {

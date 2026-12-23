@@ -1,5 +1,13 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page, sheetsSettled } from './test';
+import {
+  expect,
+  type Locator,
+  test,
+  type Page,
+  measure,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [MEAL-22][MEAL-30][US-717][US-723] The children's asks in the admin app (WP-107, D-149), on the made-up
 // demo family, no database: Groceries' Asked for (Maya's popcorn and Leo's orange juice wait, with
@@ -14,20 +22,13 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Nothing wider than the screen, and the buttons in `box` 44 px tall at least. */
 async function fits(page: Page, box: Locator) {
   // A sheet that is still opening is measured once it has settled.
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await box.evaluate((c) =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(box, (c) =>
     [...c.querySelectorAll('button, summary')]
       .filter((b) => b.getBoundingClientRect().height < 44)
       .map((b) => b.getAttribute('aria-label') ?? b.textContent),
@@ -107,7 +108,7 @@ for (const [width, height, device] of [
         'href',
         '/admin/groceries?open=asked',
       );
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
       await contrastOk(page);
     });
 

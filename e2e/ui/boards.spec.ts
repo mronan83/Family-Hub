@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, sheetsSettled, test, type Page } from './test';
+import { expect, groupOf, test, type Page, measure, contrastOk, settled } from './test';
 
 // [DEV-09][D-170] Boards and a board's own page on the redesign (WP-137, the approved mockup), on
 // /dev/boards: the made-up family, no database, Thursday 15 October 2026 at 7:42 am. Boards: Paired
@@ -16,18 +15,10 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  await sheetsSettled(page);
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** The page's width, and the controls in sight under 44 px tall (radios and checkboxes aside). */
 const fit = async (page: Page) => {
-  await sheetsSettled(page);
-  return page.evaluate(() => ({
+  await settled(page);
+  return measure(page, () => ({
     wide: document.documentElement.scrollWidth,
     small: [
       ...document.querySelectorAll<HTMLElement>(
@@ -90,8 +81,8 @@ for (const [width, height, device] of [
           await expect(row(page, 'Playroom')).toContainText('Awake · no set times');
           const warn = row(page, 'Playroom').locator('.fw-boards__warn');
           await expect(warn).toHaveText('Not seen for 2 days');
-          expect(await warn.evaluate((e) => getComputedStyle(e).color)).toBe(
-            await page.evaluate(() => {
+          expect(await measure(warn, (e) => getComputedStyle(e).color)).toBe(
+            await measure(page, () => {
               const probe = document.createElement('span');
               probe.style.color = 'var(--reward-text)';
               document.querySelector('main')!.append(probe);
@@ -191,7 +182,7 @@ for (const [width, height, device] of [
           const code = s.getByTestId('pairing-code');
           await expect(code).toHaveText('4827 1953');
           expect(
-            await code.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
+            await measure(code, (e) => parseFloat(getComputedStyle(e).fontSize)),
           ).toBeGreaterThanOrEqual(32);
           await expect(s).toContainText('It works once, until 7:57 am.');
           await expect(s.getByRole('button', { name: 'Get a pairing code' })).toHaveCount(0);
@@ -325,7 +316,7 @@ test.describe('a board’s page, applied as tapped', () => {
     await open(page, '/dev/boards?page=kitchen');
     await valueRow(page, 'Theme').click();
     const s = sheet(page, 'Theme');
-    await sheetsSettled(page);
+    await settled(page);
     const sent = nextAction(page);
     await s.locator('label.fw-checkrow', { hasText: 'Always Evening' }).click();
     const form = (await sent).postData() ?? '';
@@ -358,7 +349,7 @@ test.describe('a board’s page, applied as tapped', () => {
     await expect(form.getByRole('radio', { name: '7 days' })).toBeChecked();
     await expect(form.getByRole('switch', { name: 'Waiting for a parent' })).not.toBeChecked();
     await expect(s.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
-    await sheetsSettled(page);
+    await settled(page);
     const sent = nextAction(page);
     await s.locator('label.fw-toggle', { hasText: 'Give Hallway tablet its own layout' }).click();
     const body = (await sent).postData() ?? '';

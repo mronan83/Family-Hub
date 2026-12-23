@@ -41,6 +41,8 @@ export default defineConfig({
       // keeps more than 3× the slowest. Every other iPhone test took under 17 s.
       timeout: 100_000,
       testMatch: [
+        // [NFR-11-m] The shared wait before a measure, in WebKit too (WP-144).
+        'settled.spec.ts',
         'controls.spec.ts',
         'prefetch.spec.ts',
         'goals.spec.ts',

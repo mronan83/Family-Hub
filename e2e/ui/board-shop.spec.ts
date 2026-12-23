@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, contrastOk, settled } from './test';
 
 // [PTS-02][PTS-03][PTS-04][RWD-07][RWD-08] The board's shop, requests and goals (WP-20) on /dev/board:
 // the made-up family, with a stand-in for the server that keeps each ask, call-off and celebration on
@@ -31,26 +30,23 @@ async function open(page: Page, name: string, query = '') {
   await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Buttons under 56 px and text under 28 px inside `selector` (the board's floors, 06 §3). */
 const fit = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const root = document.querySelector(sel)!;
-    const small = [...root.querySelectorAll('button')]
-      .filter((b) => b.getBoundingClientRect().height < 56)
-      .map((b) => b.getAttribute('aria-label') ?? b.textContent);
-    const tiny = [...root.querySelectorAll('*')]
-      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
-      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 28)
-      .map((el) => el.textContent?.trim());
-    return { small, tiny, wide: document.documentElement.scrollWidth };
-  }, selector);
+  measure(
+    page,
+    (sel) => {
+      const root = document.querySelector(sel)!;
+      const small = [...root.querySelectorAll('button')]
+        .filter((b) => b.getBoundingClientRect().height < 56)
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent);
+      const tiny = [...root.querySelectorAll('*')]
+        .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+        .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 28)
+        .map((el) => el.textContent?.trim());
+      return { small, tiny, wide: document.documentElement.scrollWidth };
+    },
+    selector,
+  );
 
 test('[PTS-03][PTS-04][US-1104] the shop says what can be asked for, and why not', async ({
   page,
@@ -335,7 +331,7 @@ test('[RWD-08] with reduced motion the celebration is still: no sparks, no pop',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/dev/board?celebrate=1');
   await expect(page.getByRole('dialog', { name: 'Leo reached Bike ride!' })).toBeVisible();
-  const motion = await page.evaluate(() => ({
+  const motion = await measure(page, () => ({
     burst: getComputedStyle(document.querySelector('.fw-celebrate__burst')!).display,
     card: getComputedStyle(document.querySelector('.fw-celebrate__card')!).animationName,
   }));
@@ -363,13 +359,7 @@ for (const theme of ['day', 'evening'] as const) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     // With reduced motion every style change is a 1 ms transition (the brand's reduced-motion rule),
     // which Chromium can take a few hundred ms to finish while the page loads: the colours trail it.
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => document.getAnimations().filter((a) => a instanceof CSSTransition).length,
-        ),
-      )
-      .toBe(0);
+    // The fit and contrast checks wait for them (settled()).
     expect(await fit(page, '.fw-celebrate')).toEqual({ small: [], tiny: [], wide: 1920 });
     await contrastOk(page);
   });

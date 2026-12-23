@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth, contrastOk, settled } from './test';
 import { foldOf, unfold } from '../support/fold';
 
 // [MENU-01..05][MEAL-05] School menus for a parent (WP-27) on /dev/menus: a made-up family, school
@@ -15,17 +14,11 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 async function fits(page: Page, width: number) {
   // A sheet that is still opening is measured once it has settled (WP-134).
-  await sheetsSettled(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  await settled(page);
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main a.fw-pagebar__btn, main summary, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
@@ -84,8 +77,8 @@ for (const [device, viewport] of [
         await open(page, `/dev/menus?open=1&theme=${theme}`);
         const opened = sheet(page, 'Maple Elementary');
         await expect(opened).toBeVisible();
-        await sheetsSettled(page);
-        const placed = await opened.evaluate((d) => ({
+        await settled(page);
+        const placed = await measure(opened, (d) => ({
           scrolled: d.scrollTop,
           top: d.querySelector('.fw-bsheet__panel')!.getBoundingClientRect().top,
         }));
@@ -302,7 +295,7 @@ for (const [device, viewport] of [
             'Menu',
           ]);
           const addDay = foldOf(page, 'Add a day to Maple Elementary');
-          expect((await days.boundingBox())!.y).toBeLessThan((await addDay.boundingBox())!.y);
+          expect((await boxOf(days))!.y).toBeLessThan((await boxOf(addDay))!.y);
           await expect(addDay).not.toHaveAttribute('open');
           const apart = maple.locator('.fw-fold__apart');
           await expect(

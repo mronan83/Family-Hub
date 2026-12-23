@@ -601,44 +601,53 @@ test('[CHR-10] a household tag: apply, filter, rename and archive (US-312)', asy
 test('[CHR-13][NFR-14-f] a private task stays with its creator, and reaches the other parent only if it’s theirs', async ({
   browser,
 }) => {
+  // [D-110] Measured on the test database: 31.3 s at its slowest (run 322, its two saves 2.4 and
+  // 2.9 s against 0.3 to 0.9 s in runs 325 and 326, where it took under 24 s), so 3× that and more.
+  test.setTimeout(120_000);
   made.push('Plan the birthday surprise', 'Pick up the cake');
   const times: string[] = [];
   const alex = await (await browser.newContext()).newPage();
   const sam = await (await browser.newContext()).newPage();
   try {
-    await signIn(alex, 'Alex');
-    for (const [title, who] of [
-      ['Plan the birthday surprise', 'Alex'],
-      ['Pick up the cake', 'Sam'],
-    ] as const) {
-      await alex.getByRole('link', { name: 'Add a chore or a task' }).click();
-      const form = alex.getByRole('form', { name: 'Add an item' });
-      await segment(form, 'Task');
-      await enter(form, { title, people: [who], icon: 'gift', onDate: demoDate(4) });
-      await setSwitch(form, 'Private', true);
-      // Timed as the other saves are (WP-83): a save that never answers, a refused one and a slow
-      // one each say so (16 October: no banner within 15 s, and nothing in the log to say which).
-      await save(alex, saveOf(alex, 'chore-form'), title, `Saved ${title}.`, times);
-      await expect(row(alex, title)).toContainText('Private');
-    }
-    report(`CHR-13 saves: ${times.join(', ')}`);
+    await test.step('Alex adds two private tasks, one their own and one Sam’s', async () => {
+      await signIn(alex, 'Alex');
+      for (const [title, who] of [
+        ['Plan the birthday surprise', 'Alex'],
+        ['Pick up the cake', 'Sam'],
+      ] as const) {
+        await alex.getByRole('link', { name: 'Add a chore or a task' }).click();
+        const form = alex.getByRole('form', { name: 'Add an item' });
+        await segment(form, 'Task');
+        await enter(form, { title, people: [who], icon: 'gift', onDate: demoDate(4) });
+        await setSwitch(form, 'Private', true);
+        // Timed as the other saves are (WP-83): a save that never answers, a refused one and a slow
+        // one each say so (16 October: no banner within 15 s, and nothing in the log to say which).
+        await save(alex, saveOf(alex, 'chore-form'), title, `Saved ${title}.`, times);
+        await expect(row(alex, title)).toContainText('Private');
+      }
+      report(`CHR-13 saves: ${times.join(', ')}`);
+    });
 
-    await signIn(sam, 'Sam');
-    await expect(list(sam)).toContainText('Pick up the cake');
-    await expect(list(sam)).not.toContainText('Plan the birthday surprise');
-    const surprise = sql(
-      `select id from public.chore where household_id = '${HOUSEHOLD}' and title = 'Plan the birthday surprise'
+    await test.step('Sam sees only the one that is theirs', async () => {
+      await signIn(sam, 'Sam');
+      await expect(list(sam)).toContainText('Pick up the cake');
+      await expect(list(sam)).not.toContainText('Plan the birthday surprise');
+      const surprise = sql(
+        `select id from public.chore where household_id = '${HOUSEHOLD}' and title = 'Plan the birthday surprise'
           and created_at >= '${since}'`,
-    );
-    expect((await sam.goto(`/admin/chores/${surprise}`))?.status()).toBe(404);
+      );
+      expect((await sam.goto(`/admin/chores/${surprise}`))?.status()).toBe(404);
+    });
 
-    // Sam can't make a family item private: only its creator (Alex) is offered the switch.
-    await sam.goto('/admin/chores');
-    await openItem(sam, 'Make bed');
-    await expect(sam.getByRole('switch', { name: 'Private' })).toHaveCount(0);
-    await expect(
-      sam.getByText('Only the person who created this item can make it private.'),
-    ).toBeVisible();
+    // Only its creator (Alex) is offered the switch.
+    await test.step('Sam can’t make a family item private', async () => {
+      await sam.goto('/admin/chores');
+      await openItem(sam, 'Make bed');
+      await expect(sam.getByRole('switch', { name: 'Private' })).toHaveCount(0);
+      await expect(
+        sam.getByText('Only the person who created this item can make it private.'),
+      ).toBeVisible();
+    });
   } finally {
     await alex.context().close();
     await sam.context().close();

@@ -115,8 +115,9 @@ async function setBed(action: 'Mark' | 'Uncheck') {
 // achieved again, healed. Each step needs the one before, so they are one test (D-110).
 test('[RWD-04][US-401][US-409][US-407] the seeded goals worked out when the Goals page opens; achieved by the deciding check-off, back to going when it is unchecked, achieved again; spoiled progress is healed', async () => {
   // Three check-offs (two server round trips each), four Goals pages that work goals out before they
-  // render, and psql reads: up to about 60 s on a slow preview, so 3x that.
-  test.setTimeout(180_000);
+  // render, and psql reads. Measured on the test database: 86.5 s at its slowest (run 326, WP-144;
+  // under 24 s in runs 322 and 325), so 3× that and more.
+  test.setTimeout(270_000);
   await test.step('the seeded goals, worked out by the engine when the Goals page opens', async () => {
     expect(sql(`select status from public.chore_occurrence where id = '${leoBed}'`)).toBe(
       'scheduled',

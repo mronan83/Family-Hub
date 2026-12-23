@@ -71,8 +71,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      # [NFR-12-w] One file at a time: each file applies every migration to a database of its own on
+      # this one server, and a role's settings are the server's, not a database's. Two files at once
+      # ran `alter role service_role set statement_timeout` together: "tuple concurrently updated"
+      # (WP-144, #255).
       - name: Each e2e spec's own household (D-137)
-        run: node --test scripts/db-tests/*.test.mjs
+        run: node --test --test-concurrency=1 scripts/db-tests/*.test.mjs
       - name: Setup codes
         run: bash scripts/setup-code.test.sh
       - name: Usage readings

@@ -1,6 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
-import { sheetsSettled } from './test';
+import { contrastOk, expect, measureAll, pageWidth, settled, test, type Page } from './test';
 
 // [PTS-08][D-147] The household points register (WP-115) on its /dev page: the demo family on Tuesday,
 // Oct 27, 2026, made up, no database, its entries filtered as points_register() filters them. Every
@@ -54,13 +52,8 @@ test('[PTS-08-l][US-1110] the register as drawn: every entry newest first under 
     entry(page, '7 good days in a row').getByRole('link', { name: '7 good days in a row' }),
   ).toHaveAttribute('href', /\?rule=f3000000-0000-4000-8000-000000000002$/);
   // Nothing wider than the screen, and every word readable.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-    page.viewportSize()!.width,
-  );
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
+  expect(await pageWidth(page)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await contrastOk(page);
 });
 
 // The Filters column and Rewards' Points group are a laptop's; a phone has rows that open sheets (below).
@@ -195,7 +188,7 @@ test('[PTS-08-l] on a phone, the chosen days are written whole, as the mockup wr
     .locator('.fw-register__dates .fw-pick__words');
   await expect(words).toHaveText(['Thu, Oct 1, 2026', 'Sat, Oct 31, 2026']);
   // Nothing cut off: each date's words fit their field.
-  const cut = await words.evaluateAll((els) =>
+  const cut = await measureAll(words, (els) =>
     els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
   );
   expect(cut).toEqual([]);
@@ -216,7 +209,7 @@ test('[PTS-08-n][PTS-12-e] on a phone: ‹ Rewards and + in the bar, a Filters r
   await expect(page.getByRole('list', { name: 'Type' })).toBeHidden();
   await row.click();
   const sheet = page.getByRole('dialog', { name: 'Filters' });
-  await sheetsSettled(page);
+  await settled(page);
   await expect(sheet.getByRole('list', { name: 'Type' }).getByRole('button')).toHaveCount(9);
   await sheet.getByRole('button', { name: 'Spent' }).click();
   await expect(page).toHaveURL(/type=spend/);
@@ -233,7 +226,7 @@ test('[PTS-08-n][PTS-12-e] on a phone: ‹ Rewards and + in the bar, a Filters r
   // [PTS-12-e] + opens Change points with Whose as faces first.
   await page.getByRole('button', { name: 'Change points' }).click();
   const change = page.getByRole('dialog', { name: 'Change points' });
-  await sheetsSettled(page);
+  await settled(page);
   const form = change.getByRole('form', { name: 'Change points' });
   await expect(form.getByRole('group', { name: 'Whose' }).getByRole('radio')).toHaveCount(2);
   await form.getByText('Leo', { exact: true }).click();

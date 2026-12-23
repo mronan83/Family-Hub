@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [CAL-04][CAL-05][CAL-06][CAL-10][US-503][US-509] The board's calendar (WP-23; the time grid, WP-52,
@@ -19,13 +18,6 @@ async function openCalendar(page: Page, query = '') {
   await expect(page.locator('#cal-title')).toBeVisible();
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 for (const theme of ['day', 'evening'] as const) {
   test(`[CAL-04][BRD-03][NFR-11][D-82] day, week and month fit the board in ${theme}: 56 px targets and 28 px text, the grid's own 30 px and 20 px`, async ({
     page,
@@ -37,7 +29,7 @@ for (const theme of ['day', 'evening'] as const) {
         'aria-pressed',
         'true',
       );
-      const report = await page.evaluate(floors, { buttons: '.fw-bcal', text: '.fw-bcal' });
+      const report = await measure(page, floors, { buttons: '.fw-bcal', text: '.fw-bcal' });
       expect(report, view).toEqual({ wide: 1920, small: [], tiny: [] });
       await contrastOk(page);
     }
@@ -45,7 +37,7 @@ for (const theme of ['day', 'evening'] as const) {
     await views(page).getByRole('button', { name: 'Week' }).click();
     await page.locator('.fw-tgrid__event', { hasText: 'Swim' }).first().click();
     expect(
-      await page.evaluate(floors, { buttons: '[role="dialog"]', text: '[role="dialog"]' }),
+      await measure(page, floors, { buttons: '[role="dialog"]', text: '[role="dialog"]' }),
     ).toEqual({ wide: 1920, small: [], tiny: [] });
     await contrastOk(page);
   });
@@ -75,13 +67,13 @@ test('[CAL-04][CAL-05][D-82] the week: all-day events across the top, the rest b
   const visit = page.locator('.fw-tgrid__bar', { hasText: 'Grandparents visit' });
   await expect(visit).toHaveCount(1);
   const [bar, day] = await Promise.all([
-    visit.boundingBox(),
-    page.locator('.fw-bcal__col').first().boundingBox(),
+    boxOf(visit),
+    boxOf(page.locator('.fw-bcal__col').first()),
   ]);
   expect(bar!.width).toBeGreaterThan(day!.width * 2);
   const colors = await Promise.all(
     [spelling, today.locator('.fw-bcal__event')].map((l) =>
-      l.evaluate((el) => getComputedStyle(el).borderLeftColor),
+      measure(l, (el) => getComputedStyle(el).borderLeftColor),
     ),
   );
   expect(new Set(colors).size).toBe(2);
@@ -122,7 +114,7 @@ test('[D-82] a day with more all-day events than lanes says how many more; overl
   await page.getByRole('button', { name: 'Next day' }).click();
   const [meeting, ortho] = await Promise.all(
     ['Team meeting', 'Orthodontist'].map((t) =>
-      page.locator('.fw-tgrid__event', { hasText: t }).boundingBox(),
+      boxOf(page.locator('.fw-tgrid__event', { hasText: t })),
     ),
   );
   expect(ortho!.x).toBeGreaterThanOrEqual(meeting!.x + meeting!.width - 1);
@@ -172,7 +164,7 @@ test('[CAL-09-b][US-508] an event of a calendar for two people shows both their 
   await expect(whose).toHaveText(['Maya', 'Leo']);
   await expect(whose.locator('.fw-avatar')).toHaveCount(2);
   for (const person of await whose.all()) {
-    expect((await person.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+    expect((await boxOf(person))!.height).toBeGreaterThanOrEqual(56);
   }
   await contrastOk(page);
   await sheet.getByRole('button', { name: 'Close' }).click();
@@ -199,7 +191,7 @@ test('[CAL-04][US-503] arrows, a swipe and Today move through days, weeks and mo
 
   // A swipe left turns to the next day, a swipe right back.
   const body = page.locator('.fw-bcal__body');
-  const box = (await body.boundingBox())!;
+  const box = (await boxOf(body))!;
   const swipe = async (dx: number) => {
     await page.mouse.move(box.x + box.width / 2, box.y + 40);
     await page.mouse.down();

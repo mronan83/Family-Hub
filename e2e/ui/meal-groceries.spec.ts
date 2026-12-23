@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk, settled } from './test';
 
 // [MEAL-07][MEAL-19][MEAL-25] Meals → groceries in the admin app (WP-105, D-138) on /dev/meals: a
 // made-up family, no database. A library meal's Ingredients in its form; the week's Add to groceries
@@ -10,19 +9,12 @@ async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
-async function contrastOk(page: Page) {
-  await sheetsSettled(page);
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 async function fits(page: Page) {
   // A sheet that is still opening is measured once it has settled (WP-134).
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main input:not([type=hidden]):not(.fw-visually-hidden)',

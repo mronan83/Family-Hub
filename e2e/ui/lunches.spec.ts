@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [MEAL-09][MEAL-11][US-707][D-95] Next week's lunches picked on the board (WP-49), with made-up
@@ -8,13 +7,6 @@ import { floors } from '../support/floors';
 // bring day) and the children's changes waiting on Today on /dev/admin?lunches=1; the picks and a
 // change waiting on Meals are in lunch-week.spec.ts (WP-74). The same against the database, from a paired
 // board to the admin app, runs in e2e/tests/lunches.spec.ts.
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 
 const people = (page: Page) => page.getByRole('list', { name: 'Family', exact: true });
 const week = (page: Page) => page.getByRole('list', { name: /’s week$/ });
@@ -110,7 +102,7 @@ test.describe('the board', () => {
       );
     await expect(dialog.getByText(/Still to pick/)).toHaveCount(0);
     expect(
-      await page.evaluate(floors, { buttons: '[role="dialog"]', text: '[role="dialog"]' }),
+      await measure(page, floors, { buttons: '[role="dialog"]', text: '[role="dialog"]' }),
     ).toEqual({ wide: 1920, small: [], tiny: [] });
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(day(page, 2)).toContainText(
@@ -155,7 +147,7 @@ test.describe('the board', () => {
       await page.getByRole('button', { name: 'Open Pick next week’s lunches for Leo' }).click();
       await page.getByRole('button', { name: 'Next week' }).click();
       await expect(week(page).getByRole('listitem')).toHaveCount(5);
-      expect(await page.evaluate(floors, { buttons: '.fw-board', text: '.fw-today' })).toEqual({
+      expect(await measure(page, floors, { buttons: '.fw-board', text: '.fw-today' })).toEqual({
         wide: 1920,
         small: [],
         tiny: [],
@@ -201,8 +193,8 @@ test.describe('Today in the admin app', () => {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/dev/admin?lunches=1&theme=${theme}`);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      const small = await page.evaluate(() =>
+      expect(await pageWidth(page)).toBe(width);
+      const small = await measure(page, () =>
         [...document.querySelectorAll('.fw-lunchq button')]
           .filter((b) => b.getBoundingClientRect().height < 44)
           .map((b) => b.textContent),
@@ -210,7 +202,7 @@ test.describe('Today in the admin app', () => {
       expect(small).toEqual([]);
       // [NFR-16-x] In Waiting for you's column on a laptop (WP-133) the days stack, as on a phone:
       // a day's change and picks keep the group's width, never a sliver beside the buttons.
-      const narrow = await page.evaluate(() => {
+      const narrow = await measure(page, () => {
         const group = document.querySelector('.fw-lunchq')!.getBoundingClientRect().width;
         return [...document.querySelectorAll('.fw-lunchq__change')]
           .map((c) => c.getBoundingClientRect().width)

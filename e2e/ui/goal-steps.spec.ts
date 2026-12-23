@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, pickRow, test, type Page } from './test';
+import { expect, pickRow, test, type Page, measure, pageWidth, contrastOk } from './test';
 
 // [RWD-17][RWD-18] A goal done by a time, and goals that pay in steps (WP-81, the approved mockups),
 // with the made-up family and no database: on /dev/goals the form's time, steps and weights, Goals
@@ -7,16 +6,10 @@ import { expect, pickRow, test, type Page } from './test';
 // /dev/board Maya's card going, won at a step and weighted (?steps=), the clock held on Thursday,
 // Oct 15, 2026. At the admin app's 390 and 1280 px and the board's sizes, in Day and Evening.
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 /** No sideways scroll, and every control at least 44 px tall (NFR-11). */
 async function fits(page: Page, width: number) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
@@ -186,7 +179,7 @@ async function board(page: Page, query: string) {
 const card = (page: Page) =>
   page.getByRole('region', { name: 'Goals' }).locator('[data-goal="g-steps"]');
 const smallText = (page: Page) =>
-  card(page).evaluate((el) =>
+  measure(card(page), (el) =>
     [...el.querySelectorAll('*')]
       .filter((e) =>
         [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()),

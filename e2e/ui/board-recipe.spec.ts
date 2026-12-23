@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [MEAL-26][US-720] A meal's recipe on the board (WP-105, D-138 (6), Q22) on /dev/board, at the board's
@@ -8,13 +7,7 @@ import { floors } from '../support/floors';
 // px or more; Close or Escape goes back. The made-up recipes are fixtureRecipes.
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-const fit = (page: Page) => page.evaluate(floors, { buttons: '.fw-board', text: '.fw-today' });
+const fit = (page: Page) => measure(page, floors, { buttons: '.fw-board', text: '.fw-today' });
 
 async function meals(page: Page, theme: string) {
   await page.goto(`/dev/board?theme=${theme}`);

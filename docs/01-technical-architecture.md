@@ -1,6 +1,7 @@
 # 01 — Technical Architecture
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.108: the database test files run one at a time, since roles are the server's and not a database's (WP-144, §9.4).
 > v0.8.107: the menu and the laptop shell on the redesign (WP-138, D-171, §12.11): a bar that stays on a phone with the menu as a sheet, a 240 px sidebar on the bar's material with its foot kept, wide pages up to 1080 px.
 > v0.8.106: Settings and set-up on the redesign (WP-137, D-170, §12.10): rows that open sheets, single choices that submit as tapped, a board's own page.
 > v0.8.105: e2e on a pull request, on request (WP-143, D-169, §9.5, §9.8): Actions → e2e → Run workflow with a PR's number runs the specs it changes on its preview, in the nightly run's group, and posts one comment on the PR.
@@ -858,6 +859,7 @@ Each PR updates the affected docs (`01`–`05`) and logs the change in `04` §I.
 
 - `supabase/tests/bootstrap/` recreates what the hosted platform provides: the `anon`, `authenticated`, `service_role` and `authenticator` roles; an `auth` schema with `auth.users`, `auth.identities`, `auth.uid()`, `auth.jwt()` and `auth.role()` reading `request.jwt.claims`; the `extensions` schema; and the `supabase_realtime` publication. `pg_cron`, `pg_net` and Vault exist only on hosted Supabase: the scheduler migration enables the two extensions only where they are available, and the job path is measured and tested on the real project (SPIKE-05, then e2e in WP-07).
 - `scripts/db-test.sh` creates a throwaway database, applies the bootstrap and then every migration through `scripts/db-migrate.sh` (the deploy's runner), runs `pg_prove` over `supabase/tests/*.test.sql`, and drops the database.
+- The database job's Node test files (`scripts/db-tests/*.test.mjs`) run one at a time (`node --test --test-concurrency=1`, WP-144). Each makes a database of its own on the job's one Postgres server and applies every migration to it, and a role and its settings belong to the server, not to a database: two files at once ran migration `20261011060000`'s `alter role service_role set statement_timeout` together, and one answered "tuple concurrently updated" (#255). `scripts/db-tests-serial.test.mjs` fails a workflow or a `package.json` script that runs them at once.
 - Tests act as a principal with `set local role authenticated` plus `set local request.jwt.claims`, exactly as PostgREST does.
 - The bootstrap is never deployed. Migrations must not depend on it beyond what Supabase itself provides.
 - Fidelity: every nightly e2e run applies all of `main`'s migrations, from the first, to the test database, a real Supabase project (R-16, D-85). Since D-108 no run does this for a pull request before merge, so a migration that only works against the bootstrap is first caught by the deploy's `migrate`, which applies each migration in its own transaction and stops the deploy.

@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, test, type Page } from './test';
+import { expect, groupOf, test, type Page, boxOf, pageWidth, contrastOk } from './test';
 
 // [NFR-07][NFR-08][NFR-07-a][D-170 (11)] System health on the redesign (WP-137), on /dev/health: made-up
 // jobs, errors and usage, no database. Read only: what needs a look on top; Background jobs as rows
@@ -9,13 +8,6 @@ import { expect, groupOf, test, type Page } from './test';
 async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-}
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
 }
 
 for (const [width, height, name] of [
@@ -31,7 +23,7 @@ for (const [width, height, name] of [
         for (const url of ['/dev/health?x=1', '/dev/health?state=near', '/dev/health?state=fine']) {
           await test.step(url, async () => {
             await open(page, `${url}&theme=${theme}`);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await pageWidth(page)).toBe(width);
             await contrastOk(page);
           });
         }
@@ -51,8 +43,8 @@ test('[NFR-07-a][NFR-07][NFR-08] what needs a look on top; the jobs as rows with
   await expect(
     page.getByRole('status').filter({ hasText: 'Near a Free-plan limit' }),
   ).toBeVisible();
-  const above = await verdict.boundingBox();
-  const jobsBox = await groupOf(page, 'Background jobs').boundingBox();
+  const above = await boxOf(verdict);
+  const jobsBox = await boxOf(groupOf(page, 'Background jobs'));
   expect(above!.y).toBeLessThan(jobsBox!.y);
 
   // Each job a row, its state at the row's end; the failing one in amber, with its message.
@@ -99,9 +91,9 @@ test('[NFR-07-a] on a laptop the jobs are on the left, the errors and usage on t
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, '/dev/health');
-  const jobs = (await groupOf(page, 'Background jobs').boundingBox())!;
-  const errors = (await groupOf(page, 'Server errors').boundingBox())!;
-  const usage = (await groupOf(page, 'Usage').boundingBox())!;
+  const jobs = (await boxOf(groupOf(page, 'Background jobs')))!;
+  const errors = (await boxOf(groupOf(page, 'Server errors')))!;
+  const usage = (await boxOf(groupOf(page, 'Usage')))!;
   expect(errors.x).toBeGreaterThan(jobs.x + jobs.width - 1);
   expect(Math.round(usage.x)).toBe(Math.round(errors.x));
   expect(usage.y).toBeGreaterThan(errors.y);

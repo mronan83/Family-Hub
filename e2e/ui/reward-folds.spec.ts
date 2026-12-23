@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth, contrastOk, settled } from './test';
 
 // [NFR-18][D-120] Rewards, Members and a member's page, on their /dev pages: made-up family, no
 // database. What waits for a parent and each page's list open; on the redesign (WP-136, D-168) the
@@ -12,13 +11,6 @@ import { expect, sheetsSettled, test, type Page } from './test';
 async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-}
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
 }
 
 /** [ACC-04-c][ACC-04-d] A member's Points row, and the sheet it opens (WP-135, WP-136). */
@@ -42,7 +34,7 @@ async function openAll(page: Page) {
 
 /** Buttons, fields and fold headers shorter than 44 px. */
 const small = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     [...document.querySelectorAll('main button, main input, main select, main summary')]
       .filter((b) => {
         const r = b.getBoundingClientRect();
@@ -71,10 +63,10 @@ for (const [width, height, name] of [
         for (const [what, url] of PAGES) {
           await test.step(what, async () => {
             await open(page, `${url}&theme=${theme}`);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await pageWidth(page)).toBe(width);
             await contrastOk(page);
             await openAll(page);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await pageWidth(page)).toBe(width);
             expect(await small(page)).toEqual([]);
             await contrastOk(page);
             if (what === 'a member’s page' && width < 900) {
@@ -82,7 +74,7 @@ for (const [width, height, name] of [
               // laptop it stands open beside the form, measured above).
               await pointsRow(page).click();
               await expect(pointsSheet(page)).toBeVisible();
-              await sheetsSettled(page);
+              await settled(page);
               await openAll(page);
               expect(await small(page)).toEqual([]);
               await contrastOk(page);
@@ -112,8 +104,8 @@ test.describe('rows that open sheets', () => {
     await expect(page.locator('section.fw-group--waiting')).toContainText('Asked for · 2');
     const ask = page.getByRole('list', { name: 'Asked for' }).getByRole('listitem').first();
     await expect(ask.locator('.fw-avatar')).toBeVisible();
-    const words = await ask.locator('.fw-askrow__line').boundingBox();
-    const approve = await ask.getByRole('button', { name: /^Approve / }).boundingBox();
+    const words = await boxOf(ask.locator('.fw-askrow__line'));
+    const approve = await boxOf(ask.getByRole('button', { name: /^Approve / }));
     expect(approve!.y, 'Approve sits under the request’s words').toBeGreaterThan(
       words!.y + words!.height - 1,
     );

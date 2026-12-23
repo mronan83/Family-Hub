@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, contrastOk } from './test';
 
 // [DEV-06][DEV-08][NFR-01] The board offline (WP-13) on /dev/board: a made-up family whose stand-in
 // server fails while the browser is offline, like a real post. The board keeps its outbox in
@@ -162,24 +161,17 @@ for (const theme of ['day', 'evening'] as const) {
       'Updated 12 minutes ago',
     ]);
     await expect(page.locator('[data-provisional]')).toBeVisible();
-    const bar = (await page.locator('.fw-board__bar').boundingBox())!;
+    const bar = (await boxOf(page.locator('.fw-board__bar')))!;
     for (const line of await health(page).all()) {
-      const box = (await line.boundingBox())!;
+      const box = (await boxOf(line))!;
       expect(box.y + box.height).toBeLessThanOrEqual(bar.y + bar.height + 1);
     }
     expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      await measure(page, () => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
     // Not a second live region: the board's connection status is the page's one.
     await expect(page.getByRole('status')).toHaveCount(0);
-    const { violations } = await new AxeBuilder({ page })
-      .withRules(['color-contrast'])
-      .include('.fw-board__bar')
-      .include('[data-provisional]')
-      .analyze();
-    expect(
-      violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`)),
-    ).toEqual([]);
+    await contrastOk(page, (axe) => axe.include('.fw-board__bar').include('[data-provisional]'));
     await context.setOffline(false);
   });
 }

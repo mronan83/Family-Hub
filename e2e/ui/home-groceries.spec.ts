@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth, contrastOk, settled } from './test';
 
 // [MEAL-27][MEAL-28][US-721] Home's Groceries card (WP-112, D-142) on /dev/home: the made-up demo
 // family, no database; 8 on the list (Onions ×3 among them), Ground beef had before at Kroger, Costco
@@ -13,20 +12,13 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Nothing wider than the screen, and the card's buttons, links and field 44 px tall at least. */
 async function fits(page: Page) {
   // A sheet that is still springing open is measured once it is at rest (WP-134).
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await card(page).evaluate((c) =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(card(page), (c) =>
     [...c.querySelectorAll('button, a.fw-btn, textarea')]
       .filter((b) => b.getBoundingClientRect().height < 44)
       .map((b) => b.textContent || b.getAttribute('name')),
@@ -68,16 +60,16 @@ for (const [width, height, device] of [
         );
         // Nothing typed: no line under the field.
         await expect(line(page)).toBeHidden();
-        const f = (await field(page).boundingBox())!;
-        const tiles = (await page.getByRole('list', { name: 'Quick actions' }).boundingBox())!;
-        const mine = (await card(page).boundingBox())!;
-        const heading = (await page.getByRole('heading', { name: 'Quick actions' }).boundingBox())!;
+        const f = (await boxOf(field(page)))!;
+        const tiles = (await boxOf(page.getByRole('list', { name: 'Quick actions' })))!;
+        const mine = (await boxOf(card(page)))!;
+        const heading = (await boxOf(page.getByRole('heading', { name: 'Quick actions' })))!;
         expect(mine.y + mine.height).toBeLessThanOrEqual(heading.y);
         // Across the page, as wide as the tiles.
         expect(Math.abs(mine.width - tiles.width)).toBeLessThan(2);
         // Each row's words beside its icon (WP-129; a grouped row, D-165).
-        const icon = (await card(page).locator('.fw-cell__icon').first().boundingBox())!;
-        const title = (await card(page).getByText('8 on the list').boundingBox())!;
+        const icon = (await boxOf(card(page).locator('.fw-cell__icon').first()))!;
+        const title = (await boxOf(card(page).getByText('8 on the list')))!;
         expect(title.x - (icon.x + icon.width)).toBeLessThan(24);
         if (width < 600) {
           // Two lines on a phone, so the hint shows in full.

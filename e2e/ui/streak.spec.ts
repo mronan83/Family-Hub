@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, contrastOk } from './test';
 
 // [RWD-05][US-408] The board's streak flame (WP-17) on /dev/board: Leo has six good days to
 // yesterday and Maya two; the flame adds today once today is good, glows once on reaching a milestone
@@ -45,9 +44,7 @@ test('[RWD-05][US-408] finishing today adds today to the run, and reaching 7 glo
   await expect(flame(page, 'Leo')).toHaveAttribute('data-glow', 'true');
   await expect(flame(page, 'Leo')).toHaveAttribute('data-tier', '2');
   expect(
-    await flame(page, 'Leo')
-      .locator('svg')
-      .evaluate((el) => getComputedStyle(el).animationName),
+    await measure(flame(page, 'Leo').locator('svg'), (el) => getComputedStyle(el).animationName),
   ).toBe('fw-flame-glow');
 });
 
@@ -60,9 +57,7 @@ test('[RWD-08] with reduced motion the flame changes without moving', async ({ p
   await leo.getByRole('button', { name: 'Check off Set the table', exact: true }).click();
   await expect(flame(page, 'Leo')).toHaveText('7 days in a row');
   expect(
-    await flame(page, 'Leo')
-      .locator('svg')
-      .evaluate((el) => getComputedStyle(el).animationName),
+    await measure(flame(page, 'Leo').locator('svg'), (el) => getComputedStyle(el).animationName),
   ).toBe('none');
 });
 
@@ -74,10 +69,6 @@ test('[RWD-05] on a child’s own screen too, legible in both themes', async ({ 
       .getByRole('button', { name: 'Maya', exact: true })
       .click();
     await expect(page.locator('.fw-today__me-head .fw-today__flame')).toHaveText('2 days in a row');
-    const { violations } = await new AxeBuilder({ page })
-      .withRules(['color-contrast'])
-      .include('.fw-today__flame')
-      .analyze();
-    expect(violations).toEqual([]);
+    await contrastOk(page, (axe) => axe.include('.fw-today__flame'));
   }
 });

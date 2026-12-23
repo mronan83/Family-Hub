@@ -1,23 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk } from './test';
 import { foldOf, unfold } from '../support/fold';
 
 // [CHR-05][CHR-06][CHR-08][CHR-14] A parent's day and My tasks (WP-12) on /dev/admin: a made-up family,
 // no database. The pages' layout, words and buttons on a phone and a laptop, in Day and Evening. The
 // same pages run signed in against the database in e2e/tests/admin-day.spec.ts. [NFR-13] On the redesign
 // (WP-133, D-165): a row's circle, its ⋯, Who did it?, Select, and the day's title with its ring.
-
-async function contrastOk(page: Page) {
-  // [D-110] Read once nothing is fading: Who did it?'s Done fades from its disabled look as a person
-  // is ticked, and in WebKit axe read it mid-fade at 2.39:1 (WP-137's CI, a race in this test).
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running'),
-  );
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 
 for (const [width, height, device] of [
   [390, 844, 'a phone'],
@@ -41,8 +28,8 @@ for (const [width, height, device] of [
           if (view.includes('sheet=') && !view.endsWith('select')) {
             await expect(page.locator('dialog[open]')).toBeVisible();
           }
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-          const small = await page.evaluate(() =>
+          expect(await pageWidth(page)).toBe(width);
+          const small = await measure(page, () =>
             [...document.querySelectorAll('main button, main summary, main a.fw-done')]
               // Shown ones: the menu's own buttons wait, hidden, behind Menu (WP-51); a closed
               // sheet's, and what Select hides, aren't on the page.

@@ -1,5 +1,13 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page, sheetsSettled } from './test';
+import {
+  expect,
+  type Locator,
+  test,
+  type Page,
+  measure,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [MEAL-21][US-716] Staples by how often they run out (WP-106, D-138 (7), D-150), on the made-up demo
 // family on Sun, Oct 18, no database: Groceries' Running low? (Butter, Trash bags and Cereal due,
@@ -13,20 +21,13 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Nothing wider than the screen, and a fold's buttons 44 px tall at least. */
 async function fits(page: Page, fold: Locator) {
   // A sheet that is still opening is measured once it has settled (WP-134).
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await fold.evaluate((c) =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(fold, (c) =>
     [...c.querySelectorAll('button, summary')]
       .filter((b) => b.getBoundingClientRect().height < 44)
       .map((b) => b.getAttribute('aria-label') ?? b.textContent),
@@ -170,7 +171,7 @@ for (const [width, height, device] of [
         await expect(page.getByRole('list', { name: 'Groceries' })).not.toContainText(
           'running low',
         );
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await pageWidth(page)).toBe(width);
       });
     }
   });

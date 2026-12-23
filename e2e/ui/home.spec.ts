@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, measureAll, boxOf, contrastOk } from './test';
 import { foldOf, unfold } from '../support/fold';
 
 // [NFR-17][US-109][ACC-08][US-110] Home at a glance and Family options (WP-57, D-84), on /dev/home and
@@ -12,48 +11,47 @@ import { foldOf, unfold } from '../support/fold';
 // are 44 px tall at least, and contrast is AA. The actions themselves run on the preview
 // (e2e/tests/home.spec.ts).
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** The page's width, controls under 44 px tall, and any two controls that overlap. */
 const fit = (page: Page, scope = 'main') =>
-  page.evaluate((scope) => {
-    const shown = [
-      ...document.querySelectorAll<HTMLElement>(
-        ['button', 'a', 'input', 'select', 'summary'].map((t) => `${scope} ${t}`).join(', '),
-      ),
-    ]
-      // Not what a closed "Add a day off…" holds: it isn't on the page until opened.
-      .filter((e) => e.tagName === 'SUMMARY' || !e.closest('details:not([open])'))
-      .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
-    const boxes = shown.map((e) => ({ e, r: e.getBoundingClientRect() }));
-    const overlaps: string[] = [];
-    for (let i = 0; i < boxes.length; i++) {
-      for (let j = i + 1; j < boxes.length; j++) {
-        const [a, b] = [boxes[i]!, boxes[j]!];
-        if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
-        const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (x > 1 && y > 1)
-          overlaps.push(`${a.e.textContent?.trim()} / ${b.e.textContent?.trim()}`);
-      }
-    }
-    return {
-      wide: document.documentElement.scrollWidth,
-      small: boxes
+  measure(
+    page,
+    (scope) => {
+      const shown = [
+        ...document.querySelectorAll<HTMLElement>(
+          ['button', 'a', 'input', 'select', 'summary'].map((t) => `${scope} ${t}`).join(', '),
+        ),
+      ]
+        // Not what a closed "Add a day off…" holds: it isn't on the page until opened.
+        .filter((e) => e.tagName === 'SUMMARY' || !e.closest('details:not([open])'))
         .filter(
-          ({ e, r }) => r.height < 44 && !(e instanceof HTMLInputElement && e.type === 'radio'),
-        )
-        // A link inside a sentence (a credit) is the sentence's size, as WCAG's target size allows.
-        .filter(({ e }) => !(e instanceof HTMLAnchorElement && e.closest('p, .fw-field__help')))
-        .map(({ e }) => e.textContent?.trim() || e.getAttribute('name')),
-      overlaps,
-    };
-  }, scope);
+          (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden',
+        );
+      const boxes = shown.map((e) => ({ e, r: e.getBoundingClientRect() }));
+      const overlaps: string[] = [];
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const [a, b] = [boxes[i]!, boxes[j]!];
+          if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+          const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+          const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+          if (x > 1 && y > 1)
+            overlaps.push(`${a.e.textContent?.trim()} / ${b.e.textContent?.trim()}`);
+        }
+      }
+      return {
+        wide: document.documentElement.scrollWidth,
+        small: boxes
+          .filter(
+            ({ e, r }) => r.height < 44 && !(e instanceof HTMLInputElement && e.type === 'radio'),
+          )
+          // A link inside a sentence (a credit) is the sentence's size, as WCAG's target size allows.
+          .filter(({ e }) => !(e instanceof HTMLAnchorElement && e.closest('p, .fw-field__help')))
+          .map(({ e }) => e.textContent?.trim() || e.getAttribute('name')),
+        overlaps,
+      };
+    },
+    scope,
+  );
 
 for (const [width, height, device] of [
   [390, 844, 'a phone'],
@@ -70,7 +68,7 @@ for (const [width, height, device] of [
         // Groceries comes before the Quick actions heading, its own card.
         const groceries = page.getByRole('list', { name: 'Groceries' });
         const heading = page.getByRole('heading', { name: 'Quick actions' });
-        const [g, h] = await Promise.all([groceries.boundingBox(), heading.boundingBox()]);
+        const [g, h] = await Promise.all([boxOf(groceries), boxOf(heading)]);
         expect(g!.y + g!.height).toBeLessThanOrEqual(h!.y);
         // Tiles only, in their order, three to a row (D-165 (9)).
         const tiles = page.getByRole('list', { name: 'Quick actions' }).getByRole('listitem');
@@ -85,12 +83,12 @@ for (const [width, height, device] of [
           /^Add a reward/,
           /^Add a goal/,
         ]);
-        const tops = await tiles.evaluateAll((els) =>
+        const tops = await measureAll(tiles, (els) =>
           els.map((e) => e.getBoundingClientRect().top),
         );
         expect(tops.filter((t) => Math.abs(t - tops[0]!) < 1)).toHaveLength(3);
         // [NFR-13-k] On a laptop what waits is on the left, Groceries and the tiles on the right.
-        const needs = await page.getByRole('list', { name: 'Needs you' }).boundingBox();
+        const needs = await boxOf(page.getByRole('list', { name: 'Needs you' }));
         if (width >= 900) expect(needs!.x + needs!.width).toBeLessThan(g!.x);
         else expect(needs!.y + needs!.height).toBeLessThan(g!.y);
         const f = await fit(page);
@@ -112,7 +110,7 @@ for (const [width, height, device] of [
           const dialog = page.getByRole('dialog', { name });
           await expect(dialog).toBeVisible();
           // [NFR-13-l] The foundation's sheet (WP-132).
-          const box = await dialog.locator('.fw-bsheet__panel').boundingBox();
+          const box = await boxOf(dialog.locator('.fw-bsheet__panel'));
           // From the bottom on a phone; a panel in the middle on a laptop.
           if (width < 720) expect(Math.round(box!.y + box!.height)).toBe(height);
           else expect(Math.round(box!.x + box!.width / 2)).toBe(width / 2);
@@ -120,7 +118,7 @@ for (const [width, height, device] of [
           expect(f.wide).toBe(width);
           // [NFR-16-x] Nothing in the sheet is wider than it (WebKit's fields grew a form, WP-136).
           const body = dialog.locator('.fw-bsheet__body');
-          expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
+          expect(await measure(body, (el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
             0,
           );
           expect(f.small).toEqual([]);
@@ -360,8 +358,8 @@ test.describe('Family options', () => {
     await page.goto('/dev/family');
     const form = page.getByRole('form', { name: 'Check-offs', exact: true });
     const [a, b] = await Promise.all([
-      form.getByText('Count straight away').boundingBox(),
-      form.getByText('Wait for a parent').boundingBox(),
+      boxOf(form.getByText('Count straight away')),
+      boxOf(form.getByText('Wait for a parent')),
     ]);
     expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height);
   });

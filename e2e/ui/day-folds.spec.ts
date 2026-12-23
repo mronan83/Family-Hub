@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk } from './test';
 import { foldOf } from '../support/fold';
 
 // [NFR-18][D-120] Today, My tasks and Insights folded (WP-97), on their /dev pages: made-up family,
@@ -13,13 +12,6 @@ import { foldOf } from '../support/fold';
 async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-}
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
 }
 
 const head = (page: Page, title: string) => foldOf(page, title).locator(':scope > summary');
@@ -45,7 +37,7 @@ async function openAll(page: Page) {
 
 /** Buttons, fields and fold headers shorter than 44 px. */
 const small = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     [...document.querySelectorAll('main button, main input, main select, main summary')]
       .filter((b) => {
         const r = b.getBoundingClientRect();
@@ -74,10 +66,10 @@ for (const [width, height, name] of [
         for (const [what, url] of PAGES) {
           await test.step(what, async () => {
             await open(page, `${url}&theme=${theme}`);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await pageWidth(page)).toBe(width);
             await contrastOk(page);
             await openAll(page);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await pageWidth(page)).toBe(width);
             expect(await small(page)).toEqual([]);
             await contrastOk(page);
           });

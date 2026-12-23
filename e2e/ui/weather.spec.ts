@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk, settled } from './test';
 
 // [BRD-04][US-1003] Weather on the board (WP-45, D-69) on /dev/board: the sky, the temperature now and
 // today's high beside the clock on one line, its credit in Help and on Home (D-74); none when there
@@ -9,17 +8,10 @@ import { expect, sheetsSettled, test, type Page } from './test';
 // Place a row to its search's sheet, °F | °C, a red row to stop) on a phone and a laptop. The
 // job storing reads and a failing source on a real board run in e2e/tests/weather.spec.ts.
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 const weather = (page: Page) => page.getByRole('group', { name: /^Weather:/ });
 /** Where the clock and the people sit: the same with weather or without. */
 const places = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     ['.fw-board__clock', '.fw-today__people', '.fw-dash'].map((s) => {
       const r = document.querySelector(s)!.getBoundingClientRect();
       return [s, Math.round(r.right), Math.round(r.top)];
@@ -43,18 +35,18 @@ test.describe('on the board', () => {
       await expect(weather(page)).toContainText('High 61°');
       // [D-74] One line, and the licence's credit off the board (Help and Home carry it).
       await expect(weather(page)).not.toContainText('Open-Meteo');
-      const lines = await page.evaluate(() => {
+      const lines = await measure(page, () => {
         const more = document.querySelector<HTMLElement>('.fw-weather__more')!;
         return Math.round(more.offsetHeight / parseFloat(getComputedStyle(more).lineHeight));
       });
       expect(lines).toBe(1);
-      const sizes = await page.evaluate(() =>
+      const sizes = await measure(page, () =>
         [...document.querySelectorAll('.fw-weather *')]
           .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
           .map((el) => parseFloat(getComputedStyle(el).fontSize)),
       );
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(28);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1920);
+      expect(await pageWidth(page)).toBe(1920);
       await contrastOk(page);
     });
   }
@@ -116,12 +108,10 @@ test.describe('on Home', () => {
             if (state === 'found' || state === 'stop') {
               await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
               await expect(page.getByRole('dialog')).toBeVisible();
-              await sheetsSettled(page);
+              await settled(page);
             }
-            expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBe(
-              width,
-            );
-            const small = await page.evaluate(() =>
+            expect(await pageWidth(page), state).toBe(width);
+            const small = await measure(page, () =>
               [...document.querySelectorAll('button, input, a')]
                 .filter((el) => {
                   const r = el.getBoundingClientRect();

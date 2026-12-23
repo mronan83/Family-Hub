@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth, contrastOk, settled } from './test';
 
 // [NFR-15][US-107] The admin app's one menu and Settings (WP-51, D-81), on /dev/settings with the
 // made-up family and no database, on the redesign's shell (WP-138, D-171): on a laptop the menu
@@ -56,16 +55,9 @@ const SETTINGS = [
   'The user guide',
 ];
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Shown buttons and links under 44 px tall, and the page's width. */
 const fit = (page: Page) =>
-  page.evaluate(() => ({
+  measure(page, () => ({
     wide: document.documentElement.scrollWidth,
     small: [
       ...document.querySelectorAll('button, .fw-shell a, .fw-setpage a.fw-cell__hit, .fw-crumb'),
@@ -100,8 +92,8 @@ test.describe('on a laptop', () => {
     await expect(nav(page)).toContainText('Alex');
     // [D-171 (5)] 240 px wide, and the page sits beside the menu, not under it.
     const [menu, main] = await Promise.all([
-      nav(page).boundingBox(),
-      page.getByRole('heading', { name: 'Settings', level: 1 }).boundingBox(),
+      boxOf(nav(page)),
+      boxOf(page.getByRole('heading', { name: 'Settings', level: 1 })),
     ]);
     expect(menu!.width).toBe(240);
     expect(main!.x).toBeGreaterThanOrEqual(menu!.x + menu!.width);
@@ -115,7 +107,7 @@ test.describe('on a laptop', () => {
     await page.setViewportSize({ width: 1280, height: 520 });
     await page.goto('/dev/settings');
     const pages = nav(page).locator('.fw-shell__pages');
-    expect(await pages.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    expect(await measure(pages, (el) => el.scrollHeight > el.clientHeight)).toBe(true);
     for (const kept of [
       nav(page).getByRole('link', { name: 'Help' }),
       nav(page).getByText('Alex', { exact: true }),
@@ -141,12 +133,12 @@ test.describe('on a laptop', () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/dev/settings');
       const inner = (sel: string) =>
-        page.locator(sel).evaluate((el) => {
+        measure(page.locator(sel), (el) => {
           const s = getComputedStyle(el);
           return el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
         });
       expect(await inner('main.fw-page--wide')).toBe(wide);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
       await page.goto('/dev/forms');
       expect(await inner('main.fw-page')).toBeLessThanOrEqual(640);
     });
@@ -159,7 +151,7 @@ test.describe('on a laptop', () => {
       await page.setViewportSize({ width, height: 800 });
       for (const path of AREAS) {
         await page.goto(path);
-        const seen = await page.evaluate(() => ({
+        const seen = await measure(page, () => ({
           wide: document.documentElement.scrollWidth,
           left: document.querySelector('main')!.getBoundingClientRect().left,
         }));
@@ -225,7 +217,7 @@ test.describe('on a phone', () => {
     await expect(bar).toBeVisible();
     await page.evaluate(() => scrollTo(0, 900));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
-    const at = await bar.boundingBox();
+    const at = await boxOf(bar);
     expect({ y: at!.y, height: at!.height, width: at!.width }).toEqual({
       y: 0,
       height: 56,
@@ -233,10 +225,10 @@ test.describe('on a phone', () => {
     });
     await expect(menu).toBeInViewport({ ratio: 1 });
     // [D-171 (4)] What sticks, sticks under the bar: Groceries' add field.
-    const add = await page.locator('.fw-groc__add').boundingBox();
+    const add = await boxOf(page.locator('.fw-groc__add'));
     expect(add!.y).toBe(56);
     // The bar is the bar's material: translucent, the page blurred under it.
-    const mat = await bar.evaluate((el) => {
+    const mat = await measure(bar, (el) => {
       const s = getComputedStyle(el);
       return {
         blur: s.backdropFilter || s.getPropertyValue('-webkit-backdrop-filter'),
@@ -257,7 +249,7 @@ test.describe('on a phone', () => {
     await expect(page.locator('.fw-shell__top')).toBeHidden();
     await page.evaluate(() => scrollTo(0, 400));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(400);
-    expect((await page.locator('.fw-formbar').boundingBox())!.y).toBe(0);
+    expect((await boxOf(page.locator('.fw-formbar')))!.y).toBe(0);
   });
 
   test('[NFR-15-g][US-107] Menu opens the menu as a sheet; Close, Escape or a tap outside shuts it', async ({
@@ -272,7 +264,7 @@ test.describe('on a phone', () => {
     await test.step('the sheet holds the whole menu, and fits without scrolling', async () => {
       await menu.click();
       await expect(sheet).toBeVisible();
-      await sheetsSettled(page);
+      await settled(page);
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
       await expect(sheet.getByRole('button', { name: 'Close' })).toBeFocused();
       await expect(nav(page).locator('.fw-shell__label')).toHaveText([
@@ -292,15 +284,16 @@ test.describe('on a phone', () => {
         ratio: 1,
       });
       expect(
-        await sheet
-          .locator('.fw-bsheet__body')
-          .evaluate((el) => el.scrollHeight <= el.clientHeight),
+        await measure(
+          sheet.locator('.fw-bsheet__body'),
+          (el) => el.scrollHeight <= el.clientHeight,
+        ),
         'the menu fits 390 × 844 without scrolling',
       ).toBe(true);
       // [D-171 (3)] The family's pages two to a row, Insights on its own.
       const [chores, members, insights] = await Promise.all(
         ['Chores', 'Members', 'Insights'].map((name) =>
-          nav(page).getByRole('link', { name, exact: true }).boundingBox(),
+          boxOf(nav(page).getByRole('link', { name, exact: true })),
         ),
       );
       expect(members!.y).toBe(chores!.y);
@@ -324,7 +317,7 @@ test.describe('on a phone', () => {
     await test.step('a tap outside shuts it', async () => {
       await menu.click();
       await expect(sheet).toBeVisible();
-      await sheetsSettled(page);
+      await settled(page);
       await page.mouse.click(195, 30);
       await expect(sheet).toBeHidden();
     });
@@ -345,7 +338,7 @@ test.describe('on a phone', () => {
       await contrastOk(page);
       await page.getByRole('button', { name: /^Menu/ }).click();
       await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
-      await sheetsSettled(page);
+      await settled(page);
       expect(await fit(page)).toEqual({ wide: 390, small: [] });
       await contrastOk(page);
     });
@@ -369,11 +362,11 @@ test('[NFR-15-k] more contrast draws an edge on Menu and on the page you are on'
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/dev/settings');
   const current = nav(page).getByRole('link', { name: 'Settings' });
-  const edge = (of: typeof current) => of.evaluate((el) => getComputedStyle(el).outlineStyle);
+  const edge = (of: typeof current) => measure(of, (el) => getComputedStyle(el).outlineStyle);
   expect(await edge(current)).toBe('none');
   await page.emulateMedia({ contrast: 'more' });
   await expect.poll(() => edge(current)).toBe('solid');
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.getByRole('button', { name: /^Menu/ });
-  await expect.poll(() => menu.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
+  await expect.poll(() => measure(menu, (el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
 });

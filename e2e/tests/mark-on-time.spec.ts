@@ -115,9 +115,9 @@ test.afterAll(async () => {
 });
 
 test('[CHR-24-m][CHR-24-n][US-326] Alex marks Maya’s missed Wednesday done on time from Today: the settled week asks first, is won and paid once, and Today shows the trace', async () => {
-  // [D-110] Five page loads and two form posts with the goal worked out: about 25 s on the
-  // preview, so 3x that.
-  test.setTimeout(90_000);
+  // [D-110] Five page loads and two form posts with the goal worked out. Measured on the test
+  // database: 45.8 s at its slowest (run 322; 25.6 s in run 326), so 3× that and more.
+  test.setTimeout(150_000);
   const wednesday = addDays(lastWeek, 2);
 
   await test.step('last week is lost on its Wednesday, worked out on Goals', async () => {

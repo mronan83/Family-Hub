@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth, contrastOk, settled } from './test';
 
 // [MEAL-18][MEAL-23][MEAL-24] Groceries in the admin app (WP-104, D-138) on /dev/groceries: the made-up
 // demo family's list, no database. The page on a phone and a laptop in Day and Evening (it runs as an
@@ -13,19 +12,12 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 async function fits(page: Page) {
   // A sheet that is still opening is measured once it has settled (WP-134).
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main a.fw-groc__chip, main a.fw-pagebar__btn, main a.fw-cell__hit, main summary, main input:not([type=hidden]):not(.fw-visually-hidden), main label.fw-groc__chip',
@@ -136,7 +128,7 @@ test.describe('the admin app’s Groceries', () => {
       const menu = sheet(page, 'Onions ×3');
       await expect(menu).toBeVisible();
       // Every row sits inside the screen.
-      const outside = await menu.evaluate((d) =>
+      const outside = await measure(menu, (d) =>
         [...d.querySelectorAll('.fw-cell__hit')]
           .filter((el) => {
             const r = el.getBoundingClientRect();
@@ -191,7 +183,7 @@ test.describe('the admin app’s Groceries', () => {
     await expect(editSheet.getByRole('button', { name: 'Save' })).toBeVisible();
     // On a phone both fields fit inside the form.
     await page.setViewportSize({ width: 390, height: 844 });
-    const spill = await edit.evaluate((f) => {
+    const spill = await measure(edit, (f) => {
       const box = f.getBoundingClientRect();
       return [...f.querySelectorAll('input:not([type=hidden])')]
         .filter((i) => i.getBoundingClientRect().right > box.right + 0.5)
@@ -449,7 +441,7 @@ test.describe('the preferred store', () => {
       await expect(stores.filter({ hasText: 'Preferred' }).locator('.fw-cell__title')).toHaveText(
         'CostcoPreferred',
       );
-      expect((await choose.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await boxOf(choose))!.height).toBeGreaterThanOrEqual(44);
       await fits(page);
       await contrastOk(page);
     });
@@ -498,7 +490,7 @@ test.describe('the preferred store', () => {
     await expect(field).toHaveAttribute('placeholder', 'New store, like Trader Joe’s');
     // The hint itself typed in: it fits the field, with nothing cut off or scrolled.
     await field.fill('New store, like Trader Joe’s');
-    const over = await field.evaluate((t) => ({
+    const over = await measure(field, (t) => ({
       down: t.scrollHeight - t.clientHeight,
       across: t.scrollWidth - t.clientWidth,
     }));

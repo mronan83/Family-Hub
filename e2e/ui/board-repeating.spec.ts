@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, contrastOk } from './test';
 
 // [RWD-15][RWD-16] A repeating goal on the board (WP-80, the approved mockup) on /dev/board with the
 // made-up family: Maya's "Homework home" each week, going, missed or won (?repeating=), with the
@@ -22,15 +21,9 @@ async function open(page: Page, name: string, query: string) {
 const homework = (page: Page) =>
   page.getByRole('region', { name: 'Goals' }).locator('[data-goal="g-homework"]');
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 /** Every bit of text in the goal under 28 px, by what it says (the board's floor, NFR-03). */
 const smallText = (page: Page) =>
-  homework(page).evaluate((card) =>
+  measure(homework(page), (card) =>
     [...card.querySelectorAll('*')]
       .filter((el) =>
         [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()),
