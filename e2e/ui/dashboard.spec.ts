@@ -730,3 +730,31 @@ test('[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Hom
   expect(after.first).toBeLessThan(before.first);
   await expect(people(page).getByRole('button', { name: 'Gran', exact: true })).toBeInViewport();
 });
+
+test('[NFR-11-n][D-172] a press on the board eases in and lets go at once: nothing is left moving when the finger is up', async ({
+  page,
+}) => {
+  await page.goto('/dev/board');
+  const maya = people(page).getByRole('button', { name: 'Maya', exact: true });
+  const state = () =>
+    measure(maya, (el) => {
+      const style = getComputedStyle(el);
+      return {
+        pressed: el.hasAttribute('data-pressed'),
+        scale: style.transform === 'none' ? 1 : new DOMMatrixReadOnly(style.transform).a,
+        // Whether a change of its transform would be eased, as it stands now.
+        eased: style.transitionProperty.includes('transform') && style.transitionDuration !== '0s',
+      };
+    });
+  const box = (await boxOf(maya))!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  const held = await state();
+  expect(held).toMatchObject({ pressed: true, eased: true });
+  expect(held.scale).toBeCloseTo(0.97, 2);
+  await page.mouse.up();
+  await expect(maya).not.toHaveAttribute('data-pressed');
+  // Let go: its transform is no longer eased, so there is no way back to wait for.
+  expect(await state()).toEqual({ pressed: false, scale: 1, eased: false });
+  await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
+});

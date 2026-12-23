@@ -8540,6 +8540,17 @@ details:not([open]) > .fw-fold__head .fw-fold__count {
   transform: scale(var(--press-scale));
   opacity: var(--press-dim);
 }
+/* [NFR-11-n][D-172] On the board a press eases in and lets go at once (WP-139): nothing is left
+   moving once the finger is up, however slowly the screen draws (CI's WebKit, drawing a 4K board
+   at three times its size, took over 5 s to finish the way back on a rail button). */
+.board .fw-press {
+  transition: none;
+}
+.board .fw-press[data-pressed] {
+  transition:
+    transform var(--press-dur) ease-out,
+    opacity var(--press-dur) ease-out;
+}
 
 /* A bar: translucent over what scrolls under it on the admin app; solid on the board and with
    reduced transparency (the tokens decide). */

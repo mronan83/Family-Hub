@@ -297,7 +297,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3782** tests: Unit 1205 · DB 1957 · UI 470 · E2E 150. 3258 name at least one ID; 524 name none.
+**3783** tests: Unit 1205 · DB 1957 · UI 471 · E2E 150. 3259 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -330,9 +330,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 33 | 68 | 41 | 11 | 153 |
 | Boards and devices | 74 | 113 | 18 | 13 | 218 |
 | Admin and members | 30 | 87 | 19 | 15 | 151 |
-| Platform | 287 | 172 | 88 | 19 | 566 |
+| Platform | 287 | 172 | 89 | 19 | 567 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1205** | **1957** | **470** | **150** | **3782** |
+| **Total** | **1205** | **1957** | **471** | **150** | **3783** |
 
 ### 9.3 By requirement
 
@@ -478,7 +478,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-n, NFR-11-j, NFR-11-m | U 36 · UI 45 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-n, NFR-11-j, NFR-11-m | U 36 · UI 46 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -1182,7 +1182,7 @@ Test cases and the tests that prove them:
 | CAL-04-b | WP-139 | The now line and its time are the text's colour, not red, on Home and on the Calendar's Week and Day, in Day and Evening | UI | UI `e2e/ui/dashboard.spec.ts`: `[CAL-04-b][D-172] the now line and its time are the text’s colour, not red, on Home and on the Calendar in ${theme}` |
 | BRD-03-a | WP-139 | The new parts keep the board's sizes: the bar's lines, the count button, the sheet's rows and the rail's rows have text of 28 px or more and buttons of 56 px or more | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}`<br>UI `e2e/ui/dashboard.spec.ts`: `[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them` |
 | BRD-08-b | WP-139 | At Larger and Largest text the calendar is on top with Today's list on the left and Today's meals and the cards on the right under it, the page has no sideways scroll, and the rail's people are rows, so the rail still ends with Groceries in sight | UI | UI `e2e/ui/board-fit.spec.ts`: `text sizes on a 1080p screen › [BRD-08-b] ${size}: the calendar on top; Today’s list on the left under it, Today’s meals and the cards on the right; the rail’s…` |
-| NFR-11-n | WP-139 | Contrast, Day and Evening: the now line's time on its tag; the count button's words on its fill; a bar line's words on its pill; Owes on its chip. With reduced motion a press dims and nothing scales | Unit | Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] %s on %s meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] with reduced motion a press on the board dims and nothing scales` |
+| NFR-11-n | WP-139 | Contrast, Day and Evening: the now line's time on its tag; the count button's words on its fill; a bar line's words on its pill; Owes on its chip. With reduced motion a press dims and nothing scales. A press on the board eases in and lets go at once, so nothing is left moving when the finger is up | Unit, UI | UI `e2e/ui/dashboard.spec.ts`: `[NFR-11-n][D-172] a press on the board eases in and lets go at once: nothing is left moving when the finger is up`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] %s on %s meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] with reduced motion a press on the board dims and nothing scales` |
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
 | RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
@@ -3719,7 +3719,7 @@ UI · 6 tests
 
 #### `e2e/ui/dashboard.spec.ts`
 
-UI · 23 tests
+UI · 24 tests
 
 | Test | Names |
 |---|---|
@@ -3746,6 +3746,7 @@ UI · 23 tests
 | `[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s meals, each scrolling inside itself; with no meals today they take the width` | BRD-05-d |
 | `[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}` | BRD-03-a, BRD-05-c |
 | `[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them` | BRD-03-a, BRD-09-b |
+| `[NFR-11-n][D-172] a press on the board eases in and lets go at once: nothing is left moving when the finger is up` | NFR-11-n |
 
 #### `e2e/ui/day-folds.spec.ts`
 
