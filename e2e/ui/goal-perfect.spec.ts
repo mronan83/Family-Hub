@@ -203,8 +203,12 @@ const THURSDAY = new Date('2026-10-15T15:00:00Z');
 async function board(page: Page, query: string) {
   await page.clock.setFixedTime(THURSDAY);
   await page.goto(`/dev/board${query}`);
-  await people(page).getByRole('button', { name: 'Maya', exact: true }).click();
+  const maya = people(page).getByRole('button', { name: 'Maya', exact: true });
+  await maya.click();
   await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
+  // [NFR-11-n] The tap is let go (WP-139): the button isn't left looking pressed, in WebKit too.
+  await expect(maya).not.toHaveAttribute('data-pressed');
+  expect(await measure(maya, (el) => getComputedStyle(el).transform)).toBe('none');
 }
 const card = (page: Page, id: string) =>
   page.getByRole('region', { name: 'Goals' }).locator(`[data-goal="${id}"]`);
