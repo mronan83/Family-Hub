@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, contrastOk, settled } from './test';
 
 // [RWD-12][US-408] The admin Insights page (WP-17) on /dev/insights: the 14 days of
 // supabase/tests/190_streak_history.test.sql with no database, on a phone and a laptop, in both
@@ -23,13 +22,6 @@ async function sheet(page: Page, title: string) {
 async function close(page: Page) {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-}
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
 }
 
 test('[RWD-12][US-408] streaks, done rate, the day heatmap, most missed, tags and checking', async ({
@@ -143,22 +135,22 @@ for (const [width, height, label] of [
       await open(page, `/dev/insights?theme=${theme}`);
       await expect(page.getByRole('heading', { name: 'Insights', level: 1 })).toBeVisible();
       expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        await measure(page, () => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
       for (const link of await page
         .locator(
           '.fw-insights__faces a:visible, .fw-insights__range a:visible, main button.fw-cell__hit:visible',
         )
         .all()) {
-        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        expect((await boxOf(link))!.height).toBeGreaterThanOrEqual(44);
       }
       await contrastOk(page);
       for (const title of ['Day by day', 'Missed most', 'By tag', 'Checking', 'History']) {
         await test.step(title, async () => {
           await sheet(page, title);
-          await sheetsSettled(page);
+          await settled(page);
           expect(
-            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+            await measure(page, () => document.documentElement.scrollWidth <= window.innerWidth),
           ).toBe(true);
           await contrastOk(page);
           await close(page);

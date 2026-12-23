@@ -1,31 +1,27 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, measureAll, contrastOk } from './test';
 
 const THEMES = ['day', 'evening'] as const;
 const SURFACES = ['board', 'admin'] as const;
 
 /** What a tile looks like, as the browser computes it: deterministic on every machine. */
 async function tileStyles(page: Page, theme: (typeof THEMES)[number]) {
-  return page
-    .getByTestId(`tiles-${theme}`)
-    .locator('.fw-tile')
-    .evaluateAll((tiles) =>
-      tiles.map((tile) => {
-        const css = getComputedStyle(tile);
-        const status = tile.querySelector('.fw-tile__status')!;
-        return {
-          status: tile.getAttribute('data-status'),
-          display: tile.getAttribute('data-display'),
-          icon: tile.querySelector('.fw-tile__status-icon')?.getAttribute('data-icon'),
-          label: status.textContent,
-          background: css.backgroundColor,
-          border: `${css.borderTopWidth} ${css.borderTopStyle} ${css.borderTopColor}`,
-          text: css.color,
-          statusText: getComputedStyle(status).color,
-          minHeight: css.minHeight,
-        };
-      }),
-    );
+  return measureAll(page.getByTestId(`tiles-${theme}`).locator('.fw-tile'), (tiles) =>
+    tiles.map((tile) => {
+      const css = getComputedStyle(tile);
+      const status = tile.querySelector('.fw-tile__status')!;
+      return {
+        status: tile.getAttribute('data-status'),
+        display: tile.getAttribute('data-display'),
+        icon: tile.querySelector('.fw-tile__status-icon')?.getAttribute('data-icon'),
+        label: status.textContent,
+        background: css.backgroundColor,
+        border: `${css.borderTopWidth} ${css.borderTopStyle} ${css.borderTopColor}`,
+        text: css.color,
+        statusText: getComputedStyle(status).color,
+        minHeight: css.minHeight,
+      };
+    }),
+  );
 }
 
 for (const surface of SURFACES) {
@@ -45,8 +41,8 @@ test('[NFR-13] the page theme and a scoped theme resolve to the same tokens', as
   await page.goto('/dev/brand?surface=admin&theme=evening');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'evening');
   const [page_, panel] = await Promise.all([
-    page.evaluate(() => getComputedStyle(document.body).backgroundColor),
-    page.getByTestId('panel-evening').evaluate((el) => getComputedStyle(el).backgroundColor),
+    measure(page, () => getComputedStyle(document.body).backgroundColor),
+    measure(page.getByTestId('panel-evening'), (el) => getComputedStyle(el).backgroundColor),
   ]);
   expect(page_).toBe(panel);
 });
@@ -70,10 +66,7 @@ for (const [path, colorScheme] of CONTRAST_PAGES) {
     await page.emulateMedia({ colorScheme });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-    expect(
-      violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`)),
-    ).toEqual([]);
+    await contrastOk(page);
   });
 }
 
@@ -139,7 +132,7 @@ test('[NFR-02][NFR-03] the board is a fixed-scale touch kiosk: no pinch zoom, bo
   const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
   expect(viewport).toContain('maximum-scale=1');
   expect(viewport).toContain('user-scalable=no');
-  const style = await page.locator('.board').evaluate((el) => {
+  const style = await measure(page.locator('.board'), (el) => {
     const s = getComputedStyle(el);
     return [
       s.touchAction,

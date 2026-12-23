@@ -1,5 +1,13 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page, type Request } from './test';
+import {
+  expect,
+  test,
+  type Page,
+  type Request,
+  measure,
+  pageWidth,
+  settled,
+  contrastOk,
+} from './test';
 
 // [SCH-01][SCH-02][D-170 (7)] School and a school year's page on the redesign (WP-137), on their /dev
 // pages as the approved mockup draws them: made-up family, no database, Thursday, Oct 15, 2026.
@@ -55,7 +63,7 @@ test('[SCH-01-a] School: Today for each child, the years as rows, + and Add a sc
       'Lincoln 2025–26',
     );
     await expect(box.getByRole('link', { name: 'Open Lincoln 2025–26' })).toBeVisible();
-    await sheetsSettled(page);
+    await settled(page);
     await box.getByRole('button', { name: 'Close' }).click();
     await expect(box).toBeHidden();
   });
@@ -78,7 +86,7 @@ test('[SCH-01-a] School: Today for each child, the years as rows, + and Add a sc
         'form',
         'school-year-form',
       );
-      await sheetsSettled(page);
+      await settled(page);
       await add.getByRole('button', { name: 'Cancel' }).click();
       await expect(page).not.toHaveURL(/open=add/);
       await expect(add).toHaveCount(0);
@@ -147,7 +155,7 @@ test('[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ 
       'form',
       'day-off-form',
     );
-    await sheetsSettled(page);
+    await settled(page);
     await add.getByRole('button', { name: 'Cancel' }).click();
     await expect(add).toHaveCount(0);
   });
@@ -160,7 +168,7 @@ test('[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ 
     const remove = more.getByRole('button', { name: 'Remove Thanksgiving break' });
     await expect(remove).toBeVisible();
     await expect(remove.locator('xpath=..')).toHaveClass(/fw-cell--danger/);
-    await sheetsSettled(page);
+    await settled(page);
     await more.getByRole('button', { name: 'Close' }).click();
     await expect(more).toBeHidden();
   });
@@ -178,14 +186,14 @@ test('[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ 
       'form',
       'term-form',
     );
-    await sheetsSettled(page);
+    await settled(page);
     await add.getByRole('button', { name: 'Cancel' }).click();
     await expect(add).toHaveCount(0);
     await page.getByRole('button', { name: 'More for Fall' }).click();
     await expect(
       sheet(page, 'Fall').getByRole('button', { name: 'Remove Fall', exact: true }),
     ).toBeVisible();
-    await sheetsSettled(page);
+    await settled(page);
     await sheet(page, 'Fall').getByRole('button', { name: 'Close' }).click();
     await expect(sheet(page, 'Fall')).toBeHidden();
   });
@@ -209,7 +217,7 @@ test('[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ 
       'form',
       'school-year-form',
     );
-    await sheetsSettled(page);
+    await settled(page);
     await edit.getByRole('button', { name: 'Cancel' }).click();
     await expect(edit).toHaveCount(0);
   });
@@ -223,7 +231,7 @@ test('[SCH-01-b] a school year: its timeline, days off and terms with + and ⋯ 
     await expect(
       ask.getByRole('button', { name: 'Archive Lincoln 2026–27', exact: true }),
     ).toBeVisible();
-    await sheetsSettled(page);
+    await settled(page);
     await ask.getByRole('button', { name: 'Cancel' }).click();
     await expect(ask).toBeHidden();
   });
@@ -280,9 +288,9 @@ for (const [width, height, name] of [
           page,
         }) => {
           await open(page, `${url}${url.includes('?') ? '&' : '?'}theme=${theme}`);
-          await sheetsSettled(page);
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-          const small = await page.evaluate(() =>
+          await settled(page);
+          expect(await pageWidth(page)).toBe(width);
+          const small = await measure(page, () =>
             [
               ...document.querySelectorAll(
                 'main a, main button, main input, dialog[open] a, dialog[open] button, dialog[open] input',
@@ -301,12 +309,7 @@ for (const [width, height, name] of [
               .map((b) => b.getAttribute('aria-label') ?? b.textContent),
           );
           expect(small, `${what}: controls under 44 px`).toEqual([]);
-          const { violations } = await new AxeBuilder({ page })
-            .withRules(['color-contrast'])
-            .analyze();
-          expect(
-            violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`)),
-          ).toEqual([]);
+          await contrastOk(page);
         });
       }
     }

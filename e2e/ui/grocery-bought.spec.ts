@@ -1,5 +1,13 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page, sheetsSettled } from './test';
+import {
+  expect,
+  type Locator,
+  test,
+  type Page,
+  measure,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [MEAL-32][US-725][MEAL-33][US-726] Bought before, and staples by rhythm (WP-131, D-163), on the
 // made-up demo family on Sun, Oct 18, no database: Bought before a row under Got recently that opens
@@ -15,28 +23,17 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Nothing wider than the screen, and the part's buttons and inputs 44 px tall at least. */
 async function fits(page: Page, part: string | Locator) {
   // A sheet that is still opening is measured once it has settled.
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await (typeof part === 'string' ? page.locator(part) : part)
-    .first()
-    .evaluate((c) =>
-      [...c.querySelectorAll('button, summary, input:not([type=hidden])')]
-        .filter(
-          (b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 44,
-        )
-        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-    );
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure((typeof part === 'string' ? page.locator(part) : part).first(), (c) =>
+    [...c.querySelectorAll('button, summary, input:not([type=hidden])')]
+      .filter((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 44)
+      .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+  );
   expect(small).toEqual([]);
 }
 
@@ -86,14 +83,12 @@ for (const [width, height, device] of [
         // [NFR-13-t] Milk ×2 with a space, and On the list at the row's end, beside the words.
         await expect(rows(page).first()).toContainText('Milk · Kirkland ×2');
         // Read at rest and in one frame, so a sheet still springing open can't skew it.
-        await sheetsSettled(page);
-        const beside = await rows(page)
-          .first()
-          .evaluate((li) => {
-            const words = li.querySelector('.fw-cell__text')!.getBoundingClientRect();
-            const onList = li.querySelector('.fw-groc__onlist')!.getBoundingClientRect();
-            return onList.top < words.bottom;
-          });
+        await settled(page);
+        const beside = await measure(rows(page).first(), (li) => {
+          const words = li.querySelector('.fw-cell__text')!.getBoundingClientRect();
+          const onList = li.querySelector('.fw-groc__onlist')!.getBoundingClientRect();
+          return onList.top < words.bottom;
+        });
         expect(beside).toBe(true);
         const butter = rows(page).filter({ hasText: 'Butter' });
         await expect(butter).toContainText('Last got a week ago · 5 times · Costco');

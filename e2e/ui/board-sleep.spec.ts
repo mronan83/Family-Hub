@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, sheetsSettled, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, contrastOk, settled } from './test';
 
 // [DEV-07][US-207] Sleep and wake per board (WP-34, D-116, D-117), with the made-up family
 // and no database. The board, /dev/board?sleep=kitchen: Kitchen's set times from the mockup (school
@@ -33,7 +32,7 @@ async function open(page: Page, at: string, sleep: 'kitchen' | 'idle') {
 
 /** The middle of a control the black cover hides (it is there, under the cover). */
 async function middleOf(page: Page) {
-  const box = await firstCheck(page).boundingBox();
+  const box = await boxOf(firstCheck(page));
   expect(box, 'a check-off is on the board').not.toBeNull();
   expect(box!.y + box!.height, 'the check-off is in sight').toBeLessThan(1080);
   return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };
@@ -55,12 +54,12 @@ test.describe('the board', () => {
         page.getByRole('button', { name: 'Kitchen is asleep. Touch to wake it.' }),
       ).toBeVisible();
       await expect(board(page)).toHaveAttribute('data-asleep', 'true');
-      expect(await cover(page).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(
+      expect(await measure(cover(page), (e) => getComputedStyle(e).backgroundColor)).toBe(
         'rgb(0, 0, 0)',
       );
       const { x, y } = await middleOf(page);
       expect(
-        await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.className, [x, y]),
+        await measure(page, ([px, py]) => document.elementFromPoint(px!, py!)?.className, [x, y]),
         'the cover is what a touch lands on',
       ).toBe('fw-sleep');
     });
@@ -121,18 +120,10 @@ test.describe('the board', () => {
   });
 });
 
-async function contrastOk(page: Page) {
-  await sheetsSettled(page);
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** The page's width, and controls in the Sleep and wake sheet under 44 px tall (radios aside). */
 const fit = async (page: Page) => {
-  await sheetsSettled(page);
-  return page.evaluate(() => {
+  await settled(page);
+  return measure(page, () => {
     const sheet = document.querySelector('dialog[open]');
     return {
       wide: document.documentElement.scrollWidth,

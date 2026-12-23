@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [BRD-01][BRD-03][BRD-07][CHR-04][NFR-03][RWD-08] The board's Today (WP-11) on /dev/board: a made-up
@@ -35,13 +34,6 @@ async function asMaya(page: Page) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   await people(page).getByRole('button', { name: 'Maya', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Maya', level: 2 })).toBeVisible();
-}
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
 }
 
 test("[BRD-07][CHR-11][CHR-12] everyone's day on Chores: a column each, by part of day, overdue first", async ({
@@ -98,7 +90,7 @@ test('[CHR-04][NFR-03] a rapid double tap is one check-off, and the balance move
 }) => {
   await asMaya(page);
   const before = await balance(page);
-  const box = (await page.getByRole('button', { name: 'Check off Make bed' }).boundingBox())!;
+  const box = (await boxOf(page.getByRole('button', { name: 'Check off Make bed' })))!;
   await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator('li', { hasText: 'Make bed' })).toContainText('Done!');
   await page.waitForTimeout(300);
@@ -372,7 +364,7 @@ for (const theme of ['day', 'evening'] as const) {
     await page.goto(`/dev/board?theme=${theme}`);
     await people(page).getByRole('button', { name: 'Maya', exact: true }).click();
     await page.getByRole('button', { name: 'Change' }).click();
-    const report = await page.evaluate(() => {
+    const report = await measure(page, () => {
       const dialog = document.querySelector('[role="dialog"]')!;
       const small = [...dialog.querySelectorAll('button')]
         .filter((b) => b.getBoundingClientRect().height < 56)
@@ -396,7 +388,7 @@ for (const theme of ['day', 'evening'] as const) {
     for (const view of ['Home', 'Chores', 'Maya']) {
       await people(page).getByRole('button', { name: view, exact: true }).click();
       // The calendar on Home keeps its own floors (D-82); everything else the board's.
-      const report = await page.evaluate(floors, { buttons: 'body', text: '.fw-today' });
+      const report = await measure(page, floors, { buttons: 'body', text: '.fw-today' });
       expect(report).toEqual({ wide: 1920, small: [], tiny: [] });
       await contrastOk(page);
     }

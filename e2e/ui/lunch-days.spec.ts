@@ -1,4 +1,4 @@
-import { expect, pick, pickRow, test } from './test';
+import { expect, pick, pickRow, test, boxOf, pageWidth } from './test';
 
 // [CHR-19][US-321] The chore form's school lunch choice (WP-61, D-86) on /dev/forms, with a made-up
 // family and no database: choosing lunch days makes an item everyone's own, since each child has
@@ -36,6 +36,6 @@ test('[CHR-19][CHR-01-a] lunch days make an item everyone’s own, and fit a pho
   await pick(page, form, 'School lunch', 'Any day');
   await expect(form.getByRole('radio', { name: 'Any one of them' })).toBeEnabled();
 
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  expect((await lunch.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await pageWidth(page)).toBe(390);
+  expect((await boxOf(lunch))!.height).toBeGreaterThanOrEqual(44);
 });

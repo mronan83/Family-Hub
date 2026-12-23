@@ -1,18 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk, settled } from './test';
 
 // [MEAL-13][US-710][D-98] The lunch week as a list of days (WP-74) on /dev/meals, with a made-up
 // family and menu, no database. Today there is Wednesday 14 October; Thursday is a day off. Leo's
 // week: Monday Bring, Tuesday Buy (a menu without "Choice of"), Wednesday Buy with nothing picked,
 // Friday Bring. With ?lunches=1, Leo picked Wednesday on the board and Maya's change of Tuesday to
 // Buy waits for a parent. The same against the database runs nightly in e2e/tests/lunches.spec.ts.
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 
 /** Opens a page and waits for React to take it over (D-110): before then nothing saves. */
 async function open(page: Page, url: string) {
@@ -30,10 +22,6 @@ const usualRow = (page: Page, name: string) =>
 const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: title });
 
 /** Waits for a sheet that is opening to settle before anything is measured (WP-134). */
-async function settled(page: Page) {
-  await sheetsSettled(page);
-}
-
 for (const width of [390, 768, 1280]) {
   for (const theme of ['day', 'evening'] as const) {
     test(`[MEAL-13][NFR-11][NFR-16-y] the lunch week at ${width} px, ${theme}: closed, then today opened, then Usual week's sheet; today tagged, nothing sideways, 44 px targets, AA contrast`, async ({
@@ -51,7 +39,7 @@ for (const width of [390, 768, 1280]) {
       // Today is marked by its tag on its row, closed and open (the approved mockup, D-166 (9)).
       const tag = today.locator('.fw-lunchday__today');
       const marked = () =>
-        tag.evaluate((el) => {
+        measure(tag, (el) => {
           const s = getComputedStyle(el);
           return `${s.backgroundColor} ${s.color}`;
         });
@@ -63,9 +51,9 @@ for (const width of [390, 768, 1280]) {
       expect(closed, 'today’s tag filled, closed').not.toMatch(/^rgba\(0, 0, 0, 0\)/);
       const check = async () => {
         await settled(page);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await pageWidth(page)).toBe(width);
         // The section's controls, its sheet's included; a radio's target is its label.
-        const small = await section(page).evaluate((s) =>
+        const small = await measure(section(page), (s) =>
           [
             ...s.querySelectorAll(
               'button, a.fw-btn, a.fw-pagebar__btn, summary, select, label.fw-segmented__opt',

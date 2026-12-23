@@ -1,5 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, sheetsSettled, test, type Page, type Request } from './test';
+import {
+  expect,
+  groupOf,
+  test,
+  type Page,
+  type Request,
+  measure,
+  boxOf,
+  settled,
+  contrastOk as contrast,
+} from './test';
 
 // [NFR-15][ACC-08][ACC-03][BRD-04][ACC-01][D-170] Settings, Family options, Help and the first-run
 // set-up on the redesign (WP-137), on their /dev pages and /help: made-up family, no database.
@@ -14,20 +23,12 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withRules(['color-contrast'])
-    // Help's diagrams are drawn by mermaid in its own theme (help.spec.ts).
-    .exclude('.fw-help__diagram')
-    .analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
+// Help's diagrams are drawn by mermaid in its own theme (help.spec.ts).
+const contrastOk = (page: Page) => contrast(page, (axe) => axe.exclude('.fw-help__diagram'));
 
 /** The page's width, and shown buttons, links and fields under 44 px tall (in a sheet, its own). */
 const fit = (page: Page) =>
-  page.evaluate(() => {
+  measure(page, () => {
     const sheet = document.querySelector('dialog[open]');
     const scope = sheet ?? document.querySelector('main')!;
     return {
@@ -66,14 +67,18 @@ const sends = (r: Request, name: string, value: string) =>
   new RegExp(`name="(?:_?\\d+_)?${name}"\\r\\n\\r\\n${value}\\r\\n`).test(r.postData() ?? '');
 
 const color = (page: Page, token: string) =>
-  page.evaluate((t) => {
-    const probe = document.createElement('span');
-    probe.style.color = `var(${t})`;
-    document.querySelector('.admin')!.append(probe);
-    const c = getComputedStyle(probe).color;
-    probe.remove();
-    return c;
-  }, token);
+  measure(
+    page,
+    (t) => {
+      const probe = document.createElement('span');
+      probe.style.color = `var(${t})`;
+      document.querySelector('.admin')!.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    },
+    token,
+  );
 
 test.describe('on a laptop', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -138,8 +143,8 @@ test.describe('on a laptop', () => {
     );
     // On a laptop the last two groups sit beside the first two.
     const [family, scenes] = await Promise.all([
-      groupOf(page, 'The family').boundingBox(),
-      groupOf(page, 'Behind the scenes').boundingBox(),
+      boxOf(groupOf(page, 'The family')),
+      boxOf(groupOf(page, 'Behind the scenes')),
     ]);
     expect(scenes!.x).toBeGreaterThanOrEqual(family!.x + family!.width);
     // Nothing to look at: no amber.
@@ -169,8 +174,8 @@ test.describe('on a laptop', () => {
     ).toHaveCount(7);
     // Beside the guide, not under it; the phone's Contents row is not shown.
     const [article, side] = await Promise.all([
-      page.locator('.fw-help__body').boundingBox(),
-      contents.boundingBox(),
+      boxOf(page.locator('.fw-help__body')),
+      boxOf(contents),
     ]);
     expect(side!.x).toBeGreaterThanOrEqual(article!.x + article!.width);
     expect(side!.y).toBeLessThan(article!.y + 100);
@@ -199,7 +204,7 @@ test.describe('on a laptop', () => {
     // + on Admins' heading.
     await groupOf(page, 'Admins').getByRole('button', { name: 'Invite an admin' }).click();
     const sheet = page.getByRole('dialog', { name: 'Invite an admin' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(sheet.getByRole('button', { name: 'Cancel' })).toBeVisible();
     await sheet.getByRole('textbox', { name: 'Their email' }).fill('jordan@example.com');
     await sheet.getByRole('button', { name: 'Create link' }).click();
@@ -229,7 +234,7 @@ test.describe('on a phone', () => {
     await expect(row).toContainText('Part A, 16 tasks · Part B, 7 references');
     await row.click();
     const sheet = page.getByRole('dialog', { name: 'Contents' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(sheet.locator('.fw-group__title')).toHaveText([
       'Part A — User Guide',
       'Part B — User Manual',
@@ -252,7 +257,7 @@ test.describe('on a phone', () => {
     await expect(week.getByRole('button', { name: /^Keep/ })).toHaveCount(0);
     await row.click();
     const sheet = page.getByRole('dialog', { name: 'The week starts on' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(sheet.getByRole('radio')).toHaveCount(7);
     await expect(sheet.getByRole('radio', { name: 'Sunday' })).toBeChecked();
     await expect(sheet).toContainText('until then you can keep Sunday');
@@ -289,8 +294,8 @@ test.describe('on a phone', () => {
     await expect(group.getByRole('radio', { name: /^Count straight away/ })).toBeChecked();
     // One under the other, each its own row.
     const [a, b] = await Promise.all([
-      group.locator('label.fw-checkrow').nth(0).boundingBox(),
-      group.locator('label.fw-checkrow').nth(1).boundingBox(),
+      boxOf(group.locator('label.fw-checkrow').nth(0)),
+      boxOf(group.locator('label.fw-checkrow').nth(1)),
     ]);
     expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height);
     await group.locator('label.fw-checkrow', { hasText: 'Wait for a parent' }).click();
@@ -329,7 +334,7 @@ test.describe('on a phone', () => {
     );
     await stop.click();
     const sheet = page.getByRole('dialog', { name: 'Stop showing the weather' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(sheet).toContainText('The boards stop showing the weather');
     await expect(sheet.getByRole('button', { name: 'Cancel' })).toBeVisible();
     expect(sent).toHaveLength(1);
@@ -357,7 +362,7 @@ test.describe('on a phone', () => {
     await open(page, '/dev/family');
     await page.getByRole('button', { name: /^Place:/ }).click();
     let sheet = page.getByRole('dialog', { name: 'Weather place' });
-    await sheetsSettled(page);
+    await settled(page);
     const find = sheet.getByRole('form', { name: 'Find your place' });
     await expect(find.getByRole('searchbox', { name: 'Town or ZIP code' })).toBeVisible();
     await expect(find.getByRole('button', { name: 'Find' })).toBeVisible();
@@ -398,7 +403,7 @@ test.describe('on a phone', () => {
     );
     await waiting.getByRole('button', { name: 'More for grandma@example.com' }).click();
     const sheet = page.getByRole('dialog', { name: 'grandma@example.com' });
-    await sheetsSettled(page);
+    await settled(page);
     await expect(sheet).toContainText('Invited by Alex on Sat, Oct 10. Runs out Sat, Oct 17.');
     await expect(sheet.getByRole('button', { name: /^Send a new link/ })).toBeVisible();
     // Cancel invite is red, and asks first: nothing is sent until its own button.
@@ -453,7 +458,7 @@ test.describe('on a phone', () => {
     await expect(week.getByRole('radio', { name: 'Monday' })).toBeChecked();
     // Create household: full width, the form's last control.
     const create = form.getByRole('button', { name: 'Create household' });
-    const [f, b] = await Promise.all([form.boundingBox(), create.boundingBox()]);
+    const [f, b] = await Promise.all([boxOf(form), boxOf(create)]);
     expect(Math.round(b!.width)).toBe(Math.round(f!.width));
     expect(Math.round(b!.y + b!.height)).toBeGreaterThanOrEqual(Math.round(f!.y + f!.height) - 1);
     expect(
@@ -500,7 +505,7 @@ for (const [width, height, device] of [
             await open(page, `${url}${url.includes('?') ? '&' : '?'}theme=${theme}`);
             if (sheet) {
               await expect(page.getByRole('dialog', { name: sheet })).toBeVisible();
-              await sheetsSettled(page);
+              await settled(page);
             }
             expect(await fit(page)).toEqual({ wide: width, small: [] });
             await contrastOk(page);
@@ -518,7 +523,7 @@ test('[NFR-15-e][NFR-11] Help’s contents fit a phone in Evening: the row and i
   await page.emulateMedia({ colorScheme: 'dark' });
   await open(page, '/help');
   await page.getByRole('button', { name: /^Contents/ }).click();
-  await sheetsSettled(page);
+  await settled(page);
   expect(await fit(page)).toEqual({ wide: 390, small: [] });
   await contrastOk(page);
 });

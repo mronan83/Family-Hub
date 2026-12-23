@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, sheetsSettled, test, type Page } from './test';
+import { expect, groupOf, test, type Page, measure, pageWidth, contrastOk, settled } from './test';
 
 // [CHR-10][CHR-10-a] The household's tags on /dev/tags (WP-137, D-170 (10)): the made-up family's
 // Morning, Kitchen, Bedroom and School, each with its icon, and Garden archived; no database. Each
@@ -14,19 +13,12 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** No sideways scroll, and every control on screen at least 44 px tall (the admin's touch size). */
 async function fits(page: Page) {
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-pagebar__btn, main a.fw-cell__hit, main input, main select',

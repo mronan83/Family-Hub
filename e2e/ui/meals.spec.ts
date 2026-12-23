@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth, contrastOk, settled } from './test';
 
 // [MEAL-01][MEAL-02][MEAL-03][MEAL-08] Meals for a parent (WP-25) on /dev/meals: a made-up family, no
 // database. The week (each day's four meals, entries in order, for everyone or one person), an
@@ -28,20 +27,10 @@ const summary = (page: Page, date: string) => day(page, date).locator(':scope > 
 const sheet = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
 
 /** Waits until nothing is moving: a sheet that is opening or closing has settled (WP-134). */
-async function settled(page: Page) {
-  await sheetsSettled(page);
-}
-async function contrastOk(page: Page) {
-  await settled(page);
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 async function fits(page: Page, width: number) {
   await settled(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main a.fw-pagebar__btn, main summary, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
@@ -85,12 +74,10 @@ for (const [device, viewport] of [
         await expect(edit).toBeVisible();
         await settled(page);
         // The form isn't squeezed: the sheet gives it its width.
-        expect((await edit.boundingBox())!.width).toBeGreaterThan(
-          Math.min(400, viewport.width * 0.7),
-        );
+        expect((await boxOf(edit))!.width).toBeGreaterThan(Math.min(400, viewport.width * 0.7));
         // [NFR-13-u] A long title wraps between Cancel and Save, each kept on one line.
         for (const side of ['.fw-bsheet__cancel', '.fw-bsheet__action']) {
-          const box = (await page.locator(`dialog[open] ${side}`).boundingBox())!;
+          const box = (await boxOf(page.locator(`dialog[open] ${side}`)))!;
           expect(box.height, side).toBeLessThan(64);
         }
         await fits(page, viewport.width);
@@ -537,10 +524,11 @@ test('[MEAL-02][NFR-13-x] the library: each meal, what it’s good for and its r
   ).toHaveAttribute('href', '/admin/meals');
   // [NFR-13-x] ‹ and Meals on one line.
   expect(
-    (await page
-      .getByRole('navigation', { name: 'Meal library' })
-      .getByRole('link', { name: 'Meals', exact: true })
-      .boundingBox())!.height,
+    (await boxOf(
+      page
+        .getByRole('navigation', { name: 'Meal library' })
+        .getByRole('link', { name: 'Meals', exact: true }),
+    ))!.height,
   ).toBeLessThan(56);
   const meals = page.getByRole('list', { name: 'Meals', exact: true });
   await expect(meals.getByRole('listitem')).toHaveCount(7);

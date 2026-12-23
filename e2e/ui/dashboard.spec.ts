@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, measureAll, boxOf, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [BRD-01][BRD-05][BRD-07][US-1001][US-1004][US-1006] The family dashboard (WP-35, D-66) on
@@ -26,22 +25,15 @@ const posts = (page: Page) =>
     ).flat(),
   );
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Buttons under 56 px, text under 28 px (the calendar's own floors in it, D-82) and the page's width, for BRD-03 and NFR-11. */
-const fit = (page: Page) => page.evaluate(floors, { buttons: '.fw-board', text: '.fw-today' });
+const fit = (page: Page) => measure(page, floors, { buttons: '.fw-board', text: '.fw-today' });
 
 /**
  * Text in the dashboard that runs out of its box: a long title in a card; in the calendar, a title
  * too long for its block that isn't cut short with "…" inside it (D-82).
  */
 const spills = (page: Page) =>
-  page.evaluate(() => [
+  measure(page, () => [
     ...[...document.querySelectorAll('.fw-dash .fw-dash__title')]
       .filter((el) => {
         const range = document.createRange();
@@ -204,7 +196,7 @@ test('[CAL-04][D-82] home: all-day events across the top, a row for each hour so
   await expect(card.locator('.fw-tgrid__now-tag')).toHaveText('3:10');
   const [meeting, ortho] = await Promise.all(
     ['Team meeting', 'Orthodontist'].map((t) =>
-      card.locator('.fw-tgrid__event', { hasText: t }).boundingBox(),
+      boxOf(card.locator('.fw-tgrid__event', { hasText: t })),
     ),
   );
   expect(ortho!.x).toBeCloseTo(meeting!.x, 0);
@@ -289,11 +281,9 @@ test('[D-66] every tile in a list is one height, on Chores and on a person’s s
   await page.goto('/dev/board');
   for (const view of ['Chores', 'Maya']) {
     await people(page).getByRole('button', { name: view, exact: true }).click();
-    const heights = await page
-      .locator('.fw-today__tile .fw-tile')
-      .evaluateAll((els) => [
-        ...new Set(els.map((e) => Math.round(e.getBoundingClientRect().height))),
-      ]);
+    const heights = await measureAll(page.locator('.fw-today__tile .fw-tile'), (els) => [
+      ...new Set(els.map((e) => Math.round(e.getBoundingClientRect().height))),
+    ]);
     expect(heights, view).toHaveLength(1);
   }
 });
@@ -307,7 +297,7 @@ test('[BRD-01][BRD-09][US-1008][D-74] one screen: the page never scrolls; the ra
 }) => {
   await page.goto('/dev/board');
   await expect(page.locator('.fw-dash')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);
+  expect(await measure(page, () => document.documentElement.scrollHeight)).toBe(1080);
   for (const part of [
     people(page).getByRole('button', { name: 'Calendar', exact: true }),
     page.locator('.fw-board__bar'),
@@ -317,13 +307,13 @@ test('[BRD-01][BRD-09][US-1008][D-74] one screen: the page never scrolls; the ra
       page.locator('.fw-dash__card').filter({ has: page.getByRole('heading', { name }) }),
     ),
   ]) {
-    const box = (await part.boundingBox())!;
+    const box = (await boxOf(part))!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(1080);
   }
   // The rail runs down the left, beside everything else.
-  const rail = (await people(page).boundingBox())!;
-  const bar = (await page.locator('.fw-board__bar').boundingBox())!;
+  const rail = (await boxOf(people(page)))!;
+  const bar = (await boxOf(page.locator('.fw-board__bar')))!;
   expect(rail.x).toBe(0);
   expect(bar.x).toBeGreaterThanOrEqual(rail.x + rail.width);
 });
@@ -358,13 +348,13 @@ test('[BRD-06][BRD-09][D-74] a screen scrolls inside itself, the rail and bar st
   await page.goto('/dev/board');
   await view(page).getByRole('button', { name: 'Month' }).click();
   await people(page).getByRole('button', { name: 'Chores', exact: true }).click();
-  const railBefore = (await people(page).boundingBox())!;
+  const railBefore = (await boxOf(people(page)))!;
   await screen(page).hover();
   await page.mouse.wheel(0, 800);
   await expect.poll(() => scrolled(page)).toBeGreaterThan(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  expect((await people(page).boundingBox())!.y).toBe(railBefore.y);
-  expect((await page.locator('.fw-board__bar').boundingBox())!.y).toBe(0);
+  expect((await boxOf(people(page)))!.y).toBe(railBefore.y);
+  expect((await boxOf(page.locator('.fw-board__bar')))!.y).toBe(0);
   await page.clock.runFor(91_000);
   await expect(people(page).getByRole('button', { name: 'Home', exact: true })).toHaveAttribute(
     'aria-pressed',

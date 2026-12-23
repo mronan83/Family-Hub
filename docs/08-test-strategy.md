@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.32: WP-144's test cases, NFR-12-w to NFR-12-y and NFR-11-m: a UI spec measures only once the page has settled, through `e2e/ui/test.ts` (§7, rule 13); the database test files run one at a time; a test near its limit says where its time went (§7, rule 5).
 > v0.8.31: WP-138's test cases, NFR-15-f to NFR-15-k and NFR-11-l (D-171): the UI suite for the phone's bar, the menu's sheet, the sidebar, a laptop's widths (1024 px included, where no admin page was opened before), fit and contrast, and more contrast; Vitest for the shell's contrast; the catalogue regenerated (WP-138).
 > v0.8.30: WP-143's test cases, NFR-12-n to NFR-12-v (D-169): node:test for e2e on a pull request (what runs, what is refused, the line it waits in, the comment, the measurements, the workflow's shape and the deliver skill's rule) and for `e2e-run.mjs --results`; §5 notes the run on request; the catalogue regenerated (WP-143).
 > v0.8.29: WP-142's test cases, MENU-03-a, RWD-01-d and NFR-11-j: the UI suite for School menus' file form and a goal rule's Counts sheet keeping their sheets open, Vitest and the UI suite for Help's picture sizes; the catalogue regenerated (WP-142).
@@ -256,7 +257,7 @@ The test standard is in `CLAUDE.md` ("Tests", D-110). In short:
 2. **Sign in once, not per test.** `signIn(page, 'Alex')` (`e2e/support/session.ts`) signs each worker in once per persona of the spec's own household.
 3. **Own the clock.** Read the household's today from the database once (`e2e/support/day.ts`); cover midnight UTC, a week boundary and DST in unit tests.
 4. **Own the data.** Each spec that signs in or reaches the database has a made-up household of its own: `const family = ownHousehold('<spec>')` at its top (`e2e/support/household.ts`, WP-111, D-137), a copy of the demo family's seed made as the spec starts. Its ids are `family.id` and `family.own('0de00000-…')`, its sign-ins `family.email('alex')`; never the demo family's own, which is left to previews and `auth.spec.ts`. Within the spec, unique names, no dependence on order, and anything one test changes put back for the next.
-5. **Measure the limit.** A time limit comes from measured runs on the free test database, with at least 3× headroom; a latency budget that is a requirement stays exact, timed from the server's answer.
+5. **Measure the limit.** A time limit comes from measured runs on the free test database, with at least 3× headroom; a latency budget that is a requirement stays exact, timed from the server's answer. The run's summary lists a test that used more than a third of its limit with where its time went: its steps (`test.step`) from the slowest, and what ran outside them (WP-144).
 6. **Lowest layer first.** §1, §5.
 7. **One reason to fail, named:** `[MEAL-11] a milk keeps the entree`. A test that fails says what it saw.
 8. **Made-up data only.** Never the real family's calendar, school identifiers or menu responses.
@@ -264,6 +265,7 @@ The test standard is in `CLAUDE.md` ("Tests", D-110). In short:
 10. **Follow the screen as it is drawn now.** A fold is opened only if it is closed (`unfold`, `e2e/support/fold.ts`): a tap on an open one closes it. A locator names the list it reads from, not a class another part of the page shares. The board drifts up to 2 px against burn-in, so where a part sits is judged against the board's own box (WP-102). A change that folds a section opens it in every spec that uses what it holds: search the specs for the section's labels and buttons, since e2e doesn't run on its PR (WP-109).
 11. **History is never deleted, and put back.** Check-offs are append-only: a clean-up removes an item's days with no check-off and archives the item (WP-102). An item's check-offs stay in the child's history, so the clean-up also skips each day it checked off, once the spec's goals are cancelled: a skipped routine makes a day neither good nor bad, so the child's runs are as before (`retireItems`, `e2e/support/history.ts`, WP-109). Since WP-111 a spec's leftovers stay in its own household, so no other spec reads them.
 12. **Any day of the week.** A spec that reads a week's data sets it up for the whole week, so it passes on a Saturday and a Sunday too (WP-102).
+13. **A UI spec measures a page at rest.** In `e2e/ui/`, a size, a place, a computed style, a bounding box and an axe scan are read through `e2e/ui/test.ts`: `measure()`, `measureAll()`, `boxOf()`, `pageWidth()`, `contrastOk()` and `scan()`. Each waits first until no transition or animation is running and every open sheet is at rest (`settled()`), on what the page says and never for a fixed time; a page that never comes to rest fails, naming what moves. `scripts/ui-measure.test.mjs` fails a spec that measures by itself. A test of a movement itself reads it with `whileMoving()` (WP-144).
 
 ---
 
@@ -294,7 +296,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3757** tests: Unit 1192 · DB 1957 · UI 458 · E2E 150. 3233 name at least one ID; 524 name none.
+**3769** tests: Unit 1199 · DB 1957 · UI 463 · E2E 150. 3245 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -303,7 +305,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 532 (with a test: 532) |
+| Test cases | 536 (with a test: 536) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -327,9 +329,9 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Board | 29 | 68 | 35 | 11 | 143 |
 | Boards and devices | 74 | 113 | 18 | 13 | 218 |
 | Admin and members | 30 | 87 | 19 | 15 | 151 |
-| Platform | 278 | 172 | 83 | 19 | 552 |
+| Platform | 285 | 172 | 88 | 19 | 564 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1192** | **1957** | **458** | **150** | **3757** |
+| **Total** | **1199** | **1957** | **463** | **150** | **3769** |
 
 ### 9.3 By requirement
 
@@ -475,7 +477,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-j | U 34 · UI 40 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-j, NFR-11-m | U 34 · UI 45 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -488,7 +490,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | PTS-10 | S | Covered | US-1112 | WP-121, WP-136 | PTS-10-a, PTS-10-b, PTS-10-c, PTS-10-d, PTS-10-e, PTS-10-f, PTS-10-g, PTS-10-h, PTS-10-i, PTS-10-j, PTS-10-k, PTS-10-l, PTS-10-m, PTS-10-n, PTS-10-o, PTS-10-p, PTS-10-q, PTS-10-r | U 12 · DB 59 · UI 8 · E2E 1 |
 | PTS-11 | S | Covered | US-1113 | WP-122 | PTS-11-a, PTS-11-b, PTS-11-c, PTS-11-d, PTS-11-e, PTS-11-f, PTS-11-g, PTS-11-h, PTS-11-i, PTS-11-j, PTS-11-k, PTS-11-l, PTS-11-m | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | S | Covered | US-1114 | WP-123, WP-136 | PTS-12-a, PTS-12-b, PTS-12-c, PTS-12-d, PTS-12-e, PTS-12-f | U 3 · DB 1 · UI 4 |
-| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | U 36 · DB 5 |
+| NFR-12 | M | Covered | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143, WP-144 | NFR-12-a, NFR-12-b, NFR-12-c, NFR-12-d, NFR-12-e, NFR-12-f, NFR-12-g, NFR-12-h, NFR-12-i, NFR-12-j, NFR-12-k, NFR-12-l, NFR-12-m, NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v, NFR-12-w, NFR-12-x, NFR-12-y | U 43 · DB 5 |
 | NFR-13 | M | Covered | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-13-a, NFR-13-b, NFR-13-c, NFR-13-d, NFR-13-e, NFR-13-f, NFR-13-g, NFR-13-h, NFR-13-i, NFR-13-j, NFR-13-k, NFR-13-l, NFR-13-m, NFR-13-n, NFR-13-o, NFR-13-p, NFR-13-q, NFR-13-r, NFR-13-s, NFR-13-t, NFR-13-u, NFR-13-v, NFR-13-w, NFR-13-x, NFR-13-y, NFR-13-z | U 39 · UI 64 · E2E 7 |
 | NFR-15 | S | Covered | US-107 | WP-51, WP-125, WP-137, WP-138 | NFR-15-a, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e, NFR-15-f, NFR-15-g, NFR-15-h, NFR-15-i, NFR-15-j, NFR-15-k | U 5 · UI 18 · E2E 1 |
 | NFR-16 | S | Covered | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | NFR-16-t, NFR-16-a, NFR-16-b, NFR-16-c, NFR-16-d, NFR-16-e, NFR-16-f, NFR-16-g, NFR-16-h, NFR-16-i, NFR-16-j, NFR-16-k, NFR-16-l, NFR-16-m, NFR-16-n, NFR-16-o, NFR-16-p, NFR-16-q, NFR-16-r, NFR-16-s, NFR-16-u, NFR-16-v, NFR-16-w, NFR-16-x, NFR-16-y, NFR-16-z | U 23 · DB 10 · UI 42 |
@@ -642,6 +644,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-141 | Queued | — | — | — |
 | WP-142 | Done | MENU-03-a, RWD-01-d, NFR-11-j | 3 of 3 | — |
 | WP-143 | Done | NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | 9 of 9 | — |
+| WP-144 | Done | NFR-12-w, NFR-12-x, NFR-12-y, NFR-11-m | 4 of 4 | — |
 
 Test cases and the tests that prove them:
 
@@ -1179,6 +1182,10 @@ Test cases and the tests that prove them:
 | NFR-12-t | WP-143 | Only someone who can push starts it (`workflow_dispatch`, no `pull_request` trigger); the job that runs the PR's code holds no GitHub write token and checks out the planned commit without stored credentials; a preview environment holding the Supabase secret key or the job signing secret is refused | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-t] a preview environment holding the secret key or the job secret is refused`<br>Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-t] only someone who can push starts it, never a pull_request trigger, and the PR’s code gets no write token` |
 | NFR-12-u | WP-143 | The deliver skill has a worker whose PR changes a spec under `e2e/tests/` start **e2e on a PR** and wait for its result before asking for approval | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-u] the deliver skill has a worker start it, and wait, when its PR changes a nightly spec` |
 | NFR-12-v | WP-143 | A named spec, or a spec and line on a re-run, runs that file only: `meals.spec.ts` no longer also runs `board-meals.spec.ts` (found by the dry run; the nightly burn-in and re-runs had the same fault) | Unit | Unit `scripts/e2e-pr.test.mjs`: `[NFR-12-v] a named spec runs that file only: meals.spec.ts is not board-meals.spec.ts` |
+| NFR-12-w | WP-144 | Every run of the database test files (`scripts/db-tests/`), in a workflow or `package.json`, is one file at a time. Fails without the fix | Unit | Unit `scripts/db-tests-serial.test.mjs`: `[NFR-12-w] every run of the database test files is one file at a time` |
+| NFR-12-x | WP-144 | A test near its limit says where its time went: its steps from the slowest, those of a second or more and five at most, then what ran outside them; a test without steps says nothing; a step's name can't break the summary | Unit | Unit `scripts/e2e-run.test.mjs`: `[NFR-12-x] a test’s time is told by its steps, the slowest first, then what ran outside them`<br>Unit `scripts/e2e-run.test.mjs`: `[NFR-12-x] five steps at most, none under a second; a test without steps says nothing`<br>Unit `scripts/e2e-run.test.mjs`: `[NFR-12-x] a step’s name can’t break the summary’s table` |
+| NFR-12-y | WP-144 | No UI spec measures, scans or waits for animations outside `e2e/ui/test.ts`: a size, place or style read in the page, a script passed by name, a bounding box, an axe scan and a spec's own animation wait each fail, with the line and what to call instead; a script that reads no size, and the shared helpers, pass | Unit | Unit `scripts/ui-measure.test.mjs`: `[NFR-12-y] no UI spec measures, scans or waits for animations outside e2e/ui/test.ts`<br>Unit `scripts/ui-measure.test.mjs`: `[NFR-12-y] what counts as measuring: a size, place or style read in the page, a script passed by name, a bounding box, an axe scan, a spec’s own animation wait`<br>Unit `scripts/ui-measure.test.mjs`: `[NFR-12-y] what does not: a script that reads no size, the shared helpers, Playwright’s own waits` |
+| NFR-11-m | WP-144 | The shared wait: a size, a place and the page's width are read once a transition has ended; contrast once a fade has ended, and words that stay faint still fail; an opening sheet is waited for until its panel is at rest; an animation that never ends fails at once, and a page still moving after 5 s fails, each naming what moves and its element | UI | UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] a size and a place are read once a transition has ended, not on the way`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] contrast is read once a fade has ended; words that stay faint still fail`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] a sheet that is opening is waited for until its panel is at rest`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] an animation that never ends fails at once, naming it and its element`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] a page still moving after ${SETTLE_MS / 1000} s fails, naming what moves` |
 
 ### 9.5 By user story
 
@@ -4256,6 +4263,18 @@ UI · 12 tests
 | `on a phone fits ${device} › [NFR-15-b][ACC-08-a][ACC-03-a][BRD-04-a][ACC-01-a][NFR-11] Settings, Family options, its sheets and set-up in ${theme}: no sideways…` | ACC-01-a, ACC-03-a, ACC-08-a, BRD-04-a, NFR-15-b, NFR-11 |
 | `[NFR-15-e][NFR-11] Help’s contents fit a phone in Evening: the row and its sheet, 44 px, AA contrast` | NFR-15-e, NFR-11 |
 
+#### `e2e/ui/settled.spec.ts`
+
+UI · 5 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-11-m] a size and a place are read once a transition has ended, not on the way` | NFR-11-m |
+| `[NFR-11-m] contrast is read once a fade has ended; words that stay faint still fail` | NFR-11-m |
+| `[NFR-11-m] a sheet that is opening is waited for until its panel is at rest` | NFR-11-m |
+| `[NFR-11-m] an animation that never ends fails at once, naming it and its element` | NFR-11-m |
+| `[NFR-11-m] a page still moving after ${SETTLE_MS / 1000} s fails, naming what moves` | NFR-11-m |
+
 #### `e2e/ui/setup-folds.spec.ts`
 
 UI · 3 tests
@@ -4630,6 +4649,14 @@ Unit · 4 tests
 | `tile states › [NFR-13] uses the icons and words of the brand guide (06 §7.1)` | NFR-13 |
 | `tile states › [CHR-12][CHR-11][CHR-09] display states override the status: overdue, past its time, covered` | CHR-09, CHR-11, CHR-12 |
 
+#### `scripts/db-tests-serial.test.mjs`
+
+Unit · 1 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-12-w] every run of the database test files is one file at a time` | NFR-12-w |
+
 #### `scripts/db-tests/db-health.test.mjs`
 
 Unit · 1 tests
@@ -4790,6 +4817,16 @@ Unit · 4 tests
 | `a Supabase 5xx the browser saw, then an assertion on what the page shows` | — |
 | `the preview’s demo sign-in finding Supabase Auth not answering` | — |
 
+#### `scripts/e2e-run.test.mjs`
+
+Unit · 3 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-12-x] a test’s time is told by its steps, the slowest first, then what ran outside them` | NFR-12-x |
+| `[NFR-12-x] five steps at most, none under a second; a test without steps says nothing` | NFR-12-x |
+| `[NFR-12-x] a step’s name can’t break the summary’s table` | NFR-12-x |
+
 #### `scripts/grocery-report.test.mjs`
 
 Unit · 6 tests
@@ -4869,6 +4906,16 @@ Unit · 6 tests
 | `[NFR-19-d][US-913] a Done item's test case with no test fails; a case of an item not built yet may wait` | NFR-19-d, US-913 |
 | `[NFR-19-e][US-913] --fix writes the catalogue and 04's Tests column and line; the check fails while they are out of date` | NFR-19-e, US-913 |
 | `[NFR-19-f][US-913] --fix takes a closed gap off the known gaps, and never adds one` | NFR-19-f, US-913 |
+
+#### `scripts/ui-measure.test.mjs`
+
+Unit · 3 tests
+
+| Test | Names |
+|---|---|
+| `[NFR-12-y] no UI spec measures, scans or waits for animations outside e2e/ui/test.ts` | NFR-12-y |
+| `[NFR-12-y] what counts as measuring: a size, place or style read in the page, a script passed by name, a bounding box, an axe scan, a spec’s own animation wait` | NFR-12-y |
+| `[NFR-12-y] what does not: a script that reads no size, the shared helpers, Playwright’s own waits` | NFR-12-y |
 
 #### `supabase/tests/000_bootstrap.test.sql`
 

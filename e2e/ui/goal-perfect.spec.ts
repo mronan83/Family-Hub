@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, pickRow, test, type Page } from './test';
+import { expect, pickRow, test, type Page, measure, pageWidth, contrastOk } from './test';
 
 // [RWD-19][RWD-20] Perfect weeks, and a family goal every child meets (WP-82, the approved mockup and
 // its addendum), with the made-up family and no database: on /dev/goals the two goals on Goals
@@ -8,16 +7,11 @@ import { expect, pickRow, test, type Page } from './test';
 // (?perfect=), the clock held on Thursday, Oct 15, 2026. At the admin app's 390 and 1280 px and the
 // board's sizes, in Day and Evening.
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 /** No sideways scroll, and every control at least 44 px tall (NFR-11). */
 async function fits(page: Page, width: number) {
   // Says what sticks out past the screen when anything does (WebKit draws a list's words its own way).
-  const wide = await page.evaluate(
+  const wide = await measure(
+    page,
     (w) =>
       document.documentElement.scrollWidth === w
         ? []
@@ -36,10 +30,8 @@ async function fits(page: Page, width: number) {
             ),
     width,
   );
-  expect(await page.evaluate(() => document.documentElement.scrollWidth), wide.join('\n')).toBe(
-    width,
-  );
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page), wide.join('\n')).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
@@ -217,7 +209,7 @@ async function board(page: Page, query: string) {
 const card = (page: Page, id: string) =>
   page.getByRole('region', { name: 'Goals' }).locator(`[data-goal="${id}"]`);
 const smallText = (page: Page, id: string) =>
-  card(page, id).evaluate((el) =>
+  measure(card(page, id), (el) =>
     [...el.querySelectorAll('*')]
       .filter((e) =>
         [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()),

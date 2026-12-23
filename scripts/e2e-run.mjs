@@ -315,6 +315,25 @@ const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const mins = (ms) =>
   `${Math.floor(ms / 60_000)}:${String(Math.round((ms % 60_000) / 1000)).padStart(2, '0')}`;
 
+/**
+ * [NFR-12-x] Where a test's time went, in words: its steps (`test.step`) from the slowest, those
+ * of a second or more and five at most, then what ran outside any step (signing in, set-up, the
+ * put-back). '' for a test with no steps. So a test near its limit says which part of it is slow.
+ */
+export function timeIn(result) {
+  const steps = (result?.steps ?? []).filter((s) => typeof s.duration === 'number');
+  if (!steps.length) return '';
+  const inSteps = steps.reduce((sum, s) => sum + s.duration, 0);
+  const parts = [...steps]
+    .sort((a, b) => b.duration - a.duration)
+    .filter((s) => s.duration >= 1000)
+    .slice(0, 5)
+    .map((s) => `${s.title.replace(/\|/g, '\\|')} ${secs(s.duration)}`);
+  const outside = result.duration - inSteps;
+  if (outside >= 1000) parts.push(`outside its steps ${secs(outside)}`);
+  return parts.join('; ');
+}
+
 /** Each failed test in a pass's results, classified: [{ ...result, verdict }]. */
 export function failuresIn(results, degraded) {
   return results.filter(failed).map((r) => ({
@@ -583,8 +602,11 @@ async function main() {
   if (tight.length) {
     say();
     say('### Under 3× headroom (time taken × 3 is over the test’s limit)');
-    for (const r of tight)
+    // [NFR-12-x] With where its time went, so the report says why, not only how long.
+    for (const r of tight) {
       say(`- ${r.file}:${r.line} ${r.title}: ${secs(r.result.duration)} of ${secs(limitOf(r))}`);
+      if (timeIn(r.result)) say(`  - ${timeIn(r.result)}`);
+    }
   }
   say();
   say('<details><summary>Slowest tests</summary>');
@@ -593,6 +615,7 @@ async function main() {
     say(
       `- ${secs(r.result.duration)}${limitOf(r) ? ` of ${secs(limitOf(r))}` : ''}: ${r.file}:${r.line} ${r.title}`,
     );
+    if (timeIn(r.result)) say(`  - ${timeIn(r.result)}`);
   }
   say();
   say('</details>');

@@ -1,4 +1,14 @@
-import { expect, groupOf, pick, pickRow, test, type Page, type Route } from './test';
+import {
+  expect,
+  groupOf,
+  pick,
+  pickRow,
+  test,
+  type Page,
+  type Route,
+  measure,
+  boxOf,
+} from './test';
 
 // [NFR-16][D-128] The goal form's last four differences from its mockups, closed (WP-101), on the
 // made-up family's /dev pages with no database: a rule as one summary line with its weight, the live
@@ -39,8 +49,8 @@ test('[NFR-16-j][RWD-01-a] two weighted rules fold to "Rule 1 · weight" lines w
     // Folded, its fields aren't shown.
     await expect(fields(rule1)).toHaveCount(0);
     // The line and the weight side by side.
-    const line = await rule1.getByRole('button', { name: /^Counts/ }).boundingBox();
-    const weight = await rule1.getByRole('spinbutton').boundingBox();
+    const line = await boxOf(rule1.getByRole('button', { name: /^Counts/ }));
+    const weight = await boxOf(rule1.getByRole('spinbutton'));
     expect(weight!.x, 'the weight sits to the right of the line').toBeGreaterThan(
       line!.x + line!.width - 1,
     );
@@ -156,8 +166,8 @@ test('[NFR-16-l] the live summaries show where the frames place them and change 
       'This week Homework home is due 4 days for Maya (Friday, Oct 16 is a teacher planning day), so this week needs 4. A normal week needs 5.',
     );
     // It sits under What counts, inside the rule, as the frame draws it.
-    const what = await pickRow(rule, 'What counts').boundingBox();
-    const box = await summary.boundingBox();
+    const what = await boxOf(pickRow(rule, 'What counts'));
+    const box = await boxOf(summary);
     expect(box!.y).toBeGreaterThan(what!.y);
     await pick(page, rule, 'Misses allowed each week', '1');
     await expect(summary).toContainText('so this week needs 3. A normal week needs 4.');
@@ -221,13 +231,10 @@ test('[NFR-16-p] Starts, Ends and By show the written date or time over a real p
     await field.scrollIntoViewIfNeeded();
     await expect(field).toHaveValue('2026-10-12');
     // The field covers the words, so a tap anywhere on them lands on it and opens the picker.
-    const [face, input] = await Promise.all([
-      pick.locator('.fw-pick__face').boundingBox(),
-      field.boundingBox(),
-    ]);
+    const [face, input] = await Promise.all([boxOf(pick.locator('.fw-pick__face')), boxOf(field)]);
     expect(Math.round(input!.width)).toBe(Math.round(face!.width));
     expect(Math.round(input!.height)).toBe(Math.round(face!.height));
-    const hit = await field.evaluate((el) => {
+    const hit = await measure(field, (el) => {
       const r = el.getBoundingClientRect();
       return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
     });

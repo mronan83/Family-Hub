@@ -1,5 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, sheetsSettled } from './test';
+import {
+  expect,
+  test,
+  type Page,
+  measure,
+  measureAll,
+  boxOf,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [CHR-21][CHR-22][CHR-23][NFR-16][NFR-18] Chores and tasks in four sections (WP-96, D-132) on
 // /dev/chores: the made-up demo family, no database, today Wed, Oct 14. [NFR-13-y][D-167] On the
@@ -16,20 +25,13 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** No sideways scroll, and every control at least 44 px tall (the admin's touch size). */
 async function fits(page: Page) {
   // A sheet that is still springing open is measured once it is at rest (WP-134).
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main a.fw-chip, main a.fw-facechip, main a.fw-seg__item, main a.fw-segmented__opt, main a.fw-checkrow, main a.fw-cell__hit, main a.fw-row__mi, main summary, main select, main input:not([type=hidden]):not([type=file])',
@@ -148,11 +150,10 @@ test.describe('Chores in four sections', () => {
       '/admin/chores',
     );
     // Every row left is for Maya.
-    const lines = await page
-      .locator('.fw-chores__cols > div:first-child .fw-chorerow .fw-cell__sub')
-      .evaluateAll((els) =>
-        els.filter((e) => e.getClientRects().length > 0).map((e) => e.textContent),
-      );
+    const lines = await measureAll(
+      page.locator('.fw-chores__cols > div:first-child .fw-chorerow .fw-cell__sub'),
+      (els) => els.filter((e) => e.getClientRects().length > 0).map((e) => e.textContent),
+    );
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.filter((l) => !l?.includes('Maya'))).toEqual([]);
     await expect(rowButton(page, 'Completed')).toContainText('done · 1 missed for Maya');
@@ -255,12 +256,12 @@ test.describe('Chores in four sections', () => {
     if (callout) {
       for (const el of [row, name]) {
         expect(
-          await el.evaluate((e) => getComputedStyle(e).getPropertyValue('-webkit-touch-callout')),
+          await measure(el, (e) => getComputedStyle(e).getPropertyValue('-webkit-touch-callout')),
         ).toBe('none');
       }
     }
     expect(
-      await row.evaluate((e) => {
+      await measure(row, (e) => {
         const st = getComputedStyle(e);
         return st.userSelect || st.getPropertyValue('-webkit-user-select');
       }),
@@ -278,7 +279,7 @@ test.describe('Chores in four sections', () => {
 
     // A held press, by touch on the phone and by mouse on a laptop.
     await name.scrollIntoViewIfNeeded();
-    const box = (await name.boundingBox())!;
+    const box = (await boxOf(name))!;
     const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const url = page.url();
     if (testInfo.project.use.hasTouch) {

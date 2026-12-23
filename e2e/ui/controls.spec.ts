@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure } from './test';
 
 // [NFR-16][D-127] The admin app's form controls as the approved mockups draw them (WP-100), and as
 // WP-135's grouped forms draw them (D-167): fields in a group's rows, still filled with their edge. On the
@@ -36,7 +36,7 @@ const PAGES = [
 
 /** Every shown control the app should draw that it doesn't, with what is wrong. */
 function wrongControls(page: Page) {
-  return page.evaluate(() => {
+  return measure(page, () => {
     const color = (v: string) => {
       const probe = document.createElement('span');
       probe.style.color = `var(${v})`;
@@ -108,7 +108,7 @@ test('[NFR-16-a][NFR-13-z] a field is filled, 10 px round, with a 3:1 edge and t
 }) => {
   await page.goto('/dev/goals?form=new');
   const name = page.getByRole('textbox', { name: 'Name' });
-  const look = await name.evaluate((el) => {
+  const look = await measure(name, (el) => {
     const s = getComputedStyle(el);
     const probe = document.createElement('span');
     probe.style.color = 'var(--bg)';

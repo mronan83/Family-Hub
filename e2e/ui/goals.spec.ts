@@ -1,5 +1,16 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, pick, pickRow, sheetsSettled, test, type Page } from './test';
+import {
+  expect,
+  groupOf,
+  pick,
+  pickRow,
+  test,
+  type Page,
+  measure,
+  boxOf,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [RWD-01][RWD-04][RWD-09][RWD-10][RWD-13] Goals for a parent (WP-19, WP-39) on /dev/goals: a made-up
 // family, no database. The list (goals in play with their rules' meters and what they pay, then
@@ -7,19 +18,13 @@ import { expect, groupOf, pick, pickRow, sheetsSettled, test, type Page } from '
 // pays), the preview of a change, and the layout on a phone and a laptop in Day and Evening. The
 // same pages run signed in against the database in e2e/tests/goals.spec.ts.
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 async function fits(page: Page, width: number) {
   // [D-110] A sheet still opening is measured once it has settled, as the other fit checks do: on
   // CI's phone run Each week's Close read under 44 px about 0.2 s after the tap, the sheet still
   // sliding in (WP-142's trace; how it read short there is not proven).
-  await sheetsSettled(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  await settled(page);
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-btn, main a.fw-pagebar__btn, main select, main input:not([type=hidden]):not(.fw-visually-hidden)',
@@ -185,8 +190,8 @@ test('[RWD-09-b] on a laptop the cards sit two across, each wider than a phone',
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/dev/goals');
   const cards = page.getByRole('list', { name: 'Goals in play' }).locator(':scope > li');
-  const a = (await cards.nth(0).boundingBox())!;
-  const b = (await cards.nth(1).boundingBox())!;
+  const a = (await boxOf(cards.nth(0)))!;
+  const b = (await boxOf(cards.nth(1)))!;
   expect(Math.abs(a.y - b.y), 'the first two cards share a row').toBeLessThan(2);
   expect(a.width).toBeGreaterThan(390);
 });
@@ -261,8 +266,8 @@ test('[RWD-14][RWD-01-a] the end date: switched on shows the date and Clear; Cle
   await expect(date).toHaveValue('2026-10-24');
   // Clear sits beside the date, never over it (an iPhone's tap there would open the picker).
   const [field, clear] = await Promise.all([
-    date.boundingBox(),
-    ends.getByRole('button', { name: 'Clear' }).boundingBox(),
+    boxOf(date),
+    boxOf(ends.getByRole('button', { name: 'Clear' })),
   ]);
   expect(
     field!.x + field!.width,

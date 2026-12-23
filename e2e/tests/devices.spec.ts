@@ -524,71 +524,79 @@ test('[DEV-03] the admin sees the board, renames it and disconnects it; the boar
   // It disconnects the board the file shares, so it runs last. A second board of its own (CONTROL)
   // listens throughout: what it hears proves a change was sent, so the disconnected board's silence
   // means something, with no fixed wait.
-  const control = await pairedBoard(browser, CONTROL);
+  // [D-110] Measured on the test database: 35.5 s at its slowest (run 325, WP-144; under 24 s in
+  // runs 322 and 326), so 3× that and more. Its steps say where the time goes (NFR-12-x).
+  test.setTimeout(120_000);
+  const control = await test.step('a second board of its own is paired and live', () =>
+    pairedBoard(browser, CONTROL));
   try {
     const controlFamily = control.getByRole('list', { name: 'Family', exact: true });
     await expect(control.getByRole('status')).toHaveText('Live', { timeout: 30_000 });
     const from = sql(
       `select coalesce(max(id), 0) from public.audit_log where household_id = '${HOUSEHOLD}'`,
     );
-    await admin.goto('/admin/devices');
-    const boards = admin.getByRole('list', { name: 'Paired boards', exact: true });
-    await expect(boards).toContainText(BOARD);
-    // [DEV-09-a][D-118] Its row says when it was last seen (WP-91, WP-137).
-    await expect(boards).toContainText(/seen (just now|\d+ min ago|\d+ h ago)/);
-    await boardPage(admin, BOARD);
+    await test.step('the admin sees the board and disconnects it, asked first', async () => {
+      await admin.goto('/admin/devices');
+      const boards = admin.getByRole('list', { name: 'Paired boards', exact: true });
+      await expect(boards).toContainText(BOARD);
+      // [DEV-09-a][D-118] Its row says when it was last seen (WP-91, WP-137).
+      await expect(boards).toContainText(/seen (just now|\d+ min ago|\d+ h ago)/);
+      await boardPage(admin, BOARD);
 
-    // [DEV-09-b][D-170 (4)] Disconnecting asks first (06 §6): its red row opens a sheet that says what
-    // happens, and nothing happens until the red button in it.
-    await admin.getByRole('button', { name: `Disconnect ${BOARD}`, exact: true }).click();
-    const ask = admin.getByRole('dialog', { name: `Disconnect ${BOARD}?`, exact: true });
-    await expect(ask).toContainText(`${BOARD} stops showing the family’s board straight away.`);
-    await ask.getByRole('button', { name: `Disconnect ${BOARD}`, exact: true }).click();
-    // Boards, with Disconnected open on it (D-120).
-    await expect(admin).toHaveURL(/\/admin\/devices\?did=disconnected$/);
-    await expect(
-      admin
-        .getByRole('dialog', { name: 'Disconnected', exact: true })
-        .getByRole('list', { name: 'Disconnected boards', exact: true }),
-    ).toContainText(BOARD);
+      // [DEV-09-b][D-170 (4)] Disconnecting asks first (06 §6): its red row opens a sheet that says what
+      // happens, and nothing happens until the red button in it.
+      await admin.getByRole('button', { name: `Disconnect ${BOARD}`, exact: true }).click();
+      const ask = admin.getByRole('dialog', { name: `Disconnect ${BOARD}?`, exact: true });
+      await expect(ask).toContainText(`${BOARD} stops showing the family’s board straight away.`);
+      await ask.getByRole('button', { name: `Disconnect ${BOARD}`, exact: true }).click();
+      // Boards, with Disconnected open on it (D-120).
+      await expect(admin).toHaveURL(/\/admin\/devices\?did=disconnected$/);
+      await expect(
+        admin
+          .getByRole('dialog', { name: 'Disconnected', exact: true })
+          .getByRole('list', { name: 'Disconnected boards', exact: true }),
+      ).toContainText(BOARD);
+    });
 
-    // Realtime stops: a change made now never reaches the disconnected board (RLS, SPIKE-01).
-    await expect(board).toHaveURL(/\/board$/);
-    const live = board.getByRole('status');
-    await expect(live).toHaveText('Live');
-    // Settled first: a change made after the disconnect reaches the control board, so anything sent
-    // before it (the disconnect's own row change among them) has reached the board too.
-    sql(
-      `update public.member set display_name = 'Leo P' where household_id = '${HOUSEHOLD}' and display_name like 'Leo%'`,
-    );
-    await expect(controlFamily).toContainText('Leo P');
-    const heard = (await live.getAttribute('data-events')) ?? '0';
-    sql(
-      `update public.member set display_name = 'Maya Q' where household_id = '${HOUSEHOLD}' and display_name like 'Maya%'`,
-    );
-    // The control board hears it, so it was sent; the disconnected board heard nothing.
-    await expect(controlFamily).toContainText('Maya Q');
-    // Read once, not waited on: the control has shown the change was sent and has arrived.
-    expect(
-      await live.getAttribute('data-events'),
-      'changes the disconnected board heard after Leo P (control board showed Maya Q)',
-    ).toBe(heard);
-    expect(
-      await board.getByRole('list', { name: 'Family', exact: true }).textContent(),
-      "the disconnected board's Family list",
-    ).not.toContain('Maya Q');
+    // A change made now never reaches the disconnected board (RLS, SPIKE-01).
+    await test.step('Realtime stops for the disconnected board', async () => {
+      await expect(board).toHaveURL(/\/board$/);
+      const live = board.getByRole('status');
+      await expect(live).toHaveText('Live');
+      // Settled first: a change made after the disconnect reaches the control board, so anything sent
+      // before it (the disconnect's own row change among them) has reached the board too.
+      sql(
+        `update public.member set display_name = 'Leo P' where household_id = '${HOUSEHOLD}' and display_name like 'Leo%'`,
+      );
+      await expect(controlFamily).toContainText('Leo P');
+      const heard = (await live.getAttribute('data-events')) ?? '0';
+      sql(
+        `update public.member set display_name = 'Maya Q' where household_id = '${HOUSEHOLD}' and display_name like 'Maya%'`,
+      );
+      // The control board hears it, so it was sent; the disconnected board heard nothing.
+      await expect(controlFamily).toContainText('Maya Q');
+      // Read once, not waited on: the control has shown the change was sent and has arrived.
+      expect(
+        await live.getAttribute('data-events'),
+        'changes the disconnected board heard after Leo P (control board showed Maya Q)',
+      ).toBe(heard);
+      expect(
+        await board.getByRole('list', { name: 'Family', exact: true }).textContent(),
+        "the disconnected board's Family list",
+      ).not.toContain('Maya Q');
+    });
 
-    // Its next load is refused, and it cannot sign itself in again.
-    await board.goto('/board');
-    await expect(board).toHaveURL(/\/board\/pair\?disconnected=1$/);
-    await expect(board.getByRole('status')).toContainText('This board was disconnected.');
-    expect(
-      sql(`select d.status || ':' || (u.banned_until = 'infinity')
+    await test.step('its next load is refused, and it cannot sign itself in again', async () => {
+      await board.goto('/board');
+      await expect(board).toHaveURL(/\/board\/pair\?disconnected=1$/);
+      await expect(board.getByRole('status')).toContainText('This board was disconnected.');
+      expect(
+        sql(`select d.status || ':' || (u.banned_until = 'infinity')
            from public.device d join auth.users u on u.id = d.auth_user_id
           where d.household_id = '${HOUSEHOLD}' and d.name = '${BOARD}'`),
-    ).toBe('revoked:true');
-    expect(
-      sql(`select string_agg(a.actor_type || ':' || a.action || ':' ||
+      ).toBe('revoked:true');
+      expect(
+        sql(`select string_agg(a.actor_type || ':' || a.action || ':' ||
                            coalesce(a.diff -> 'status' ->> 'to', a.diff -> 'board_config' -> 'to' ->> 'theme', a.diff ->> 'status'),
                            ',' order by a.id)
            from public.audit_log a
@@ -596,7 +604,8 @@ test('[DEV-03] the admin sees the board, renames it and disconnects it; the boar
             and a.id > ${from}
             -- Only the board paired in this run: a retry pairs a new one, and earlier rows stay.
             and a.entity_id = (select id from public.device where household_id = '${HOUSEHOLD}' and name = '${BOARD}')`),
-    ).toBe('admin:update:revoked');
+      ).toBe('admin:update:revoked');
+    });
   } finally {
     await retireBoard(control, CONTROL);
   }

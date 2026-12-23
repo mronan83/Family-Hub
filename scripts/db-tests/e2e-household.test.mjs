@@ -3,7 +3,8 @@
 // bootstrap, the migrations and the demo family (scripts/preview-db.sh), two spec households are
 // made, made again and taken away. Uses the libpq variables like scripts/db-test.sh.
 //
-//   node --test scripts/db-tests/*.test.mjs
+//   node --test --test-concurrency=1 scripts/db-tests/*.test.mjs
+// One file at a time (WP-144): roles are the server's, so two files applying the migrations at once collide.
 import { test, after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

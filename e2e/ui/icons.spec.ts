@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk } from './test';
 
 // [CHR-01][CHR-10][ACC-04][CAL-05] The one icon picker and the sixteen colors (WP-46, D-70) on
 // /dev/forms: the chore, tag, member and calendar forms with a made-up family and no database. The
@@ -10,13 +9,6 @@ import { expect, test, type Page } from './test';
 // or dot at 3:1 in both themes. The same forms save on the preview in e2e/tests/icons.spec.ts.
 
 const root = join(__dirname, '../..');
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
 
 const picker = (page: Page) => page.getByRole('group', { name: 'Icon', exact: true });
 const icon = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
@@ -49,8 +41,8 @@ for (const [width, height, device] of [
           page,
         }) => {
           await page.goto(`/dev/forms?form=${form}&theme=${theme}`);
-          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-          const small = await page.evaluate(() =>
+          expect(await pageWidth(page)).toBe(width);
+          const small = await measure(page, () =>
             [...document.querySelectorAll('main button, main input, main select, main label')]
               .filter((b) => {
                 const r = b.getBoundingClientRect();
@@ -170,7 +162,7 @@ test('[CHR-01] editing shows the chosen icon in view; one the picker no longer o
   await openIcons(page);
   await expect(icon(page, 'washing machine')).toBeChecked();
   const grid = page.locator('.fw-iconpick__grid');
-  const inView = await page.evaluate(() => {
+  const inView = await measure(page, () => {
     const box = document.querySelector('.fw-iconpick__grid')!.getBoundingClientRect();
     const item = document
       .querySelector('input[value="washing-machine"]')!
@@ -260,7 +252,7 @@ test('[ACC-04][CAL-05][NFR-11] sixteen colors, each named; as lines and dots eac
     await expect(colors).toBeVisible();
     for (const n of names) await expect(colors.getByRole('radio', { name: n })).toHaveCount(1);
     await expect(colors.locator('.fw-calrow__swatch')).toHaveCount(16);
-    const low = await page.evaluate(() => {
+    const low = await measure(page, () => {
       const rgb = (s: string) =>
         s
           .match(/\d+(\.\d+)?/g)!

@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, measureAll, boxOf, scan, whileMoving } from './test';
 
 // [NFR-11][NFR-13][D-164] The redesign's foundation on /dev/brand?parts=1 (WP-132): the text styles,
 // materials, press feedback, grouped list, row, segmented control, switch and sheet, on the made-up
@@ -17,7 +16,8 @@ async function open(page: Page, query: string) {
 
 /** What doesn't fit: a sideways scroll, a control under its size, text under its size. */
 function misfits(page: Page, minControl: number, minText: number) {
-  return page.evaluate(
+  return measure(
+    page,
     ({ minControl, minText }) => {
       const wrong: string[] = [];
       const doc = document.documentElement;
@@ -53,7 +53,7 @@ function misfits(page: Page, minControl: number, minText: number) {
 }
 
 async function contrastProblems(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  const { violations } = await scan(page, (axe) => axe.withRules(['color-contrast']));
   return violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`));
 }
 
@@ -86,7 +86,7 @@ test('[NFR-13-b] each text style has its own size, tracking and leading', async 
   await open(page, 'surface=admin');
   // Sizes in px as numbers: WebKit computes 24.650002px where Chrome says 24.65px, so each is
   // checked to within 0.005 px. Zero tracking reads `normal` in Chrome and `0px` in WebKit.
-  const styles = await page.locator('[data-type]').evaluateAll((els) =>
+  const styles = await measureAll(page.locator('[data-type]'), (els) =>
     els.map((el) => {
       const s = getComputedStyle(el);
       const px = (v: string) => (v === 'normal' ? 0 : parseFloat(v));
@@ -119,18 +119,12 @@ test('[NFR-13-b] each text style has its own size, tracking and leading', async 
 
 /** The scale an element is drawn at, from its transform. */
 const scaleOf = (page: Page, selector: string) =>
-  page
-    .locator(selector)
-    .first()
-    .evaluate((el) => {
-      const t = getComputedStyle(el).transform;
-      return t === 'none' ? 1 : new DOMMatrixReadOnly(t).a;
-    });
+  measure(page.locator(selector).first(), (el) => {
+    const t = getComputedStyle(el).transform;
+    return t === 'none' ? 1 : new DOMMatrixReadOnly(t).a;
+  });
 const opacityOf = (page: Page, selector: string) =>
-  page
-    .locator(selector)
-    .first()
-    .evaluate((el) => Number(getComputedStyle(el).opacity));
+  measure(page.locator(selector).first(), (el) => Number(getComputedStyle(el).opacity));
 
 test('[NFR-11-d] a row answers on pointer-down, before the release; moving away takes it back', async ({
   page,
@@ -138,7 +132,7 @@ test('[NFR-11-d] a row answers on pointer-down, before the release; moving away 
   await open(page, 'surface=admin');
   const row = page.getByRole('link', { name: /Give a penalty/ });
   await row.scrollIntoViewIfNeeded();
-  const box = (await row.boundingBox())!;
+  const box = (await boxOf(row))!;
   await page.mouse.move(box.x + 40, box.y + box.height / 2);
   await page.mouse.down();
   await expect.poll(() => scaleOf(page, '.fw-press[data-pressed]')).toBeCloseTo(0.97, 2);
@@ -153,7 +147,7 @@ test('[NFR-11-d] with reduced motion a press dims instead of scaling', async ({ 
   await open(page, 'surface=admin');
   const row = page.getByRole('link', { name: /Give a penalty/ });
   await row.scrollIntoViewIfNeeded();
-  const box = (await row.boundingBox())!;
+  const box = (await boxOf(row))!;
   await page.mouse.move(box.x + 40, box.y + box.height / 2);
   await page.mouse.down();
   await expect.poll(() => opacityOf(page, '.fw-press[data-pressed]')).toBeCloseTo(0.7, 2);
@@ -165,7 +159,7 @@ test('[NFR-11-e] the admin bar is translucent and blurred; the board bar is soli
   page,
 }) => {
   const bar = (p: Page) =>
-    p.getByTestId('bar').evaluate((el) => {
+    measure(p.getByTestId('bar'), (el) => {
       const s = getComputedStyle(el);
       const filter =
         s.backdropFilter || (s as unknown as { webkitBackdropFilter: string }).webkitBackdropFilter;
@@ -189,13 +183,10 @@ test('[NFR-11-e] with more contrast hairlines strengthen and groups trade their 
   page,
 }) => {
   const group = (p: Page) =>
-    p
-      .locator('.fw-group__list')
-      .first()
-      .evaluate((el) => {
-        const s = getComputedStyle(el);
-        return { edge: s.borderTopWidth, shadow: s.boxShadow };
-      });
+    measure(p.locator('.fw-group__list').first(), (el) => {
+      const s = getComputedStyle(el);
+      return { edge: s.borderTopWidth, shadow: s.boxShadow };
+    });
   await open(page, 'surface=admin');
   expect(await group(page)).toEqual({ edge: '0px', shadow: expect.stringContaining('rgba') });
   await page.emulateMedia({ contrast: 'more' });
@@ -245,11 +236,12 @@ test('[NFR-13-c] on a phone the sheet follows a drag: a short one settles back, 
   await open(page, 'surface=admin&sheet=open');
   const sheet = page.getByRole('dialog', { name: 'New chore' });
   const panel = page.locator('.fw-bsheet__panel');
-  const grab = (await page.locator('.fw-bsheet__grab').boundingBox())!;
+  const grab = (await boxOf(page.locator('.fw-bsheet__grab')))!;
   const x = grab.x + grab.width / 2;
   const y = grab.y + grab.height / 2;
+  // Read while the sheet follows the finger: the movement is what is tested.
   const shownY = () =>
-    panel.evaluate((el) => {
+    whileMoving(panel, (el) => {
       const t = getComputedStyle(el).transform;
       return t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42;
     });
@@ -267,7 +259,7 @@ test('[NFR-13-c] on a phone the sheet follows a drag: a short one settles back, 
     await expect(sheet).toHaveAttribute('data-state', 'open');
   });
   await test.step('a long drag closes it', async () => {
-    const height = (await panel.boundingBox())!.height;
+    const height = (await boxOf(panel))!.height;
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, y + height * 0.7, { steps: 10 });
@@ -279,7 +271,7 @@ test('[NFR-13-c] on a phone the sheet follows a drag: a short one settles back, 
 test('[NFR-13-c] on a laptop the sheet sits in the middle, with no grabber', async ({ page }) => {
   await page.setViewportSize(LAPTOP);
   await open(page, 'surface=admin&sheet=open');
-  const box = (await page.locator('.fw-bsheet__panel').boundingBox())!;
+  const box = (await boxOf(page.locator('.fw-bsheet__panel')))!;
   expect(Math.abs(box.x + box.width / 2 - LAPTOP.width / 2)).toBeLessThan(2);
   expect(box.width).toBeLessThanOrEqual(560);
   await expect(page.locator('.fw-bsheet__grab')).toBeHidden();

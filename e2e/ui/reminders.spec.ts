@@ -1,5 +1,15 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, pickRow, sheetsSettled, test, type Locator, type Page } from './test';
+import {
+  expect,
+  groupOf,
+  pickRow,
+  test,
+  type Locator,
+  type Page,
+  measure,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [CHR-15][CHR-16][CHR-17][CHR-20] A person's reminders (WP-40, WP-63) on /dev/reminders: made-up devices, no
 // database. The page's words, buttons and layout on a phone and a laptop, in Day and Evening, and the
@@ -12,9 +22,7 @@ async function open(page: Page, url: string) {
   // [D-110] "Add this device" is disabled until React has hydrated the page (it can't tell the
   // browser's push support before then), then fades in: axe read it mid-fade at 2.13:1.
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running'),
-  );
+  await settled(page);
 }
 
 /**
@@ -39,16 +47,9 @@ async function addRow(page: Page, label: string) {
   }
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Buttons and fields shorter than 44 px, on the page and in an open sheet. */
 const small = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     [...document.querySelectorAll('main button, main input, main select, main a.fw-cell__hit')]
       .filter((b) => {
         const r = b.getBoundingClientRect();
@@ -80,8 +81,8 @@ for (const [width, height, name] of [
         ]) {
           await test.step(url, async () => {
             await open(page, `${url}&theme=${theme}`);
-            await sheetsSettled(page);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            await settled(page);
+            expect(await pageWidth(page)).toBe(width);
             expect(await small(page)).toEqual([]);
             await contrastOk(page);
           });

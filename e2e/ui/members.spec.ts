@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, sheetsSettled, test, type Page } from './test';
+import { expect, groupOf, test, type Page, measure, pageWidth, contrastOk, settled } from './test';
 
 // [ACC-04][ACC-04-f][D-170 (11)] The Members list on the redesign (WP-137), on /dev/members: the
 // made-up family (Alex and Sam, Maya and Leo, Grandpa Joe archived), no database. Each member a row
@@ -12,16 +11,9 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Buttons and links of the page's content shorter than 44 px. */
 const small = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     [...document.querySelectorAll('main button, main .fw-pagebar a, main .fw-group a')]
       .filter((b) => {
         const r = b.getBoundingClientRect();
@@ -43,8 +35,8 @@ for (const [width, height, name] of [
         for (const url of ['/dev/members?x=1', '/dev/members?archived=1']) {
           await test.step(url, async () => {
             await open(page, `${url}&theme=${theme}`);
-            await sheetsSettled(page);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            await settled(page);
+            expect(await pageWidth(page)).toBe(width);
             expect(await small(page)).toEqual([]);
             await contrastOk(page);
           });

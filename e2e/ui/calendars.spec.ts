@@ -1,5 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, groupOf, sheetsSettled, test, type Page } from './test';
+import {
+  expect,
+  groupOf,
+  test,
+  type Page,
+  measure,
+  boxOf,
+  pageWidth,
+  contrastOk,
+  settled,
+} from './test';
 
 // [CAL-01][CAL-03][CAL-06][CAL-09][CAL-09-h] The household's calendars (WP-22) on /dev/calendars:
 // made-up calendars and events, no database, Tue, Oct 20, 2026 at 12:15 pm. On the redesign (WP-137,
@@ -16,19 +25,12 @@ async function open(page: Page, url: string) {
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
 }
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** No sideways scroll, and every control on screen at least 44 px tall (the admin's touch size). */
 async function fits(page: Page) {
-  await sheetsSettled(page);
+  await settled(page);
   const width = page.viewportSize()!.width;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  const small = await page.evaluate(() =>
+  expect(await pageWidth(page)).toBe(width);
+  const small = await measure(page, () =>
     [
       ...document.querySelectorAll(
         'main button, main a.fw-pagebar__btn, main a.fw-cell__hit, main input, main select',
@@ -61,7 +63,7 @@ const sheet = (page: Page, title: string) => page.getByRole('dialog', { name: ti
 async function openCalendar(page: Page, name: string) {
   await row(page, name).click();
   await expect(sheet(page, name)).toBeVisible();
-  await sheetsSettled(page);
+  await settled(page);
   return sheet(page, name);
 }
 
@@ -293,7 +295,7 @@ test('[CAL-09-d][US-508] who a calendar is for: Everyone or a face a person', as
   });
   // Each face is a 44 px target, by touch and by mouse.
   for (const box of await who.locator('label').all()) {
-    expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(box))!.height).toBeGreaterThanOrEqual(44);
   }
 });
 
@@ -335,7 +337,7 @@ for (const [width, height, device] of [
           );
           await expect(row(page, 'Work')).toContainText('not on the boards');
           for (const name of ['Family', 'School', 'Work']) {
-            const box = (await row(page, name).boundingBox())!;
+            const box = (await boxOf(row(page, name)))!;
             expect(box.height).toBeGreaterThanOrEqual(44);
           }
           await fits(page);
@@ -348,7 +350,7 @@ for (const [width, height, device] of [
             await expect(s.getByRole('form', { name: `Edit ${name}` })).toBeVisible();
             const form = s.getByRole('form', { name: `Edit ${name}` });
             const first = s.locator('.fw-calsheet > p').first();
-            expect((await first.boundingBox())!.y).toBeLessThan((await form.boundingBox())!.y);
+            expect((await boxOf(first))!.y).toBeLessThan((await boxOf(form))!.y);
             await s.getByRole('button', { name: 'Cancel', exact: true }).click();
             await expect(s).toBeHidden();
           }

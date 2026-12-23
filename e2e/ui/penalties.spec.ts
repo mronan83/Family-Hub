@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, scan } from './test';
 
 // [PTS-09] Penalties (WP-120, D-154, D-156) on their /dev pages, as the approved mockup draws them:
 // made-up family, no database. The board (?penalties=1): Maya's points list tags a penalty with its
@@ -37,20 +36,19 @@ test.describe('the board', () => {
       /Folder home: missed \w+ and \w+\s*\$2/,
     ]);
     // Board text is at least 28 px.
-    const size = await owes
-      .getByRole('listitem')
-      .first()
-      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const size = await measure(owes.getByRole('listitem').first(), (el) =>
+      parseFloat(getComputedStyle(el).fontSize),
+    );
     expect(size, `the Owes card's text is ${size}px`).toBeGreaterThanOrEqual(28);
     // The tag and the rail's chip are board text too.
     for (const el of [
       points.first().locator('.fw-today__penalty-tag'),
       people(page).locator('[data-owes]'),
     ]) {
-      const px = await el.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      const px = await measure(el, (e) => parseFloat(getComputedStyle(e).fontSize));
       expect(px, `the penalty's tag or chip is ${px}px`).toBeGreaterThanOrEqual(28);
     }
-    const axe = await new AxeBuilder({ page }).include('.fw-today__owes').analyze();
+    const axe = await scan(page, (axe) => axe.include('.fw-today__owes'));
     expect(axe.violations.map((v) => v.id)).toEqual([]);
   });
 
@@ -60,8 +58,8 @@ test.describe('the board', () => {
     await open(page, '/dev/board?penalties=below');
     const pill = people(page).locator('[data-pill-balance="-8"]');
     await expect(pill).toHaveText('−8');
-    const rail = await people(page).boundingBox();
-    const box = await pill.boundingBox();
+    const rail = await boxOf(people(page));
+    const box = await boxOf(pill);
     expect(box!.x + box!.width, "the rail's chip stays inside the rail").toBeLessThanOrEqual(
       rail!.x + rail!.width,
     );
@@ -96,7 +94,7 @@ test.describe('the board: penalty rules', () => {
     await expect(rule).toHaveText(
       /^Folder home: missed (Mon|Tue|Wed|Thu|Fri|Sat|Sun) and (Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*\$2$/,
     );
-    const px = await rule.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const px = await measure(rule, (e) => parseFloat(getComputedStyle(e).fontSize));
     expect(px, `the rule's line is ${px}px`).toBeGreaterThanOrEqual(28);
   });
 });
@@ -435,13 +433,12 @@ test.describe('the board: paid back through a goal', () => {
     const foot = page.getByRole('region', { name: 'Owes' }).locator('.fw-today__owes-foot');
     await expect(foot).toHaveText('Win a Folder home week: pays back $1');
     for (const el of [line, foot]) {
-      const px = await el.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      const px = await measure(el, (e) => parseFloat(getComputedStyle(e).fontSize));
       expect(px, `the payback's line is ${px}px`).toBeGreaterThanOrEqual(28);
     }
-    const axe = await new AxeBuilder({ page })
-      .include('.fw-goal__payback')
-      .include('.fw-today__owes-foot')
-      .analyze();
+    const axe = await scan(page, (axe) =>
+      axe.include('.fw-goal__payback').include('.fw-today__owes-foot'),
+    );
     expect(axe.violations.map((v) => v.id)).toEqual([]);
   });
 
@@ -456,9 +453,9 @@ test.describe('the board: paid back through a goal', () => {
     await expect(line).toHaveText('Nothing owed · payback paused');
     await expect(line).toHaveAttribute('data-paused', 'true');
     await expect(page.getByRole('region', { name: 'Owes' })).toHaveCount(0);
-    const px = await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const px = await measure(line, (e) => parseFloat(getComputedStyle(e).fontSize));
     expect(px, `the paused line is ${px}px`).toBeGreaterThanOrEqual(28);
-    const axe = await new AxeBuilder({ page }).include('.fw-goal__payback').analyze();
+    const axe = await scan(page, (axe) => axe.include('.fw-goal__payback'));
     expect(axe.violations.map((v) => v.id)).toEqual([]);
   });
 });
@@ -508,7 +505,7 @@ test.describe('the admin app: paid back through a goal', () => {
       'Leo owes nothing: payback paused, “Nothing owed”. It starts again on the next miss.',
     );
     await expect(bed.locator('.fw-rule__state')).toHaveAttribute('data-paused', 'true');
-    const axe = await new AxeBuilder({ page }).include('.fw-rule').analyze();
+    const axe = await scan(page, (axe) => axe.include('.fw-rule'));
     expect(axe.violations.map((v) => v.id)).toEqual([]);
   });
 

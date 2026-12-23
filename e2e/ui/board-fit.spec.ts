@@ -1,5 +1,5 @@
 import { boardZoom, TEXT_SIZES } from '../../packages/ui/src/board-fit';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, boxOf, pageWidth } from './test';
 
 // [BRD-08] The board fits the screen it is on (WP-47, D-73), on /dev/board with the made-up family:
 // laid out on the 1920×1080 canvas and zoomed to the screen, so a 4K panel shows it twice as large
@@ -11,7 +11,7 @@ import { expect, test, type Page } from './test';
 // e2e/tests/board-fit.spec.ts.
 
 const zoom = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     Number(getComputedStyle(document.querySelector('.board')!).getPropertyValue('--fw-zoom')),
   );
 
@@ -31,8 +31,8 @@ for (const [width, height, scale, screen] of [
       await expect(page.locator('.fw-dash')).toBeVisible();
       const z = boardZoom(width, height);
       expect(await zoom(page)).toBe(z);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      const m = await page.evaluate(() => {
+      expect(await pageWidth(page)).toBe(width);
+      const m = await measure(page, () => {
         const board = document.querySelector<HTMLElement>('.fw-board')!;
         const bar = document.querySelector<HTMLElement>('.fw-board__bar')!;
         const people = [...document.querySelectorAll<HTMLElement>('.fw-today__people button')];
@@ -67,10 +67,10 @@ test.describe('text sizes on a 1080p screen', () => {
       await page.goto(`/dev/board?text=${size.value}`);
       await expect(page.locator('html')).toHaveAttribute('data-text-size', size.value);
       expect(await zoom(page)).toBe(size.scale);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1920);
+      expect(await pageWidth(page)).toBe(1920);
       const [cal, list] = await Promise.all([
-        page.locator('.fw-dash__cal').boundingBox(),
-        page.locator('.fw-dash__list').boundingBox(),
+        boxOf(page.locator('.fw-dash__cal')),
+        boxOf(page.locator('.fw-dash__list')),
       ]);
       if (size.scale > 1) expect(list!.y).toBeGreaterThanOrEqual(cal!.y + cal!.height);
       else expect(list!.x).toBeGreaterThanOrEqual(cal!.x + cal!.width);
@@ -88,7 +88,7 @@ test.describe('text sizes on a 1080p screen', () => {
         .click();
       await expect(page.locator('.fw-details')).toBeVisible({ timeout: 1_000 });
     }).toPass();
-    const sheet = (await page.locator('.fw-details').boundingBox())!;
+    const sheet = (await boxOf(page.locator('.fw-details')))!;
     expect(sheet.x).toBeGreaterThanOrEqual(0);
     expect(sheet.y).toBeGreaterThanOrEqual(0);
     expect(sheet.x + sheet.width).toBeLessThanOrEqual(1920);
@@ -109,7 +109,7 @@ test.describe('text sizes on a 1080p screen', () => {
     expect(await zoom(page)).toBe(1);
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect.poll(() => zoom(page)).toBe(boardZoom(1280, 720));
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
+    expect(await pageWidth(page)).toBe(1280);
   });
 
   // With no service worker: it would serve the app's code from its cache, past the blocked
@@ -144,7 +144,7 @@ test.describe('a swipe on a 4K panel at device scale 1', () => {
       .click();
     const title = page.locator('#cal-title');
     const first = await title.textContent();
-    const box = (await page.locator('.fw-bcal__body').boundingBox())!;
+    const box = (await boxOf(page.locator('.fw-bcal__body')))!;
     const swipe = async (dx: number) => {
       await page.mouse.move(box.x + box.width / 2, box.y + 80);
       await page.mouse.down();
@@ -184,7 +184,7 @@ for (const [width, height, screen, sizes] of HOME_SHAPES) {
           await expect(page.locator('html')).toHaveAttribute('data-text-size', size);
           await expect(page.locator('.fw-dash__row').first()).toBeVisible();
           await page.evaluate(() => document.fonts.ready);
-          const m = await page.evaluate(() => {
+          const m = await measure(page, () => {
             const z = Number(
               getComputedStyle(document.documentElement).getPropertyValue('--fw-zoom'),
             );

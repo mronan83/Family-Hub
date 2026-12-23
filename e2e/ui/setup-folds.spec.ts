@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, measure, pageWidth, contrastOk } from './test';
 import { foldOf, unfold } from '../support/fold';
 
 // [NFR-18][D-120][D-170] The set-up pages (WP-94, on the redesign since WP-137), on their /dev pages: made-up family, no database.
@@ -12,13 +11,6 @@ import { foldOf, unfold } from '../support/fold';
 async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-}
-
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
 }
 
 /** Opens every fold on the page by a tap, outer before inner, so every field is measured too. */
@@ -57,12 +49,12 @@ for (const [width, height, name] of [
         for (const [what, url] of PAGES) {
           await test.step(what, async () => {
             await open(page, `${url}&theme=${theme}`);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            expect(await pageWidth(page)).toBe(width);
             // Folded, the warnings are read too.
             await contrastOk(page);
             await openAll(page);
-            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-            const small = await page.evaluate(() =>
+            expect(await pageWidth(page)).toBe(width);
+            const small = await measure(page, () =>
               [...document.querySelectorAll('main button, main input, main select, main summary')]
                 .filter((b) => {
                   const r = b.getBoundingClientRect();

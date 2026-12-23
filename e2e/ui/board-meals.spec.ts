@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, test, type Page } from './test';
+import { expect, type Locator, test, type Page, measure, boxOf, contrastOk } from './test';
 import { floors } from '../support/floors';
 
 // [MEAL-06][US-705] Meals on the board (WP-28, D-80) on /dev/board, at the board's 1920×1080: today's
@@ -14,15 +13,8 @@ const people = (page: Page) => page.getByRole('list', { name: 'Family', exact: t
 const meals = (page: Page) => page.getByRole('region', { name: 'Today’s meals', exact: true });
 const week = (page: Page) => page.getByRole('table');
 
-async function contrastOk(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
-}
-
 /** Buttons under 56 px, text under 28 px (the calendar's own floors in it, D-82) and the page's width, for BRD-03 and NFR-11. */
-const fit = (page: Page) => page.evaluate(floors, { buttons: '.fw-board', text: '.fw-today' });
+const fit = (page: Page) => measure(page, floors, { buttons: '.fw-board', text: '.fw-today' });
 
 /** Each child's lunch in a place, in order, as it is read out. */
 async function lunchIs(scope: Locator, names: string[]) {
@@ -33,7 +25,7 @@ async function lunchIs(scope: Locator, names: string[]) {
 
 /** Words that run out of their box in the week's narrow days. */
 const spills = (page: Page) =>
-  page.evaluate(() =>
+  measure(page, () =>
     [...document.querySelectorAll('.fw-mweek .fw-meals__name')]
       .filter((el) => {
         const range = document.createRange();
@@ -74,8 +66,8 @@ test('[MEAL-06][US-705] the home screen: today’s four meals, and each child bu
   await expect(meals(page).locator('.fw-meals__entry svg.fw-meals__icon')).toHaveCount(6);
   // Above Today's list, which keeps its heading and its rows.
   const [m, l] = await Promise.all([
-    meals(page).boundingBox(),
-    page.getByRole('heading', { name: 'Today’s list', level: 2 }).boundingBox(),
+    boxOf(meals(page)),
+    boxOf(page.getByRole('heading', { name: 'Today’s list', level: 2 })),
   ]);
   expect(l!.y).toBeGreaterThan(m!.y + m!.height - 1);
   await expect(page.locator('.fw-dash__list li[data-row]').first()).toBeVisible();
@@ -211,11 +203,12 @@ test('[MENU-06][US-804] the school menu by section: the entree on one line, a ta
   const line = leo.getByRole('button', { name: 'Show Leo’s whole lunch menu' });
   await expect(line).toHaveText('Cheese Pizza or Turkey sandwich with Pretzels');
   expect(
-    await line
-      .locator('.fw-meals__menu-text')
-      .evaluate((el) => [getComputedStyle(el).whiteSpace, getComputedStyle(el).textOverflow]),
+    await measure(line.locator('.fw-meals__menu-text'), (el) => [
+      getComputedStyle(el).whiteSpace,
+      getComputedStyle(el).textOverflow,
+    ]),
   ).toEqual(['nowrap', 'ellipsis']);
-  expect((await line.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+  expect((await boxOf(line))!.height).toBeGreaterThanOrEqual(56);
   // A tap shows the day's whole menu, a section a heading; Close or Escape shuts it.
   await line.click();
   const box = page.getByRole('dialog', { name: 'Leo buys lunch today' });

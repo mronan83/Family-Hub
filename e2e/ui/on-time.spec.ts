@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, pageWidth, contrastOk } from './test';
 import { foldOf } from '../support/fold';
 
 // [CHR-24][D-151] Mark done on time (WP-117) on its /dev pages, as the approved mockup draws it: Today
@@ -15,13 +14,8 @@ async function open(page: Page, url: string) {
 
 /** Nothing wider than the screen, and every word readable. */
 async function fits(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-    page.viewportSize()!.width,
-  );
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${n.target}: ${n.failureSummary}`))).toEqual(
-    [],
-  );
+  expect(await pageWidth(page)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await contrastOk(page);
 }
 
 const row = (page: Page, title: string) =>

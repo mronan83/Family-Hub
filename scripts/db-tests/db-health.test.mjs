@@ -3,7 +3,8 @@
 // family and a board, runs the report and reads what it printed. Uses the libpq variables like
 // scripts/db-test.sh.
 //
-//   node --test scripts/db-tests/*.test.mjs
+//   node --test --test-concurrency=1 scripts/db-tests/*.test.mjs
+// One file at a time (WP-144): roles are the server's, so two files applying the migrations at once collide.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
