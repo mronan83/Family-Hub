@@ -15,7 +15,8 @@ import {
 // page at rest; a page that never comes to rest fails, saying what moves. scripts/ui-measure.test.mjs
 // keeps the specs on it (NFR-12-y).
 
-const PAGE = `<!doctype html><html lang="en"><head><title>settled</title><style>
+const PAGE = `<!doctype html><html lang="en"><head><title>settled</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>
   body { margin: 0; background: #fff; color: #111; font: 16px sans-serif; }
   #fade { color: #ccc; transition: color 400ms linear; }
   #fade.on { color: #111; }
