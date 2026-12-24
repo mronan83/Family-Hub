@@ -1,6 +1,7 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.207: WP-140 gains the board's Chores screen (everyone's day in columns), added at the owner's request on 24 December, recorded only ("Add the board's Chores screen to WP-140"): WP-139 found it named in neither WP-140 nor WP-141, so no redesign item covered it. WP-140 is now the redesign of the board's Calendar, Chores and person screens; its size stays M, and it moves about 5 UI specs, not 4 (today, whose board test is the Chores screen's). WP-140 stays Queued, not started. No code.
 > v0.8.206: WP-139 (the board's Home and rail on the redesign) done from the mockup the owner approved on 23 December (D-172; the owner approved #258 as built on 23 December, "Approve 258", asked to confirm D-172 with it): the date leads the bar; empty cards and what waits for a parent are lines in it; Today's meals under the calendar and Today's list down the whole column; the rail's pages always in sight; no title cut short; the now line off red. Its test cases are in §5.
 > v0.8.205: WP-144 (the database test collision, the time limits of six nightly tests, and one shared wait before a UI spec measures) added at the owner's request and done in the same change (NFR-11, NFR-12): the database test files run one at a time (#255: two at once changed one role's settings together); the six tests the nightly reports listed under 3× headroom have limits from their measured times, and the report now says where such a test's time went; every fit, overlap and contrast check in the UI suite waits for the page to come to rest through one helper, `settled()`, and a spec that measures without it fails the fast checks. No migration, no screen changed. Test cases NFR-12-w to NFR-12-y and NFR-11-m.
 > v0.8.204: D-171 (WP-138, the menu and the laptop shell on the redesign) confirmed by the owner on 22 December ("confirm D-171, leave it"); the open menu scrolls inside its sheet in Safari's own window, left so by the owner.
@@ -388,7 +389,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-137 | The redesign of the admin app's Settings and set-up | P3 | M | WP-132 | Done |
 | WP-138 | The redesign of the admin app's menu and laptop shell | P3 | S | WP-132 | Done |
 | WP-139 | The redesign of the board's Home and rail | P3 | M | WP-132 | Done |
-| WP-140 | The redesign of the board's Calendar and person screens | P3 | M | WP-132 | Queued |
+| WP-140 | The redesign of the board's Calendar, Chores and person screens | P3 | M | WP-132 | Queued |
 | WP-141 | The redesign of the board's Groceries, Meals and sheets | P3 | M | WP-132 | Queued |
 | WP-142 | The e2e reds of 15 to 18 December, Groceries and Meals first | P3 | M | WP-128, WP-134 | Done |
 | WP-143 | An e2e run on a pull request, on request | P3 | M | WP-142 | Done |
@@ -641,7 +642,7 @@ flowchart LR
     WP132 --> WP137[WP-137 Redesign: Admin Settings and set-up]
     WP132 --> WP138[WP-138 Redesign: Admin menu and laptop shell]
     WP132 --> WP139[WP-139 Redesign: Board Home and rail]
-    WP132 --> WP140[WP-140 Redesign: Board Calendar and person screens]
+    WP132 --> WP140[WP-140 Redesign: Board Calendar, Chores and person screens]
     WP132 --> WP141[WP-141 Redesign: Board Groceries Meals sheets]
     WP128 --> WP142[WP-142 e2e reds of 15 to 18 December]
     WP134 --> WP142
@@ -2283,7 +2284,7 @@ flowchart LR
 | 6 (WP-137) | Admin: Settings and set-up | M | Settings as a grouped list; Family, School, Calendars, Boards, Tags, Reminders, Health, Insights, Members, Help | About 9 UI specs (setup-folds, boards, calendars, reminders, insights, help, admin-menu, link-me, weather) |
 | 7 (WP-138) | Admin: the menu and the laptop shell | S | The sidebar as a material, the phone's Menu as a sheet, wider content on a 13" laptop | About 3 UI specs (admin-menu, hydrated, prefetch); every laptop screen-shot moves |
 | 8 (WP-139) | Board: Home and the rail | M | Solid surfaces, nothing cut off, an empty card as a line in the top bar, Groceries on the rail, the now line off red | About 5 UI specs (dashboard, board-fit, weather, board-update, offline); board-fit's sizes stay as tests |
-| 9 (WP-140) | Board: Calendar and person screens | M | The calendar without truncation; a person's day, points, goals and shop | About 4 UI specs (board-calendar, board-repeating, board-shop, streak) |
+| 9 (WP-140) | Board: Calendar, Chores and person screens | M | The calendar without truncation; Chores (everyone's day in columns; added at the owner's request on 24 December); a person's day, points, goals and shop | About 5 UI specs (board-calendar, board-repeating, board-shop, streak, today) |
 | 10 (WP-141) | Board: Groceries, Meals and sheets | M | Groceries and Meals; the ask and recipe sheets with press feedback and the spring's curve | About 5 UI specs (board-groceries, board-grocery-asks, board-meals, board-recipe, board-sleep) |
 
   The UI suite (55 specs in `e2e/ui/`) checks layout (overlap, clipping, sizes, AA contrast), not pixels, so a restyle changes the specs that find a control by its old role or text, not the rest; `scripts/screen-shots.mjs` takes 128 admin and 24 board screens (560 pictures), and each item retakes its own.
@@ -3260,14 +3261,15 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - **Kept as it was, and why it still holds:** `.fw-dash__list li[data-row]`, `.fw-dash__cal`, `.fw-dash__list`, `.fw-dash__card`, `.fw-board__bar`, `.fw-board__clock`, `.fw-live`, the household's `<h1>`, the rail as one list named Family, and the Today's meals region keep their names and roles, so the nightly specs that reach Home or the rail by them (board, board-fit, board-home, board-meals, board-sleep, devices, icons, lunches, offline, weather and the rest) find them where they did.
 - **Not measured:** nothing was run on the Kitchen Pi; the item uses solid surfaces, one press transition and the foundation's sheet (D-164 (2)).
 - **Found in CI, and fixed here:** two iPhone WebKit tests that tap Maya on a board drawn at 3840 × 2160 in Day (`goal-perfect.spec.ts`, `goal-steps.spec.ts`) failed on the first push: the rail button's press was still easing back after 5 s, on a renderer drawing that size at three times over. It did not happen in Chromium, in Evening or at 1920 × 1080, and no WebKit can be installed in a cloud session, so the cause is read from CI's log and the two tests' traces, not reproduced: in that WebKit one tap took 12 to 24 s, none of the 128 pictures of the page taken during the two tests has the button still pressed, and the page reported the 100 ms way back as still running 5 s later; so the renderer had not drawn it yet, and the button was not stuck. The two tests now also check, in WebKit, that the button is let go and back to its size after the tap. On the board a press now eases in and lets go at once (`.board .fw-press`), so nothing is left moving when the finger is up, whatever the renderer's speed; the admin app's press is unchanged. The mockup's question 11 said a press "scales to 0.97", which holds; it did not say how it lets go. Put to the owner to keep or change in the approval post; the owner approved #258 with it in ("Approve 258", 23 December).
-- **Found, not changed:** the board's Chores screen is named in neither WP-140 nor WP-141 (the planner was told on 23 December). A notice (for example after asking for a reward) is a row under the bar, as before, and takes that height from the calendar while it shows.
+- **Found, not changed:** the board's Chores screen is named in neither WP-140 nor WP-141 (the planner was told on 23 December); it was added to WP-140 at the owner's request on 24 December. A notice (for example after asking for a reward) is a row under the bar, as before, and takes that height from the calendar while it shows.
 - **Deferred:** none.
 
-### WP-140 — The redesign of the board's Calendar and person screens
+### WP-140 — The redesign of the board's Calendar, Chores and person screens
 **Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
 - Added at the owner's request on 16 December: item 9 of SPIKE-09's rollout (D-164). Recorded only; not started.
-- **What it changes:** The calendar without truncation; a person's day, points, goals and shop.
-- **Test impact:** About 4 UI specs (board-calendar, board-repeating, board-shop, streak).
+- **The board's Chores screen, added at the owner's request on 24 December** ("Add the board's Chores screen to WP-140"): everyone's day in columns, a column per person with their items by part of the day, their flame and points, and the family's goals underneath. WP-139 found it named in neither WP-140 nor WP-141, so no redesign item covered it. Recorded only; the size stays M.
+- **What it changes:** The calendar without truncation; Chores (everyone's day in columns); a person's day, points, goals and shop.
+- **Test impact:** About 5 UI specs (board-calendar, board-repeating, board-shop, streak, today). Chores' tests are in `today.spec.ts` (the columns, by part of day) and `board-shop.spec.ts` (each child's nudge, the family's goals below).
 - Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
 
