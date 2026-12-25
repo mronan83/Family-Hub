@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { CARD_IDS, readLayout } from '@/lib/board-layout';
 import { readBoardSleep } from '@/lib/board-sleep';
 import { DevBoard } from './dev-board';
-import { KITCHEN_SLEEP } from './fixture';
+import { DAY_SHAPES, KITCHEN_SLEEP } from './fixture';
 
 // The board's Today with a made-up family and no database (WP-11), for the UI suite: the screen,
 // its taps and states, in Day or Evening (?theme=evening); old data (?stale=1) or a job behind
@@ -31,6 +31,8 @@ import { KITCHEN_SLEEP } from './fixture';
 // [BRD-09][BRD-05] The redesigned Home and rail (WP-139): a family of seven (?family=big); a new
 // family's Home with no goals and nothing coming up (?home=new); two things waiting for a parent,
 // Maya's ask for Movie night and her Homework to check (?home=waiting).
+// [BRD-09] A day in the shape of a real one (WP-145): ?day=quiet|packed|nogoals|nocoming; quiet days have
+// no meals unless ?meals=1.
 export const metadata: Metadata = { title: 'Board Today', robots: { index: false } };
 
 export default async function DevBoardPage({
@@ -60,6 +62,7 @@ export default async function DevBoardPage({
     penalties?: string;
     family?: string;
     home?: string;
+    day?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -137,6 +140,7 @@ export default async function DevBoardPage({
               ? params.penalties
               : undefined
         }
+        day={DAY_SHAPES.find((d) => d === params.day)}
         family={params.family === 'big' ? 'big' : undefined}
         home={params.home === 'new' || params.home === 'waiting' ? params.home : undefined}
       />

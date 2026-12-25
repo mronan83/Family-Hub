@@ -41,6 +41,62 @@ export interface ListRow {
   dueDate: string;
   dueTime: string | null;
   chips: Chip[];
+  /**
+   * [BRD-07-c] The same to-do overdue from more than one day (WP-145): a row for each of its days,
+   * oldest first, which a tap on a face opens; `chips` are then its faces, once each.
+   */
+  days?: ListRow[];
+}
+
+/** [BRD-07-c] How many of a row's days are still to do. */
+export const daysLeft = (r: ListRow) =>
+  (r.days ?? []).filter((d) => d.chips.some((c) => isOpen(c.item))).length;
+
+/**
+ * [BRD-07-c] One row per person and to-do overdue from several days, where each day had a row of its
+ * own with nothing to tell them apart (WP-145). A day everyone does their own is split by person
+ * only when that person has more than one of it; a row with a single day stays as it is.
+ */
+function groupOverdue(rows: ListRow[], today: string): ListRow[] {
+  const whose = (r: ListRow, c: Chip) =>
+    `${c.item.choreId}:${c.item.memberId ?? r.chips.map((x) => x.memberId ?? '').join('+')}`;
+  const days = new Map<string, ListRow[]>();
+  const rest: ListRow[] = [];
+  for (const r of rows) {
+    if (r.dueDate >= today) {
+      rest.push(r);
+      continue;
+    }
+    const own = r.chips.some((c) => c.item.memberId);
+    for (const part of own ? r.chips.map((c) => ({ ...r, chips: [c] })) : [r]) {
+      const key = whose(part, part.chips[0]!);
+      const list = days.get(key);
+      if (list) list.push(part);
+      else days.set(key, [part]);
+    }
+  }
+  const single = new Map<string, ListRow>();
+  for (const [key, list] of days) {
+    if (list.length === 1) {
+      // A day on its own: beside the others who have that same day, as it was.
+      const r = list[0]!;
+      const with_ = single.get(r.key);
+      if (with_) with_.chips = [...with_.chips, ...r.chips];
+      else single.set(r.key, { ...r, chips: [...r.chips] });
+      continue;
+    }
+    list.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    // The face reads as the oldest day still to do, or the last one done.
+    const face = list.find((r) => r.chips.some((c) => isOpen(c.item))) ?? list.at(-1)!;
+    rest.push({
+      ...list[0]!,
+      key: `days:${key}`,
+      id: `days:${key}`,
+      chips: face.chips,
+      days: list,
+    });
+  }
+  return [...rest, ...single.values()];
 }
 
 export interface ListSection {
@@ -129,7 +185,11 @@ export function familyList(
       chips: chips.sort(byPerson),
     };
   });
-  return sections(rows, today).map((s) => ({ key: s.key, label: s.label, rows: s.items }));
+  return sections(groupOverdue(rows, today), today).map((s) => ({
+    key: s.key,
+    label: s.label,
+    rows: s.items,
+  }));
 }
 
 /** [BRD-05] The dates the dashboard's calendar shows: 3, 5 or 7 days from today, or today's month. */

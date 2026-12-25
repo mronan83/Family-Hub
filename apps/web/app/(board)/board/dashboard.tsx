@@ -1,13 +1,14 @@
 'use client';
 
-import { Avatar, Icon, PointsChip } from '@familywise/ui';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Avatar, Icon, PointsChip, Sheet } from '@familywise/ui';
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, dayName, eventsOn, heading, spanRange } from '@/lib/board-calendar';
 import { type BoardLayout, type CalendarSpan, SPAN_LABELS, SWITCH_SPANS } from '@/lib/board-layout';
 import {
   type Chip,
   CHIP_WORDS,
   comingUp,
+  daysLeft,
   dotsOn,
   familyList,
   homeCards,
@@ -21,6 +22,7 @@ import { hoursOf, HourRowsGrid, type LoadCalendar, useCalendar, useInk } from '.
 import { GoalItem } from './goals-ui';
 import { TodayMeals } from './meals-ui';
 import { iconOf, type PhotoUrl } from './picture';
+import { More, MoreRoom, useWholeRows } from './whole-rows';
 
 /**
  * [D-74] A button over a whole row or goal on the dashboard, so all of it can be tapped; what it
@@ -30,6 +32,14 @@ function Open({ label, onOpen }: { label: string; onOpen: () => void }) {
   return <button type="button" className="fw-dash__open" aria-label={label} onClick={onOpen} />;
 }
 
+/** [BRD-09-c] What counts as a row in each part of Home that scrolls. */
+const GOAL_ROWS = {
+  units: ':scope > .fw-today__goal',
+  lines: ':scope > :not(.fw-dash__open)',
+};
+const COMING_ROWS = { units: ':scope > .fw-dash__coming' };
+const LIST_ROWS = { units: '.fw-dash__row, .fw-today__empty', foot: 48 };
+
 /** How long "Tap again to undo" waits for the second tap. */
 const ARM_MS = 4_000;
 
@@ -38,6 +48,7 @@ function Face({
   member,
   title,
   armed,
+  days,
   canUndo,
   onTap,
 }: {
@@ -45,6 +56,8 @@ function Face({
   member: BoardMember | undefined;
   title: string;
   armed: boolean;
+  /** [BRD-07-c] A row of several days: how many are left; a tap opens them. */
+  days?: number;
   canUndo: boolean;
   onTap: () => void;
 }) {
@@ -53,15 +66,18 @@ function Face({
   const undoable = canUndo && (chip.state === 'done' || chip.state === 'waiting');
   // [MEAL-09] An item that opens Lunches opens them (WP-49) rather than checking off.
   const verb = chip.item.opens ? 'Open' : 'Check off';
-  const label = open
-    ? chip.memberId
-      ? `${verb} ${title} for ${name}`
-      : `${verb} ${title}`
-    : undoable
-      ? armed
-        ? `Tap again to undo ${title} for ${name}`
-        : `Undo ${title} for ${name}`
-      : `${title}: ${CHIP_WORDS[chip.state]} for ${name}`;
+  const label =
+    days !== undefined
+      ? `Choose which day: ${title} for ${name}, ${days} overdue`
+      : open
+        ? chip.memberId
+          ? `${verb} ${title} for ${name}`
+          : `${verb} ${title}`
+        : undoable
+          ? armed
+            ? `Tap again to undo ${title} for ${name}`
+            : `Undo ${title} for ${name}`
+          : `${title}: ${CHIP_WORDS[chip.state]} for ${name}`;
   return (
     <li>
       <button
@@ -70,7 +86,7 @@ function Face({
         data-state={chip.state}
         data-armed={armed || undefined}
         aria-label={label}
-        disabled={!open && !undoable}
+        disabled={!open && !undoable && days === undefined}
         onClick={onTap}
       >
         {member ? (
@@ -103,6 +119,7 @@ function Row({
   canUndo,
   celebrating,
   onFace,
+  onDays,
   onMore,
 }: {
   row: ListRow;
@@ -111,9 +128,13 @@ function Row({
   canUndo: (i: TodayItem) => boolean;
   celebrating: string | null;
   onFace: (chip: Chip) => void;
+  /** [BRD-07-c] Opens a row's days, to check off the one that was done. */
+  onDays: (row: ListRow) => void;
   onMore: (row: ListRow) => void;
 }) {
-  const allDone = row.chips.every((c) => !['open', 'late', 'overdue'].includes(c.state));
+  // Struck through once nothing is left to do on it; not while it waits for a parent (D-172).
+  const left = daysLeft(row);
+  const allDone = row.chips.every((c) => !['open', 'late', 'overdue', 'waiting'].includes(c.state));
   return (
     <li
       className="fw-dash__row"
@@ -124,7 +145,13 @@ function Row({
       <Icon name={iconOf(row.icon)} size={48} className="fw-dash__icon" />
       <span className="fw-dash__what">
         <span className="fw-dash__title">{row.title}</span>
-        {row.points ? <PointsChip points={row.points} signed size="board" /> : null}
+        {row.points || left > 1 ? (
+          <span className="fw-dash__under">
+            {row.points ? <PointsChip points={row.points} signed size="board" /> : null}
+            {/* [BRD-07-c] The same to-do from several days is one row that says how many (WP-145). */}
+            {left > 1 ? <span className="fw-dash__times">{left} overdue</span> : null}
+          </span>
+        ) : null}
       </span>
       {/* [D-172] A long title wraps (WP-139), so More info is for an item with a description. */}
       {row.description ? (
@@ -147,8 +174,9 @@ function Row({
               member={c.memberId ? people.get(c.memberId) : undefined}
               title={row.title}
               armed={armed === key}
+              days={row.days ? left : undefined}
               canUndo={canUndo(c.item) && (!c.memberId || c.item.doneBy.includes(c.memberId))}
-              onTap={() => onFace(c)}
+              onTap={() => (row.days ? onDays(row) : onFace(c))}
             />
           );
         })}
@@ -323,6 +351,9 @@ export function Dashboard({
     const t = setTimeout(() => setArmed(null), ARM_MS);
     return () => clearTimeout(t);
   }, [armed]);
+  // [BRD-07-c] The row whose days are open, by its key, so its days stay as they are checked off.
+  const [daysOf, setDaysOf] = useState<string | null>(null);
+  const opened = list.flatMap((s) => s.rows).find((r) => r.key === daysOf);
   const p = progress(items);
   const showMeals = layout.cards.find((c) => c.id === 'meals')?.show ?? true;
 
@@ -338,6 +369,13 @@ export function Dashboard({
   };
 
   const ahead = comingUp(snapshot.calendar, today);
+  // [BRD-09-c] Each part that scrolls shows whole rows and says how many more it holds (WP-145).
+  const goalBox = useRef<HTMLUListElement>(null);
+  const goalRows = useWholeRows(goalBox, snapshot.goals, GOAL_ROWS);
+  const comingBox = useRef<HTMLUListElement>(null);
+  const comingRows = useWholeRows(comingBox, snapshot.calendar, COMING_ROWS);
+  const listBox = useRef<HTMLDivElement>(null);
+  const listRows = useWholeRows(listBox, list, LIST_ROWS);
   const cards: Record<'goals' | 'coming', () => ReactNode> = {
     goals: () => (
       <section key="goals" className="fw-dash__card" data-card="goals" aria-labelledby="dash-goals">
@@ -346,9 +384,15 @@ export function Dashboard({
             <Icon name="target" size={32} />
             Goals
           </h2>
-          <span className="fw-dash__count">{snapshot.goals.length}</span>
+          <More hidden={goalRows.hidden} onNext={goalRows.next} what="Goals">
+            <span className="fw-dash__count">{snapshot.goals.length}</span>
+          </More>
         </div>
-        <ul className="fw-today__goal-list" aria-labelledby="dash-goals">
+        <ul
+          ref={goalBox}
+          className="fw-today__goal-list fw-dash__scroll"
+          aria-labelledby="dash-goals"
+        >
           {snapshot.goals.map((g) => (
             <GoalItem
               key={g.id}
@@ -376,6 +420,7 @@ export function Dashboard({
               }
             />
           ))}
+          <li className="fw-more__room" aria-hidden />
         </ul>
       </section>
     ),
@@ -391,9 +436,15 @@ export function Dashboard({
             <Icon name="sparkles" size={32} />
             Coming up
           </h2>
-          <span className="fw-dash__count">{ahead.length}</span>
+          <More hidden={comingRows.hidden} onNext={comingRows.next} what="Coming up">
+            <span className="fw-dash__count">{ahead.length}</span>
+          </More>
         </div>
-        <ul className="fw-dash__lines" aria-labelledby="dash-coming">
+        <ul
+          ref={comingBox}
+          className="fw-dash__lines fw-dash__scroll"
+          aria-labelledby="dash-coming"
+        >
           {ahead.map((u) => (
             <li
               key={`${u.date}:${u.event.id}`}
@@ -412,10 +463,54 @@ export function Dashboard({
               />
             </li>
           ))}
+          <li className="fw-more__room" aria-hidden />
         </ul>
       </section>
     ),
   };
+  // [BRD-09-d] What Today's meals needs under the calendar: the calendar keeps its height past that.
+  const left = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = left.current;
+    if (!el) return;
+    const fit = () => {
+      // The first goal whole, whatever else has to give way.
+      const goal = el.querySelector<HTMLElement>('.fw-dash__card .fw-today__goal');
+      if (goal) el.style.setProperty('--goal-min', `${goal.offsetHeight + 41}px`);
+      const card = el.querySelector<HTMLElement>('.fw-dash__meals');
+      const body = card?.querySelector<HTMLElement>('.fw-meals');
+      const head = card?.querySelector<HTMLElement>('.fw-dash__head');
+      if (!card || !body || !head) {
+        // No meals: the cards need a few rows each, or all they hold when that is less.
+        const tall = [...el.querySelectorAll<HTMLElement>('.fw-dash__scroll')].map((ul) =>
+          [...ul.querySelectorAll<HTMLElement>(':scope > :not(.fw-more__room)')].reduce(
+            (sum, row) => sum + row.offsetHeight + 4,
+            76,
+          ),
+        );
+        if (tall.length)
+          el.style.setProperty('--below-min', `${Math.min(300, Math.max(...tall))}px`);
+        else el.style.removeProperty('--below-min');
+        return;
+      }
+      const css = getComputedStyle(card);
+      const need =
+        parseFloat(css.paddingTop) +
+        parseFloat(css.paddingBottom) +
+        parseFloat(css.rowGap || '0') +
+        head.offsetHeight +
+        body.scrollHeight;
+      el.style.setProperty('--below-min', `${Math.min(460, Math.ceil(need))}px`);
+    };
+    fit();
+    const sizes = new ResizeObserver(fit);
+    for (const n of el.querySelectorAll(
+      '.fw-dash__meals, .fw-meals > *, .fw-today__goal, .fw-dash__coming',
+    ))
+      sizes.observe(n);
+    void document.fonts?.ready.then(fit);
+    return () => sizes.disconnect();
+  }, [snapshot.meals, showMeals, snapshot.goals, snapshot.calendar]);
   // [BRD-05][D-172] Goals and Coming up with something to show, in Boards' order (WP-139).
   const shown = homeCards(layout, { goals: snapshot.goals.length, coming: ahead.length });
   const meals = showMeals ? (
@@ -432,42 +527,55 @@ export function Dashboard({
         .map((c) => c.id)
         .join(' ')}
     >
-      <section className="fw-dash__cal" aria-labelledby="dash-cal">
-        <h2 id="dash-cal" className="fw-dash__head">
-          <Icon name="calendar" size={40} />
-          {span === 'month' ? heading('month', today, household.weekStart) : `Next ${span} days`}
-          <span className="fw-dash__sub">
-            {span === 'month'
-              ? 'Tap a day to see it'
-              : spanRange(today, addDays(today, Number(span) - 1))}
-          </span>
-        </h2>
-        {/* [D-74] The view, chosen on the board; it goes back to the board's own when idle. */}
-        <div className="fw-dash__spans" role="group" aria-label="Calendar view">
-          {SWITCH_SPANS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="fw-dash__span fw-press"
-              aria-pressed={s === span}
-              onClick={() => onSpan(s)}
-            >
-              {SPAN_LABELS[s]}
-            </button>
-          ))}
-        </div>
-        {span === 'month' ? (
-          <MonthDots snapshot={snapshot} dates={dates} load={load} onOpenDay={onOpenDay} />
-        ) : (
-          <DayColumns
-            snapshot={snapshot}
-            dates={dates}
-            load={load}
-            nowTime={nowTime}
-            onOpenDay={onOpenDay}
-          />
-        )}
-      </section>
+      {/* [BRD-09-d] The calendar as tall as what it holds, and Today's meals and the cards in the
+          rest (WP-145): a flex column, so what is under it gives way first, down to the meals. */}
+      <div ref={left} className="fw-dash__left">
+        <section className="fw-dash__cal" aria-labelledby="dash-cal">
+          <h2 id="dash-cal" className="fw-dash__head">
+            <Icon name="calendar" size={40} />
+            {span === 'month' ? heading('month', today, household.weekStart) : `Next ${span} days`}
+            <span className="fw-dash__sub">
+              {span === 'month'
+                ? 'Tap a day to see it'
+                : spanRange(today, addDays(today, Number(span) - 1))}
+            </span>
+          </h2>
+          {/* [D-74] The view, chosen on the board; it goes back to the board's own when idle. */}
+          <div className="fw-dash__spans" role="group" aria-label="Calendar view">
+            {SWITCH_SPANS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="fw-dash__span fw-press"
+                aria-pressed={s === span}
+                onClick={() => onSpan(s)}
+              >
+                {SPAN_LABELS[s]}
+              </button>
+            ))}
+          </div>
+          {span === 'month' ? (
+            <MonthDots snapshot={snapshot} dates={dates} load={load} onOpenDay={onOpenDay} />
+          ) : (
+            <DayColumns
+              snapshot={snapshot}
+              dates={dates}
+              load={load}
+              nowTime={nowTime}
+              onOpenDay={onOpenDay}
+            />
+          )}
+        </section>
+        {meals || shown.length ? (
+          <div className="fw-dash__below">
+            {/* [MEAL-06][D-172] Today's meals under the calendar (WP-139; above the list before, D-80). */}
+            {meals}
+            {shown.length ? (
+              <div className="fw-dash__cards">{shown.map((id) => cards[id]())}</div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
       <div className="fw-dash__list">
         <section className="fw-dash__todo" aria-labelledby="dash-list">
           <h2 id="dash-list" className="fw-dash__head">
@@ -477,7 +585,7 @@ export function Dashboard({
               {p.total ? `${p.done} of ${p.total} done` : 'Nothing today'}
             </span>
           </h2>
-          <div className="fw-dash__list-body">
+          <div ref={listBox} className="fw-dash__list-body">
             {list.length === 0 ? (
               <p className="fw-today__empty">Nothing on the list today.</p>
             ) : (
@@ -496,6 +604,7 @@ export function Dashboard({
                         canUndo={canUndo}
                         celebrating={celebrating}
                         onFace={onFace}
+                        onDays={(r) => setDaysOf(r.key)}
                         onMore={onMore}
                       />
                     ))}
@@ -503,12 +612,47 @@ export function Dashboard({
                 </section>
               ))
             )}
+            <MoreRoom />
           </div>
+          <More hidden={listRows.hidden} onNext={listRows.next} what="Today’s list" />
         </section>
       </div>
-      {/* [MEAL-06][D-172] Today's meals under the calendar (WP-139; above the list before, D-80). */}
-      {meals}
-      {shown.length ? <div className="fw-dash__cards">{shown.map((id) => cards[id]())}</div> : null}
+      <Sheet
+        open={!!opened}
+        onClose={() => setDaysOf(null)}
+        title={opened?.title ?? ''}
+        cancelLabel="Close"
+        surface="board"
+        fit="rows"
+      >
+        {opened?.days ? (
+          <ul className="fw-waits fw-dash__days" aria-label={`Days: ${opened.title}`}>
+            {opened.days.map((d) => (
+              <li key={d.key}>
+                <span className="fw-waits__text">
+                  <strong>{dayName(d.dueDate)}</strong>
+                </span>
+                {d.points ? <PointsChip points={d.points} signed size="board" /> : null}
+                <ul className="fw-dash__faces" aria-label={`Who: ${dayName(d.dueDate)}`}>
+                  {d.chips.map((c) => (
+                    <Face
+                      key={`${c.item.id}:${c.memberId ?? 'anyone'}`}
+                      chip={c}
+                      member={c.memberId ? people.get(c.memberId) : undefined}
+                      title={`${d.title}, ${dayName(d.dueDate)},`}
+                      armed={armed === `${c.item.id}:${c.memberId ?? 'anyone'}`}
+                      canUndo={
+                        canUndo(c.item) && (!c.memberId || c.item.doneBy.includes(c.memberId))
+                      }
+                      onTap={() => onFace(c)}
+                    />
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Sheet>
     </div>
   );
 }

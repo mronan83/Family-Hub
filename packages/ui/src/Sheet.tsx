@@ -38,6 +38,8 @@ export interface SheetProps {
   };
   /** The board drags on the same curve as it opens, with no script spring after the finger. */
   surface?: 'admin' | 'board';
+  /** [D-172] A board sheet that is a card of rows (WP-145): narrower, Close a button of its own. */
+  fit?: 'rows';
   /**
    * [NFR-13-s] A page inside the sheet (WP-134: List settings' Categories): its top start reads
    * "‹ Back" and goes back a page instead of closing.
@@ -64,6 +66,7 @@ export function Sheet({
   cancelLabel = 'Cancel',
   action,
   surface = 'admin',
+  fit,
   back,
   children,
 }: SheetProps) {
@@ -246,6 +249,7 @@ export function Sheet({
       className="fw-bsheet"
       data-state={state}
       data-surface={surface}
+      data-fit={fit}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
