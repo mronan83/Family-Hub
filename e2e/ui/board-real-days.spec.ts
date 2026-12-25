@@ -104,7 +104,7 @@ for (const [name, query] of Object.entries(SHAPES)) {
 test('[BRD-09-e][D-173] “N more” brings a part’s next rows into view, by mouse, whole rows each time, and goes back from the last', async ({
   page,
 }) => {
-  // Eight goals, some taller than their part, are about 25 presses: 9 s here, three times that and more.
+  // Eight goals, some taller than their part, are about 25 presses: 5.4 s measured, so 60 s leaves room for a slow runner.
   test.setTimeout(60_000);
   await open(page, SHAPES.packed);
   const goals = page.locator('.fw-dash__card[data-card="goals"]');
