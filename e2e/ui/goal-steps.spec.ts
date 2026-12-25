@@ -198,7 +198,9 @@ for (const viewport of [
   { width: 3840, height: 2160 },
 ]) {
   test.describe(`the board at ${viewport.width}×${viewport.height}`, () => {
-    test.use({ viewport });
+    // A 4K panel is drawn at device scale 1. At the iPhone project's 3 it was 11,520 × 6,480 px, a size no
+    // board has, which took 41 to 100 s in CI's WebKit and ran out of its limit (WP-145).
+    test.use(viewport.width === 3840 ? { viewport, deviceScaleFactor: 1 } : { viewport });
     for (const theme of ['day', 'evening'] as const) {
       test(`[RWD-18-l][NFR-03] Maya’s goal in steps going, won at a step and weighted, in ${theme}: 28 px text, AA contrast`, async ({
         page,

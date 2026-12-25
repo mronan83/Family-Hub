@@ -12635,7 +12635,7 @@ a.fw-segmented__opt {
   flex-wrap: nowrap;
   justify-content: flex-start;
   gap: var(--s-3);
-  padding: 0 var(--s-4);
+  padding: 0 15px; /* a px less than the mockup's 16: "Calendar" fills the row, and some screens draw it wider */
 }
 .fw-today__home .fw-today__person {
   min-height: 72px;
