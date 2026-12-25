@@ -1,6 +1,7 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.208: WP-145 (the board's Home on the family's real days, and every departure from WP-139's approved mockup) added at the owner's request on 25 December and started the same day, after they saw WP-139 on the kitchen board. It goes before WP-140, which stays Queued.
 > v0.8.207: WP-140 gains the board's Chores screen (everyone's day in columns), added at the owner's request on 24 December, recorded only ("Add the board's Chores screen to WP-140"): WP-139 found it named in neither WP-140 nor WP-141, so no redesign item covered it. WP-140 is now the redesign of the board's Calendar, Chores and person screens; its size stays M, and it moves about 5 UI specs, not 4 (today, whose board test is the Chores screen's). WP-140 stays Queued, not started. No code.
 > v0.8.206: WP-139 (the board's Home and rail on the redesign) done from the mockup the owner approved on 23 December (D-172; the owner approved #258 as built on 23 December, "Approve 258", asked to confirm D-172 with it): the date leads the bar; empty cards and what waits for a parent are lines in it; Today's meals under the calendar and Today's list down the whole column; the rail's pages always in sight; no title cut short; the now line off red. Its test cases are in §5.
 > v0.8.205: WP-144 (the database test collision, the time limits of six nightly tests, and one shared wait before a UI spec measures) added at the owner's request and done in the same change (NFR-11, NFR-12): the database test files run one at a time (#255: two at once changed one role's settings together); the six tests the nightly reports listed under 3× headroom have limits from their measured times, and the report now says where such a test's time went; every fit, overlap and contrast check in the UI suite waits for the page to come to rest through one helper, `settled()`, and a spec that measures without it fails the fast checks. No migration, no screen changed. Test cases NFR-12-w to NFR-12-y and NFR-11-m.
@@ -394,6 +395,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-142 | The e2e reds of 15 to 18 December, Groceries and Meals first | P3 | M | WP-128, WP-134 | Done |
 | WP-143 | An e2e run on a pull request, on request | P3 | M | WP-142 | Done |
 | WP-144 | The database test collision, six time limits, and one shared wait for the screen tests | P3 | M | WP-138, WP-142 | Done |
+| WP-145 | The board's Home on real days, matched to WP-139's mockup | P3 | M | WP-139 | In progress |
 | WP-85 | The test strategy and the Test catalogue | P3 | M | — | Done |
 | WP-86 | Close the known test gaps | P3 | L | WP-85 | Ready |
 | WP-36 | Closure import | P3 | M | WP-22 | Queued |
@@ -643,6 +645,7 @@ flowchart LR
     WP132 --> WP138[WP-138 Redesign: Admin menu and laptop shell]
     WP132 --> WP139[WP-139 Redesign: Board Home and rail]
     WP132 --> WP140[WP-140 Redesign: Board Calendar, Chores and person screens]
+    WP139 --> WP145[WP-145 Board Home on real days]
     WP132 --> WP141[WP-141 Redesign: Board Groceries Meals sheets]
     WP128 --> WP142[WP-142 e2e reds of 15 to 18 December]
     WP134 --> WP142
@@ -3396,3 +3399,11 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 
 - **As built:** no migration. `.github/workflows/ci.yml` (`--test-concurrency=1`). `scripts/e2e-run.mjs` (`timeIn()`). `e2e/ui/test.ts` (`settled()`, `scan()`, `contrastOk()`, `pageWidth()`, `measure()`, `measureAll()`, `boxOf()`, `whileMoving()`); `scripts/ui-measure.mjs` (`unsettled()`); every spec under `e2e/ui/`. The nightly specs `penalties`, `board-shop`, `chores`, `mark-on-time`, `goals` and `devices` (limits and steps only). Tests: `scripts/db-tests-serial.test.mjs` (NFR-12-w), `scripts/e2e-run.test.mjs` (NFR-12-x), `scripts/ui-measure.test.mjs` (NFR-12-y), `e2e/ui/settled.spec.ts` (NFR-11-m, in Chrome and as an iPhone in WebKit).
 - **Proving it:** #255 is closed by D-161's rule, after 5 green `database` runs in a row on `main`. The six nightly specs changed here start their D-161 counts again from the first nightly run after the deploy.
+
+### WP-145 — The board's Home on real days, matched to WP-139's mockup
+**Phase:** P3 · **Size:** M · **Depends on:** WP-139 · **Reqs:** NFR-11, NFR-13, NFR-16, BRD-03, BRD-05, BRD-07, BRD-08, BRD-09, CAL-04
+- Added at the owner's request on 25 December and started the same day, in the planner session, after the owner sent a photo of the kitchen board running WP-139: "This dashboard looks like shit.", then "I like the mock up that was provided, but this is not the mockup you showed me, you did not deliver what was promised. Start wp-145 with all the fixes and ensure alignment to the promised layout and capabilities in the mockup". It goes before WP-140.
+- **The target:** [WP-139's approved mockup](https://claude.ai/artifact/CNmsU3o4jnyZPpSU91wwSL) (D-172), kept on the family's real days and not only on the demo day. The mockup is not reopened: only the states it never drew are drawn, in its style, for the owner to approve.
+- **What the board got wrong:** (1) the calendar kept half a blank card while Goals and Coming up under it were cut through a line; (2) Goals was squeezed to a strip; (3) with no meals planned, the shared card took the width but its parts still stacked; (4) a sideways scrollbar under Today's list; (5) points beside some titles and under others; (6) an overdue chore repeated on a row each, with nothing to tell the rows apart; (7) "+1" hid an all-day event while there was room for it.
+- **Why WP-139 passed:** every picture used the full demo day; headless pictures hide scrollbars; the no-meals test read only the card's width; and the side-by-side was judged by eye on data that differed between the two sides, so a typeface that differed on nearly every word was not listed.
+- **Done when:** the mockup of the undrawn states is approved; each fault above is fixed and has a test that fails on WP-139's build; every departure from WP-139's mockup is fixed or kept by the owner; the made-up days are in CI's pictures; the side-by-side (D-127) draws both sides on the same made-up data; the fast checks are green.
