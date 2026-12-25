@@ -195,10 +195,10 @@ test('[CAL-04][D-82] home: all-day events across the top, a row for each hour so
     'Open Mon, Oct 12, 2 more all-day',
   );
   // The hours with something starting: 9 am (the dentist), 2 pm (the meeting and the orthodontist,
-  // one under the other), 5 pm (the swim), 7 pm (book club). Now, 3:10, falls before 5 pm: its
-  // time stands where that row's hour would.
+  // one under the other), 5 pm (the swim), 7 pm (book club). Now, 3:10, falls among the skipped
+  // hours before 5 pm: its line is on their band, and every hour keeps its name (WP-145).
   await expect(card.locator('.fw-hgrid__rule')).toHaveCount(4);
-  await expect(card.locator('.fw-hgrid__hour')).toHaveText(['9 am', '2 pm', '7 pm']);
+  await expect(card.locator('.fw-hgrid__hour')).toHaveText(['9 am', '2 pm', '5 pm', '7 pm']);
   await expect(card.locator('.fw-tgrid__now-tag')).toHaveText('3:10');
   const [meeting, ortho] = await Promise.all(
     ['Team meeting', 'Orthodontist'].map((t) =>
@@ -390,7 +390,8 @@ test('[BRD-01][BRD-09][BRD-09-a][US-1008][D-74] one screen: the page never scrol
   const inside = await measure(page, () => {
     const over = (s: string) => {
       const el = document.querySelector(s)!;
-      return el.scrollHeight - el.clientHeight;
+      // Heights are whole numbers of a fraction: one px over is nothing to scroll to.
+      return Math.max(0, el.scrollHeight - el.clientHeight - 1);
     };
     const body = document.querySelector('.fw-dash__list-body')!.getBoundingClientRect();
     const rows = [...document.querySelectorAll('.fw-dash__list li[data-row]')].map((r) =>
@@ -509,7 +510,7 @@ test('[BRD-01-a][D-172] the top bar: the date leads; the family’s and the boar
   const bar = page.locator('.fw-board__bar');
   await expect(bar.locator('.fw-board__date')).toHaveText('Thu, Oct 15');
   await expect(bar.getByRole('heading', { name: 'Demo family', level: 1 })).toBeVisible();
-  await expect(bar.locator('.fw-board__sub')).toHaveText('Demo family · Kitchen');
+  await expect(bar.locator('.fw-board__sub')).toHaveText(/^Demo family · Kitchen\s*Live$/);
   // The clock reads as it always did; its digits are large and am or pm smaller.
   await expect(bar.locator('.fw-board__clock')).toHaveText('11:00 am');
   const m = await measure(page, () => {
@@ -610,8 +611,8 @@ test('[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s mea
       return {
         card: c.dataset.card,
         inside: box.top >= card.top && box.bottom <= card.bottom + 1,
-        scrolls: getComputedStyle(c).overflowY,
-        more: c.scrollHeight > c.clientHeight + 1,
+        scrolls: getComputedStyle(c.querySelector('ul')!).overflowY,
+        more: !!c.querySelector('.fw-more'),
       };
     }),
   );
@@ -620,7 +621,7 @@ test('[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s mea
     { card: 'coming', inside: true, scrolls: 'auto', more: false },
   ]);
   const goals = page.locator('.fw-dash__card[data-card="goals"]');
-  await measure(goals, (el) => el.scrollTo({ top: el.scrollHeight }));
+  await measure(goals.getByRole('list').first(), (el) => el.scrollTo({ top: el.scrollHeight }));
   await expect(goals.getByText('Pizza night')).toBeInViewport();
   await expect(goals.getByRole('heading', { name: 'Goals', level: 2 })).toBeInViewport();
 

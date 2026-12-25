@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.68: the board's home screen on quiet and busy days (WP-145, D-173): a to-do overdue from several days is one row, and its face opens the days; **N more** brings the rest of a part into view; points are under the name; the board's pictures retaken (B2.1, B2.2).
 > v0.67: the board's home screen and rail on the redesign (WP-139, D-172): the date leads the bar, with the family's and the board's names under it; **Today's list** has the whole column beside the calendar and **Today's meals** is a card under it; **Goals** and **Coming up** share one card; a card with nothing to show, and what waits for a parent, are lines in the bar, and **N waiting for a parent** opens them; no name is cut short with "…"; the now line is no longer red; the rail's pages are always in sight; the board's pictures retaken (A5, A11, A13, A14, A15, B2.1, B2.2).
 > v0.66: the menu on the redesign (WP-138, D-171): on a phone **Menu** stays at the top of every page and opens the menu as a sheet; on a laptop **Help** and **Sign out** stay at the foot of the menu; the admin app's pictures retaken.
 > v0.65: Settings and set-up on the redesign (WP-137, D-170): **Settings** as four groups (The family, Boards and phones, Behind the scenes, Help); on every set-up page a row says how a thing is set and opens a sheet, **+** in the page bar or on a group's heading adds, **⋯** on a row holds the rest, and a red row asks first; the week's first day, **Check-offs**, °F or °C, a board's theme and text size, who follows a school year, a device and reminders on or off apply as tapped; a board's own page; a calendar as a sheet; **School**, a school year's page, **Family options** with **+** on **Admins** to invite, **Reminders**' switch and devices, **Tags**, **Insights**, **Health** and **Members** as grouped lists; **Help**'s **Contents**; the setup page one grouped form (A1, A2, A3, A4, A8 to A14, A16, B1, B1.4 to B1.6, B1.9 to B1.14, B1.16, B4).
@@ -531,10 +532,12 @@ Switch on **Private** for a surprise or a personal item. A private item never sh
 
 The home screen fits the screen: nothing hides under the bar, and the page never scrolls. It has four parts:
 
-- **The calendar** on the left: the next few days (5 by default). All-day events run across the top; when a day has more than fit, its heading says how many more ("+2"). Under them, each hour with something on has a row, lined up across the days, with the time it starts and a dark line at now. A long name takes a second line; none is cut short. Tap an event to see it in full. Tap a day's heading to open it in **Calendar**. To look further ahead, tap **Month**, **7 days**, **5 days** or **3 days** at the top of the calendar. That changes only this board, and only for now: when the board goes home after 90 seconds untouched, it is back to the view set on **Boards**.
+- **The calendar** on the left: the next few days (5 by default). All-day events run across the top; when the days are too full to show them all, a day's heading says how many more ("+2"). Under them, each hour with something on has a row, lined up across the days, with the time it starts and a dark line at now. A long name takes a second line; none is cut short. Tap an event to see it in full. Tap a day's heading to open it in **Calendar**. To look further ahead, tap **Month**, **7 days**, **5 days** or **3 days** at the top of the calendar. That changes only this board, and only for now: when the board goes home after 90 seconds untouched, it is back to the view set on **Boards**.
 - **Today's meals** in a card under the calendar, on a day with meals planned: **Breakfast**, **Snack**, **Lunch** and **Dinner**, each with its picture, and a face for each person it's for (none when it's for everyone). On **Lunch**, each child says **Buys** with the day's entree choices ("Cheese Pizza or Turkey sandwich with Pretzels", in full), or **Brings** with what is planned for their lunch. Tap a buy day's choices to see the day's whole menu, a section at a time (Entree, Fruits & Vegetables, Milk); **Close** shuts it. A parent can hide it (see [A11](#a11-the-boards-home-screen-layout)).
-- **Today's list** down the right, the whole column: one list for the whole family, grouped into **Overdue**, **Morning**, **After school**, **Evening** and **Anytime**, with "2 of 9 done" at the top. Each row shows the item, its points, and a face for each person it is for. A long name takes a second line.
-- **Goals** and **Coming up** (all-day events in the next three weeks) in one card beside today's meals, each with how many it holds. A parent chooses which show, and in what order (see [A11](#a11-the-boards-home-screen-layout)). Tap a goal to open that child's screen (a family goal opens **Chores**), or an event to open **Calendar** on its day. When one is longer than its part of the card, it scrolls inside it.
+- **Today's list** down the right, the whole column: one list for the whole family, grouped into **Overdue**, **Morning**, **After school**, **Evening** and **Anytime**, with "2 of 9 done" at the top. Each row shows the item, its points under it, and a face for each person it is for. A long name takes a second line. A to-do overdue from more than one day is one row that says how many: **3 overdue**.
+- **Goals** and **Coming up** (all-day events in the next three weeks) in one card beside today's meals, each with how many it holds. A parent chooses which show, and in what order (see [A11](#a11-the-boards-home-screen-layout)). Tap a goal to open that child's screen (a family goal opens **Chores**), or an event to open **Calendar** on its day. On a day with no meals planned they sit side by side across the whole card.
+
+**When there is more than fits,** a button says how much: **7 more** beside **Goals**, or **4 more hours** beside the calendar's days. Tap it to see the next ones; after the last it says **Back to top**. You can also scroll with a finger.
 
 The bar along the top says what there is nothing of, so no card sits empty: **Nothing waiting for a parent**, **No goals yet**, **Nothing coming up in the next three weeks**. One line sits in the bar; more than one take a row under it. When something does wait for a parent (a reward a child asked for, a check-off to approve), the line is a button, **2 waiting for a parent**: tap it to see each one, and tap one to open that child's screen. **Close** shuts it.
 
@@ -548,7 +551,10 @@ On **Today's list**, tap the face of the person who did it. The face gets a chec
 
 - An item **everyone does their own** is one row with a face each: tap your own face.
 - A **shared** item shows the faces of its people: tap the one who did it.
+- A to-do **overdue from several days** opens those days when you tap the face. Tap the face beside the day you did it; each day gives its own points. **Close** shuts it.
 - **Anyone** (a face with a family icon) appears on a shared item with nobody on it. Tapping it asks who did it.
+
+![Empty the dishwasher, opened from its row on Today's list: three days it is overdue from, each with 5 points and Maya's face to tap; Close at the top. Behind it the home screen, with Goals and Coming up side by side.](guide/img/board-overdue-days.jpg "A to-do overdue from three days")
 
 How a face looks tells you how it stands:
 
@@ -556,8 +562,8 @@ How a face looks tells you how it stands:
 |---|---|
 | Plain | To do |
 | Ring in the sun color | Past its time (today, after its due time) or overdue |
-| Ring with a check | Done |
-| Dashed ring with an hourglass | Waiting for a parent |
+| Green ring with a check | Done |
+| Ring in the sun color with an hourglass | Waiting for a parent |
 | Dashed grey ring | Done by someone else (covered), or skipped today |
 
 When nobody on a row has anything left to do, its name is crossed through.
@@ -1846,8 +1852,8 @@ The board's name is beside the household's, under the date.
 | Part | What it shows or does |
 |---|---|
 | Calendar | **Month**, **7 days**, **5 days** and **3 days** at the top choose the view on this board until it goes home (90 seconds untouched); the one set on **Boards** shows otherwise. "Next 5 days" (or 3 or 7) from today with the dates, a column per day with its events (time or "All day", the event, whose avatar). Or the month ("Tap a day to see it") with a dot per calendar on each day with events, up to four. Tapping a day opens it in **Calendar**. |
-| **Today's list** | "N of M done", then **Overdue**, **Morning**, **After school**, **Evening**, **Anytime**. A row per item: icon, name (on a second line when long), points, **More info** when it has a description, and faces. |
-| Faces | Tap an open face: done for that person. Tap a done face twice (within 4 seconds, inside the undo window): undone. **Anyone**: asks who. |
+| **Today's list** | "N of M done", then **Overdue**, **Morning**, **After school**, **Evening**, **Anytime**. A row per item: icon, name (on a second line when long), points under it, **More info** when it has a description, and faces. A to-do overdue from several days is one row, "3 overdue". **N more** at the foot shows the rest of a long list. |
+| Faces | Tap an open face: done for that person. On a row overdue from several days: its days, each with its own face and points. Tap a done face twice (within 4 seconds, inside the undo window): undone. **Anyone**: asks who. |
 | **Goals** | In the card beside today's meals, with how many: every goal in play, whose (an avatar or **Family**), a meter per rule, when it ends; "Reached! A grown-up will sort out the reward." Tap one: that child's screen (a family goal: **Chores**). |
 | **Waiting for a parent** | A line in the bar. **N waiting for a parent** opens them: "Asked for" rewards with their cost, and check-offs to approve ("Homework: check it's done"), each with whose it is. Parents decide them in the admin app. Tap one: that child's screen. **Close** or Escape shuts it. |
 | **Coming up** | In the same card, with how many: up to five all-day events in the next three weeks, with "Tomorrow" or "In N days". Tap one: **Calendar** on that day. |

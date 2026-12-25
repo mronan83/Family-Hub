@@ -74,6 +74,17 @@ const SHOTS = [
     },
     wait: 1600,
   },
+  {
+    // [BRD-07-c] A to-do overdue from three days, its days open (WP-145).
+    name: 'board-overdue-days',
+    device: 'board',
+    url: '/dev/board?day=quiet',
+    act: async (page) => {
+      await page.getByRole('button', { name: /^Choose which day: Empty the dishwasher/ }).click();
+      await page.getByRole('dialog', { name: 'Empty the dishwasher' }).waitFor();
+    },
+    wait: 1600,
+  },
   { name: 'board-home-month', device: 'board', url: '/dev/board?span=month' },
   { name: 'board-home-evening', device: 'board', url: '/dev/board?theme=evening&span=3' },
   // [BRD-08] Largest text on a 1080p screen (WP-47): the list goes under the calendar.

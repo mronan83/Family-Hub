@@ -758,7 +758,7 @@ export function HourRowsGrid({
         ) : null}
         <MoreRoom />
       </div>
-      <More hidden={rest.hidden} onNext={rest.next} what="the calendar" noun="hours" />
+      <More hidden={rest.hidden} onNext={rest.next} what="the calendar" noun="hour" />
       {open ? <EventDetails event={open} ink={ink} onClose={() => setOpen(null)} /> : null}
     </div>
   );

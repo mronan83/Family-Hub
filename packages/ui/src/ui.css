@@ -12951,7 +12951,7 @@ a.fw-segmented__opt {
   gap: 14px;
   min-height: 70px;
   /* [BRD-08] The row's own room under a points chip, so it never reaches the next row (WP-71). */
-  padding-block: 3px;
+  padding-block: 4px;
   border-top: 1px solid var(--sep);
 }
 .fw-dash__icon {
@@ -12961,7 +12961,7 @@ a.fw-segmented__opt {
 /* [BRD-07-d] The title, and its points always under it, so they line up down the list (WP-145). */
 .fw-dash__what {
   display: grid;
-  gap: 1px;
+  gap: 0;
 }
 .fw-dash__under {
   display: flex;
@@ -13049,6 +13049,7 @@ a.fw-segmented__opt {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-bottom: 2px; /* a face or a menu's button at the foot stands a little below its words */
   scrollbar-width: none;
 }
 .fw-dash__meals .fw-meals__icon {

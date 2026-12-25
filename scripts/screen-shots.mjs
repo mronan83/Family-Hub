@@ -335,6 +335,20 @@ export const BOARD = [
   ['board-home-smaller', '?groceries=1&text=smaller'],
   ['board-home-family', '?groceries=1&family=big'],
   ['board-home-new', '?groceries=1&home=new'],
+  // [BRD-09][D-173] WP-145: Home on days shaped like a real family's, which the full demo day hid: a
+  // quiet one, at every text size and with meals; a packed one, at 5 and 7 days and larger text; only
+  // one of the two cards; and the days of a to-do overdue from three, opened.
+  ['board-day-quiet', '?groceries=1&day=quiet'],
+  ['board-day-meals', '?groceries=1&day=quiet&meals=1'],
+  ['board-day-smaller', '?groceries=1&day=quiet&text=smaller'],
+  ['board-day-larger', '?groceries=1&day=quiet&text=larger'],
+  ['board-day-largest', '?groceries=1&day=quiet&text=largest'],
+  ['board-day-packed', '?groceries=1&day=packed&meals=1'],
+  ['board-day-packed-7', '?groceries=1&day=packed&meals=1&span=7'],
+  ['board-day-packed-larger', '?groceries=1&day=packed&meals=1&text=larger'],
+  ['board-day-nogoals', '?groceries=1&day=nogoals'],
+  ['board-day-nocoming', '?groceries=1&day=nocoming'],
+  ['board-day-overdue', '?groceries=1&day=quiet', null, 'whole', 'Choose which day'],
   // [PTS-12] WP-123: Maya's whole screen, her points list with a parent's reason for points taken away.
   ['board-person', '?x=1', 'Maya', 'whole'],
   // [PTS-09] WP-120: Maya's whole screen with a points penalty and what she owes, and the rail's chip.
