@@ -534,7 +534,11 @@ export function hoursOf(hhmm: string): number {
 }
 
 /** [BRD-09-c] The hour rows of Home's days; now's time is never cut through either. */
-const HOUR_ROWS = { units: ':scope > .fw-hgrid__rule', keep: '.fw-tgrid__now-tag' };
+const HOUR_ROWS = {
+  units: ':scope > .fw-hgrid__rule',
+  keep: '.fw-tgrid__now-tag',
+  parts: '.fw-tgrid__event',
+};
 
 /**
  * [CAL-04][D-82] The home screen's 3, 5 or 7 days (WP-52): all-day events in lanes across the days
@@ -602,7 +606,7 @@ export function HourRowsGrid({
     : null;
   const col = (d: number) => d + 2;
   const columns = `var(--gutter) repeat(${days.length}, minmax(0, 1fr))`;
-  // [D-82] More hours than the card holds: it opens where now is, what's past scrolled up.
+  // [D-82] More hours than the card holds: it opens at the hour before now, what's past scrolled up.
   const nowRow = at?.row ?? -1;
   // What the lanes were last tried for: these events in this much room (the column's, which they
   // don't change), so taking lanes away never asks to try them again.
@@ -633,7 +637,11 @@ export function HourRowsGrid({
     const box = body.current;
     const mark = box?.querySelector<HTMLElement>('.fw-tgrid__now');
     if (!box || !mark || box.scrollHeight <= box.clientHeight) return;
-    box.scrollTop = Math.max(0, mark.offsetTop - box.clientHeight / 3);
+    // From the last hour that starts before now, so the line and what led up to it are in view.
+    const before = [...box.querySelectorAll<HTMLElement>('.fw-hgrid__rule')]
+      .map((r) => r.offsetTop)
+      .filter((y) => y < mark.offsetTop);
+    box.scrollTop = Math.max(0, ...before);
   }, [nowRow, hours.length]);
   return (
     <div ref={root} className="fw-hgrid" data-days={days.length}>

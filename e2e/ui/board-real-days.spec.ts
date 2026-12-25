@@ -14,6 +14,7 @@ const SHAPES = {
   'no goals': 'day=nogoals',
   'nothing coming up': 'day=nocoming',
   'the demo day': 'groceries=1',
+  'a crowded moment': 'groceries=full&penalties=1&allday=1&stale=1&jobs=1&home=waiting',
 } as const;
 
 /** Home on one made-up day, on Thursday, Oct 15 at 11 am in the family's zone. */
@@ -32,14 +33,28 @@ async function open(page: Page, query: string) {
 const cuts = (page: Page) =>
   measure(page, () => {
     const root = document.querySelector<HTMLElement>('.fw-dash')!;
+    // What of an element shows, top to bottom: its box less its clip. Where now's time stands beside
+    // the hours, its column (left of `x`) shows from `head` to `tab`, the hours from their top to `cut`.
     const clips = (el: Element) => {
       const s = getComputedStyle(el);
-      const inset = /inset\(0(?:px)? 0(?:px)? ([\d.]+)px/.exec(s.clipPath);
-      if (s.overflowY === 'visible' && !inset) return null;
       const box = el.getBoundingClientRect();
       // The clip is in the board's own px, the box in the screen's (--fw-zoom).
       const zoom = box.height / ((el as HTMLElement).offsetHeight || box.height);
-      return { top: box.top, bottom: box.bottom - (inset ? Number(inset[1]) * zoom : 0) };
+      const px = [...s.clipPath.matchAll(/([\d.]+)px/g)].map((m) => Number(m[1]) * zoom);
+      if (s.clipPath.startsWith('polygon')) {
+        const points = s.clipPath
+          .split(',')
+          .map((p) => parseFloat(p.trim().split(' ').at(-1)!) * zoom);
+        const [, , cut, , tab, , head] = points as number[];
+        return {
+          top: box.top,
+          bottom: box.top + cut!,
+          aside: { right: box.left + px[0]!, top: box.top + head!, bottom: box.top + tab! },
+        };
+      }
+      if (s.overflowY === 'visible' && s.clipPath === 'none') return null;
+      const bottom = box.bottom - (s.clipPath.startsWith('inset') ? (px.at(-1) ?? 0) : 0);
+      return { top: box.top, bottom, aside: { right: -1, top: box.top, bottom } };
     };
     const sliced: string[] = [];
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -52,13 +67,22 @@ const cuts = (page: Page) =>
       let bottom = innerHeight;
       for (let el = n.parentElement; el && el !== root; el = el.parentElement) {
         const c = clips(el);
-        if (c) [top, bottom] = [Math.max(top, c.top), Math.min(bottom, c.bottom)];
+        if (!c) continue;
+        const show = range.getBoundingClientRect().right <= c.aside.right + 1 ? c.aside : c;
+        [top, bottom] = [Math.max(top, show.top), Math.min(bottom, show.bottom)];
       }
       for (const line of range.getClientRects()) {
         const seen = Math.min(line.bottom, bottom) - Math.max(line.top, top);
         // The box of a line is a few px taller than its letters.
         if (seen > 5 && seen < line.height - 5) sliced.push(words);
       }
+    }
+    // An event's block is whole or out of sight, never a sliver under another.
+    for (const block of root.querySelectorAll('.fw-hgrid__body .fw-tgrid__event')) {
+      const c = clips(block.closest('.fw-hgrid__body')!)!;
+      const box = block.getBoundingClientRect();
+      const seen = Math.min(box.bottom, c.bottom) - Math.max(box.top, c.top);
+      if (seen > 1.5 && seen < box.height - 1.5) sliced.push(`the block of ${block.textContent}`);
     }
     const sideways = [root, ...root.querySelectorAll<HTMLElement>('*')]
       .filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowX))
@@ -175,6 +199,47 @@ test('[BRD-05-e][D-173] with no meals planned Goals and Coming up are side by si
     await expect(page.locator('.fw-dash__card')).toHaveCount(1);
     expect((await boxOf(card(id)))!.width).toBeGreaterThan(cal!.width * 0.9);
   }
+});
+
+test('[BRD-09-d][D-173] with room to spare Today’s meals and the card beside it end together; a crowded calendar shows every event that fits', async ({
+  page,
+}) => {
+  for (const query of ['span=3', 'text=smaller', 'day=quiet&meals=1']) {
+    await open(page, query);
+    const [meals, cards] = await Promise.all([
+      boxOf(page.locator('.fw-dash__meals')),
+      boxOf(page.locator('.fw-dash__cards')),
+    ]);
+    expect(Math.abs(meals!.y + meals!.height - (cards!.y + cards!.height)), query).toBeLessThan(1);
+    // (A goal has 8 px of its own under its words.) Height that no further goal would fit is the calendar's, not a gap under the last one.
+    const gap = await measure(page.locator('.fw-dash__card[data-card="goals"] ul'), (ul) => {
+      const feet = [...ul.querySelectorAll('.fw-today__goal')].map((g) =>
+        g.getBoundingClientRect(),
+      );
+      const foot = ul.getBoundingClientRect().bottom;
+      return foot - Math.max(...feet.map((g) => g.bottom - 8).filter((y) => y <= foot + 1));
+    });
+    expect(gap, query).toBeLessThan(12);
+  }
+  // Two events at 2 pm where only the first fits: it shows, and the button leads to the other.
+  await open(page, SHAPES['a crowded moment']);
+  const event = (t: string) => page.locator('.fw-dash .fw-tgrid__event', { hasText: t });
+  const inView = (t: string) =>
+    measure(event(t), (el) => {
+      const body = el.closest<HTMLElement>('.fw-hgrid__body')!;
+      // The hours' foot is the third point of their clip (see `cuts`).
+      const part = body.getBoundingClientRect();
+      const third = body.style.clipPath.split(',')[2];
+      const foot = third ? part.top + parseFloat(third.trim().split(' ')[1]!) : part.bottom;
+      const box = el.getBoundingClientRect();
+      return box.top >= part.top - 1 && box.bottom <= foot + 1;
+    });
+  await expect(page.locator('.fw-hgrid .fw-tgrid__now-tag')).toBeInViewport();
+  expect(await inView('Dentist'), 'it opens at the hour before now').toBe(true);
+  expect(await inView('Team meeting')).toBe(true);
+  expect(await inView('Orthodontist')).toBe(false);
+  await page.getByRole('button', { name: / of the calendar$/ }).click();
+  await expect.poll(() => inView('Orthodontist')).toBe(true);
 });
 
 test('[CAL-04-c][D-173] every all-day event shows while there is room; with a full week, two rows and “+N” on the day', async ({
@@ -316,6 +381,11 @@ for (const theme of ['day', 'evening'] as const) {
           .textDecorationLine,
       };
     });
+    // The faces in the sheet for what waits: 56 px.
+    await page.getByRole('button', { name: '2 waiting for a parent' }).click();
+    const face = page.getByRole('dialog').locator('.fw-avatar').first();
+    await expect(face).toBeVisible();
+    expect((await boxOf(face))!.width).toBe(56);
     expect(m).toEqual({
       type: {
         heading: 'Nunito 800 40px',

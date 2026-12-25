@@ -21,6 +21,7 @@ import { progress, type TodayItem } from '@/lib/today';
 import { hoursOf, HourRowsGrid, type LoadCalendar, useCalendar, useInk } from './calendar-ui';
 import { GoalItem } from './goals-ui';
 import { TodayMeals } from './meals-ui';
+import { shareColumn } from './home-column';
 import { iconOf, type PhotoUrl } from './picture';
 import { More, MoreRoom, useWholeRows } from './whole-rows';
 
@@ -468,49 +469,22 @@ export function Dashboard({
       </section>
     ),
   };
-  // [BRD-09-d] What Today's meals needs under the calendar: the calendar keeps its height past that.
+  // [BRD-09-d] The left column shared between the calendar and what is under it.
   const left = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = left.current;
     if (!el) return;
-    const fit = () => {
-      // The first goal whole, whatever else has to give way.
-      const goal = el.querySelector<HTMLElement>('.fw-dash__card .fw-today__goal');
-      if (goal) el.style.setProperty('--goal-min', `${goal.offsetHeight + 41}px`);
-      const card = el.querySelector<HTMLElement>('.fw-dash__meals');
-      const body = card?.querySelector<HTMLElement>('.fw-meals');
-      const head = card?.querySelector<HTMLElement>('.fw-dash__head');
-      if (!card || !body || !head) {
-        // No meals: the cards need a few rows each, or all they hold when that is less.
-        const tall = [...el.querySelectorAll<HTMLElement>('.fw-dash__scroll')].map((ul) =>
-          [...ul.querySelectorAll<HTMLElement>(':scope > :not(.fw-more__room)')].reduce(
-            (sum, row) => sum + row.offsetHeight + 4,
-            76,
-          ),
-        );
-        if (tall.length)
-          el.style.setProperty('--below-min', `${Math.min(300, Math.max(...tall))}px`);
-        else el.style.removeProperty('--below-min');
-        return;
-      }
-      const css = getComputedStyle(card);
-      const need =
-        parseFloat(css.paddingTop) +
-        parseFloat(css.paddingBottom) +
-        parseFloat(css.rowGap || '0') +
-        head.offsetHeight +
-        body.scrollHeight;
-      el.style.setProperty('--below-min', `${Math.min(460, Math.ceil(need))}px`);
-    };
+    const fit = () => shareColumn(el);
     fit();
     const sizes = new ResizeObserver(fit);
+    sizes.observe(el);
     for (const n of el.querySelectorAll(
-      '.fw-dash__meals, .fw-meals > *, .fw-today__goal, .fw-dash__coming',
+      '.fw-meals__entry, .fw-meals__lunch, .fw-today__goal, .fw-dash__coming',
     ))
       sizes.observe(n);
     void document.fonts?.ready.then(fit);
     return () => sizes.disconnect();
-  }, [snapshot.meals, showMeals, snapshot.goals, snapshot.calendar]);
+  }, [snapshot.meals, showMeals, snapshot.goals, snapshot.calendar, span]);
   // [BRD-05][D-172] Goals and Coming up with something to show, in Boards' order (WP-139).
   const shown = homeCards(layout, { goals: snapshot.goals.length, coming: ahead.length });
   const meals = showMeals ? (

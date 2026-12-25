@@ -22,8 +22,13 @@ export interface RowsOf {
   units: string;
   /** Finds the lines of a row, for one taller than the part. */
   lines?: string;
-  /** What a row's top never cuts through (now's time). */
+  /**
+   * What stands across rows and is never cut through: now's time, in the column before the rows'
+   * own (its width is where that column ends).
+   */
   keep?: string;
+  /** Things in a row that may be shown without the rest of it (an hour's events). */
+  parts?: string;
   /** The height its "N more" button covers at the bottom. */
   foot?: number;
 }
@@ -37,26 +42,27 @@ export interface RowsOf {
  */
 function wholeRows(
   el: HTMLElement,
-  { units, lines, keep, foot = 0 }: RowsOf,
+  { units, lines, keep, parts, foot = 0 }: RowsOf,
   show: (next: (was: Hidden) => Hidden) => void,
 ) {
-  /** Where it last came to rest, and the foot of what shows there. */
-  let rested = { at: 0, cut: 0 };
+  /** Where it last came to rest, and where the next rows start: a row not shown whole is next. */
+  let rested = { at: 0, next: 0 };
   let still: ReturnType<typeof setTimeout> | undefined;
 
   const fit = () => {
     const spacer = el.querySelector<HTMLElement>(':scope > .fw-more__room');
     const height = el.clientHeight;
     const zoom = el.getBoundingClientRect().height / (el.offsetHeight || 1) || 1;
-    const top = el.getBoundingClientRect().top;
-    const spans = (within: Element, sel: string) =>
+    const { top, left } = el.getBoundingClientRect();
+    const spans = (within: Element, sel: string, box = false) =>
       [...within.querySelectorAll<HTMLElement>(sel)]
         .map((n) => {
           const r = n.getBoundingClientRect();
-          // A row's own room under its words may go; its words may not.
-          const under = parseFloat(getComputedStyle(n).paddingBottom) || 0;
+          // A row's own room under its words may go; its words may not (nor any of a drawn `box`).
+          const under = box ? 0 : parseFloat(getComputedStyle(n).paddingBottom) || 0;
           return {
             el: n,
+            right: (r.right - left) / zoom,
             from: (r.top - top) / zoom + el.scrollTop,
             to: (r.bottom - top) / zoom + el.scrollTop - under,
           };
@@ -70,7 +76,7 @@ function wholeRows(
       el.style.clipPath = '';
       if (spacer) spacer.style.height = '0px';
       if (el.scrollTop) el.scrollTop = 0;
-      rested = { at: 0, cut: end };
+      rested = { at: 0, next: 0 };
       show(same(NONE));
       return;
     }
@@ -87,9 +93,7 @@ function wholeRows(
     // Rest on the nearest row's top.
     const at = Math.min(el.scrollTop, max);
     const kept = keep ? spans(el, keep) : [];
-    const starts = rows
-      .map((r) => r.from)
-      .filter((f) => f <= max + EPS && !kept.some((k) => k.from < f - EPS && k.to > f + EPS));
+    const starts = rows.map((r) => r.from).filter((f) => f <= max + EPS);
     // A row taller than the part is read line by line: any place inside it may be a start.
     const tall = rows.find((r) => r.to - r.from > room && at > r.from + EPS && at < r.to);
     const inner = tall && lines ? spans(tall.el, lines).map((r) => r.from) : [];
@@ -105,11 +109,26 @@ function wholeRows(
       const own = first && lines ? spans(first.el, lines) : [];
       cut = Math.max(from, ...own.filter((r) => r.to <= from + room + EPS).map((r) => r.to));
     }
-    // What is kept whole across that edge is drawn to its own foot when there is room.
-    const across = kept.find((k) => k.from < cut && k.to > cut && k.to <= from + room);
-    if (across) cut = across.to;
-    rested = { at: from, cut };
-    el.style.clipPath = `inset(0 0 ${Math.max(0, from + height - cut).toFixed(1)}px 0)`;
+    // Of the next row, what of it is whole: everything above the first thing that isn't.
+    if (parts) {
+      const next = spans(el, parts, true).filter((r) => r.to > cut + EPS);
+      const over = next.filter((r) => r.to > from + room + EPS);
+      const whole = Math.min(...over.map((r) => r.from));
+      const held = next.filter((r) => r.to <= whole + EPS && r.to <= from + room + EPS);
+      cut = Math.max(cut, ...held.map((r) => r.to));
+    }
+    const after = rows.find((r) => r.to > cut + EPS)?.from ?? cut;
+    rested = { at: from, next: after > from + EPS ? after : cut };
+    // What is kept stands in a column of its own beside the rows. Across the foot it is drawn whole,
+    // past the rows' own foot; across the top it is out of sight, not half in it. Clockwise from the
+    // rows' top left: the rows, then that column.
+    const y = (n: number) => `${Math.max(0, n - from).toFixed(1)}px`;
+    const tab = kept.find((k) => k.from < cut && k.to > cut && k.to <= from + room)?.to ?? cut;
+    const head = kept.find((k) => k.from < from - EPS && k.to > from)?.to ?? from;
+    const x = `${(kept[0]?.right ?? 0).toFixed(1)}px`;
+    el.style.clipPath = kept.length
+      ? `polygon(${x} 0px, 100% 0px, 100% ${y(cut)}, ${x} ${y(cut)}, ${x} ${y(tab)}, 0px ${y(tab)}, 0px ${y(head)}, ${x} ${y(head)})`
+      : `inset(0 0 ${Math.max(0, from + height - cut).toFixed(1)}px 0)`;
     show(
       same({
         below: rows.filter((r) => r.from >= cut - EPS).length,
@@ -138,7 +157,7 @@ function wholeRows(
     /** The next rows out of sight, or the first again: at once and at rest, so a second press starts
      * from what is in view. */
     next: (toFirst: boolean) => {
-      el.scrollTop = toFirst ? 0 : Math.max(rested.cut, rested.at + 40);
+      el.scrollTop = toFirst ? 0 : Math.max(rested.next, rested.at + 40);
       fit();
     },
     stop: () => {

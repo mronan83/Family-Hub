@@ -298,7 +298,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3796** tests: Unit 1208 · DB 1957 · UI 481 · E2E 150. 3272 name at least one ID; 524 name none.
+**3797** tests: Unit 1208 · DB 1957 · UI 482 · E2E 150. 3273 name at least one ID; 524 name none.
 
 | Measure | Count |
 |---|---|
@@ -328,12 +328,12 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | School year | 10 | 50 | 3 | 4 | 67 |
 | Meals and lunch | 179 | 229 | 105 | 22 | 535 |
 | School menu | 30 | 14 | 9 | 3 | 56 |
-| Board | 36 | 68 | 50 | 11 | 165 |
+| Board | 36 | 68 | 51 | 11 | 166 |
 | Boards and devices | 74 | 113 | 18 | 13 | 218 |
 | Admin and members | 30 | 87 | 19 | 15 | 151 |
 | Platform | 287 | 172 | 89 | 19 | 567 |
 | Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1208** | **1957** | **481** | **150** | **3796** |
+| **Total** | **1208** | **1957** | **482** | **150** | **3797** |
 
 ### 9.3 By requirement
 
@@ -466,7 +466,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | BRD-06 | M | Covered | US-1005 | WP-14, WP-35 | — | UI 2 |
 | BRD-07 | M | Covered | US-1006 | WP-11, WP-35, WP-145 | BRD-07-c, BRD-07-d | U 6 · DB 1 · UI 6 · E2E 2 |
 | BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71, WP-139, WP-145 | BRD-08-b | U 4 · DB 11 · UI 9 · E2E 1 |
-| BRD-09 | S | Covered | US-1008 | WP-48, WP-71, WP-139, WP-145 | BRD-09-a, BRD-09-b, BRD-09-c, BRD-09-d, BRD-09-e, BRD-09-f, BRD-09-g | UI 12 · E2E 1 |
+| BRD-09 | S | Covered | US-1008 | WP-48, WP-71, WP-139, WP-145 | BRD-09-a, BRD-09-b, BRD-09-c, BRD-09-d, BRD-09-e, BRD-09-f, BRD-09-g | UI 13 · E2E 1 |
 | BRD-10 | S | Not built | US-1009 | WP-68 | — | — |
 | BRD-11 | M | Not built | US-1010 | WP-72 | — | — |
 | NFR-01 | M | Covered | US-205 | WP-13, WP-44 | — | U 11 · UI 2 · E2E 2 |
@@ -1202,7 +1202,7 @@ Test cases and the tests that prove them:
 | NFR-12-y | WP-144 | No UI spec measures, scans or waits for animations outside `e2e/ui/test.ts`: a size, place or style read in the page, a script passed by name, a bounding box, an axe scan and a spec's own animation wait each fail, with the line and what to call instead; a script that reads no size, and the shared helpers, pass | Unit | Unit `scripts/ui-measure.test.mjs`: `[NFR-12-y] no UI spec measures, scans or waits for animations outside e2e/ui/test.ts`<br>Unit `scripts/ui-measure.test.mjs`: `[NFR-12-y] what counts as measuring: a size, place or style read in the page, a script passed by name, a bounding box, an axe scan, a spec’s own animation wait`<br>Unit `scripts/ui-measure.test.mjs`: `[NFR-12-y] what does not: a script that reads no size, the shared helpers, Playwright’s own waits` |
 | NFR-11-m | WP-144 | The shared wait: a size, a place and the page's width are read once a transition has ended; contrast once a fade has ended, and words that stay faint still fail; an opening sheet is waited for until its panel is at rest; an animation that never ends fails at once, and a page still moving after 5 s fails, each naming what moves and its element | UI | UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] a size and a place are read once a transition has ended, not on the way`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] contrast is read once a fade has ended; words that stay faint still fail`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] a sheet that is opening is waited for until its panel is at rest`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] an animation that never ends fails at once, naming it and its element`<br>UI `e2e/ui/settled.spec.ts`: `[NFR-11-m] a page still moving after ${SETTLE_MS / 1000} s fails, naming what moves` |
 | BRD-09-c | WP-145 | On a quiet, a packed (5 and 7 days), a no-goals, a nothing-coming-up and the demo day, with and without meals, at Standard and Smaller text: at rest, and after a wheel or finger scroll, no line of text on Home is cut through, no part can scroll sideways, and the page doesn't scroll | UI | UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-c][D-173] ${name}, ${text} text: no line is cut through and nothing scrolls sideways`<br>UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-c][D-173] scrolled by a finger or a wheel, a part comes to rest on whole rows` |
-| BRD-09-d | WP-145 | On the same days the calendar leaves no blank room at its foot while Goals or Coming up has rows out of sight | UI | UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-d][D-173] ${name}: the calendar leaves no blank room while a card under it is short of any` |
+| BRD-09-d | WP-145 | On the same days the calendar leaves no blank room at its foot while Goals or Coming up has rows out of sight; Today's meals and the card beside it end together, with no gap under the last goal that shows; an hour too full for its room shows the events that fit | UI | UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-d][D-173] ${name}: the calendar leaves no blank room while a card under it is short of any`<br>UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-d][D-173] with room to spare Today’s meals and the card beside it end together; a crowded calendar shows every event that fits` |
 | BRD-09-e | WP-145 | "N more" says how many rows are out of sight, brings the next into view by a click, whole rows each time, reaches the last row even when it is taller than its part, and goes back to the first; a day that fits has no such button | UI | UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-e][D-173] “N more” brings a part’s next rows into view, by mouse, whole rows each time, and goes back from the last` |
 | BRD-09-f | WP-145 | Home's fonts, weights, sizes and colours are the approved mockup's, Day and Evening: the text font on every row, headings in Nunito 800, faces 52 px, the done ring green, a waiting item not struck through | UI | UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-f][D-173] Home’s type, sizes and colours are the approved mockup’s, in ${theme}` |
 | BRD-09-g | WP-145 | A month of six weeks is whole in its card: no day over the next, each 56 px tall or more | UI | UI `e2e/ui/board-real-days.spec.ts`: `[BRD-09-g][D-173] a month of six weeks is whole in its card: no day over the next, none cut` |
@@ -3578,7 +3578,7 @@ UI · 7 tests
 
 #### `e2e/ui/board-real-days.spec.ts`
 
-UI · 10 tests
+UI · 11 tests
 
 | Test | Names |
 |---|---|
@@ -3587,6 +3587,7 @@ UI · 10 tests
 | `[BRD-09-e][D-173] “N more” brings a part’s next rows into view, by mouse, whole rows each time, and goes back from the last` | BRD-09-e |
 | `[BRD-09-c][D-173] scrolled by a finger or a wheel, a part comes to rest on whole rows` | BRD-09-c |
 | `[BRD-05-e][D-173] with no meals planned Goals and Coming up are side by side; one of them alone takes the width` | BRD-05-e |
+| `[BRD-09-d][D-173] with room to spare Today’s meals and the card beside it end together; a crowded calendar shows every event that fits` | BRD-09-d |
 | `[CAL-04-c][D-173] every all-day event shows while there is room; with a full week, two rows and “+N” on the day` | CAL-04-c |
 | `[BRD-07-c][D-173] the same to-do overdue from three days is one row that says so; its face opens the days, each checked off and undone on its own` | BRD-07-c |
 | `[BRD-07-d][D-173] points are always under the title, so they line up down the list` | BRD-07-d |

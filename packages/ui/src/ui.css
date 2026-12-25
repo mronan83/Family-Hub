@@ -12677,7 +12677,8 @@ a.fw-segmented__opt {
   right: -12px;
   box-sizing: border-box;
 }
-.fw-today__owes-chip {
+.fw-today__people .fw-today__owes-chip {
+  font-family: var(--font-body);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -13039,7 +13040,6 @@ a.fw-segmented__opt {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 460px;
   overflow: hidden;
 }
 .fw-dash__meals .fw-meals {
@@ -13471,10 +13471,9 @@ a.fw-segmented__opt {
   text-align: left;
   cursor: pointer;
 }
-.fw-waits__row .fw-avatar,
-.fw-waits__row .fw-avatar svg {
-  width: 56px;
-  height: 56px;
+.fw-waits__row .fw-avatar {
+  width: 56px !important; /* over the size an avatar sets on itself */
+  height: 56px !important;
 }
 .fw-waits__text {
   display: grid;
