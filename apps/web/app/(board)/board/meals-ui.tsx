@@ -21,6 +21,7 @@ import { type MenuOption, type MenuSection, sectionLabel, sidesWords } from '@/l
 import { peopleWords } from '@/lib/meals';
 import type { BoardMember } from '@/lib/snapshot';
 import { iconOf } from './picture';
+import { More, useWholeRows } from './whole-rows';
 import { RecipeSheet } from './recipe-ui';
 import type { BoardRecipe, LoadRecipes, SignRecipeFiles } from '@/lib/board-recipes';
 
@@ -251,6 +252,9 @@ function forMember(day: BoardMealDay, memberId?: string): BoardMealDay {
  * snack, lunch (with each child's school lunch) and dinner, each only when something is planned.
  * Nothing shows on a day with no meals.
  */
+/** [BRD-09-c] A line of Today's meals on Home. */
+const MEAL_ROWS = { units: '.fw-meals__entry, .fw-meals__lunch' };
+
 export function TodayMeals({
   meals,
   today,
@@ -265,6 +269,8 @@ export function TodayMeals({
 }) {
   const people = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const [open, setOpen] = useState<BoardLunch | null>(null);
+  const lines = useRef<HTMLDListElement>(null);
+  const rows = useWholeRows(lines, meals, MEAL_ROWS);
   const day = forMember(mealDay(meals, today), memberId);
   if (!hasMeals(day)) return null;
   const id = memberId ? 'me-meals' : 'dash-meals';
@@ -278,9 +284,10 @@ export function TodayMeals({
         <h2 id={id} className="fw-dash__head">
           <Icon name="utensils" size={40} />
           Today’s meals
+          <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" />
         </h2>
       )}
-      <dl className="fw-meals">
+      <dl ref={memberId ? undefined : lines} className="fw-meals">
         {MEAL_SLOTS.map((slot) => {
           const entries = day.slots[slot];
           const lunch = slot === 'lunch' ? day.lunch : [];

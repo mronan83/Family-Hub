@@ -1,6 +1,7 @@
 # 01 — Technical Architecture
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.110: Home on a family's real days (WP-145, D-173, §12.13): the calendar as tall as what it holds, whole rows with a "N more" button, one row for a to-do overdue from several days.
 > v0.8.109: the board's Home and rail on the redesign (WP-139, D-172, §12.12): one top bar for the board, its lines from the home screen's cards, what waits in the foundation's sheet, Today's meals under the calendar, a rail whose pages stay, titles that wrap, and the now line off red.
 > v0.8.108: the database test files run one at a time, since roles are the server's and not a database's (WP-144, §9.4).
 > v0.8.107: the menu and the laptop shell on the redesign (WP-138, D-171, §12.11): a bar that stays on a phone with the menu as a sheet, a 240 px sidebar on the bar's material with its foot kept, wide pages up to 1080 px.
@@ -1114,3 +1115,13 @@ Ten items, WP-132 to WP-141, sized and ordered in `05` (SPIKE-09): a foundation 
 - **The preview page** gained three states: `?family=big` (seven people), `?home=new` (no goals, nothing coming up) and `?home=waiting` (two things waiting).
 - **Not measured:** nothing here was run on the Kitchen Pi (§12.2).
 
+### 12.13 Home on real days, as built (WP-145)
+
+- **The left column** is a flex column (`.fw-dash__left`): the calendar (`.fw-dash__cal`, as tall as what it holds, growing into height to spare, which its hours share) over `.fw-dash__below` (Today's meals and the cards), which gives way first (`flex-shrink: 1000`) but never under `--below-min`, what Today's meals needs (460 px at most); with no meals, what the cards need up to 300 px. `shareColumn()` (`home-column.ts`) measures it, keeps the first goal whole (`--goal-min`), and gives the calendar's hours the height under Goals or Coming up that no further row of theirs would fit. Under 1800 px of canvas both wrappers are `display: contents`, and §12.12's stacked grid places the same cards.
+- **Whole rows** (`(board)/board/whole-rows.tsx`): `useWholeRows(box, holds, { units, lines, keep, parts, foot })` rests a scrolling part on a row's top and clips it (`clip-path`) at the foot of the last whole row; a row taller than the part is cut between its own lines, and an hour shows its events that are whole without the rest. Now's time, in the hours' own column, is drawn whole past that foot. It only clips, so it can't change the layout it measures; a card's head is one height with the count or the button for the same reason. `More` is the button. Goals, Coming up, Today's meals, Today's list and Home's hours use it. While a finger moves a part it is all drawn; it rests 160 ms after.
+- **The sideways scrollbar** came from a done face's tick, 2 px past Today's list: a box that scrolls one way scrolls the other too, and the kiosk's Chromium draws a bar for it, which then takes 15 px of height and forces an upright one. The list has room for the tick inside it. A headless browser draws no bars, so the test compares each part's `scrollWidth` with its `clientWidth`.
+- **All-day lanes** (`HourRowsGrid`): as many as there are while the hours fit under them, else two and "+N"; tried again only when the events or the column's height change.
+- **A to-do overdue from several days** (`lib/dashboard.ts`, `groupOverdue()`): a `ListRow` with `days`, a row for each, by to-do and person; `daysLeft()` counts those to do. Its face opens the days in the foundation's `Sheet`, each with the list's own `Face`, so a check-off, its points and its undo are the ones the list has. Nothing new reaches the server.
+- **Type:** `.board` sets the display font for the whole board; the bar, Home and its sheets now set the text font (`--font-body`, 500), as the mockup drew. The board's other screens keep `.board`'s until WP-140 and WP-141.
+- **The preview page** has `?day=quiet|packed|nogoals|nocoming` (`withDay()`; quiet days have no meals unless `?meals=1`) and draws Live as a paired board does.
+- **Not measured:** nothing here was run on the Kitchen Pi (§12.2).

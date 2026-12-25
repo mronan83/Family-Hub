@@ -12405,9 +12405,31 @@ a.fw-segmented__opt {
 .fw-board {
   --rail-w: 232px;
 }
+/* [NFR-13] The words of the bar, Home and its sheet are the text font at 500, as the mockup draws
+   them; the display font is for what the mockup set in it: the date, the clock, the temperature, a
+   card's heading, a day's number and the rail (WP-145; the board's other screens keep .board's). */
+.fw-board__bar,
+.fw-dash,
+.fw-waits {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+/* Its figures as wide as they are, so a time or "9 of 10" leaves the words beside it their room. */
+.fw-dash :is(.fw-tgrid__time, .fw-tgrid__now-tag, .fw-meter__value, .fw-points),
+.fw-today__people .fw-points {
+  font-variant-numeric: normal;
+}
+.fw-dash .fw-points,
+.fw-waits .fw-points,
+.fw-today__people .fw-points,
+.fw-dash .fw-today__goal-title,
+.fw-dash .fw-meals__mode {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
 /* The rail's column: the page's own colour behind a hairline. */
 .fw-board::before {
-  border-right: var(--border-w) solid var(--sep);
+  border-right: 1px solid var(--sep);
   background: transparent;
 }
 
@@ -12490,6 +12512,7 @@ a.fw-segmented__opt {
 .fw-board__lines .fw-banner {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   gap: 10px;
   min-height: 52px;
   margin: 0;
@@ -12506,8 +12529,18 @@ a.fw-segmented__opt {
   box-shadow: var(--shadow-group);
   color: var(--text-soft);
 }
-.fw-board__line > svg {
+.fw-board__line > svg,
+.fw-board__lines .fw-banner__icon {
   flex: none;
+  width: 30px;
+  height: 30px;
+}
+/* A line about the board itself is in its pill's own colour. */
+.fw-board__lines .fw-banner--stale {
+  color: var(--reward-text);
+}
+.fw-board__lines .fw-banner--offline {
+  color: var(--missed-text);
 }
 /* [BRD-05-c] Something waits: its count, a button that opens them. */
 .fw-board__line--count {
@@ -12542,6 +12575,7 @@ a.fw-segmented__opt {
 .fw-board__clock {
   display: block;
   height: 96px;
+  font-family: var(--font-display);
   font-size: 96px;
   line-height: 96px;
   letter-spacing: -0.03em;
@@ -12601,7 +12635,7 @@ a.fw-segmented__opt {
   flex-wrap: nowrap;
   justify-content: flex-start;
   gap: var(--s-3);
-  padding: 0 var(--s-3);
+  padding: 0 15px; /* a px less than the mockup's 16: "Calendar" fills the row, and some screens draw it wider */
 }
 .fw-today__home .fw-today__person {
   min-height: 72px;
@@ -12619,11 +12653,32 @@ a.fw-segmented__opt {
   min-width: 0;
   max-width: 100%;
 }
-.fw-today__people .fw-points {
-  min-height: 0;
-  padding-block: 3px;
+.fw-today__people .fw-avatar {
+  width: 56px !important; /* over the size an avatar sets on itself */
+  height: 56px !important;
 }
-.fw-today__owes-chip {
+.fw-today__people .fw-points,
+.fw-waits .fw-points {
+  box-sizing: border-box;
+  gap: 6px;
+  min-height: 40px;
+  padding: 3px 14px 3px 10px;
+  font-size: var(--t-small);
+  line-height: 1.2;
+}
+.fw-today__people .fw-points svg,
+.fw-waits .fw-points svg {
+  width: 26px;
+  height: 26px;
+}
+/* How many asks wait: a round badge on the button's corner, clear of its word. */
+.fw-today__people .fw-today__railcount {
+  top: -20px;
+  right: -12px;
+  box-sizing: border-box;
+}
+.fw-today__people .fw-today__owes-chip {
+  font-family: var(--font-body);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -12640,35 +12695,49 @@ a.fw-segmented__opt {
   align-items: flex-start;
 }
 
-/* Home: the calendar over Today's meals and the cards, Today's list down the column beside them. */
+/* [BRD-09-d] Home: down the left the calendar, as tall as what it holds, over Today's meals and the
+   cards, which have the rest; Today's list down the column beside them. What is under the calendar
+   gives way before it does, but never below what Today's meals needs (--below-min, WP-145), so a
+   full week scrolls its hours as before. Height to spare goes to the hours. */
 .fw-today__screen[data-screen='home'] {
   padding: 14px var(--s-8) 18px 0;
 }
 .fw-dash {
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) 540px;
-  grid-template-areas:
-    'cal cal list'
-    'meals cards list';
-  grid-template-rows: minmax(0, 1fr) minmax(300px, auto);
+  grid-template-columns: minmax(0, 1fr) 540px;
+  grid-template-areas: 'left list';
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--s-4);
 }
-.fw-dash__meals {
-  grid-area: meals;
+.fw-dash__left {
+  grid-area: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+  min-height: 0;
 }
-.fw-dash:not(:has(.fw-dash__meals)) {
-  grid-template-areas:
-    'cal cal list'
-    'cards cards list';
-  grid-template-rows: minmax(0, 1fr) 360px;
+.fw-dash__left > .fw-dash__cal {
+  box-sizing: border-box;
+  flex: 1 1 auto;
 }
-.fw-dash:not(:has(.fw-dash__cards)) {
-  grid-template-areas:
-    'cal cal list'
-    'meals meals list';
-}
-.fw-dash:not(:has(.fw-dash__meals)):not(:has(.fw-dash__cards)) {
-  grid-template-areas: 'cal cal list';
+.fw-dash__below {
+  display: grid;
+  flex: 0 1000 auto;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-height: var(--below-min, 300px);
+}
+/* Only one of the two: it takes the width, and its own height when that is less. */
+.fw-dash__below:not(:has(.fw-dash__meals)),
+.fw-dash__below:not(:has(.fw-dash__cards)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fw-dash__below > * {
+  grid-area: auto;
+}
+.fw-dash__below:not(:has(section)) {
+  display: none;
 }
 .fw-dash__cal,
 .fw-dash__list,
@@ -12683,10 +12752,29 @@ a.fw-segmented__opt {
 .fw-dash__cal {
   gap: 10px var(--s-4);
 }
+.fw-dash__head,
+.fw-dash__card h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+.fw-dash__head {
+  gap: 14px;
+}
+.fw-dash__sub {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+.fw-dash__cal .fw-dash__sub {
+  margin-left: 0;
+}
 .fw-dash__head > svg {
   flex: none;
 }
 .fw-dash__spans {
+  gap: 0;
+  border: 1px solid var(--line);
   background: var(--field);
 }
 .fw-dash__span {
@@ -12697,8 +12785,30 @@ a.fw-segmented__opt {
   border: 0;
   background: var(--bg);
 }
+.fw-dash__cells {
+  gap: 6px;
+  grid-auto-rows: minmax(56px, 1fr);
+}
+.fw-dash__cells .fw-dash__cell {
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1;
+}
+.fw-dash__cells .fw-dash__dots {
+  gap: 5px;
+  min-height: 12px;
+}
+.fw-dash__cells .fw-dash__dots i {
+  width: 12px;
+  height: 12px;
+}
 .fw-dash__cells [data-outside] .fw-dash__cell {
   background: transparent;
+  color: var(--tert);
 }
 .fw-dash__cells [data-today] .fw-dash__cell {
   background: var(--primary-tint);
@@ -12709,9 +12819,78 @@ a.fw-segmented__opt {
    inside its block, at D-82's sizes; a word wider than its day breaks. */
 .fw-hgrid {
   --gutter: 84px;
+  --hrow: 40px;
+  gap: 10px;
+}
+/* The hours stand under the days' heads without a rule between them, in the same columns to the
+   card's edge: no room is held for a scrollbar, and none is drawn (as the mockup). */
+.fw-hgrid__top,
+.fw-hgrid__body {
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+}
+.fw-hgrid__top {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.fw-hgrid__body {
+  /* Height to spare is shared by the hours, so they fill the card as the mockup's do. */
+  align-content: stretch;
+  padding-top: 0;
+}
+.fw-hgrid .fw-tgrid__tint {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary-tint) 55%, var(--surface));
+}
+.fw-hgrid .fw-tgrid__head {
+  border-radius: 16px;
+}
+.fw-hgrid .fw-tgrid__date {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.fw-hgrid .fw-tgrid__head[data-today] .fw-tgrid__date {
+  min-width: 48px;
+  padding: 0 var(--s-2);
+}
+.fw-hgrid .fw-tgrid__head[data-today] .fw-tgrid__wd {
+  color: var(--primary-text);
+}
+.fw-hgrid .fw-tgrid__more {
+  padding: 6px 10px;
+  background: var(--field);
+  line-height: 1;
+}
+.fw-hgrid .fw-tgrid__label,
+.fw-hgrid__hour {
+  align-self: start;
+  padding: 0 6px 0 0;
+  font-weight: 500;
+  line-height: 40px;
+}
+.fw-hgrid .fw-tgrid__bar,
+.fw-hgrid .fw-bcal__event.fw-tgrid__event {
+  box-sizing: border-box;
+  align-self: start;
+  width: 100%;
+  min-height: 40px;
+  border-left-width: 5px;
 }
 .fw-hgrid .fw-tgrid__bar {
-  padding-block: 5px;
+  padding: 5px 6px 5px var(--s-2);
+}
+.fw-hgrid__cell {
+  gap: var(--s-1);
+  padding-top: 0;
+}
+.fw-hgrid__gap {
+  align-self: center;
+  height: 6px;
+  border-radius: 3px;
+}
+.fw-hgrid .fw-tgrid__now-tag {
+  justify-self: end;
+  padding: 0 10px;
 }
 .fw-hgrid .fw-bcal__event.fw-tgrid__event {
   display: block;
@@ -12721,12 +12900,15 @@ a.fw-segmented__opt {
   font-size: var(--t-cal);
   line-height: 1.2;
 }
-/* An hour's row is as tall as its events, and an hour's height at least. */
+/* An hour's row is as tall as its events, and an hour's height at least; no rule is drawn. */
 .fw-hgrid__rule {
+  align-self: stretch;
   min-height: var(--hrow);
+  border-top: 0;
 }
 .fw-hgrid .fw-tgrid__title {
   overflow: visible;
+  font-weight: 500;
   letter-spacing: -0.01em;
   white-space: normal;
   overflow-wrap: break-word;
@@ -12744,12 +12926,19 @@ a.fw-segmented__opt {
 }
 .fw-dash__list-body {
   gap: 0;
+  /* A done face's tick reaches past the row: room for it inside what scrolls, or the list scrolls
+     sideways and draws a bar for it (the 2 px that did, WP-145). */
+  margin-right: -8px;
+  padding-right: 8px;
+  scrollbar-width: none;
 }
 .fw-dash__part {
   gap: 0;
 }
 .fw-dash__part .fw-today__part-title {
-  margin-top: var(--s-1);
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-weight: 700;
   line-height: 1.2;
 }
 .fw-dash__part:first-child .fw-today__part-title {
@@ -12759,21 +12948,32 @@ a.fw-segmented__opt {
   color: var(--missed-text);
 }
 .fw-dash__row {
+  box-sizing: border-box;
   gap: 14px;
-  min-height: 68px;
-  /* [BRD-08] 4 px of the row's own under a points chip, so it never reaches the next row (WP-71). */
-  padding-block: var(--s-1);
-  border-top-color: var(--sep);
+  min-height: 70px;
+  /* [BRD-08] The row's own room under a points chip, so it never reaches the next row (WP-71). */
+  padding-block: 4px;
+  border-top: 1px solid var(--sep);
 }
 .fw-dash__icon {
   width: 40px;
   height: 40px;
 }
+/* [BRD-07-d] The title, and its points always under it, so they line up down the list (WP-145). */
 .fw-dash__what {
+  display: grid;
+  gap: 0;
+}
+.fw-dash__under {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-1) var(--s-3);
+  gap: var(--s-3);
+}
+.fw-dash__times {
+  color: var(--missed-text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.2;
 }
 .fw-dash__title {
   overflow: visible;
@@ -12785,18 +12985,44 @@ a.fw-segmented__opt {
   overflow-wrap: break-word;
 }
 .fw-dash__faces .fw-face {
+  box-sizing: border-box;
   width: 60px;
   height: 60px;
 }
+.fw-dash__faces .fw-face .fw-avatar,
 .fw-dash__faces .fw-face__anyone {
-  width: 48px;
-  height: 48px;
+  box-sizing: border-box;
+  width: 52px !important; /* over the size an avatar sets on itself */
+  height: 52px !important;
+}
+/* Done is green and waiting a whole Sun ring, each with its badge on the face's edge. */
+.fw-dash__faces .fw-face[data-state='done'] {
+  border-color: var(--success);
+}
+.fw-dash__faces .fw-face[data-state='waiting'] {
+  border-style: solid;
+}
+.fw-dash__faces .fw-face__badge {
+  right: -8px;
+  bottom: -8px;
+  width: 28px;
+  height: 28px;
+}
+.fw-dash__faces .fw-face__badge svg {
+  width: 20px;
+  height: 20px;
+}
+.fw-dash__faces .fw-face[data-state='done'] .fw-face__badge {
+  background: var(--success);
 }
 /* The points beside a title: the board's chip at the list's size. */
 .fw-dash__what .fw-points {
+  box-sizing: border-box;
+  gap: 6px;
   min-height: 40px;
-  padding: 2px 14px 2px 10px;
+  padding: 3px 14px 3px 10px;
   font-size: var(--t-small);
+  line-height: 1.2;
 }
 .fw-dash__what .fw-points svg {
   width: 26px;
@@ -12810,36 +13036,45 @@ a.fw-segmented__opt {
 /* [MEAL-06] Today's meals, a card under the calendar: every line inside it. A child's school lunch
    has their face and Buys or Brings where the meal's name is, and the menu whole beside them. */
 .fw-dash__meals {
-  --meal-label: 164px;
+  --meal-label: 156px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 460px;
   overflow: hidden;
 }
 .fw-dash__meals .fw-meals {
   grid-template-columns: var(--meal-label) minmax(0, 1fr);
   align-content: start;
-  gap: var(--s-1) 14px;
+  gap: 5px 14px;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-bottom: 2px; /* a face or a menu's button at the foot stands a little below its words */
+  scrollbar-width: none;
+}
+.fw-dash__meals .fw-meals__icon {
+  width: 32px;
+  height: 32px;
+}
+.fw-dash__meals .fw-avatar {
+  width: 36px !important; /* over the size an avatar sets on itself */
+  height: 36px !important;
 }
 .fw-dash__meals .fw-meals dt {
   padding-top: 0;
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 .fw-dash__meals .fw-meals__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-1) 18px;
+  gap: 5px 18px;
 }
 .fw-dash__meals .fw-meals__entry,
 .fw-dash__meals .fw-meals__lunch {
   gap: 2px 10px;
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 .fw-dash__meals .fw-meals__entry .fw-avatar {
   margin-block: -2px;
@@ -12852,13 +13087,19 @@ a.fw-segmented__opt {
 .fw-dash__meals .fw-meals__lunch {
   display: grid;
   flex: 1 1 100%;
+  /* The menu starts where every other meal does. */
   grid-template-columns: 44px calc(var(--meal-label) - 30px) minmax(0, 1fr);
+  column-gap: 0;
   align-items: center;
   margin-left: calc(-1 * (var(--meal-label) + 14px));
 }
 .fw-dash__meals .fw-meals__mode {
   justify-self: start;
   padding-block: 0;
+  line-height: 1.18;
+}
+.fw-dash__meals .fw-meals__lunch[data-mode='bring'] .fw-meals__mode {
+  background: var(--field);
 }
 .fw-dash__meals .fw-meals__lunch > :nth-child(n + 4) {
   grid-column: 3;
@@ -12875,6 +13116,7 @@ a.fw-segmented__opt {
   border: 0;
 }
 .fw-dash__meals .fw-meals__menu-text {
+  flex: 1; /* its arrow at the card's edge, however short the menu */
   overflow: visible;
   white-space: normal;
 }
@@ -12882,55 +13124,95 @@ a.fw-segmented__opt {
 /* [BRD-05-d] Goals and Coming up: one card, its parts in Boards' order, each scrolling inside
    itself; the longer part gives way first. */
 .fw-dash__cards {
-  grid-area: cards;
   display: flex;
   flex-direction: column;
   gap: 0;
   box-sizing: border-box;
-  height: 0;
-  min-height: 100%;
-  padding: var(--s-4) 20px var(--s-3);
+  min-height: 0;
+  padding: 14px 20px var(--s-3);
   overflow: hidden;
 }
 .fw-dash__card {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: var(--s-1);
   height: auto;
-  min-height: 112px;
-  padding: 0 0 10px;
+  min-height: 105px;
+  padding: 0 0 6px;
+  overflow: visible;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+.fw-dash__card:last-child {
+  padding-bottom: 0;
+}
+/* Goals gives way first, but its first goal is always whole (--goal-min, measured). */
+.fw-dash__card[data-card='goals'] {
+  flex-shrink: 1000;
+  min-height: var(--goal-min, 105px);
+}
+/* A part's lines scroll under its name, whole rows at rest (useWholeRows). */
+.fw-dash__scroll {
+  position: relative;
+  flex: 0 1 auto;
+  /* A row keeps its height when the part is shorter than what it holds: it scrolls. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
 }
-/* Coming up is whole while Goals still has its name and a line; past that it scrolls too. */
-.fw-dash__card[data-card='coming']:not(:only-child) {
-  flex: none;
-  max-height: calc(100% - 122px);
-}
 .fw-dash__card + .fw-dash__card {
-  padding-top: 10px;
-  border-top: var(--border-w) solid var(--sep);
+  padding-top: 8px;
+  border-top: 1px solid var(--sep);
+}
+/* [BRD-05-e] With no meals today the card has the width: its parts side by side (WP-145). At larger
+   text it has half the width, where they stack as ever. */
+@container board (min-width: 1801px) {
+  .fw-dash__below:not(:has(.fw-dash__meals)) .fw-dash__cards {
+    flex-direction: row;
+    padding-block: 12px 8px;
+  }
+  .fw-dash__below:not(:has(.fw-dash__meals)) .fw-dash__card {
+    flex: 1 1 0;
+    padding-bottom: 0;
+  }
+  .fw-dash__below:not(:has(.fw-dash__meals)) .fw-dash__card + .fw-dash__card {
+    margin-left: var(--s-6);
+    padding-top: 0;
+    padding-left: var(--s-6);
+    border-top: 0;
+    border-left: 1px solid var(--sep);
+  }
 }
 /* A part's name stays while its lines scroll under it, with how many it holds at the end. */
+/* One height with the count or with "3 more", or what fits would change what it says fits. */
 .fw-dash__card-head {
-  position: sticky;
-  top: 0;
+  box-sizing: border-box;
   z-index: 1;
+  height: 39px;
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-1);
   padding-bottom: var(--s-1);
   background: var(--surface);
 }
+.fw-dash__card h2 > svg {
+  width: 30px;
+  height: 30px;
+}
 .fw-dash__card h2 {
+  flex-wrap: nowrap;
   gap: 10px;
+  white-space: nowrap;
   font-size: 30px;
   line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .fw-dash__count {
   margin-left: auto;
@@ -12940,7 +13222,7 @@ a.fw-segmented__opt {
   font-weight: 500;
 }
 .fw-dash__card .fw-dash__lines {
-  gap: var(--s-1);
+  gap: 2px;
 }
 /* Coming up: the event and whose it is, then the day and how far off, under it. */
 .fw-dash__card .fw-dash__coming {
@@ -12950,10 +13232,11 @@ a.fw-segmented__opt {
   min-height: var(--touch-min);
   padding-left: var(--s-3);
   border-left-width: 6px;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 .fw-dash__coming .fw-dash__line-text {
   order: 1;
+  font-weight: 500;
   flex: 1 0 calc(100% - 110px);
   overflow: visible;
   white-space: normal;
@@ -12962,8 +13245,15 @@ a.fw-segmented__opt {
 .fw-dash__coming .fw-dash__who {
   order: 2;
 }
+.fw-dash__card .fw-dash__who {
+  gap: var(--s-3);
+}
+.fw-dash__card .fw-dash__who .fw-avatar {
+  width: 40px !important; /* over the size an avatar sets on itself */
+  height: 40px !important;
+}
 .fw-dash__coming .fw-dash__who .fw-avatar {
-  margin-block: -4px;
+  margin-block: 0 -8px; /* down into its own row's second line, never up into the row above */
 }
 .fw-dash__coming .fw-dash__line-date {
   order: 3;
@@ -12976,6 +13266,26 @@ a.fw-segmented__opt {
   content: '· ';
 }
 /* A goal on Home: the compact goal as it was, at the list's size. */
+.board .fw-dash__card .fw-today__goal-head > svg.fw-icon {
+  width: 28px;
+  height: 28px;
+  padding: 8px;
+  border-radius: 12px;
+}
+.fw-dash__card .fw-today__goal-reached {
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 14px;
+  font-size: var(--t-small);
+  line-height: 1.2;
+}
+.fw-dash__card .fw-pill {
+  padding: 0 var(--s-3);
+  border-color: var(--field-edge);
+  font-weight: 600;
+  line-height: 1.25;
+}
 .fw-dash__card .fw-today__goal-list {
   gap: 0;
 }
@@ -12986,7 +13296,7 @@ a.fw-segmented__opt {
 }
 .fw-dash__card .fw-today__goal + .fw-today__goal {
   padding-top: var(--s-3);
-  border-top: var(--border-w) solid var(--sep);
+  border-top: 1px solid var(--sep);
 }
 .fw-dash__card .fw-meter__head {
   flex-wrap: wrap;
@@ -13005,7 +13315,135 @@ a.fw-segmented__opt {
   height: 14px;
 }
 
-/* [BRD-05-c] What waits for a parent, in the sheet its count opens. */
+/* [BRD-09-c] "3 more": the button that brings a part's next rows into view (WP-145). In a card's head
+   it reaches over the head's own room, so it moves nothing; elsewhere it is at the card's foot. */
+.fw-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-1);
+  box-sizing: border-box;
+  min-height: var(--touch-min);
+  padding: 0 14px 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fw-more svg {
+  flex: none;
+  color: var(--primary-text);
+}
+.fw-more__down {
+  transform: rotate(90deg);
+}
+.fw-more__up {
+  transform: rotate(-90deg);
+}
+:is(.fw-dash__card-head, .fw-dash__head) > .fw-more {
+  position: relative;
+  z-index: 0;
+  margin-block: -11px;
+  margin-left: auto;
+  padding: 0 10px 0 16px;
+  background: transparent;
+}
+/* 56 px to press, drawn 40 px tall: clear of the line above it and of the row below. */
+:is(.fw-dash__card-head, .fw-dash__head) > .fw-more::before {
+  position: absolute;
+  inset: 8px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--field);
+  content: '';
+}
+
+.fw-dash__list,
+.fw-hgrid {
+  position: relative;
+}
+.fw-dash__todo > .fw-more {
+  position: absolute;
+  right: 24px;
+  bottom: 12px;
+  left: 24px;
+  z-index: 3;
+  justify-content: center;
+}
+/* The calendar's stands in the empty corner beside the days' heads, at the grid's own sizes (D-82), so
+   it takes no hour's room. */
+.fw-hgrid > .fw-more {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: calc(var(--gutter) - 2px);
+  height: 56px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 16px;
+  font-size: var(--t-cal-meta);
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+.fw-hgrid > .fw-more svg {
+  display: none;
+}
+:is(.fw-dash__scroll, .fw-dash__list-body, .fw-hgrid__body) > .fw-more__room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* [BRD-07-c] The days of a to-do overdue from several, in a sheet: a row a day, its face to tap. */
+.fw-dash__days > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 80px;
+  padding: var(--s-2) var(--s-6);
+  font-size: var(--t-small);
+}
+
+/* [BRD-05-c] What waits for a parent, in the sheet its count opens: 1,100 px, its rows a card inside
+   it, Close a button of its own. */
+.fw-bsheet[data-surface='board'][data-fit='rows'] .fw-bsheet__panel {
+  box-sizing: border-box;
+  width: min(1100px, calc(100% - 64px));
+  padding: 14px 28px 0;
+}
+.fw-bsheet[data-fit='rows'] .fw-bsheet__grab {
+  display: none;
+}
+.fw-bsheet[data-fit='rows'] .fw-bsheet__head {
+  min-height: 64px;
+  padding: 0 0 14px;
+}
+.fw-bsheet[data-fit='rows'] .fw-bsheet__cancel {
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  font: var(--type-body);
+  font-weight: 600;
+}
+.fw-bsheet[data-fit='rows'] .fw-bsheet__body {
+  padding: 0 0 30px;
+}
 .fw-waits {
   display: grid;
   margin: 0;
@@ -13017,7 +13455,7 @@ a.fw-segmented__opt {
   overflow: hidden;
 }
 .fw-waits > li + li {
-  border-top: var(--border-w) solid var(--sep);
+  border-top: 1px solid var(--sep);
 }
 .fw-waits__row {
   display: flex;
@@ -13034,10 +13472,9 @@ a.fw-segmented__opt {
   text-align: left;
   cursor: pointer;
 }
-.fw-waits__row .fw-avatar,
-.fw-waits__row .fw-avatar svg {
-  width: 56px;
-  height: 56px;
+.fw-waits__row .fw-avatar {
+  width: 56px !important; /* over the size an avatar sets on itself */
+  height: 56px !important;
 }
 .fw-waits__text {
   display: grid;
@@ -13092,6 +13529,17 @@ a.fw-segmented__opt {
     align-items: start;
     min-height: auto;
   }
+  /* The left column's parts take places of their own in that grid. */
+  .fw-board .fw-dash__left,
+  .fw-board .fw-dash__below {
+    display: contents;
+  }
+  .fw-dash .fw-dash__meals {
+    grid-area: meals;
+  }
+  .fw-dash .fw-dash__cards {
+    grid-area: cards;
+  }
   .fw-board .fw-dash:not(:has(.fw-dash__meals)) {
     grid-template-areas:
       'cal cal'
@@ -13106,6 +13554,9 @@ a.fw-segmented__opt {
     grid-template-areas:
       'cal cal'
       'list list';
+  }
+  .fw-board .fw-today__screen[data-screen='home'] {
+    scrollbar-width: none;
   }
   .fw-dash .fw-dash__cal,
   .fw-dash .fw-dash__todo {
@@ -13123,6 +13574,7 @@ a.fw-segmented__opt {
   .fw-dash .fw-dash__list-body,
   .fw-dash .fw-hgrid__body,
   .fw-dash .fw-dash__card,
+  .fw-dash .fw-dash__scroll,
   .fw-dash .fw-meals {
     flex: none;
     height: auto;

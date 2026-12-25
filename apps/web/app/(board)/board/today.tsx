@@ -1031,6 +1031,7 @@ function WaitingSheet({
       title="Waiting for a parent"
       cancelLabel="Close"
       surface="board"
+      fit="rows"
     >
       {open ? (
         <ul className="fw-waits" aria-label="Waiting for a parent">

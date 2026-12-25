@@ -1,7 +1,15 @@
 'use client';
 
 import { Avatar, Button, Icon, type IconName, zoomAt } from '@familywise/ui';
-import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type PointerEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   allDayLanes,
   type Bar,
@@ -35,6 +43,8 @@ import type {
   BoardMember,
   BoardSnapshot,
 } from '@/lib/snapshot';
+
+import { More, MoreRoom, useWholeRows } from './whole-rows';
 
 /** Reads a range the snapshot doesn't hold (`board_calendar()` on a board); null when it can't. */
 export type LoadCalendar = (from: string, to: string) => Promise<BoardCalendar | null>;
@@ -523,9 +533,16 @@ export function hoursOf(hhmm: string): number {
   return h + m / 60;
 }
 
+/** [BRD-09-c] The hour rows of Home's days; now's time is never cut through either. */
+const HOUR_ROWS = {
+  units: ':scope > .fw-hgrid__rule',
+  keep: '.fw-tgrid__now-tag',
+  parts: '.fw-tgrid__event',
+};
+
 /**
- * [CAL-04][D-82] The home screen's 3, 5 or 7 days (WP-52): all-day events in two lanes across the
- * days (the rest as "+N" on a day), then a row for each hour something starts in, lined up across
+ * [CAL-04][D-82] The home screen's 3, 5 or 7 days (WP-52): all-day events in lanes across the days
+ * (two and "+N" on a day when the hours need the room), then a row for each hour something starts in, lined up across
  * the days, a skipped stretch a thin band. A day's head opens it as a day; an event opens its
  * details. Now is a line across today.
  */
@@ -552,7 +569,14 @@ export function HourRowsGrid({
     // A late event shows on the day it starts; its part after midnight would take a 12 am row.
     return { ...split, pieces: split.pieces.filter((p) => !p.continued) };
   }, [events, days, ink.timeZone]);
-  const { bars, more } = useMemo(() => allDayLanes(allDay, days, 2), [allDay, days]);
+  // [CAL-04-c] Every all-day event has its lane while the hours still fit under them; when they
+  // don't, two lanes and "+N" on the day's head, as before (WP-145).
+  const root = useRef<HTMLDivElement>(null);
+  const [squeezed, setSqueezed] = useState(false);
+  const { bars, more } = useMemo(
+    () => allDayLanes(allDay, days, squeezed ? 2 : allDay.length),
+    [allDay, days, squeezed],
+  );
   const { hours, groups } = useMemo(() => hourRows(pieces), [pieces]);
   const lanes = bars.length ? Math.max(...bars.map((b) => b.lane)) + 1 : 0;
   // The hours' rows, with a thin row where some are skipped.
@@ -567,18 +591,60 @@ export function HourRowsGrid({
   });
   const ti = days.indexOf(today);
   const at = ti >= 0 ? nowInRows(hours, now) : null;
+  // [D-172] Between two hours with a band for those skipped, now is on the band, so both hours keep
+  // their names; inside an hour (or before the first, after the last) its time stands in for it.
+  const onBand =
+    !!at &&
+    at.row > 0 &&
+    at.at === 0 &&
+    hours[at.row]! > now &&
+    line[at.row]! - line[at.row - 1]! > 1;
+  const nowAt = at
+    ? onBand
+      ? { row: line[at.row]! - 1, at: 0.5 }
+      : { row: line[at.row]!, at: at.at }
+    : null;
   const col = (d: number) => d + 2;
   const columns = `var(--gutter) repeat(${days.length}, minmax(0, 1fr))`;
-  // [D-82] More hours than the card holds: it opens where now is, what's past scrolled up.
+  // [D-82] More hours than the card holds: it opens at the hour before now, what's past scrolled up.
   const nowRow = at?.row ?? -1;
+  // What the lanes were last tried for: these events in this much room (the column's, which they
+  // don't change), so taking lanes away never asks to try them again.
+  const tried = useRef<{ events: unknown; room: number }>({ events: null, room: 0 });
+  useLayoutEffect(() => {
+    const box = body.current;
+    const column = root.current?.closest<HTMLElement>('.fw-dash__left');
+    if (!box || !column) return;
+    const check = () => {
+      // At larger text the screen scrolls instead, and the column has no box of its own.
+      const room = column.clientHeight;
+      if (tried.current.events !== allDay || Math.abs(tried.current.room - room) > 1) {
+        tried.current = { events: allDay, room };
+        setSqueezed(false);
+      }
+      if (room > 0 && box.clientHeight > 0 && box.scrollHeight > box.clientHeight + 1) {
+        setSqueezed(true);
+      }
+    };
+    check();
+    const sizes = new ResizeObserver(check);
+    sizes.observe(column);
+    sizes.observe(box);
+    return () => sizes.disconnect();
+  }, [allDay, squeezed]);
+  const rest = useWholeRows(body, bars, HOUR_ROWS);
   useEffect(() => {
     const box = body.current;
     const mark = box?.querySelector<HTMLElement>('.fw-tgrid__now');
     if (!box || !mark || box.scrollHeight <= box.clientHeight) return;
-    box.scrollTop = Math.max(0, mark.offsetTop - box.clientHeight / 3);
+    // From the last hour that starts before now, so the line and what led up to it are in view.
+    const before = [...box.querySelectorAll<HTMLElement>('.fw-hgrid__rule')]
+      .map((r) => r.offsetTop)
+      .filter((y) => y < mark.offsetTop);
+    box.scrollTop = Math.max(0, ...before);
   }, [nowRow, hours.length]);
   return (
-    <div className="fw-hgrid" data-days={days.length}>
+    <div ref={root} className="fw-hgrid" data-days={days.length}>
       <div
         className="fw-hgrid__top"
         style={{ gridTemplateColumns: columns, gridTemplateRows: `auto repeat(${lanes}, auto)` }}
@@ -624,7 +690,7 @@ export function HourRowsGrid({
         ) : null}
         {/* Now's time stands in for its row's hour, as in Apple Calendar. */}
         {line.map((r, i) =>
-          at?.row === i ? null : (
+          at?.row === i && !onBand ? null : (
             <span
               key={`l${hours[i]}`}
               className="fw-hgrid__hour"
@@ -671,22 +737,22 @@ export function HourRowsGrid({
             ))}
           </div>
         ))}
-        {at ? (
+        {nowAt ? (
           <>
             <div
               className="fw-tgrid__now"
               style={
                 {
                   gridColumn: col(ti),
-                  gridRow: line[at.row],
-                  ['--at' as string]: at.at,
+                  gridRow: nowAt.row,
+                  ['--at' as string]: nowAt.at,
                 } as CSSProperties
               }
             />
             <span
               className="fw-tgrid__now-tag"
               style={
-                { gridColumn: 1, gridRow: line[at.row], ['--at' as string]: at.at } as CSSProperties
+                { gridColumn: 1, gridRow: nowAt.row, ['--at' as string]: nowAt.at } as CSSProperties
               }
             >
               {shortClock(now)}
@@ -698,7 +764,9 @@ export function HourRowsGrid({
             {lanes ? 'Nothing else on the calendar.' : 'Nothing on the calendar.'}
           </p>
         ) : null}
+        <MoreRoom />
       </div>
+      <More hidden={rest.hidden} onNext={rest.next} what="the calendar" noun="hour" />
       {open ? <EventDetails event={open} ink={ink} onClose={() => setOpen(null)} /> : null}
     </div>
   );

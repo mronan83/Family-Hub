@@ -1,6 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.84: US-1006 and US-1008 as built on real days (WP-145, D-173): a to-do overdue from several days is one row that opens its days; no part of the home screen shows a line cut through.
 > v0.8.83: US-107 as built on the redesign (WP-138, D-171): on a phone the menu is a sheet opened from a bar that stays at the top; on a laptop a sidebar with Help and Sign out kept at its foot.
 > v0.8.82: US-725 and US-726 as built (WP-131, MEAL-32, MEAL-33, D-163): Bought before under Got recently with Add, On the list, Add back, a search and Show all; the add field on Groceries and Home recalling things bought before; staples learned by rhythm, with up to 2 skips in the 90 days up to the last buy; Got recently's Add again keeping the buy.
 > v0.8.81: US-725 and US-726 added at the owner's request (WP-131, MEAL-32, MEAL-33, D-163): Bought before, to add back anything the household has ever bought; staples learned by rhythm, with up to 2 skips in 90 days.
@@ -1124,6 +1125,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 **Priority:** Must · **Phase:** P1 · **Reqs:** BRD-07, CHR-04
 - Given each member has family-visible items today, when I open the Family view, then I see a column per person grouped by part of day, with overdue tasks first.
 - As built (WP-35, D-66): the home screen's list is the Family view: a row per item grouped by part of day, overdue first, with a face for each person it is for (an item everyone does their own is one row with a face each); tapping a face checks it off for that person, and a shared item with nobody on it shows "Anyone", which asks who. The column per person is the Chores screen in the top bar. Every tile is one height, and "More info" opens an item with a description or a title too long for its tile.
+- Given a to-do of mine is overdue from three days, when the home screen shows, then it is one row saying "3 overdue"; a tap on my face opens the three days, and I check off the one I did, for its own points (WP-145).
 - Given I tap an item with several assignees, when the who-did-it picker appears, then the assignees are listed first and I can pick anyone in the family, or several people.
 - Given an adult who does not earn rewards checks off an item, when it saves, then no points or celebration appear; a child's item still celebrates.
 - Given an item is private, when the Family view loads, then it is not shown.
@@ -1140,6 +1142,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 **As a** family member **I want** the board's home screen to fit on its screen, with the people always beside it, and to switch the calendar between the month and 7, 5 or 3 days right on the board **so that** nothing hides under a bar or below the fold, and I can look further ahead without asking a parent to change the board.
 **Priority:** Should · **Phase:** P3 · **Reqs:** BRD-09, CAL-04
 - Given the board at Standard on a 16:9 screen or a laptop's window, when the home screen shows, then the rail, the bar, the calendar, today's list and every card are in sight and the page doesn't scroll; a long list scrolls inside its card.
+- Given a part of the home screen holds more than fits, when it is at rest, then it shows whole rows only and a button says how many more there are and brings them into view (WP-145).
 - Given the board shows five days, when I tap **Month** on the calendar, then it shows the month, and nothing is saved for the board.
 - Given I left the board on the month, when it goes home after 90 seconds untouched, then the calendar is back to the board's own view.
 - Given a goal, a request waiting for a parent, or an event coming up on the cards, when I tap it, then the board opens the child's screen, everyone's day, or the Calendar on that day.

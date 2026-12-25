@@ -1,6 +1,6 @@
 'use client';
 
-import { ThemeLock, type TextSize, type Theme } from '@familywise/ui';
+import { Icon, ThemeLock, type TextSize, type Theme } from '@familywise/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { boardHealth, type JobHealth } from '@/lib/board-health';
 import { openBoardStore } from '@/lib/board-store';
@@ -33,7 +33,10 @@ import {
   fixtureSnapshot,
   fixtureWeather,
   reachedBike,
+  type DayShape,
+  shapeCalendar,
   withBigFamily,
+  withDay,
   withNothingYet,
   withWaiting,
   withRepeating,
@@ -76,6 +79,7 @@ export function DevBoard({
   missed = false,
   groceries,
   penalties,
+  day,
   family,
   home,
 }: {
@@ -116,6 +120,8 @@ export function DevBoard({
    * [PTS-11] Paid back through her goal, paying back or paused (WP-122): see withPayback.
    */
   penalties?: 'on' | 'below' | 'payback' | 'paused';
+  /** [BRD-09] A day in the shape of a real one (WP-145): see withDay. */
+  day?: DayShape;
   /** [BRD-09-b] A family of seven on the rail (WP-139). */
   family?: 'big';
   /** [BRD-05] Home with nothing yet, or with two things waiting for a parent (WP-139). */
@@ -169,6 +175,7 @@ export function DevBoard({
     if (penalties === 'payback' || penalties === 'paused') {
       s = withPayback(s, opened, penalties === 'paused');
     } else if (penalties) s = withPenalties(s, opened, penalties === 'below');
+    if (day) s = withDay(s, day, !!meals);
     if (family === 'big') s = withBigFamily(s);
     if (home === 'new') s = withNothingYet(s);
     if (home === 'waiting') s = withWaiting(s, opened);
@@ -180,9 +187,10 @@ export function DevBoard({
     async (from: string, to: string) => {
       if (!navigator.onLine) return null;
       await new Promise((r) => setTimeout(r, 30));
-      return withSchool(fixtureCalendar(snapshot.today, opened, from, to, busy, full));
+      const cal = fixtureCalendar(snapshot.today, opened, from, to, busy, full);
+      return withSchool(day ? shapeCalendar(cal, snapshot.today, day) : cal);
     },
-    [snapshot.today, opened, busy, full, withSchool],
+    [snapshot.today, opened, busy, full, day, withSchool],
   );
   const pinWish = useMemo(() => fixturePin(snapshot), [snapshot]);
   // [MEAL-26] As board_recipes() would answer, and the files' pictures (WP-105).
@@ -240,6 +248,13 @@ export function DevBoard({
                 effectiveLayout(snapshot.layout.household, snapshot.layout.board).weather ? (
                   <WeatherNow weather={snapshot.weather} today={isoDay(TZ, now)} />
                 ) : null
+              }
+              // [DEV-05] What a paired board says of its connection, so pictures of this page have it.
+              live={
+                <span className="fw-live">
+                  <Icon name={online ? 'wifi' : 'wifi-off'} size={28} />
+                  {online ? 'Live' : 'Reconnecting…'}
+                </span>
               }
               health={health}
               lines={lines}

@@ -247,7 +247,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | CAL-01 | US-501 | WP-22 | ADM, CALSYNC, VAULT | calendar_source | INT, E2E | U 6 · DB 19 · UI 2 · E2E 1 |
 | CAL-02 | US-502 | WP-22 | CALSYNC, SCHED | calendar_event, calendar_event_instance | U, INT | U 5 · DB 11 · E2E 1 |
 | CAL-03 | US-501 | WP-22 | CALSYNC, ADM, BRD | — | REV | DB 3 · UI 1 |
-| CAL-04 | US-503, US-1008 | WP-23, WP-139 | BRD | calendar_event_instance | E2E | U 8 · DB 4 · UI 12 · E2E 1 |
+| CAL-04 | US-503, US-1008 | WP-23, WP-139, WP-145 | BRD | calendar_event_instance | E2E | U 8 · DB 4 · UI 13 · E2E 1 |
 | CAL-05 | US-504, US-507 | WP-23, WP-46, WP-70 | ADM, BRD, DB | calendar_source, device_calendar | E2E, DB | U 11 · DB 11 · UI 3 · E2E 2 |
 | CAL-06 | US-505 | WP-22 | CALSYNC, ADM, OBS | calendar_source, job_run | INT, E2E | U 11 · DB 7 · UI 4 · E2E 2 |
 | CAL-07 | US-502 | WP-22 | CALSYNC | calendar_event, calendar_event_instance | U | U 17 · DB 6 · E2E 1 |
@@ -301,13 +301,13 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | MENU-06 | US-804 | WP-64, WP-78 | MENUIMP, BRD, ADM | school_menu_day | U, E2E | U 10 · DB 4 · UI 1 · E2E 1 |
 | BRD-01 | US-303, US-1001 | WP-11, WP-35, WP-139 | BRD | board_snapshot | E2E | U 1 · DB 2 · UI 3 · E2E 3 |
 | BRD-02 | US-1002 | WP-11 | BRD | member | E2E | U 1 |
-| BRD-03 | US-905 | WP-11, WP-139 | BRD | — | E2E, HW, REV | UI 12 |
+| BRD-03 | US-905 | WP-11, WP-139, WP-145 | BRD | — | E2E, HW, REV | UI 12 |
 | BRD-04 | US-1003 | WP-45, WP-137 | BRD, API | household_settings, weather_reading | E2E | U 14 · DB 33 · UI 10 · E2E 3 |
-| BRD-05 | US-1004 | WP-35, WP-139 | ADM, BRD | household_settings, device | E2E | U 11 · DB 22 · UI 5 · E2E 3 |
+| BRD-05 | US-1004 | WP-35, WP-139, WP-145 | ADM, BRD | household_settings, device | E2E | U 11 · DB 22 · UI 6 · E2E 3 |
 | BRD-06 | US-1005 | WP-14, WP-35 | BRD | — | E2E | UI 2 |
-| BRD-07 | US-1006 | WP-11, WP-35 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 3 · DB 1 · UI 4 · E2E 2 |
-| BRD-08 | US-1007 | WP-47, WP-58, WP-71, WP-139 | BRD, ADM | device | E2E, U | U 4 · DB 11 · UI 9 · E2E 1 |
-| BRD-09 | US-1008 | WP-48, WP-71, WP-139 | BRD | — | E2E | UI 6 · E2E 1 |
+| BRD-07 | US-1006 | WP-11, WP-35, WP-145 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 6 · DB 1 · UI 6 · E2E 2 |
+| BRD-08 | US-1007 | WP-47, WP-58, WP-71, WP-139, WP-145 | BRD, ADM | device | E2E, U | U 4 · DB 11 · UI 9 · E2E 1 |
+| BRD-09 | US-1008 | WP-48, WP-71, WP-139, WP-145 | BRD | — | E2E | UI 14 · E2E 1 |
 | BRD-10 | US-1009 | WP-68 | BRD, ADM, DB | device | U, DB, E2E | — |
 | BRD-11 | US-1010 | WP-72 | BRD | — | U, E2E | — |
 | NFR-01 | US-205 | WP-13, WP-44 | OUTBOX, BRD | — | E2E, U, HW | U 11 · UI 2 · E2E 2 |
@@ -320,7 +320,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | NFR-08 | US-909 | WP-01, WP-41, WP-42 | CICD, OBS | private.usage_sample | U, DB, E2E, REV | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | US-101, US-901 | WP-02 | DB | all tables | DB | DB 4 |
 | NFR-10 | US-903 | WP-24 | DB | — | REV | — |
-| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144 | BRD, ADM, UI | — | E2E, REV | U 36 · UI 46 |
+| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144, WP-145 | BRD, ADM, UI | — | E2E, REV | U 36 · UI 46 |
 | PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | US-1102 | WP-11, WP-16, WP-20, WP-119 | BRD, DB | v_points_balance, points_ledger | E2E | U 4 · DB 11 · E2E 2 |
 | PTS-03 | US-1103 | WP-18, WP-95, WP-135, WP-136 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -334,10 +334,10 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | PTS-11 | US-1113 | WP-122 | ADM, RULES, DB | reward_goal, reward_goal_progress, points_ledger | U, DB, E2E | U 8 · DB 43 · UI 6 · E2E 1 |
 | PTS-12 | US-1114 | WP-123, WP-136 | BRD, ADM | points_ledger | U, UI | U 3 · DB 1 · UI 4 |
 | NFR-12 | US-908, US-911 | WP-01, WP-02, WP-15, WP-85, WP-113, WP-119, WP-124, WP-125, WP-126, WP-128, WP-142, WP-143, WP-144 | all | — | CI | U 43 · DB 5 |
-| NFR-13 | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | BRD, ADM, UI | — | E2E, REV | U 39 · UI 64 · E2E 7 |
+| NFR-13 | US-910 | WP-37, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-145 | BRD, ADM, UI | — | E2E, REV | U 39 · UI 64 · E2E 7 |
 | NFR-14 | US-911 | WP-01, WP-41, WP-60, WP-65, WP-66, WP-67, WP-70, WP-83, WP-85, WP-88, WP-89, WP-90, WP-98, WP-99, WP-102, WP-108, WP-109, WP-111, WP-128 | CICD | — | CI, REV | U 46 · DB 14 · UI 1 · E2E 19 |
 | NFR-15 | US-107 | WP-51, WP-125, WP-137, WP-138 | ADM, UI | chore_occurrence, tag, calendar_source, device, reminder_preference | U, E2E | U 5 · UI 18 · E2E 1 |
-| NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141 | ADM, BRD, UI | — | E2E, CI | U 23 · DB 10 · UI 42 |
+| NFR-16 | US-912 | WP-53, WP-71, WP-96, WP-100, WP-101, WP-110, WP-118, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-145 | ADM, BRD, UI | — | E2E, CI | U 23 · DB 10 · UI 42 |
 | NFR-17 | US-109 | WP-57, WP-129 | ADM, DB, UI | chore_occurrence, redemption, device, calendar_source, menu_source, school_closure | U, DB, E2E | U 13 · DB 2 · UI 8 · E2E 3 |
 | NFR-18 | US-111 | WP-93, WP-94, WP-95, WP-96, WP-97, WP-137 | ADM, UI | — | U, E2E | U 34 · UI 10 · E2E 7 |
 | NFR-19 | US-913 | WP-85, WP-86 | CICD | — | CI, U | U 6 |
@@ -355,8 +355,8 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | **Total** | **82** | **73** | **4** | **159** |
 
 - Requirements: **159** · with at least one story: **159** · stories: **141** (P0: 12 · P1: 52 · P2: 30 · P3: 47).
-- With at least one work package: **159** · work packages: **140**.
-- Tests: **3783** (3213 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
+- With at least one work package: **159** · work packages: **141**.
+- Tests: **3798** (3228 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
 - Generated by `check_traceability.py --fix`; do not edit by hand.
 
 ---
@@ -521,6 +521,7 @@ Work packages (`05-backlog.md`) are assigned to these milestones. A milestone is
 
 | Version | Changes |
 |---|---|
+| 0.8.205 | WP-145 The board's Home on real days, matched to WP-139's mockup (NFR-11, NFR-13, NFR-16, BRD-03, BRD-05, BRD-07, BRD-08, BRD-09, CAL-04, US-1006, US-1008, D-173), added at the owner's request on 25 December and built from the mockup they approved that day: no migration, nothing new reaches the server. `(board)/board/whole-rows.tsx` (`useWholeRows()`, `More`), `dashboard.tsx` (the left column, the days of an overdue to-do), `calendar-ui.tsx` (all-day lanes, now on the skipped hours' band), `lib/dashboard.ts` (`groupOverdue()`, `daysLeft()`), `ui.css` (Home's type, sizes and layout). `/dev/board?day=…`. Tests: `e2e/ui/board-real-days.spec.ts`, `lib/dashboard.test.ts`. |
 | 0.8.204 | WP-140 gains the board's Chores screen, added at the owner's request on 24 December, recorded only (NFR-11, NFR-13, NFR-16): everyone's day in columns joins the redesign of the board's Calendar and person screens, as WP-139 found no redesign item named it. The size stays M; about 5 UI specs move, not 4 (today is added). Queued, mockup first. No code. |
 | 0.8.203 | WP-139 The redesign of the board's Home and rail (NFR-11, NFR-13, NFR-16, BRD-01, BRD-03, BRD-05, BRD-08, BRD-09, CAL-04, US-1001, US-1004, US-1008, D-172), from the mockup the owner approved on 23 December: no migration, nothing new reaches the server. `(board)/board/bar.tsx` (`BoardBar`: the date as the bar's title, the names and the connection under it, the lines, the weather, the clock), `lib/dashboard.ts` (`barLines()`, `homeCards()`), `today.tsx` (the lines, what waits in the foundation's `Sheet`, the rail's rows and pages), `dashboard.tsx` (Today's meals under the calendar, Goals and Coming up in one card), `calendar-ui.tsx` (an hour's row as tall as its events), `ui.css` (the block at its end, `--now` as the text's colour). Tests: `lib/dashboard.test.ts` (BRD-05-a), `packages/ui/src/contrast.test.ts` (NFR-11-n), `e2e/ui/dashboard.spec.ts` (BRD-01-a, BRD-03-a, BRD-05-b to BRD-05-d, BRD-09-a, BRD-09-b, CAL-04-a, CAL-04-b), `e2e/ui/board-fit.spec.ts` (BRD-08-b); `e2e/ui/board-meals.spec.ts`, `e2e/ui/weather.spec.ts` and the nightly `e2e/tests/board-layout.spec.ts` follow the new places. `scripts/screen-shots.mjs` adds the board's Home (`board-home*`); the guide's board pictures retaken. |
 | 0.8.202 | WP-144 The database test collision, six time limits, and one shared wait for the screen tests (NFR-11, NFR-12), added at the owner's request: no migration, no screen changed. The database test files run one at a time (`ci.yml`, `--test-concurrency=1`): two at once ran `alter role service_role set statement_timeout` together on one server ("tuple concurrently updated", #255). Six nightly tests have limits of 3× their slowest measured run (`penalties`, `board-shop`, `chores`, `mark-on-time`, `goals`, `devices`), and `scripts/e2e-run.mjs` (`timeIn()`) says where such a test's time went. The UI suite's `settled()` (`e2e/ui/test.ts`) waits until nothing on the page is moving, and fails a page that never comes to rest by naming what moves; `contrastOk()`, `scan()`, `pageWidth()`, `measure()`, `measureAll()` and `boxOf()` call it first, every UI spec is moved onto them, and `scripts/ui-measure.test.mjs` fails a spec that measures without them. Tests: `scripts/db-tests-serial.test.mjs` (NFR-12-w), `scripts/e2e-run.test.mjs` (NFR-12-x), `scripts/ui-measure.test.mjs` (NFR-12-y), `e2e/ui/settled.spec.ts` (NFR-11-m). |

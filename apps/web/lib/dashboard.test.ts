@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   barLines,
   chipState,
+  daysLeft,
   comingUp,
   dotsOn,
   familyList,
@@ -107,6 +108,69 @@ describe('today’s list', () => {
       ['Evening', ['Set the table']],
     ]);
     expect(list.map((s) => s.rows[0]?.chips[0]?.state)).toEqual(['overdue', 'late', 'open']);
+  });
+
+  // [BRD-07-c][D-173] The same to-do overdue from several days (WP-145).
+  const late = (id: string, chore: string, day: string, who: string, o: Partial<TodayItem> = {}) =>
+    item(id, {
+      choreId: chore,
+      title: chore,
+      kind: 'task',
+      dueDate: `2026-10-${day}`,
+      assignees: [who],
+      ...o,
+    });
+  const overdue = (items: TodayItem[]) =>
+    familyList(items, members, TODAY, '12:00').find((s) => s.key === 'overdue')!.rows;
+
+  it('[BRD-07-c][D-173] one row per person and to-do overdue from several days, holding each day, oldest first', () => {
+    const rows = overdue([
+      late('d3', 'dishes', '12', MAYA),
+      late('r1', 'recycling', '10', LEO),
+      late('d1', 'dishes', '08', MAYA),
+      late('d2', 'dishes', '10', MAYA),
+      late('b1', 'bike', '11', ALEX),
+    ]);
+    expect(rows.map((r) => [r.title, r.days?.map((d) => d.dueDate) ?? null])).toEqual([
+      ['dishes', ['2026-10-08', '2026-10-10', '2026-10-12']],
+      ['recycling', null],
+      ['bike', null],
+    ]);
+    // No day is lost: each has its own item to check off.
+    expect(rows[0]!.days!.map((d) => d.chips.map((c) => c.item.id))).toEqual([
+      ['d1'],
+      ['d2'],
+      ['d3'],
+    ]);
+    expect(daysLeft(rows[0]!)).toBe(3);
+  });
+
+  it('[BRD-07-c][D-173] a day checked off stays in its row, which counts the rest and reads as the oldest left', () => {
+    const rows = overdue([
+      late('d1', 'dishes', '08', MAYA, { status: 'completed', doneBy: [MAYA] }),
+      late('d2', 'dishes', '10', MAYA),
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(daysLeft(rows[0]!)).toBe(1);
+    expect(rows[0]!.chips.map((c) => [c.item.id, c.state])).toEqual([['d2', 'overdue']]);
+  });
+
+  it('[BRD-07-c][D-173] two people’s own: split only for the one with more than one day; a shared one keeps its faces', () => {
+    const own = (id: string, day: string, who: string) =>
+      late(id, 'room', day, who, { memberId: who });
+    const rows = overdue([own('l1', '11', LEO), own('m1', '11', MAYA), own('m2', '12', MAYA)]);
+    expect(rows.map((r) => [r.chips.map((c) => c.memberId), r.days?.length ?? 0])).toEqual([
+      [[MAYA], 2],
+      [[LEO], 0],
+    ]);
+    const both = overdue([
+      late('s1', 'yard', '10', LEO, { assignees: [LEO, ALEX] }),
+      late('s2', 'yard', '12', LEO, { assignees: [LEO, ALEX] }),
+    ]);
+    expect(both).toHaveLength(1);
+    expect(both[0]!.chips.map((c) => c.memberId)).toEqual([LEO, ALEX]);
+    // Each did their own on the same single day: one row with a face each, as ever.
+    expect(overdue([own('l1', '11', LEO), own('m1', '11', MAYA)])[0]!.chips).toHaveLength(2);
   });
 
   it('[CHR-05][D-30] waiting for a parent, done for someone else, or skipped', () => {

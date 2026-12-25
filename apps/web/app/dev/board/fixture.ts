@@ -816,6 +816,161 @@ export function withNothingYet(s: BoardSnapshot): BoardSnapshot {
   };
 }
 
+/** The made-up days in the shapes a real family's take (WP-145): see `withDay`. */
+export type DayShape = 'quiet' | 'packed' | 'nogoals' | 'nocoming';
+export const DAY_SHAPES: readonly DayShape[] = ['quiet', 'packed', 'nogoals', 'nocoming'];
+
+/**
+ * [BRD-09] The calendar of a made-up day's shape (WP-145). Quiet: a break across every day shown,
+ * one more all-day event tomorrow and two more today, and only two timed events in five days, on the
+ * fourth and fifth; packed: an event in most hours of every day, and four all-day ones today.
+ * `nocoming`: quiet with nothing all-day after today.
+ */
+export function shapeCalendar(cal: BoardCalendar, today: string, shape: DayShape): BoardCalendar {
+  const base = { changed: false };
+  const allDay = (id: string, calendarId: string, title: string, at: number, days = 1) => ({
+    ...base,
+    id,
+    calendarId,
+    title,
+    allDay: true,
+    start: nyAt(day(at, today), '00:00'),
+    end: nyAt(day(at + days, today), '00:00'),
+    startDate: day(at, today),
+    endDate: day(at + days - 1, today),
+  });
+  const timed = (id: string, calendarId: string, title: string, at: number, from: string) => ({
+    ...base,
+    id,
+    calendarId,
+    title,
+    allDay: false,
+    start: nyAt(day(at, today), from),
+    end: nyAt(day(at, today), `${String(Number(from.slice(0, 2)) + 1).padStart(2, '0')}:00`),
+    startDate: day(at, today),
+    endDate: day(at, today),
+    location: null,
+  });
+  const events: BoardEvent[] = [
+    allDay('break', 'cal-school', 'Autumn break', shape === 'nocoming' ? -1 : -2, 9),
+    allDay('shirt', 'cal-school', 'Wear a green shirt', 0),
+    allDay('cousins', 'cal-family', 'Cousins stay over', 0),
+    timed('haircut', 'cal-family', 'Haircut for Leo', 3, '10:30'),
+    timed('dinner', 'cal-family', 'Dinner at the lake', 4, '18:00'),
+  ];
+  if (shape !== 'nocoming') {
+    events.push(
+      allDay('bins', 'cal-family', 'Garden bins out', 1),
+      allDay('photos', 'cal-school', 'Class photo day', 8),
+      allDay('ivy', 'cal-family', 'Ivy’s birthday', 11),
+      allDay('fair', 'cal-school', 'Science fair', 14),
+      allDay('cabin', 'cal-family', 'Weekend at the cabin', 18, 2),
+    );
+  }
+  if (shape === 'packed') {
+    events.push(
+      allDay('library', 'cal-school', 'Library books due', 0),
+      allDay('visit', 'cal-family', 'Grandparents visit', 2, 3),
+    );
+    const titles = ['Piano lesson', 'Dentist', 'Soccer practice', 'Orthodontist', 'Team meeting'];
+    for (let d = 0; d < 7; d++) {
+      for (const [n, h] of ['08:00', '10:30', '13:00', '15:30', '17:00', '19:00'].entries()) {
+        const cals = ['cal-family', 'cal-school', 'cal-work'];
+        events.push(timed(`p${d}-${n}`, cals[(d + n) % 3]!, titles[(d + n) % 5]!, d, h));
+      }
+    }
+  }
+  return {
+    ...cal,
+    events: events
+      .filter((e) => e.startDate <= cal.to && e.endDate >= cal.from)
+      .sort(
+        (a, b) =>
+          a.startDate.localeCompare(b.startDate) ||
+          Number(b.allDay) - Number(a.allDay) ||
+          a.start.localeCompare(b.start),
+      ),
+  };
+}
+
+/**
+ * [BRD-09][BRD-07] A made-up day in the shape of a real one (WP-145, ?day=…), where the demo day is
+ * always full: `quiet`, three people, one goal, five things coming up, hardly any events, and nine
+ * things on the list, six of them overdue and most of those the same two to-dos over again; `packed`,
+ * everything at once; `nogoals` and `nocoming`, quiet with only one of the two cards. A quiet day has
+ * no meals unless the page asks for them (?meals=1).
+ */
+export function withDay(s: BoardSnapshot, shape: DayShape, meals: boolean): BoardSnapshot {
+  const { today } = s;
+  const like = s.occurrences[0]!;
+  const todo = (
+    id: string,
+    title: string,
+    icon: string,
+    who: string,
+    at: number,
+    points: number,
+    o: Partial<TodayItem> = {},
+  ): TodayItem => ({
+    ...like,
+    id: `${id}${at}`,
+    choreId: `c-${id}`,
+    title,
+    icon,
+    kind: 'task',
+    dueDate: day(at, today),
+    dueTime: null,
+    memberId: null,
+    assignees: [who],
+    status: 'scheduled',
+    doneBy: [],
+    rewarded: [],
+    points,
+    requiresApproval: false,
+    checkedAt: null,
+    ...o,
+  });
+  const done = { status: 'completed' as const, checkedAt: new Date(0).toISOString() };
+  const quiet: TodayItem[] = [
+    todo('dishes', 'Empty the dishwasher', 'chore-dishes', MAYA, -5, 5),
+    todo('dishes', 'Empty the dishwasher', 'chore-dishes', MAYA, -3, 5),
+    todo('dishes', 'Empty the dishwasher', 'chore-dishes', MAYA, -1, 5),
+    todo('recycling', 'Take out recycling', 'list-check', LEO, -4, 3),
+    todo('recycling', 'Take out recycling', 'list-check', LEO, -2, 3),
+    todo('bike', 'Fix the bike tire', 'list-check', ALEX, -1, 0),
+    todo('fish', 'Feed the goldfish', 'chore-pet', LEO, 0, 2, {
+      kind: 'chore',
+      dueTime: '07:30',
+      ...done,
+      doneBy: [LEO],
+      rewarded: [LEO],
+    }),
+    todo('read', 'Read for 20 minutes', 'chore-read', MAYA, 0, 10, {
+      kind: 'chore',
+      dueTime: '16:30',
+    }),
+    todo('porch', 'Sweep the porch', 'chore-plant', LEO, 0, 5, { kind: 'chore' }),
+  ];
+  const calendar = s.calendar ? shapeCalendar(s.calendar, today, shape) : null;
+  if (shape === 'packed') {
+    const more = s.goals.map((g) => ({ ...g, id: `${g.id}-2`, title: `${g.title} again` }));
+    return {
+      ...s,
+      calendar,
+      goals: [...s.goals, ...more],
+      occurrences: [...quiet.slice(0, 6), ...s.occurrences, quiet[8]!],
+    };
+  }
+  return {
+    ...s,
+    calendar,
+    meals: meals ? s.meals : null,
+    members: s.members.filter((m) => m.id !== SAM),
+    goals: shape === 'nogoals' ? [] : shape === 'nocoming' ? s.goals : s.goals.slice(0, 1),
+    occurrences: quiet,
+  };
+}
+
 /**
  * [BRD-05-c] Two things waiting for a parent (WP-139): Maya has asked for Movie night, and her
  * Homework waits to be checked.
