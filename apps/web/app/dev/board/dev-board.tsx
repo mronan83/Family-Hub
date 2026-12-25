@@ -1,6 +1,6 @@
 'use client';
 
-import { ThemeLock, type TextSize, type Theme } from '@familywise/ui';
+import { Icon, ThemeLock, type TextSize, type Theme } from '@familywise/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { boardHealth, type JobHealth } from '@/lib/board-health';
 import { openBoardStore } from '@/lib/board-store';
@@ -248,6 +248,13 @@ export function DevBoard({
                 effectiveLayout(snapshot.layout.household, snapshot.layout.board).weather ? (
                   <WeatherNow weather={snapshot.weather} today={isoDay(TZ, now)} />
                 ) : null
+              }
+              // [DEV-05] What a paired board says of its connection, so pictures of this page have it.
+              live={
+                <span className="fw-live">
+                  <Icon name={online ? 'wifi' : 'wifi-off'} size={28} />
+                  {online ? 'Live' : 'Reconnecting…'}
+                </span>
               }
               health={health}
               lines={lines}

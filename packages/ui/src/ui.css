@@ -12673,6 +12673,8 @@ a.fw-segmented__opt {
 }
 /* How many asks wait: a round badge on the button's corner, clear of its word. */
 .fw-today__people .fw-today__railcount {
+  top: -20px;
+  right: -12px;
   box-sizing: border-box;
 }
 .fw-today__owes-chip {
@@ -13194,7 +13196,7 @@ a.fw-segmented__opt {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-1);
   padding-bottom: var(--s-1);
   background: var(--surface);
 }
@@ -13344,9 +13346,23 @@ a.fw-segmented__opt {
   transform: rotate(-90deg);
 }
 :is(.fw-dash__card-head, .fw-dash__head) > .fw-more {
+  position: relative;
+  z-index: 0;
   margin-block: -11px;
   margin-left: auto;
+  padding: 0 10px 0 16px;
+  background: transparent;
 }
+/* 56 px to press, drawn 40 px tall: clear of the line above it and of the row below. */
+:is(.fw-dash__card-head, .fw-dash__head) > .fw-more::before {
+  position: absolute;
+  inset: 8px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--field);
+  content: '';
+}
+
 .fw-dash__list,
 .fw-hgrid {
   position: relative;
