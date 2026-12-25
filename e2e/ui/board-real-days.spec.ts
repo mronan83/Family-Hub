@@ -242,6 +242,18 @@ test('[BRD-09-d][D-173] with room to spare Today’s meals and the card beside i
   await expect.poll(() => inView('Orthodontist')).toBe(true);
 });
 
+test('[BRD-09-f][D-173] a school menu’s arrow is at the card’s edge, with the card wide or beside another', async ({
+  page,
+}) => {
+  for (const query of ['home=new', 'groceries=1']) {
+    await open(page, query);
+    const card = (await boxOf(page.locator('.fw-dash__meals')))!;
+    const arrow = (await boxOf(page.locator('.fw-dash__meals .fw-meals__menu > svg')))!;
+    // The card's own 24 px of room, and no more than a few beside it.
+    expect(card.x + card.width - (arrow.x + arrow.width), query).toBeLessThan(32);
+  }
+});
+
 test('[CAL-04-c][D-173] every all-day event shows while there is room; with a full week, two rows and “+N” on the day', async ({
   page,
 }) => {

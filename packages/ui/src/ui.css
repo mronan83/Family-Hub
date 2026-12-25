@@ -13116,6 +13116,7 @@ a.fw-segmented__opt {
   border: 0;
 }
 .fw-dash__meals .fw-meals__menu-text {
+  flex: 1; /* its arrow at the card's edge, however short the menu */
   overflow: visible;
   white-space: normal;
 }
