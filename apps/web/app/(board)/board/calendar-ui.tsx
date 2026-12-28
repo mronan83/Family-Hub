@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, Button, Icon, type IconName, zoomAt } from '@familywise/ui';
+import { Avatar, Icon, zoomAt } from '@familywise/ui';
 import {
   type CSSProperties,
   type PointerEvent,
@@ -30,7 +30,6 @@ import {
   shortClock,
   sideBySide,
   splitDays,
-  MONTH_SHOWN,
   rangeFor,
   step,
   shownCalendar,
@@ -44,15 +43,17 @@ import type {
   BoardSnapshot,
 } from '@/lib/snapshot';
 
+import { BoardSheet } from './board-sheet';
 import { More, MoreRoom, useWholeRows } from './whole-rows';
 
 /** Reads a range the snapshot doesn't hold (`board_calendar()` on a board); null when it can't. */
 export type LoadCalendar = (from: string, to: string) => Promise<BoardCalendar | null>;
 
-const VIEWS: { view: CalendarView; label: string; icon: IconName }[] = [
-  { view: 'day', label: 'Day', icon: 'view-day' },
-  { view: 'week', label: 'Week', icon: 'view-week' },
-  { view: 'month', label: 'Month', icon: 'view-month' },
+/** The longest first, as Home's switch has them (D-74). */
+const VIEWS: { view: CalendarView; label: string }[] = [
+  { view: 'month', label: 'Month' },
+  { view: 'week', label: 'Week' },
+  { view: 'day', label: 'Day' },
 ];
 const UNIT: Record<CalendarView, string> = { day: 'day', week: 'week', month: 'month' };
 /** How far a finger moves sideways before it turns the page. */
@@ -174,48 +175,48 @@ export function CalendarScreen({
   return (
     <section className="fw-bcal" aria-labelledby="cal-title" aria-busy={loading}>
       <header className="fw-bcal__head">
-        <div className="fw-bcal__views" role="group" aria-label="Calendar view">
-          {VIEWS.map((v) => (
-            <button
-              key={v.view}
-              type="button"
-              className="fw-bcal__view"
-              aria-pressed={view === v.view}
-              onClick={() => setView(v.view)}
-            >
-              <Icon name={v.icon} size={36} />
-              {v.label}
-            </button>
-          ))}
-        </div>
+        <h2 id="cal-title" className="fw-dash__head fw-bcal__title-date">
+          <Icon name="calendar" size={40} />
+          {title}
+        </h2>
         <div className="fw-bcal__nav">
           <button
             type="button"
-            className="fw-bcal__step"
+            className="fw-bcal__step fw-press"
             aria-label={`Previous ${UNIT[view]}`}
             onClick={() => setAnchor((a) => step(view, a, -1))}
           >
-            <Icon name="chevron-left" size={40} />
-          </button>
-          <h2 id="cal-title" className="fw-bcal__title-date">
-            {title}
-          </h2>
-          <button
-            type="button"
-            className="fw-bcal__step"
-            aria-label={`Next ${UNIT[view]}`}
-            onClick={() => setAnchor((a) => step(view, a, 1))}
-          >
-            <Icon name="chevron-right" size={40} />
+            <Icon name="chevron-left" size={36} />
           </button>
           <button
             type="button"
-            className="fw-bcal__today"
+            className="fw-bcal__today fw-press"
             disabled={showsToday}
             onClick={() => setAnchor(today)}
           >
             Today
           </button>
+          <button
+            type="button"
+            className="fw-bcal__step fw-press"
+            aria-label={`Next ${UNIT[view]}`}
+            onClick={() => setAnchor((a) => step(view, a, 1))}
+          >
+            <Icon name="chevron-right" size={36} />
+          </button>
+        </div>
+        <div className="fw-dash__spans fw-bcal__views" role="group" aria-label="Calendar view">
+          {VIEWS.map((v) => (
+            <button
+              key={v.view}
+              type="button"
+              className="fw-dash__span fw-bcal__view fw-press"
+              aria-pressed={view === v.view}
+              onClick={() => setView(v.view)}
+            >
+              {v.label}
+            </button>
+          ))}
         </div>
       </header>
 
@@ -264,47 +265,120 @@ export function CalendarScreen({
             }
           />
         ) : (
-          <ol className="fw-bcal__month" aria-label={title}>
-            {days.map((d) => {
-              const list = eventsOn(events, d);
-              const more = list.length - MONTH_SHOWN;
-              const outside = d.slice(0, 7) !== anchor.slice(0, 7);
-              return (
-                <li
-                  key={d}
-                  data-outside={outside ? '' : undefined}
-                  data-today={d === today ? '' : undefined}
-                >
-                  <button
-                    type="button"
-                    className="fw-bcal__cell"
-                    aria-label={`${dayName(d)}: ${list.length === 1 ? '1 event' : `${list.length} events`}`}
-                    onClick={() => {
-                      setView('day');
-                      setAnchor(d);
-                    }}
-                  >
-                    <span className="fw-bcal__date">{Number(d.slice(8))}</span>
-                    {list.slice(0, MONTH_SHOWN).map((e) => (
-                      <span
-                        key={e.id}
-                        className="fw-bcal__chip"
-                        style={{
-                          ['--cal' as string]: `var(--${calendars.get(e.calendarId)?.color ?? 'member-6'}-line)`,
-                        }}
-                      >
-                        {e.title || 'Untitled event'}
-                      </span>
-                    ))}
-                    {more > 0 ? <span className="fw-bcal__more">+{more} more</span> : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <MonthGrid
+            days={days}
+            month={anchor.slice(0, 7)}
+            title={title}
+            events={events}
+            calendars={calendars}
+            today={today}
+            onOpenDay={(d) => {
+              setView('day');
+              setAnchor(d);
+            }}
+          />
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * [CAL-04][CAL-05] The Calendar's month (WP-140): five or six weeks, always whole on the screen, under
+ * their weekdays' names. A day shows as many events as fit, each title whole (it takes a second line),
+ * and "+N" beside its number for the rest; a tap opens the day.
+ */
+function MonthGrid({
+  days,
+  month,
+  title,
+  events,
+  calendars,
+  today,
+  onOpenDay,
+}: {
+  days: string[];
+  month: string;
+  title: string;
+  events: BoardEvent[];
+  calendars: Map<string, BoardCalendarSource>;
+  today: string;
+  onOpenDay: (date: string) => void;
+}) {
+  const box = useRef<HTMLOListElement>(null);
+  const [out, setOut] = useState<Record<string, number>>({});
+  // Which events are whole in their day: the ones past its foot are out of sight, and counted.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      const next: Record<string, number> = {};
+      for (const list of el.querySelectorAll<HTMLElement>('.fw-bcal__chips')) {
+        let n = 0;
+        for (const chip of list.children as HTMLCollectionOf<HTMLElement>) {
+          const over = chip.offsetTop + chip.offsetHeight > list.clientHeight + 1;
+          if (over) n++;
+          chip.style.visibility = over ? 'hidden' : '';
+        }
+        if (n) next[list.dataset.day!] = n;
+      }
+      setOut((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    };
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(el);
+    fit();
+    void document.fonts?.ready.then(fit);
+    return () => sizes.disconnect();
+  }, [events, days]);
+  return (
+    <div className="fw-bcal__monthbox">
+      <ol className="fw-bcal__weekdays" aria-hidden>
+        {days.slice(0, 7).map((d) => (
+          <li key={d}>{dayName(d).slice(0, 3)}</li>
+        ))}
+      </ol>
+      <ol ref={box} className="fw-bcal__month" aria-label={title} data-weeks={days.length / 7}>
+        {days.map((d) => {
+          const list = eventsOn(events, d);
+          return (
+            <li
+              key={d}
+              data-outside={d.slice(0, 7) !== month ? '' : undefined}
+              data-today={d === today ? '' : undefined}
+            >
+              <button
+                type="button"
+                className="fw-bcal__cell fw-press"
+                aria-label={`${dayName(d)}: ${list.length === 1 ? '1 event' : `${list.length} events`}`}
+                onClick={() => onOpenDay(d)}
+              >
+                <span className="fw-bcal__cellhead">
+                  <span className="fw-bcal__date">{Number(d.slice(8))}</span>
+                  {out[d] ? (
+                    <span className="fw-bcal__more">
+                      {out[d] === list.length
+                        ? `${list.length} ${list.length === 1 ? 'event' : 'events'}`
+                        : `+${out[d]} more`}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="fw-bcal__chips" data-day={d}>
+                  {list.map((e) => (
+                    <span
+                      key={e.id}
+                      className="fw-bcal__chip"
+                      style={calColor(calendars.get(e.calendarId))}
+                    >
+                      {e.title || 'Untitled event'}
+                    </span>
+                  ))}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
@@ -354,29 +428,11 @@ export function EventDetails({
   ink: Ink;
   onClose: () => void;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.querySelector<HTMLButtonElement>('.fw-details__close')?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [onClose]);
   const c = ink.calendars.get(event.calendarId);
   const people = peopleOf(c, ink);
   return (
-    <div className="fw-today__scrim">
-      <div
-        ref={box}
-        className="fw-today__picker fw-details fw-evdetails"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="event-title"
-        style={calColor(c)}
-      >
-        <header className="fw-details__head">
-          <span className="fw-evdetails__swatch" aria-hidden />
-          <h2 id="event-title">{event.title || 'Untitled event'}</h2>
-        </header>
+    <BoardSheet title={event.title || 'Untitled event'} onClose={onClose}>
+      <div className="fw-details fw-evdetails" style={calColor(c)}>
         <dl className="fw-details__facts">
           <dt>
             <Icon name="clock" size={36} />
@@ -432,13 +488,8 @@ export function EventDetails({
             </>
           ) : null}
         </dl>
-        <div className="fw-today__picker-actions">
-          <Button variant="secondary" icon="close" className="fw-details__close" onClick={onClose}>
-            Close
-          </Button>
-        </div>
       </div>
-    </div>
+    </BoardSheet>
   );
 }
 
@@ -780,6 +831,9 @@ function GridEvent({
   time,
   style,
   tall,
+  full,
+  hours,
+  at,
   onOpen,
 }: {
   piece: Piece;
@@ -788,6 +842,11 @@ function GridEvent({
   time: string | null;
   style?: CSSProperties;
   tall?: boolean;
+  /** A day on its own has the width to say where it is and whose, on the same line. */
+  full?: boolean;
+  /** The hours its block covers, for the hours' heights (`hourHeights`). */
+  hours?: [number, number];
+  at?: number;
   onOpen: (e: BoardEvent) => void;
 }) {
   const e = piece.event;
@@ -802,21 +861,78 @@ function GridEvent({
       data-calendar={c?.name}
       data-past={past ? '' : undefined}
       data-tall={tall ? '' : undefined}
+      data-from={hours?.[0]}
+      data-to={hours?.[1]}
+      data-at={at}
       aria-label={eventLabel(e, ink)}
       style={{ ...calColor(c), ...style }}
       onClick={() => onOpen(e)}
     >
-      {lead ? when : null}
-      <span className="fw-tgrid__title">{e.title || 'Untitled event'}</span>
-      {lead ? null : when}
+      <span className="fw-tgrid__in">
+        {lead ? when : null}
+        {/* The title may go under its time whole, rather than break beside it. */}
+        {lead ? <wbr /> : null}
+        <span className="fw-tgrid__title">{e.title || 'Untitled event'}</span>
+        {lead ? null : when}
+        {full && e.location ? <span className="fw-tgrid__time">{e.location}</span> : null}
+        {full ? (
+          <span className="fw-tgrid__faces">
+            {peopleOf(c, ink).map((m) => (
+              <Avatar
+                key={m.id}
+                name={m.displayName}
+                avatarKey={m.avatarKey}
+                color={m.color}
+                size={40}
+                decorative
+              />
+            ))}
+          </span>
+        ) : null}
+      </span>
     </button>
   );
 }
 
+/** [BRD-09-c] An hour of the Week or Day is whole or out of sight, and now's time with it. */
+const SCALE_ROWS = {
+  units: ':scope > .fw-tgrid__slot',
+  keep: '.fw-tgrid__now-tag',
+  across: '.fw-tgrid__in > :is(.fw-tgrid__title, .fw-tgrid__time)',
+};
+/** The least an hour of the Week or Day takes, so its name and a line of an event fit. */
+const HOUR_MIN = 34;
+
 /**
- * [CAL-04][D-82] The Calendar's Week and Day (WP-52): all-day events in three lanes across the days,
- * then the hours to scale, 8 am to 8 pm at least and as far as the events go; events that overlap
- * sit side by side. Now is a line across today. A week's day head opens it as a day.
+ * [CAL-04-d] The hours' heights: the same for all while every block holds its words; an hour with a
+ * block that needs more is taller, and height to spare is shared by them all. `needs` are the blocks'
+ * hours and the height their words take.
+ */
+export function hourHeights(
+  from: number,
+  to: number,
+  room: number,
+  needs: { start: number; end: number; height: number }[],
+): number[] {
+  const h = Array.from({ length: to - from }, () => HOUR_MIN);
+  const part = (n: { start: number; end: number }, i: number) =>
+    Math.max(0, Math.min(n.end, from + i + 1) - Math.max(n.start, from + i));
+  // The shortest first: what they add is there for the longer ones over the same hours.
+  for (const n of [...needs].sort((a, b) => a.end - a.start - (b.end - b.start))) {
+    const has = h.reduce((sum, x, i) => sum + x * part(n, i), 0);
+    if (has <= 0 || has >= n.height) continue;
+    for (let i = 0; i < h.length; i++) if (part(n, i) > 0) h[i]! *= n.height / has;
+  }
+  const spare = (room - h.reduce((a, b) => a + b, 0)) / h.length;
+  return spare > 0 ? h.map((x) => x + spare) : h;
+}
+
+/**
+ * [CAL-04][D-82] The Calendar's Week and Day (WP-52, WP-140): all-day events in lanes across the days,
+ * then the hours, 8 am to 8 pm at least and as far as the events go; events that overlap sit side by
+ * side. No title is cut short: it takes another line, and an hour that needs the height for it is
+ * taller than the rest. More hours than fit scroll, whole hours at rest. Now is a line across today.
+ * A week's day head opens it as a day.
  */
 export function TimeGrid({
   days,
@@ -838,48 +954,135 @@ export function TimeGrid({
     () => splitDays(events, days, ink.timeZone),
     [events, days, ink.timeZone],
   );
+  const single = days.length === 1;
+  // Every all-day event has its lane while the hours still fit under them, else two and "+N".
+  const [squeezed, setSqueezed] = useState(false);
   const { bars, more } = useMemo(
-    () => allDayLanes(allDay, days, days.length === 1 ? 6 : 3),
-    [allDay, days],
+    () => allDayLanes(allDay, days, squeezed && !single ? 2 : Math.max(1, allDay.length)),
+    [allDay, days, squeezed, single],
   );
-  const placed = useMemo(() => sideBySide(pieces), [pieces]);
+  // A block that needs more than its time for its words has the free time after it, up to an hour and
+  // a half, before the hours have to grow.
+  const placed = useMemo(
+    () =>
+      sideBySide(pieces).map((p) => {
+        const end = Math.max(p.end, p.start + 0.5);
+        const next = pieces.filter((o) => o.day === p.day && o.start >= p.end && o !== p);
+        return { ...p, until: Math.max(end, Math.min(end + 1.5, 24, ...next.map((o) => o.start))) };
+      }),
+    [pieces],
+  );
   const ti = days.indexOf(today);
   const { from, to } = gridHours(pieces, ti >= 0 ? now : undefined);
-  const pct = (h: number) => `${((h - from) / (to - from)) * 100}%`;
   const lanes = bars.length ? Math.max(...bars.map((b) => b.lane)) + 1 : 0;
-  const single = days.length === 1;
   const col = (d: number) => d + 2;
-  const hourMarks = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  // A day with events side by side is wider than one without, so their words have room.
+  const columns = useMemo(() => {
+    const most = days.map((_, d) =>
+      Math.max(1, ...placed.filter((p) => p.day === d).map((p) => p.cols)),
+    );
+    return `var(--gutter) ${most.map((n) => `minmax(0, ${Math.min(2.4, 1 + (n - 1) * 0.8)}fr)`).join(' ')}`;
+  }, [days, placed]);
+  const root = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [heights, setHeights] = useState<number[]>([]);
+  // The height each block's words take, by its place in `placed`.
+  const [words, setWords] = useState<number[]>([]);
+  const tried = useRef<{ events: unknown; room: number }>({ events: null, room: 0 });
+  useLayoutEffect(() => {
+    const box = body.current;
+    const all = root.current;
+    if (!box || !all) return;
+    const fit = () => {
+      const whole = all.clientHeight;
+      if (tried.current.events !== allDay || Math.abs(tried.current.room - whole) > 1) {
+        tried.current = { events: allDay, room: whole };
+        setSqueezed(false);
+      }
+      const needs = [...box.querySelectorAll<HTMLElement>('.fw-tgrid__event')].map((el) => ({
+        start: Number(el.dataset.from),
+        end: Number(el.dataset.to),
+        height: el.querySelector<HTMLElement>('.fw-tgrid__in')!.offsetHeight + 8,
+        at: Number(el.dataset.at),
+      }));
+      const tall: number[] = [];
+      for (const n of needs) tall[n.at] = n.height;
+      setWords((was) => (String(was) === String(tall) ? was : tall));
+      // [BRD-08] At larger text the screen scrolls, not the hours: all of them, at their own height.
+      const scrolls = getComputedStyle(box).overflowY !== 'visible';
+      const next = hourHeights(from, to, scrolls ? box.clientHeight : 0, needs);
+      if (scrolls && next.reduce((a, b) => a + b, 0) > box.clientHeight + 1) setSqueezed(true);
+      setHeights((was) =>
+        was.length === next.length && was.every((x, i) => Math.abs(x - next[i]!) < 0.5)
+          ? was
+          : next,
+      );
+    };
+    fit();
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(all);
+    sizes.observe(box);
+    void document.fonts?.ready.then(fit);
+    return () => sizes.disconnect();
+  }, [placed, from, to, allDay, squeezed, columns]);
+  const hours = Array.from({ length: to - from }, (_, i) => from + i);
+  const y = (h: number) => {
+    const i = Math.min(hours.length, Math.max(0, h - from));
+    const at = Math.floor(i);
+    const before = heights.slice(0, at).reduce((a, b) => a + b, 0);
+    return before + (i - at) * (heights[at] ?? 0);
+  };
+  const ready = heights.length === hours.length;
+  const rest = useWholeRows(body, heights, SCALE_ROWS);
+  // More hours than fit: it opens at the hour before now, or before the first event of another day.
+  const first = ti >= 0 ? now : Math.min(...pieces.map((p) => p.start), to);
+  const goTo = Math.max(from, Math.floor(first) - 1);
+  useEffect(() => {
+    const box = body.current;
+    if (!box || !ready) return;
+    if (box.scrollHeight > box.clientHeight + 1) {
+      box.scrollTop = y(goTo);
+      return;
+    }
+    // At larger text the screen is what scrolls: only when now would be under its foot.
+    const screen = box.closest<HTMLElement>('.fw-today__screen');
+    const tag = box.querySelector<HTMLElement>('.fw-tgrid__now-tag');
+    if (!screen || !tag) return;
+    const under = tag.getBoundingClientRect().bottom - screen.getBoundingClientRect().bottom;
+    if (under > -40) screen.scrollTop += (under + screen.clientHeight * 0.4) / zoomAt(box);
+    // When it is drawn for other days or hours, not as the minutes pass.
+  }, [ready, days, goTo]);
   return (
-    <div className="fw-tgrid" data-days={days.length}>
+    <div ref={root} className="fw-tgrid" data-days={days.length}>
       <div
         className="fw-tgrid__top"
         style={{
-          gridTemplateColumns: `var(--gutter) repeat(${days.length}, minmax(0, 1fr))`,
-          gridTemplateRows: `auto repeat(${single ? Math.ceil(lanes / 2) : lanes}, auto)`,
+          gridTemplateColumns: columns,
+          gridTemplateRows: single ? 'auto' : `auto repeat(${lanes}, auto)`,
         }}
       >
         {ti >= 0 && !single ? (
           <div className="fw-tgrid__tint" style={{ gridColumn: col(ti), gridRow: '1 / -1' }} />
         ) : null}
-        {days.map((d, i) => (
-          <DayHead
-            key={d}
-            date={d}
-            today={d === today}
-            more={more[i]!}
-            long={single}
-            onOpen={onOpenDay ? () => onOpenDay(d) : undefined}
-            style={{ gridColumn: col(i), gridRow: 1 }}
-          />
-        ))}
+        {single
+          ? null
+          : days.map((d, i) => (
+              <DayHead
+                key={d}
+                date={d}
+                today={d === today}
+                more={more[i]!}
+                onOpen={onOpenDay ? () => onOpenDay(d) : undefined}
+                style={{ gridColumn: col(i), gridRow: 1 }}
+              />
+            ))}
         {lanes ? (
-          <span className="fw-tgrid__label" style={{ gridColumn: 1, gridRow: 2 }}>
+          <span className="fw-tgrid__label" style={{ gridColumn: 1, gridRow: single ? 1 : 2 }}>
             All day
           </span>
         ) : null}
-        {single ? (
-          <ul className="fw-tgrid__chips" style={{ gridColumn: 2, gridRow: '2 / -1' }}>
+        {single && lanes ? (
+          <ul className="fw-tgrid__chips" style={{ gridColumn: 2, gridRow: 1 }}>
             {bars.map((b) => (
               <li key={b.event.id}>
                 <AllDayBar bar={b} ink={ink} onOpen={setOpen} style={{}} />
@@ -899,13 +1102,24 @@ export function TimeGrid({
         )}
       </div>
       <div
+        ref={body}
         className="fw-tgrid__body"
-        style={{ gridTemplateColumns: `var(--gutter) repeat(${days.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: columns, gridAutoRows: `${ready ? y(to) : 0}px` }}
       >
+        {/* The hours: each a row across the days, its name in the gutter. */}
+        {ready
+          ? hours.map((h) => (
+              <div
+                key={h}
+                className="fw-tgrid__slot"
+                style={{ top: y(h), height: y(h + 1) - y(h) }}
+              />
+            ))
+          : null}
         <div className="fw-tgrid__hours" aria-hidden>
-          {hourMarks.map((h) => (
-            <span key={h} className="fw-tgrid__hour" style={{ top: pct(h) }}>
-              {h < to && !(ti >= 0 && Math.abs(h - now) < 0.4) ? hourLabel(h) : ''}
+          {hours.map((h) => (
+            <span key={h} className="fw-tgrid__hour" style={{ top: y(h) }}>
+              {ti >= 0 && Math.abs(h - now) * (heights[0] ?? 0) < 26 ? '' : hourLabel(h)}
             </span>
           ))}
         </div>
@@ -916,10 +1130,8 @@ export function TimeGrid({
             aria-label={dayName(d)}
             data-today={d === today ? '' : undefined}
           >
-            {hourMarks.map((h) => (
-              <div key={h} className="fw-tgrid__rule" style={{ top: pct(h) }} />
-            ))}
             {placed
+              .map((p, at) => ({ ...p, at }))
               .filter((p) => p.day === i)
               .map((p) => {
                 const top = Math.max(p.start, from);
@@ -930,18 +1142,21 @@ export function TimeGrid({
                     piece={p}
                     ink={ink}
                     past={d < today || (d === today && p.end <= now)}
+                    full={single}
                     time={
                       tall || single || p.continued
                         ? timeRange(p, ink.timeZone)
-                        : p.end - p.start < 0.5
+                        : p.start % 1
                           ? shortClock(p.start)
                           : null
                     }
                     tall={tall}
+                    hours={[top, Math.max(p.until, top + 0.5)]}
+                    at={p.at}
                     onOpen={setOpen}
                     style={{
-                      top: pct(top),
-                      height: `calc(${pct(p.end)} - ${pct(top)})`,
+                      top: y(top),
+                      height: Math.max(y(Math.max(p.end, top + 0.5)) - y(top), words[p.at] ?? 0),
                       left: `${(p.col / p.cols) * 100}%`,
                       width: `${100 / p.cols}%`,
                     }}
@@ -949,16 +1164,18 @@ export function TimeGrid({
                 );
               })}
             {d === today && now >= from && now <= to ? (
-              <div className="fw-tgrid__now" style={{ top: pct(now) }} />
+              <div className="fw-tgrid__now" style={{ top: y(now) }} />
             ) : null}
           </section>
         ))}
         {ti >= 0 && now >= from && now <= to ? (
-          <span className="fw-tgrid__now-tag" style={{ top: pct(now) }}>
+          <span className="fw-tgrid__now-tag" style={{ top: y(now) }}>
             {shortClock(now)}
           </span>
         ) : null}
+        <MoreRoom />
       </div>
+      <More hidden={rest.hidden} onNext={rest.next} what="the day" noun="hour" />
       {open ? <EventDetails event={open} ink={ink} onClose={() => setOpen(null)} /> : null}
     </div>
   );

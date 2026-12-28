@@ -3,7 +3,6 @@
 import {
   Avatar,
   Button,
-  ChoreTile,
   GoalMeter,
   Icon,
   type IconName,
@@ -15,10 +14,10 @@ import { money, owedTotal } from '@/lib/penalties';
 import { owedLine } from '@/lib/penalty-rules';
 import { goalPaybacks, owesPaybackLine, owesPaybacks } from '@/lib/paybacks';
 import {
+  type CSSProperties,
   type ReactNode,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -42,7 +41,14 @@ import {
   type CancelAsk,
   REQUEST_WORDS,
 } from '@/lib/shop';
-import type { BoardMember, BoardRequest, BoardShopItem, BoardSnapshot } from '@/lib/snapshot';
+import type {
+  BoardEvent,
+  BoardGoal,
+  BoardMember,
+  BoardRequest,
+  BoardShopItem,
+  BoardSnapshot,
+} from '@/lib/snapshot';
 import {
   boardActivity,
   defaultDoers,
@@ -52,8 +58,6 @@ import {
   pickerOrder,
   pointsHeld,
   progress,
-  sections,
-  tileView,
   type TodayItem,
   undoUntil,
 } from '@/lib/today';
@@ -76,9 +80,11 @@ import { Dashboard, Who } from './dashboard';
 import { GroceriesBoard } from './groceries-ui';
 import type { PostGroceries } from '@/lib/grocery-asks';
 import type { LoadRecipes, SignRecipeFiles } from '@/lib/board-recipes';
-import { MealsWeek, TodayMeals } from './meals-ui';
+import { mealLines, MealsWeek, TodayMeals } from './meals-ui';
 import { type LoadLunches, LunchesScreen } from './lunches-ui';
 import { type AskLunch, type SeenLunch } from '@/lib/lunch-picks';
+import { BoardSheet, SheetRows } from './board-sheet';
+import { DayList, Part } from './day-list';
 import { Celebration, FamilyGoals, GoalsCard, useCelebrations } from './goals-ui';
 import { iconOf, type PhotoUrl } from './picture';
 import { RequestsCard, ShopDialog, useShop } from './shop-ui';
@@ -88,8 +94,6 @@ import { useOnline } from './use-online';
 const DEBOUNCE_MS = 500;
 /** Any screen goes back to the dashboard, scrolled to the top, after this long untouched (BRD-06). */
 const IDLE_MS = 90_000;
-/** How long "Tap again to undo" waits for the second tap. */
-const ARM_MS = 4_000;
 /** How long a notice stays. */
 const NOTICE_MS = 6_000;
 /** How long a check-off celebrates (06 §6: about 600 ms for the pop and the count). */
@@ -103,6 +107,59 @@ interface Override {
   checkedAt: string | null;
   /** When the database wrote what it answered (its clock); null until answered. */
   serverAt: string | null;
+}
+
+/**
+ * [BRD-07] Chores' columns (WP-140): up to four people side by side; more take a second row, and the
+ * family's goals the room left at its end (or a row of their own under everyone when there is none).
+ */
+function acrossFor(people: number, goals: boolean): number {
+  if (people <= 4) return Math.max(2, people);
+  return Math.min(4, Math.ceil((people + (goals ? 1 : 0)) / 2));
+}
+function columnSpan(n: number, people: number, goals: boolean): number {
+  const across = acrossFor(people, goals);
+  const last = people % across;
+  // With no goals to fill it, a short last row shares its width.
+  if (!goals && people > 4 && last && n >= people - last) return 12 / last;
+  return 12 / across;
+}
+function choresGrid(people: number, goals: boolean): CSSProperties {
+  const across = acrossFor(people, goals);
+  const left = people % across;
+  const beside = goals && left > 0;
+  const rows = Math.ceil(people / across);
+  return {
+    ['--goals' as string]: beside ? `span ${((across - left) * 12) / across}` : '1 / -1',
+    // Two rows share the height by what they hold, so a full one is never short beside an empty one.
+    ['--rows' as string]:
+      (rows > 1 ? `repeat(${rows}, minmax(220px, auto))` : 'minmax(0, 1fr)') +
+      (goals && !beside ? ' auto' : ''),
+  };
+}
+
+/** The room a person's cards have down a column at Standard, in the board's px. */
+const COLUMN = 826;
+const pointsHeight = (has: { recent: number; owes: number; wish: boolean; asks: number }) =>
+  64 +
+  Math.max(1, has.recent) * 42 +
+  (has.owes ? 54 + has.owes * 42 : 0) +
+  (has.wish ? 196 : 124) +
+  (has.asks ? 54 + has.asks * 84 : 0);
+const goalHeight = (g: BoardGoal) =>
+  g.repeat === 'none' ? (g.status === 'achieved' ? 140 : 70 + g.rules.length * 56) : 300;
+/**
+ * [WP-140] Which of a person's cards stand under their points, not over today's meals: the choice that
+ * leaves the least out of sight, so nothing is cut beside a blank. By the height their rows take.
+ */
+export function underPoints(h: { points: number; goals: number; events: number; meals: number }) {
+  const goals = h.goals ? h.goals + 70 : 0;
+  const meals = h.meals ? h.meals + 90 : 0;
+  const over = (g: boolean, e: boolean) =>
+    Math.max(0, h.points + (g ? goals : 0) + (e ? h.events + 16 : 0) - COLUMN) +
+    Math.max(0, meals + (g ? 0 : goals) + (e ? 0 : h.events + 16) - COLUMN);
+  const ways = [false, true].flatMap((g) => [false, true].map((e) => ({ goals: g, events: e })));
+  return ways.reduce((a, b) => (over(b.goals, b.events) < over(a.goals, a.events) ? b : a));
 }
 
 /** The household's time of day as HH:MM, to compare with due times. */
@@ -454,140 +511,6 @@ function Flame({ days }: { days: number }) {
   );
 }
 
-interface TileProps {
-  item: TodayItem;
-  viewer: string;
-  today: string;
-  nowTime: string;
-  name: (id: string) => string;
-  showPoints: boolean;
-  celebrate: boolean;
-  undoable: boolean;
-  onTap: () => void;
-  onUndo: () => void;
-  /** [D-66] Opens the item in full: its description, or a title too long for the tile. */
-  onMore: () => void;
-}
-
-/**
- * [CHR-04][BRD-03] One item: the whole tile is the button while it can be checked off (56 px and
- * up, by touch, click or keyboard alike). Once done, a separate Undo button stays for the undo
- * window, and needs a second tap (06 §6: destructive actions confirm).
- */
-function Tile({
-  item,
-  viewer,
-  today,
-  nowTime,
-  name,
-  showPoints,
-  celebrate,
-  undoable,
-  onTap,
-  onUndo,
-  onMore,
-}: TileProps) {
-  const view = tileView(item, viewer, today, nowTime, name);
-  const [armed, setArmed] = useState(false);
-  // [D-66] Tiles are all one height: a title that doesn't fit, or a description, gets "More info".
-  const box = useRef<HTMLLIElement>(null);
-  const [clipped, setClipped] = useState(false);
-  useLayoutEffect(() => {
-    const title = box.current?.querySelector<HTMLElement>('.fw-tile__title');
-    if (title) setClipped(title.scrollHeight > title.clientHeight + 1);
-  }, [item.title]);
-  const more = Boolean(item.description) || clipped;
-  useEffect(() => {
-    if (!armed) return;
-    const t = setTimeout(() => setArmed(false), ARM_MS);
-    return () => clearTimeout(t);
-  }, [armed]);
-  return (
-    <li
-      ref={box}
-      className={`fw-today__tile${more ? ' fw-today__tile--more' : ''}`}
-      data-celebrate={celebrate || undefined}
-      data-item={item.id}
-    >
-      <ChoreTile
-        title={item.title}
-        icon={iconOf(item.icon)}
-        status={view.status}
-        display={view.display}
-        doneBy={view.doneBy}
-        coveredBy={view.coveredBy}
-        points={showPoints ? item.points || undefined : undefined}
-        headingLevel={4}
-      />
-      {isOpen(item) ? (
-        <button
-          type="button"
-          className="fw-today__hit"
-          aria-label={item.opens ? `Open ${item.title}` : `Check off ${item.title}`}
-          onClick={onTap}
-        />
-      ) : null}
-      {more ? (
-        <button
-          type="button"
-          className="fw-info-btn fw-today__more"
-          aria-label={`More info about ${item.title}`}
-          onClick={onMore}
-        >
-          <Icon name="info" size={36} />
-        </button>
-      ) : null}
-      {undoable ? (
-        <Button
-          variant="secondary"
-          icon="undo"
-          className="fw-today__undo"
-          aria-label={armed ? `Tap again to undo ${item.title}` : `Undo ${item.title}`}
-          onClick={() => {
-            if (armed) {
-              setArmed(false);
-              onUndo();
-            } else setArmed(true);
-          }}
-        >
-          {armed ? 'Tap again to undo' : 'Undo'}
-        </Button>
-      ) : null}
-    </li>
-  );
-}
-
-function Parts({
-  items,
-  idPrefix,
-  empty,
-  tile,
-  today,
-}: {
-  items: TodayItem[];
-  idPrefix: string;
-  empty: ReactNode;
-  tile: (i: TodayItem) => ReactNode;
-  today: string;
-}) {
-  const parts = sections(items, today);
-  if (parts.length === 0) return <p className="fw-today__empty">{empty}</p>;
-  return (
-    <>
-      {parts.map((p) => (
-        <section key={p.key} className="fw-today__part" aria-labelledby={`${idPrefix}-${p.key}`}>
-          <h3 id={`${idPrefix}-${p.key}`} className="fw-today__part-title">
-            {p.label}
-          </h3>
-          <ul className="fw-today__tiles" aria-labelledby={`${idPrefix}-${p.key}`}>
-            {p.items.map(tile)}
-          </ul>
-        </section>
-      ))}
-    </>
-  );
-}
-
 /** [BRD-07][US-1006] Who did it, for a shared item in the Family view: its people first, several allowed. */
 function WhoDidIt({
   item,
@@ -603,55 +526,39 @@ function WhoDidIt({
   onCancel: () => void;
 }) {
   const [picked, setPicked] = useState<string[]>(initial);
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    first.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [onCancel]);
   return (
-    <div className="fw-today__scrim">
-      <div className="fw-today__picker" role="dialog" aria-modal="true" aria-labelledby="who-title">
-        <h2 id="who-title">Who did {item.title}?</h2>
-        <ul className="fw-today__people fw-today__people--picker" aria-label="People">
-          {pickerOrder(item, members).map((m, n) => {
-            const on = picked.includes(m.id);
-            return (
-              <li key={m.id}>
-                <button
-                  ref={n === 0 ? first : undefined}
-                  type="button"
-                  className="fw-today__person"
-                  aria-pressed={on}
-                  onClick={() =>
-                    setPicked((p) => (on ? p.filter((x) => x !== m.id) : [...p, m.id]))
-                  }
-                >
-                  <Avatar
-                    name={m.displayName}
-                    avatarKey={m.avatarKey}
-                    color={m.color}
-                    size={96}
-                    decorative
-                  />
-                  <span>{m.displayName}</span>
-                  {on ? <Icon name="check-circle" size={36} className="fw-today__picked" /> : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="fw-today__picker-actions">
-          <Button icon="check" disabled={picked.length === 0} onClick={() => onDone(picked)}>
-            Done
-          </Button>
-          <Button variant="ghost" icon="close" onClick={onCancel}>
-            Cancel
-          </Button>
-        </div>
+    <BoardSheet title={`Who did ${item.title}?`} onClose={onCancel}>
+      <ul className="fw-whodid" aria-label="People">
+        {pickerOrder(item, members).map((m) => {
+          const on = picked.includes(m.id);
+          return (
+            <li key={m.id}>
+              <button
+                type="button"
+                className="fw-whodid__one fw-press"
+                aria-pressed={on}
+                onClick={() => setPicked((p) => (on ? p.filter((x) => x !== m.id) : [...p, m.id]))}
+              >
+                <Avatar
+                  name={m.displayName}
+                  avatarKey={m.avatarKey}
+                  color={m.color}
+                  size={96}
+                  decorative
+                />
+                <span>{m.displayName}</span>
+                {on ? <Icon name="check-circle" size={36} className="fw-today__picked" /> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="fw-boardsheet__actions">
+        <Button icon="check" disabled={picked.length === 0} onClick={() => onDone(picked)}>
+          Done
+        </Button>
       </div>
-    </div>
+    </BoardSheet>
   );
 }
 
@@ -670,13 +577,6 @@ function ItemDetails({
   today: string;
   onClose: () => void;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.querySelector<HTMLButtonElement>('.fw-details__close')?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [onClose]);
   const people = new Map(members.map((m) => [m.id, m]));
   const when =
     row.dueDate < today
@@ -685,19 +585,14 @@ function ItemDetails({
         ? `By ${clock(row.dueTime)} (${DAY_PART_LABELS[dayPart(row.dueTime)].toLowerCase()})`
         : DAY_PART_LABELS.anytime;
   return (
-    <div className="fw-today__scrim">
-      <div
-        ref={box}
-        className="fw-today__picker fw-details"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="details-title"
-      >
-        <header className="fw-details__head">
-          <Icon name={iconOf(row.icon)} size={64} />
-          <h2 id="details-title">{row.title}</h2>
-        </header>
-        {row.description ? <p className="fw-details__text">{row.description}</p> : null}
+    <BoardSheet title={row.title} onClose={onClose}>
+      <div className="fw-details">
+        {row.description ? (
+          <p className="fw-details__text">
+            <Icon name={iconOf(row.icon)} size={48} />
+            <span>{row.description}</span>
+          </p>
+        ) : null}
         <dl className="fw-details__facts">
           <dt>When</dt>
           <dd>{when}</dd>
@@ -736,13 +631,8 @@ function ItemDetails({
             </ul>
           </dd>
         </dl>
-        <div className="fw-today__picker-actions">
-          <Button variant="secondary" icon="close" className="fw-details__close" onClick={onClose}>
-            Close
-          </Button>
-        </div>
       </div>
-    </div>
+    </BoardSheet>
   );
 }
 
@@ -774,12 +664,28 @@ function WishCard({
   // Why it can't be asked for, when that isn't the points the meter already counts.
   const why = ask && !ask.state.can && ask.state.why !== 'points' ? askLine(ask.state) : null;
   return (
-    <section className="fw-today__card fw-today__wish" aria-labelledby="me-wish">
-      <h3 id="me-wish">Saving for</h3>
+    <section className="fw-dash__card fw-today__wish" aria-labelledby="me-wish">
+      <div className="fw-dash__card-head">
+        <h3 id="me-wish">
+          <Icon name="star" size={30} />
+          Saving for
+        </h3>
+        {shopOpen ? (
+          <button
+            type="button"
+            className="fw-pillbtn fw-press"
+            data-primary={wish ? undefined : true}
+            disabled={!online}
+            onClick={onChoose}
+          >
+            {wish ? 'Change' : 'Choose a wish'}
+          </button>
+        ) : null}
+      </div>
       {wish ? (
         <>
           <p className="fw-today__wish-item">
-            <Icon name={iconOf(wish.icon)} size={40} />
+            <Icon name={iconOf(wish.icon)} size={36} />
             <span>{wish.title}</span>
           </p>
           <GoalMeter
@@ -790,16 +696,18 @@ function WishCard({
           <p className="fw-today__wish-line" data-enough={enough || undefined}>
             {enough ? <Icon name="sparkles" size={28} /> : null}
             <span>{wishLine(balance, wish.cost)}</span>
+            {ask?.state.can && !ask.open ? (
+              <button type="button" className="fw-pillbtn fw-press" data-primary onClick={onAsk}>
+                <Icon name="gift" size={28} />
+                Ask for it
+              </button>
+            ) : null}
           </p>
           {ask?.open ? (
             <p className="fw-today__wish-asked" data-status={ask.open.status}>
               Asked: {REQUEST_WORDS[ask.open.status]}
             </p>
-          ) : ask?.state.can ? (
-            <Button icon="gift" onClick={onAsk}>
-              Ask for it
-            </Button>
-          ) : enough && why ? (
+          ) : !ask?.state.can && enough && why ? (
             <p className="fw-today__muted">{why}</p>
           ) : null}
         </>
@@ -808,16 +716,6 @@ function WishCard({
           {shopOpen ? 'Pick a reward from the shop to save up for.' : 'Nothing in the shop yet.'}
         </p>
       )}
-      {shopOpen ? (
-        <Button
-          variant={wish ? 'secondary' : 'primary'}
-          icon={wish ? 'edit' : 'gift'}
-          disabled={!online}
-          onClick={onChoose}
-        >
-          {wish ? 'Change' : 'Choose a wish'}
-        </Button>
-      ) : null}
       {shopOpen && !online ? (
         <p className="fw-today__muted">Choosing a wish needs the internet.</p>
       ) : null}
@@ -839,55 +737,37 @@ function WishPicker({
   onPick: (itemId: string | null) => void;
   onCancel: () => void;
 }) {
-  const first = useRef<HTMLButtonElement>(null);
-  // Focus goes in once, when it opens; the board redrawing (each minute, each snapshot) leaves it be.
-  useEffect(() => first.current?.focus(), []);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [onCancel]);
   return (
-    <div className="fw-today__scrim">
-      <div
-        className="fw-today__picker"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="wish-title"
-      >
-        <h2 id="wish-title">What is {member.displayName} saving for?</h2>
-        <ul className="fw-today__wishes" aria-label="Rewards">
-          {shop.map((i, n) => (
-            <li key={i.id}>
-              <button
-                ref={n === 0 ? first : undefined}
-                type="button"
-                className="fw-today__wish-option"
-                aria-pressed={current === i.id}
-                onClick={() => onPick(i.id)}
-              >
-                <Icon name={iconOf(i.icon)} size={48} />
-                <span className="fw-today__wish-title">{i.title}</span>
-                <PointsChip points={i.cost} />
-                {current === i.id ? (
-                  <Icon name="check-circle" size={36} className="fw-today__picked" />
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="fw-today__picker-actions">
-          {current ? (
-            <Button variant="secondary" icon="minus-circle" onClick={() => onPick(null)}>
-              No wish
-            </Button>
-          ) : null}
-          <Button variant="ghost" icon="close" onClick={onCancel}>
-            Cancel
+    <BoardSheet title={`What is ${member.displayName} saving for?`} onClose={onCancel}>
+      <SheetRows className="fw-waits" label="Rewards" holds={shop} what="the rewards">
+        {shop.map((i) => (
+          <li key={i.id}>
+            <button
+              type="button"
+              className="fw-waits__row fw-press fw-today__wish-option"
+              aria-pressed={current === i.id}
+              onClick={() => onPick(i.id)}
+            >
+              <Icon name={iconOf(i.icon)} size={40} />
+              <span className="fw-waits__text">
+                <strong>{i.title}</strong>
+              </span>
+              <PointsChip points={i.cost} />
+              {current === i.id ? (
+                <Icon name="check-circle" size={36} className="fw-today__picked" />
+              ) : null}
+            </button>
+          </li>
+        ))}
+      </SheetRows>
+      {current ? (
+        <div className="fw-boardsheet__actions">
+          <Button variant="secondary" icon="minus-circle" onClick={() => onPick(null)}>
+            No wish
           </Button>
         </div>
-      </div>
-    </div>
+      ) : null}
+    </BoardSheet>
   );
 }
 
@@ -1202,34 +1082,6 @@ export function Today({
     if (celebrating) party.finish(celebrating);
   }, [celebrating, party]);
 
-  const tile = (i: TodayItem, viewer: string, mode: 'member' | 'family') => (
-    <Tile
-      key={`${viewer}:${i.id}`}
-      item={i}
-      viewer={viewer}
-      today={today}
-      nowTime={nowTime}
-      name={name}
-      // Points still to earn, or earned by this person; not someone else's (D-32).
-      showPoints={t.earns(viewer) && (isOpen(i) || i.rewarded.includes(viewer))}
-      celebrate={t.celebrating === i.id}
-      undoable={(undoUntil(i, windowSeconds) ?? 0) > second}
-      onTap={() => {
-        if (i.opens === 'lunches' && lunchKids.length) {
-          openLunches(lunchChild(i, viewer), i);
-          return;
-        }
-        const doers = defaultDoers(i, mode, viewer);
-        if (doers) t.checkOff(i, doers);
-        else setPicker({ item: i, initial: i.assignees.includes(viewer) ? [viewer] : [] });
-      }}
-      onUndo={() => t.undo(i)}
-      onMore={() => {
-        const row = familyList([i], members, today, nowTime)[0]?.rows[0];
-        if (row) setDetails(row);
-      }}
-    />
-  );
   const canUndo = (i: TodayItem) => (undoUntil(i, windowSeconds) ?? 0) > second;
   const open = (next: string) => {
     setView(next);
@@ -1251,6 +1103,92 @@ export function Today({
     viewer && lunchKids.includes(viewer)
       ? viewer
       : (i.assignees.find((a) => lunchKids.includes(a)) ?? null);
+
+  /** A person's rows: on their own screen a tap credits them; in their column it may ask who did it. */
+  const dayProps = (viewer: string, mode: 'member' | 'family') => ({
+    viewer,
+    today,
+    nowTime,
+    name,
+    showPoints: (i: TodayItem) => t.earns(viewer) && (isOpen(i) || i.rewarded.includes(viewer)),
+    celebrating: t.celebrating,
+    canUndo,
+    onTap: (i: TodayItem) => {
+      if (i.opens === 'lunches' && lunchKids.length) {
+        openLunches(lunchChild(i, viewer), i);
+        return;
+      }
+      const doers = defaultDoers(i, mode, viewer);
+      if (doers) t.checkOff(i, doers);
+      else setPicker({ item: i, initial: i.assignees.includes(viewer) ? [viewer] : [] });
+    },
+    onUndo: (i: TodayItem) => t.undo(i),
+    onMore: (i: TodayItem) => {
+      const row = familyList([i], members, today, nowTime)[0]?.rows[0];
+      if (row) setDetails(row);
+    },
+  });
+  // [WP-140] A person's goals stand in the column with the most room left: under their points, or over
+  // today's events and meals, so they are never cut beside a blank.
+  const goalsCard = member?.earnsRewards ? (
+    <GoalsCard
+      goals={goalsFor(snapshot.goals, member.id)}
+      today={today}
+      photoUrl={photoUrl}
+      members={snapshot.members}
+      paybacks={goalPaybacks(snapshot.paybacks, member)}
+    />
+  ) : null;
+  const mineToday = member
+    ? eventsOn(
+        (snapshot.calendar?.events ?? []).filter((e) =>
+          calendarsFor(snapshot.calendar?.calendars ?? [], member.id).some(
+            (c) => c.id === e.calendarId,
+          ),
+        ),
+        today,
+      )
+    : [];
+  // [CAL-04][CAL-09] Today's events: the calendars that include this person and the whole family's
+  // (WP-23, WP-50).
+  const colorOf = (e: BoardEvent) =>
+    snapshot.calendar?.calendars.find((c) => c.id === e.calendarId)?.color ?? 'member-6';
+  const eventsCard = mineToday.length ? (
+    <div className="fw-me__card">
+      <Part
+        id="me-events"
+        title="Today"
+        icon={<Icon name="calendar" size={30} />}
+        holds={snapshot.calendar}
+      >
+        {mineToday.map((e) => (
+          <li
+            key={e.id}
+            className="fw-bcal__event fw-me__event"
+            style={{ ['--cal' as string]: `var(--${colorOf(e)}-line)` }}
+          >
+            <span className="fw-bcal__title">{e.title || 'Untitled event'}</span>
+            <span className="fw-bcal__when">{eventWhen(e, today, household.timezone)}</span>
+          </li>
+        ))}
+      </Part>
+    </div>
+  ) : null;
+  const under = member?.points
+    ? underPoints({
+        points: pointsHeight({
+          recent: member.points.recent.length,
+          owes: member.owes?.length ?? 0,
+          wish: !!w.wishOf(member),
+          asks: shop.requestsOf(member).length,
+        }),
+        goals: goalsFor(snapshot.goals, member.id).reduce((h, g) => h + goalHeight(g), 0),
+        events: mineToday.length ? 70 + mineToday.length * 40 : 0,
+        meals:
+          mealLines(snapshot.meals, today, member.id) * 40 +
+          (lunchKids.includes(member.id) ? 80 : 0),
+      })
+    : { goals: false, events: false };
 
   const shopFor = member && shopping?.member === member.id ? member : null;
 
@@ -1394,27 +1332,16 @@ export function Today({
                 name={member.displayName}
                 avatarKey={member.avatarKey}
                 color={member.color}
-                size={96}
+                size={72}
                 decorative
               />
-              <div>
-                <h2 id="me-name">{member.displayName}</h2>
-                <p className="fw-today__progress">
-                  {(() => {
-                    const p = progress(itemsFor(t.items, member.id));
-                    return p.total ? `${p.done} of ${p.total} done` : 'Nothing on the list today';
-                  })()}
+              <h2 id="me-name">{member.displayName}</h2>
+              {member.earnsRewards && nudgeFor(snapshot.goals, member.id) ? (
+                <p className="fw-today__nudge">
+                  <Icon name="target" size={30} />
+                  <span>{nudgeFor(snapshot.goals, member.id)}</span>
                 </p>
-                {(() => {
-                  const line = member.earnsRewards ? nudgeFor(snapshot.goals, member.id) : null;
-                  return line ? (
-                    <p className="fw-today__nudge">
-                      <Icon name="target" size={32} />
-                      <span>{line}</span>
-                    </p>
-                  ) : null;
-                })()}
-              </div>
+              ) : null}
               {member.streak ? (
                 <Flame days={flameDays(member.streak, t.items, member.id, today)} />
               ) : null}
@@ -1422,192 +1349,178 @@ export function Today({
                 <CountingChip points={t.balance(member)} provisional={t.provisional(member)} />
               ) : null}
             </header>
-            <div className="fw-today__me-body">
-              <div className="fw-today__list">
-                <Parts
+            <div className="fw-today__me-body" data-points={member.points ? '' : undefined}>
+              <section className="fw-me__day" aria-labelledby="me-day">
+                <h3 id="me-day" className="fw-dash__head">
+                  <Icon name="list-check" size={40} />
+                  Today’s list
+                  <span className="fw-dash__sub fw-today__progress">
+                    {(() => {
+                      const p = progress(itemsFor(t.items, member.id));
+                      return p.total ? `${p.done} of ${p.total} done` : '';
+                    })()}
+                  </span>
+                </h3>
+                <DayList
+                  {...dayProps(member.id, 'member')}
                   items={itemsFor(t.items, member.id)}
                   idPrefix="me"
-                  today={today}
+                  whose={`${member.displayName}’s`}
                   empty="Nothing on the list today."
-                  tile={(i) => tile(i, member.id, 'member')}
+                  foot={(() => {
+                    const p = progress(itemsFor(t.items, member.id));
+                    return p.total > 0 && p.done === p.total ? (
+                      <p className="fw-today__empty">All done today. Nice work!</p>
+                    ) : null;
+                  })()}
                 />
-                {(() => {
-                  const p = progress(itemsFor(t.items, member.id));
-                  return p.total > 0 && p.done === p.total ? (
-                    <p className="fw-today__empty">All done today. Nice work!</p>
-                  ) : null;
-                })()}
-              </div>
-              <aside className="fw-today__side" aria-label={`More for ${member.displayName}`}>
-                {member.points ? (
-                  <section className="fw-today__card" aria-labelledby="me-points">
-                    <div className="fw-today__card-head">
-                      <h3 id="me-points">Points</h3>
-                      {snapshot.shop.length > 0 ? (
-                        <Button
-                          variant="secondary"
-                          icon="gift"
-                          onClick={() => setShopping({ member: member.id, item: null })}
-                        >
-                          Shop
-                        </Button>
-                      ) : null}
-                    </div>
-                    {(() => {
-                      const held = t.balance(member) - spendable(member);
-                      return held > 0 ? (
-                        <p className="fw-today__spend" data-available={spendable(member)}>
-                          {Math.max(0, spendable(member))} to spend · {held} waiting for a grown-up
-                        </p>
-                      ) : null;
-                    })()}
-                    {member.points.recent.length === 0 ? (
-                      <p className="fw-today__muted">Points arrive as chores get done.</p>
-                    ) : (
-                      <ul className="fw-today__activity" aria-labelledby="me-points">
-                        {member.points.recent.map((e) => (
-                          <li key={e.id} data-type={e.type}>
-                            <span>
-                              {/* [PTS-09][D-154] A penalty is tagged, with its reason beside it. */}
-                              {e.type === 'penalty' ? (
-                                <span className="fw-today__penalty-tag">Penalty</span>
-                              ) : null}
-                              {boardActivity(e)}
-                            </span>
-                            <strong className={e.amount < 0 ? 'fw-today__neg' : undefined}>
-                              {signed(e.amount)}
-                            </strong>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                ) : null}
-                {/* [PTS-09][D-154][D-156] What they owe while penalties are on: each money penalty
-                    with its reason and what is still owed, paid outside FamilyWise (WP-120). */}
-                {member.owes && member.owes.length > 0 ? (
-                  <section
-                    className="fw-today__card fw-today__owes"
-                    aria-labelledby="me-owes"
-                    data-owed={owedTotal(member.owes)}
-                  >
-                    <div className="fw-today__card-head">
-                      <h3 id="me-owes">Owes</h3>
-                      <span className="fw-today__owed">{money(owedTotal(member.owes))}</span>
-                    </div>
-                    <ul
-                      className="fw-today__activity"
-                      aria-label={`What ${member.displayName} owes`}
-                    >
-                      {member.owes.map((o) => (
-                        <li key={o.id} data-rule={o.rule ? 'true' : undefined}>
-                          {/* [PTS-10] A rule's misses on one line: "Folder home: missed Tue and Wed". */}
-                          <span>{owedLine(o, today)}</span>
-                          <strong className="fw-today__neg">{money(o.owed)}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                    {/* [PTS-11] What a win pays back: "Win a Folder home week: pays back $1". */}
-                    {owesPaybacks(snapshot.paybacks, member.id).map((p) => (
-                      <p key={p.ruleId} className="fw-today__owes-foot" data-payback={p.ruleId}>
-                        {owesPaybackLine(p)}
-                      </p>
-                    ))}
-                  </section>
-                ) : null}
-                {member.earnsRewards ? (
-                  <RequestsCard
-                    requests={shop.requestsOf(member)}
-                    sending={shop.sending}
-                    taken={shop.taken}
-                    cancelling={shop.cancelling}
-                    online={online}
-                    onCancel={shop.cancel}
-                  />
-                ) : null}
-                {member.earnsRewards
-                  ? (() => {
-                      const wish = w.wishOf(member);
-                      const item = wish
-                        ? (snapshot.shop.find((i) => i.id === wish.id) ?? wish)
-                        : null;
-                      const open = item
-                        ? (shop
-                            .requestsOf(member)
-                            .find(
-                              (r) =>
-                                r.itemId === item.id &&
-                                (r.status === 'requested' || r.status === 'approved'),
-                            ) ?? null)
-                        : null;
-                      return (
-                        <WishCard
-                          wish={wish}
-                          balance={spendable(member)}
-                          shopOpen={snapshot.shop.length > 0}
-                          online={online}
-                          ask={
-                            item
-                              ? {
-                                  state: askState(
-                                    item,
-                                    { available: spendable(member), limited: member.limited },
-                                    online,
-                                  ),
-                                  open,
-                                }
-                              : null
-                          }
-                          onChoose={() => setWishing(member.id)}
-                          onAsk={() => item && setShopping({ member: member.id, item: item.id })}
-                        />
-                      );
-                    })()
-                  : null}
-                {member.earnsRewards ? (
-                  <GoalsCard
-                    goals={goalsFor(snapshot.goals, member.id)}
-                    today={today}
-                    photoUrl={photoUrl}
-                    members={snapshot.members}
-                    paybacks={goalPaybacks(snapshot.paybacks, member)}
-                  />
-                ) : null}
-                {(() => {
-                  // [CAL-04][CAL-09] Today's events: the calendars that include this person and
-                  // the whole family's (WP-23, WP-50).
-                  const cal = snapshot.calendar;
-                  const theirs = new Map(
-                    calendarsFor(cal?.calendars ?? [], member.id).map((c) => [c.id, c]),
-                  );
-                  const list = eventsOn(
-                    (cal?.events ?? []).filter((e) => theirs.has(e.calendarId)),
-                    today,
-                  );
-                  return list.length ? (
-                    <section className="fw-today__card" aria-labelledby="me-events">
-                      <h3 id="me-events">Today</h3>
-                      <ol className="fw-bcal__list">
-                        {list.map((e) => (
-                          <li
-                            key={e.id}
-                            className="fw-bcal__event"
-                            style={{
-                              ['--cal' as string]: `var(--${theirs.get(e.calendarId)?.color ?? 'member-6'}-line)`,
-                            }}
+              </section>
+              {member.points ? (
+                <div className="fw-me__col">
+                  <div className="fw-me__card fw-me__points">
+                    <Part
+                      id="me-points"
+                      title="Points"
+                      icon={<Icon name="sparkles" size={30} />}
+                      className="fw-me__recent"
+                      holds={member.points.recent}
+                      before={(() => {
+                        const held = t.balance(member) - spendable(member);
+                        return held > 0 ? (
+                          <p className="fw-today__spend" data-available={spendable(member)}>
+                            {Math.max(0, spendable(member))} to spend · {held} waiting for a
+                            grown-up
+                          </p>
+                        ) : null;
+                      })()}
+                      extra={
+                        snapshot.shop.length > 0 ? (
+                          <button
+                            type="button"
+                            className="fw-pillbtn fw-press"
+                            onClick={() => setShopping({ member: member.id, item: null })}
                           >
-                            <span className="fw-bcal__when">
-                              {eventWhen(e, today, household.timezone)}
-                            </span>
-                            <span className="fw-bcal__title">{e.title || 'Untitled event'}</span>
+                            <Icon name="gift" size={28} />
+                            Shop
+                          </button>
+                        ) : null
+                      }
+                      after={
+                        member.points.recent.length === 0 ? (
+                          <p className="fw-today__muted">Points arrive as chores get done.</p>
+                        ) : null
+                      }
+                    >
+                      {member.points.recent.length
+                        ? member.points.recent.map((e) => (
+                            <li key={e.id} data-type={e.type} className="fw-me__line">
+                              <span>
+                                {/* [PTS-09][D-154] A penalty is tagged, with its reason beside it. */}
+                                {e.type === 'penalty' ? (
+                                  <span className="fw-today__penalty-tag">Penalty</span>
+                                ) : null}
+                                {boardActivity(e)}
+                              </span>
+                              <strong className={e.amount < 0 ? 'fw-today__neg' : undefined}>
+                                {signed(e.amount)}
+                              </strong>
+                            </li>
+                          ))
+                        : null}
+                    </Part>
+                    {/* [PTS-09][D-154][D-156] What they owe while penalties are on: each money penalty
+                      with its reason and what is still owed, paid outside FamilyWise (WP-120). */}
+                    {member.owes && member.owes.length > 0 ? (
+                      <Part
+                        id="me-owes"
+                        title="Owes"
+                        className="fw-today__owes"
+                        data={{ 'data-owed': owedTotal(member.owes) }}
+                        label={`What ${member.displayName} owes`}
+                        holds={member.owes}
+                        extra={
+                          <span className="fw-today__owed">{money(owedTotal(member.owes))}</span>
+                        }
+                        after={owesPaybacks(snapshot.paybacks, member.id).map((p) => (
+                          <p key={p.ruleId} className="fw-today__owes-foot" data-payback={p.ruleId}>
+                            {owesPaybackLine(p)}
+                          </p>
+                        ))}
+                      >
+                        {member.owes.map((o) => (
+                          <li
+                            key={o.id}
+                            data-rule={o.rule ? 'true' : undefined}
+                            className="fw-me__line"
+                          >
+                            {/* [PTS-10] A rule's misses on one line: "Folder home: missed Tue and Wed". */}
+                            <span>{owedLine(o, today)}</span>
+                            <strong className="fw-today__neg">{money(o.owed)}</strong>
                           </li>
                         ))}
-                      </ol>
-                    </section>
-                  ) : null;
-                })()}
+                      </Part>
+                    ) : null}
+                    {member.earnsRewards
+                      ? (() => {
+                          const wish = w.wishOf(member);
+                          const item = wish
+                            ? (snapshot.shop.find((i) => i.id === wish.id) ?? wish)
+                            : null;
+                          const open = item
+                            ? (shop
+                                .requestsOf(member)
+                                .find(
+                                  (r) =>
+                                    r.itemId === item.id &&
+                                    (r.status === 'requested' || r.status === 'approved'),
+                                ) ?? null)
+                            : null;
+                          return (
+                            <WishCard
+                              wish={wish}
+                              balance={spendable(member)}
+                              shopOpen={snapshot.shop.length > 0}
+                              online={online}
+                              ask={
+                                item
+                                  ? {
+                                      state: askState(
+                                        item,
+                                        { available: spendable(member), limited: member.limited },
+                                        online,
+                                      ),
+                                      open,
+                                    }
+                                  : null
+                              }
+                              onChoose={() => setWishing(member.id)}
+                              onAsk={() =>
+                                item && setShopping({ member: member.id, item: item.id })
+                              }
+                            />
+                          );
+                        })()
+                      : null}
+                    {member.earnsRewards ? (
+                      <RequestsCard
+                        requests={shop.requestsOf(member)}
+                        sending={shop.sending}
+                        taken={shop.taken}
+                        cancelling={shop.cancelling}
+                        online={online}
+                        onCancel={shop.cancel}
+                      />
+                    ) : null}
+                  </div>
+                  {under.goals ? goalsCard : null}
+                  {under.events ? eventsCard : null}
+                </div>
+              ) : null}
+              <aside className="fw-today__side" aria-label={`More for ${member.displayName}`}>
+                {under.goals ? null : goalsCard}
+                {under.events ? null : eventsCard}
                 {/* [MEAL-06] Today's meals for them (WP-28). The streak flame (WP-17) is beside the
-                  name. */}
+                    name. */}
                 <TodayMeals
                   meals={snapshot.meals}
                   today={today}
@@ -1616,17 +1529,18 @@ export function Today({
                 />
                 {/* [MEAL-09][US-707] Their coming week's lunches (WP-49). */}
                 {lunchKids.includes(member.id) ? (
-                  <section className="fw-today__card" aria-labelledby="me-lunches">
-                    <div className="fw-today__card-head">
-                      <h3 id="me-lunches">Lunches</h3>
-                      <Button
-                        variant="secondary"
-                        icon="lunch"
-                        onClick={() => openLunches(member.id)}
-                      >
-                        Pick lunches
-                      </Button>
-                    </div>
+                  <section className="fw-me__card fw-me__lunches" aria-labelledby="me-lunches">
+                    <h3 id="me-lunches">
+                      <Icon name="lunch" size={30} />
+                      Lunches
+                    </h3>
+                    <button
+                      type="button"
+                      className="fw-pillbtn fw-press"
+                      onClick={() => openLunches(member.id)}
+                    >
+                      Pick lunches
+                    </button>
                   </section>
                 ) : null}
               </aside>
@@ -1711,13 +1625,21 @@ export function Today({
             onOpenFamily={() => open('chores')}
           />
         ) : (
-          <>
+          <div className="fw-chores" style={choresGrid(members.length, familyGoals.length > 0)}>
             <div className="fw-today__family" role="region" aria-label="Everyone today">
-              {members.map((m) => {
+              {members.map((m, n) => {
                 const mine = itemsFor(t.items, m.id);
+                const p = progress(mine);
                 const nudge = m.earnsRewards ? nudgeFor(snapshot.goals, m.id, { own: true }) : null;
                 return (
-                  <section key={m.id} className="fw-today__col" aria-labelledby={`col-${m.id}`}>
+                  <section
+                    key={m.id}
+                    className="fw-today__col"
+                    aria-labelledby={`col-${m.id}`}
+                    style={{
+                      ['--span' as string]: columnSpan(n, members.length, familyGoals.length > 0),
+                    }}
+                  >
                     <header className="fw-today__col-head">
                       <Avatar
                         name={m.displayName}
@@ -1727,6 +1649,9 @@ export function Today({
                         decorative
                       />
                       <h2 id={`col-${m.id}`}>{m.displayName}</h2>
+                      <p className="fw-today__progress">
+                        {p.total ? `${p.done} of ${p.total} done` : ''}
+                      </p>
                       {m.streak ? <Flame days={flameDays(m.streak, t.items, m.id, today)} /> : null}
                       {m.points ? (
                         <CountingChip points={t.balance(m)} provisional={t.provisional(m)} />
@@ -1738,12 +1663,12 @@ export function Today({
                         <span>{nudge}</span>
                       </p>
                     ) : null}
-                    <Parts
+                    <DayList
+                      {...dayProps(m.id, 'family')}
                       items={mine}
                       idPrefix={`col-${m.id}`}
-                      today={today}
+                      whose={`${m.displayName}’s`}
                       empty="Nothing today"
-                      tile={(i) => tile(i, m.id, 'family')}
                     />
                   </section>
                 );
@@ -1755,7 +1680,7 @@ export function Today({
               photoUrl={photoUrl}
               members={snapshot.members}
             />
-          </>
+          </div>
         )}
       </div>
 

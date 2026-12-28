@@ -36,6 +36,7 @@ import {
 } from '@/lib/goal-perfect';
 import { boardSteps, lateLine, markedStep, stepChips, stepNudge } from '@/lib/goal-steps';
 import type { BoardGoal, BoardGoalRule, BoardMember } from '@/lib/snapshot';
+import { Part } from './day-list';
 import { Picture, type PhotoUrl } from './picture';
 
 /** [RWD-18] A goal's steps as chips, the one in reach (or reached) marked. */
@@ -510,9 +511,15 @@ export function GoalsCard({
 }) {
   if (goals.length === 0) return null;
   return (
-    <section className="fw-today__card fw-today__goals" aria-labelledby="me-goals">
-      <h3 id="me-goals">Goals</h3>
-      <ul className="fw-today__goal-list" aria-labelledby="me-goals">
+    <div className="fw-me__card fw-today__goals">
+      <Part
+        id="me-goals"
+        title="Goals"
+        icon={<Icon name="target" size={30} />}
+        holds={goals}
+        lines=":scope > *"
+        list="fw-today__goal-list"
+      >
         {goals.map((g) => (
           <GoalItem
             key={g.id}
@@ -523,8 +530,8 @@ export function GoalsCard({
             paybacks={paybacks[g.id]}
           />
         ))}
-      </ul>
-    </section>
+      </Part>
+    </div>
   );
 }
 
@@ -543,12 +550,15 @@ export function FamilyGoals({
 }) {
   if (goals.length === 0) return null;
   return (
-    <section className="fw-today__family-goals" aria-labelledby="family-goals">
-      <h2 id="family-goals">
-        <Icon name="target" size={36} />
-        Family goals
-      </h2>
-      <ul className="fw-today__goal-list" aria-labelledby="family-goals">
+    <div className="fw-today__family-goals">
+      <Part
+        id="family-goals"
+        title="Family goals"
+        icon={<Icon name="target" size={30} />}
+        holds={goals}
+        lines=":scope > *"
+        list="fw-today__goal-list"
+      >
         {goals.map((g) => (
           <GoalItem
             key={g.id}
@@ -559,8 +569,8 @@ export function FamilyGoals({
             members={members}
           />
         ))}
-      </ul>
-    </section>
+      </Part>
+    </div>
   );
 }
 

@@ -255,6 +255,15 @@ function forMember(day: BoardMealDay, memberId?: string): BoardMealDay {
 /** [BRD-09-c] A line of Today's meals on Home. */
 const MEAL_ROWS = { units: '.fw-meals__entry, .fw-meals__lunch' };
 
+/** How many lines a person's meals take today, to place what stands beside them (WP-140). */
+export function mealLines(meals: BoardMeals | null, today: string, memberId: string): number {
+  const day = forMember(mealDay(meals, today), memberId);
+  return (
+    MEAL_SLOTS.reduce((n, s) => n + day.slots[s].length, 0) +
+    day.lunch.reduce((n, l) => n + (l.mode === 'buy' ? 3 : 2), 0)
+  );
+}
+
 export function TodayMeals({
   meals,
   today,
@@ -275,11 +284,20 @@ export function TodayMeals({
   if (!hasMeals(day)) return null;
   const id = memberId ? 'me-meals' : 'dash-meals';
   // [D-172] On Home the lines are closer (WP-139), so their icons and faces are a little smaller.
-  const size = memberId ? 40 : 34;
+  const size = 34;
   return (
-    <section className={memberId ? 'fw-today__card' : 'fw-dash__meals'} aria-labelledby={id}>
+    <section
+      className={memberId ? 'fw-me__card fw-dash__meals' : 'fw-dash__meals'}
+      aria-labelledby={id}
+    >
       {memberId ? (
-        <h3 id={id}>Today’s meals</h3>
+        <div className="fw-dash__card-head">
+          <h3 id={id}>
+            <Icon name="utensils" size={30} />
+            Today’s meals
+          </h3>
+          <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" />
+        </div>
       ) : (
         <h2 id={id} className="fw-dash__head">
           <Icon name="utensils" size={40} />
@@ -287,7 +305,7 @@ export function TodayMeals({
           <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" />
         </h2>
       )}
-      <dl ref={memberId ? undefined : lines} className="fw-meals">
+      <dl ref={lines} className="fw-meals">
         {MEAL_SLOTS.map((slot) => {
           const entries = day.slots[slot];
           const lunch = slot === 'lunch' ? day.lunch : [];

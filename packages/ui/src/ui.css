@@ -13202,7 +13202,8 @@ a.fw-segmented__opt {
   padding-bottom: var(--s-1);
   background: var(--surface);
 }
-.fw-dash__card h2 > svg {
+.fw-dash__card :is(h2, h3) > svg {
+  flex: none;
   width: 30px;
   height: 30px;
 }
@@ -13366,7 +13367,8 @@ a.fw-segmented__opt {
 }
 
 .fw-dash__list,
-.fw-hgrid {
+.fw-hgrid,
+.fw-tgrid {
   position: relative;
 }
 .fw-dash__todo > .fw-more {
@@ -13379,7 +13381,7 @@ a.fw-segmented__opt {
 }
 /* The calendar's stands in the empty corner beside the days' heads, at the grid's own sizes (D-82), so
    it takes no hour's room. */
-.fw-hgrid > .fw-more {
+:is(.fw-hgrid, .fw-tgrid) > .fw-more {
   position: absolute;
   top: 0;
   left: 0;
@@ -13394,10 +13396,18 @@ a.fw-segmented__opt {
   text-align: center;
   white-space: normal;
 }
-.fw-hgrid > .fw-more svg {
+:is(.fw-hgrid, .fw-tgrid) > .fw-more svg {
   display: none;
 }
-:is(.fw-dash__scroll, .fw-dash__list-body, .fw-hgrid__body) > .fw-more__room {
+:is(
+    .fw-dash__scroll,
+    .fw-dash__list-body,
+    .fw-hgrid__body,
+    .fw-tgrid__body,
+    .fw-daylist__body,
+    .fw-sheetrows__list
+  )
+  > .fw-more__room {
   position: absolute;
   top: 0;
   left: 0;
@@ -13584,5 +13594,1068 @@ a.fw-segmented__opt {
   }
   .fw-dash .fw-dash__cells {
     grid-auto-rows: auto;
+  }
+}
+
+/* ==========================================================================================
+   [NFR-13][NFR-16][D-164] The board's Calendar, Chores and a person's screen on the redesign
+   (WP-140): Home's type, surfaces, rows, parts and "N more" (WP-139, WP-145), on the other screens.
+   ========================================================================================== */
+.fw-board
+  .fw-today__screen:is([data-screen='calendar'], [data-screen='chores'], [data-screen='member']) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  padding: 14px var(--s-8) 18px 0;
+  scrollbar-width: none;
+}
+.fw-bcal,
+.fw-chores,
+.fw-today__me,
+.fw-boardsheet {
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.2;
+}
+:is(.fw-bcal, .fw-chores, .fw-today__me, .fw-boardsheet)
+  :is(.fw-points, .fw-today__goal-title, .fw-meals__mode) {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+:is(.fw-bcal, .fw-chores, .fw-today__me)
+  :is(
+    .fw-tgrid__time,
+    .fw-tgrid__now-tag,
+    .fw-tgrid__hour,
+    .fw-meter__value,
+    .fw-points,
+    .fw-bcal__when
+  ) {
+  font-variant-numeric: normal;
+}
+:is(.fw-chores, .fw-today__me, .fw-boardsheet) .fw-points {
+  box-sizing: border-box;
+  flex: none;
+  gap: 6px;
+  min-height: 40px;
+  padding: 3px 14px 3px 10px;
+  font-size: var(--t-small);
+  line-height: 1.2;
+}
+:is(.fw-chores, .fw-today__me, .fw-boardsheet) .fw-points svg {
+  width: 26px;
+  height: 26px;
+}
+.fw-dash__card h3,
+.fw-me__lunches h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.fw-dash__card h3 > svg,
+.fw-me__lunches h3 > svg {
+  color: var(--primary-text);
+}
+h3.fw-dash__head {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+/* A small action in a card's head: 56 px to press, drawn 44 px tall, as "N more" is. */
+.fw-pillbtn {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+  margin-block: -9px;
+  margin-left: auto;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fw-pillbtn::before {
+  position: absolute;
+  inset: 6px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  content: '';
+}
+.fw-pillbtn[data-primary] {
+  color: var(--on-primary);
+}
+.fw-pillbtn[data-primary]::before {
+  background: var(--primary);
+}
+.fw-pillbtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fw-more + .fw-pillbtn,
+.fw-more + .fw-today__owed {
+  margin-left: var(--s-1);
+}
+
+/* Chores and a person's day: Home's row, a circle where Home has the faces. ------------------- */
+.fw-daylist {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.fw-daylist {
+  container: daylist / inline-size;
+}
+/* A narrow column (four across): the clock in the circle says it alone, the words for a reader. */
+@container daylist (max-width: 420px) {
+  .fw-daylist .fw-today__tile,
+  .board .fw-daylist .fw-today__tile {
+    gap: 10px;
+  }
+  .fw-today__tile .fw-dash__icon {
+    width: 34px;
+    height: 34px;
+  }
+  .fw-today__words[data-state='late'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.fw-daylist__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fw-daylist > .fw-more {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  z-index: 3;
+  justify-content: center;
+}
+.fw-daylist .fw-today__part-title {
+  color: var(--text-soft);
+}
+.board .fw-today__tile {
+  --tile-h: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 70px;
+  padding-block: 4px;
+  border-top: 1px solid var(--sep);
+}
+.fw-dash__rows > .fw-today__tile:first-child {
+  border-top: 0;
+}
+.fw-today__tile .fw-dash__what {
+  flex: 1;
+  justify-items: stretch;
+  min-width: 0;
+}
+.fw-today__tile h4 {
+  margin: 0;
+}
+.fw-today__tile .fw-dash__under {
+  flex-wrap: wrap;
+  gap: 2px var(--s-3);
+  margin: 0;
+}
+.fw-today__tile:is([data-state='done'], [data-state='covered'], [data-state='skipped'])
+  .fw-dash__title {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+.fw-today__hit {
+  border-radius: 14px;
+}
+.fw-today__tile:has(> .fw-today__hit:active) {
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-today__tile:has(> .fw-today__hit:active) {
+    opacity: 0.7;
+    transform: none;
+  }
+}
+.fw-today__words {
+  color: var(--text-soft);
+}
+.fw-today__words:is([data-state='late'], [data-state='waiting']) {
+  color: var(--reward-text);
+}
+.fw-today__undo {
+  color: var(--primary-text);
+  font-weight: 700;
+}
+.fw-today__more {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  /* At the row's end, by the circle: a tap on the row's middle is the row's. */
+  margin: -8px -8px -8px auto;
+  border: 0;
+  background: transparent;
+}
+.fw-today__check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border: 4px solid var(--field-edge);
+  border-radius: 50%;
+}
+.fw-today__check:is([data-state='late'], [data-state='overdue']) {
+  border-color: var(--reward);
+  color: var(--reward-text);
+}
+.fw-today__check[data-state='waiting'] {
+  border-color: var(--reward);
+  background: var(--reward);
+  color: var(--on-reward);
+}
+.fw-today__check[data-state='done'] {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--on-primary);
+}
+.fw-today__check[data-state='covered'] {
+  border-style: dashed;
+  color: var(--text-soft);
+}
+.fw-today__check[data-state='skipped'] {
+  border-style: dashed;
+}
+.fw-today__tile[data-celebrate] .fw-today__check {
+  animation: fw-pop var(--dur-celebrate, 600ms) ease-out;
+}
+.fw-daylist__days > .fw-today__tile {
+  min-height: 80px;
+  padding: var(--s-2) var(--s-6);
+}
+
+/* Chores: a card a person, up to four across; the family's goals under them, or in the room a short
+   second row leaves. */
+.fw-chores {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: var(--rows);
+  gap: var(--s-4);
+  min-height: 0;
+}
+.fw-today__family {
+  display: contents;
+}
+.fw-today__col {
+  grid-column: span var(--span);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 18px 20px;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.fw-today__col-head {
+  display: grid;
+  flex: none;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 0 var(--s-3);
+}
+.fw-today__col-head > .fw-avatar {
+  grid-row: 1 / 3;
+  width: 56px !important; /* over the size an avatar sets on itself */
+  height: 56px !important;
+}
+.fw-today__col-head h2 {
+  grid-area: 1 / 2;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+.fw-today__col-head .fw-today__progress {
+  grid-area: 2 / 2;
+  margin: 0;
+}
+.fw-today__col-head .fw-today__balance {
+  grid-area: 1 / 3;
+  justify-self: end;
+}
+.fw-today__col-head .fw-today__flame {
+  grid-area: 2 / 3;
+  justify-self: end;
+}
+.fw-today__col-head .fw-today__flame svg {
+  width: 30px;
+  height: 30px;
+}
+.fw-today__nudge--col {
+  flex: none;
+  align-self: stretch;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.fw-today__nudge > svg {
+  flex: none;
+}
+.fw-today__family-goals {
+  grid-column: var(--goals);
+  display: flex;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.fw-today__family-goals > .fw-dash__card {
+  flex: 1;
+  min-height: 0;
+  max-height: 284px;
+}
+.fw-chores[style*='--goals: span'] .fw-today__family-goals > .fw-dash__card {
+  max-height: none;
+}
+.fw-today__family-goals h3 {
+  gap: 6px;
+  font-size: 28px;
+}
+.fw-today__family-goals .fw-dash__scroll {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: var(--s-3) var(--s-8);
+}
+.fw-dash__card .fw-today__goal-rule {
+  gap: 0;
+}
+:is(.fw-chores, .fw-today__me)
+  .fw-dash__card
+  .fw-today__family-goals
+  .fw-today__goal
+  + .fw-today__goal,
+.fw-today__family-goals .fw-today__goal + .fw-today__goal {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+/* A person's screen: who they are in one line; then their day, their points and shop, and their
+   goals, events and meals, side by side. ------------------------------------------------------- */
+.fw-today__me {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+.fw-today__me-head {
+  flex: none;
+  min-height: 72px;
+}
+.fw-today__me-head h2 {
+  font: var(--type-title);
+  letter-spacing: var(--track-title);
+}
+.fw-today__me-head .fw-today__nudge {
+  margin: 0;
+  padding: 8px 20px;
+  font-size: var(--t-small);
+}
+.fw-today__me-head .fw-points {
+  min-height: 52px;
+  padding: 4px 20px 4px 14px;
+  font-size: 34px;
+}
+.fw-today__me-head .fw-points svg {
+  width: 32px;
+  height: 32px;
+}
+.fw-today__me-body {
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: stretch;
+  min-height: 0;
+}
+.fw-today__me-body[data-points] {
+  grid-template-columns: 540px minmax(0, 1fr) minmax(0, 1fr);
+}
+.fw-me__day,
+.fw-me__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.fw-me__day {
+  gap: 10px;
+  padding: 18px var(--s-6) 20px;
+}
+.fw-me__card,
+.fw-me__card.fw-dash__meals {
+  flex: 0 1 auto;
+  padding: 14px 20px var(--s-3);
+}
+.fw-me__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+  min-height: 0;
+}
+.fw-today__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-height: 0;
+}
+.fw-today__goals {
+  flex: 0 1000 auto;
+  min-height: 190px;
+}
+.fw-today__side > .fw-me__card:not(.fw-today__goals) {
+  flex-shrink: 1;
+}
+.fw-today__side > .fw-me__lunches {
+  flex-shrink: 0;
+}
+.fw-me__card > .fw-dash__card {
+  min-height: 0;
+}
+.fw-me__card > .fw-dash__card + .fw-dash__card {
+  padding-top: 10px;
+}
+/* The recent points give way first, then what was asked for; never under a line of each. */
+.fw-me__recent {
+  flex-shrink: 1000;
+}
+.fw-me__card > .fw-me__recent {
+  min-height: 118px;
+}
+.fw-me__card > .fw-me__recent:has(.fw-today__spend) {
+  min-height: 164px;
+}
+.fw-me__col > .fw-me__card:not(.fw-me__points, .fw-today__goals) {
+  flex-shrink: 0;
+}
+.fw-me__card > .fw-today__asks {
+  flex-shrink: 100;
+  min-height: 134px;
+}
+.fw-me__card > .fw-today__wish,
+.fw-me__card > .fw-today__owes {
+  flex-shrink: 0;
+}
+.fw-dash__card .fw-dash__lines > .fw-me__line {
+  display: flex;
+  min-height: 42px;
+  box-sizing: border-box;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: 4px;
+}
+.fw-today__spend {
+  color: var(--text-soft);
+}
+.fw-today__owed {
+  margin-left: auto;
+  font-size: 34px;
+}
+.fw-today__owes-foot {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+.fw-today__wish-item {
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+.fw-today__wish-line {
+  flex-wrap: wrap;
+  min-height: 40px;
+}
+.fw-dash__card .fw-today__ask {
+  gap: 0 var(--s-3);
+  min-height: 80px;
+  border-top: 1px solid var(--sep);
+}
+.fw-dash__card .fw-today__ask:first-child {
+  border-top: 0;
+}
+.fw-dash__card .fw-today__ask-state {
+  grid-column: 2 / 3;
+}
+.fw-dash__card .fw-today__ask > .fw-pillbtn {
+  grid-column: 3;
+}
+.fw-dash__card .fw-dash__lines > .fw-me__event {
+  min-height: 40px;
+  font-size: var(--t-small);
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  padding: 2px 0 2px var(--s-3);
+  border-left-width: 6px;
+  border-radius: 0;
+  background: transparent;
+}
+.fw-me__event .fw-bcal__title {
+  flex: 1 1 60%;
+  overflow-wrap: break-word;
+}
+.fw-me__lunches {
+  flex-direction: row;
+  align-items: center;
+  min-height: 64px;
+}
+.fw-me__card.fw-dash__meals {
+  gap: 6px;
+}
+/* One person's meals: their lunch beside the meal's name like any other, with no face to say whose. */
+.fw-me__card.fw-dash__meals .fw-meals__lunch {
+  position: relative;
+  display: block;
+  min-height: 74px;
+  margin-left: 0;
+}
+.fw-me__card.fw-dash__meals .fw-meals__lunch > .fw-avatar {
+  display: none;
+}
+.fw-me__card.fw-dash__meals .fw-meals__lunch > .fw-meals__mode {
+  position: absolute;
+  top: 38px;
+  left: calc(-1 * (var(--meal-label) + 14px));
+}
+.fw-me__card.fw-dash__meals dd:has(.fw-meals__lunch:first-child) {
+  padding-top: 0;
+}
+.fw-me__card.fw-dash__meals .fw-dash__card-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+/* The Calendar: one card; its head as Home's calendar has it, with the arrows. ------------------ */
+.fw-bcal {
+  box-sizing: border-box;
+  gap: 10px;
+  padding: 18px var(--s-6) 20px;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.fw-bcal__head {
+  flex: none;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.fw-bcal__title-date {
+  min-width: 0;
+  margin-right: auto;
+  text-align: left;
+}
+.fw-bcal__nav {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: var(--s-2);
+}
+.fw-bcal__step,
+.fw-bcal__today {
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  background: var(--field);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+.fw-bcal__today {
+  padding: 0 26px;
+}
+.fw-bcal__today:disabled {
+  background: transparent;
+  color: var(--text-soft);
+}
+.fw-bcal__views {
+  flex: none;
+  border-width: 1px;
+}
+.fw-bcal__view[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.fw-bcal__note {
+  gap: 10px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: var(--s-1) 22px;
+  border-radius: 26px;
+  color: var(--reward-text);
+}
+.fw-bcal__body {
+  display: flex;
+  flex-direction: column;
+}
+/* Week and Day. */
+.fw-tgrid {
+  --gutter: 84px;
+  --t-cal: 24px;
+  flex: 1 1 auto;
+  gap: 10px;
+  height: auto;
+  min-height: 0;
+}
+.fw-tgrid__top {
+  flex: none;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.fw-tgrid .fw-tgrid__tint {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary-tint) 55%, var(--surface));
+}
+.fw-tgrid .fw-tgrid__head {
+  border-radius: 16px;
+}
+.fw-tgrid .fw-tgrid__head[data-today] .fw-tgrid__wd {
+  color: var(--primary-text);
+}
+.fw-tgrid .fw-tgrid__more {
+  padding: 6px 10px;
+  background: var(--field);
+  line-height: 1;
+}
+.fw-tgrid .fw-tgrid__label {
+  align-self: start;
+  padding: 0 6px 0 0;
+  font-weight: 500;
+  line-height: 40px;
+}
+.fw-tgrid .fw-tgrid__bar {
+  align-self: start;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 6px 5px var(--s-2);
+  border-left-width: 5px;
+}
+.fw-tgrid .fw-tgrid__title {
+  overflow: visible;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.fw-tgrid__body {
+  align-content: start;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fw-tgrid__slot {
+  position: absolute;
+  right: 0;
+  left: var(--gutter);
+  box-sizing: border-box;
+  border-top: 1px solid var(--sep);
+  pointer-events: none;
+}
+.fw-tgrid__slot:first-child {
+  border-top: 0;
+}
+.fw-tgrid__hour {
+  right: auto;
+  left: 0;
+  width: calc(var(--gutter) - 6px);
+  padding-top: 5px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: right;
+  transform: none;
+}
+.fw-bcal__col.fw-tgrid__col {
+  border-left: 0;
+}
+.fw-bcal__col.fw-tgrid__col[data-today] {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary-tint) 55%, transparent);
+}
+.fw-tgrid__col > .fw-bcal__event.fw-tgrid__event {
+  display: flex;
+  z-index: 3; /* over now's line, which would strike its title through */
+  flex-flow: column nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: visible;
+  min-height: 0;
+  padding: 2px 4px 2px var(--s-2);
+  border: 2px solid var(--surface);
+  border-left: 5px solid var(--cal);
+  border-radius: 10px;
+  line-height: 1.2;
+}
+.fw-tgrid__in {
+  display: block;
+  width: 100%;
+}
+.fw-tgrid__event {
+  align-content: start;
+}
+.fw-hgrid .fw-tgrid__in {
+  display: inline;
+}
+.fw-tgrid__col > .fw-tgrid__event .fw-tgrid__title {
+  display: inline;
+}
+.fw-tgrid__col > .fw-tgrid__event .fw-tgrid__time {
+  margin-inline-end: 6px;
+}
+.fw-tgrid__col > .fw-tgrid__event[data-tall] .fw-tgrid__time {
+  display: block;
+}
+.fw-tgrid[data-days='7'] {
+  --t-cal: 22px;
+}
+/* A day on its own: the board's own sizes, everything about an event on its line. */
+.fw-tgrid[data-days='1'] {
+  --t-cal: 28px;
+  --t-cal-meta: 24px;
+}
+.fw-tgrid[data-days='1'] :is(.fw-tgrid__hour, .fw-tgrid__label, .fw-tgrid__now-tag) {
+  font-size: 20px;
+}
+.fw-tgrid[data-days='1'] .fw-tgrid__col {
+  background: transparent !important;
+}
+.fw-tgrid[data-days='1'] .fw-tgrid__in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-4);
+}
+.fw-tgrid[data-days='1'] .fw-tgrid__event .fw-tgrid__title {
+  font-weight: 600;
+}
+.fw-tgrid__faces {
+  display: inline-flex;
+  align-self: start;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+.fw-tgrid__faces .fw-avatar {
+  width: 34px !important; /* over the size an avatar sets on itself */
+  height: 34px !important;
+}
+.fw-tgrid__chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--s-1) var(--s-2);
+}
+/* The month: always whole, its days quiet blocks as Home's month has them. */
+.fw-bcal__monthbox {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.fw-bcal__weekdays {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-soft);
+  font-size: 24px;
+  font-weight: 600;
+  list-style: none;
+  text-align: left;
+  text-indent: var(--s-2);
+}
+.fw-bcal__month {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+.fw-bcal__month > li {
+  min-height: 0;
+}
+.fw-bcal__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 6px var(--s-2);
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.fw-bcal__month li[data-outside] .fw-bcal__cell {
+  color: var(--tert);
+}
+.fw-bcal__month li[data-today] .fw-bcal__cell {
+  box-shadow: inset 0 0 0 3px var(--primary);
+}
+.fw-bcal__cellhead {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  line-height: 1.1;
+}
+.fw-bcal__date {
+  font-weight: 700;
+}
+.fw-bcal__more {
+  font-size: 22px;
+}
+.fw-bcal__chips {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow: clip;
+}
+.fw-bcal__chip {
+  flex: none;
+  overflow: visible;
+  padding-left: 6px;
+  border-left-width: 5px;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* What these screens open, in the foundation's sheet. ------------------------------------------- */
+.fw-boardsheet {
+  display: contents;
+}
+.fw-boardsheet[data-wide] .fw-bsheet[data-surface='board'][data-fit='rows'] .fw-bsheet__panel {
+  width: min(1640px, calc(100% - 64px));
+}
+.fw-boardsheet__actions {
+  display: flex;
+  gap: var(--s-4);
+  padding-top: 20px;
+}
+.fw-boardsheet__actions .fw-btn {
+  min-height: 72px;
+  padding: 0 var(--s-8);
+  font-size: var(--t-small);
+}
+.fw-boardsheet .fw-details {
+  display: grid;
+  gap: var(--s-4);
+  box-sizing: border-box;
+  width: auto;
+  padding: var(--s-6);
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+}
+.fw-boardsheet .fw-evdetails {
+  border-left: 12px solid var(--cal);
+}
+.fw-boardsheet .fw-details__text {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  font-size: var(--t-body);
+}
+.fw-boardsheet .fw-details__text svg {
+  flex: none;
+}
+.fw-boardsheet .fw-details__facts {
+  font-size: var(--t-small);
+}
+.fw-whodid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-whodid__one {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-4);
+  border: 0;
+  border-radius: var(--group-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-group);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fw-whodid__one[aria-pressed='true'] {
+  background: var(--primary-tint);
+  box-shadow: inset 0 0 0 4px var(--primary);
+}
+.fw-whodid__one .fw-today__picked {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.fw-sheetrows {
+  position: relative;
+}
+.fw-sheetrows__list {
+  position: relative;
+  max-height: calc(100vh / var(--fw-zoom, 1) - 330px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fw-sheetrows > .fw-more {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: var(--s-3);
+}
+.fw-today__wish-option {
+  border-radius: 0;
+}
+.fw-shop {
+  position: relative;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+}
+.fw-shop__spend {
+  margin-bottom: 14px;
+}
+.fw-shop__items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+}
+.fw-shop__item {
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  gap: 6px var(--s-4);
+  padding: 18px 20px;
+  border: 0;
+  border-radius: var(--group-r);
+  background: var(--surface);
+}
+.fw-shop__item > * {
+  grid-column: 2;
+}
+.fw-shop__item > .fw-shop__picture {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+.fw-shop__picture > * {
+  width: 72px;
+  height: 72px;
+}
+.fw-shop__title {
+  font-weight: 600;
+}
+.fw-shop__item > .fw-shop__confirm {
+  grid-column: 1 / -1;
+}
+
+/* [BRD-08] Larger text: the screen scrolls, two columns, everything at its own height. The Calendar
+   keeps its one card and its hours scroll in it. */
+@container board (max-width: 1800px) {
+  .fw-board .fw-today__screen:is([data-screen='chores'], [data-screen='member']) {
+    display: block;
+  }
+  .fw-chores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    align-items: start;
+  }
+  .fw-today__col {
+    grid-column: auto;
+  }
+  .fw-today__family-goals {
+    grid-column: 1 / -1;
+  }
+  .fw-today__me-body,
+  .fw-today__me-body[data-points] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    align-items: start;
+  }
+  .fw-me__col {
+    display: contents;
+  }
+  .fw-me__day {
+    grid-row: 1 / span 2;
+  }
+  :is(.fw-chores, .fw-today__me)
+    :is(.fw-dash__card, .fw-dash__scroll, .fw-daylist__body, .fw-meals, .fw-me__card) {
+    flex: none;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+  }
+  .fw-bcal__head {
+    flex-wrap: wrap;
+  }
+  .fw-board .fw-today__screen[data-screen='calendar']:has(.fw-tgrid) {
+    display: block;
+  }
+  .fw-bcal .fw-tgrid__body {
+    flex: none;
+    overflow: visible;
   }
 }

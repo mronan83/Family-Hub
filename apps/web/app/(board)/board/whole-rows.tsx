@@ -29,6 +29,10 @@ export interface RowsOf {
   keep?: string;
   /** Things in a row that may be shown without the rest of it (an hour's events). */
   parts?: string;
+  /** Words that stand across rows (a block over two hours): the cut moves up clear of their lines. */
+  across?: string;
+  /** Rows that are cards: their own room under their words shows too. */
+  boxed?: boolean;
   /** The height its "N more" button covers at the bottom. */
   foot?: number;
 }
@@ -42,7 +46,7 @@ export interface RowsOf {
  */
 function wholeRows(
   el: HTMLElement,
-  { units, lines, keep, parts, foot = 0 }: RowsOf,
+  { units, lines, keep, parts, across, boxed, foot = 0 }: RowsOf,
   show: (next: (was: Hidden) => Hidden) => void,
 ) {
   /** Where it last came to rest, and where the next rows start: a row not shown whole is next. */
@@ -68,7 +72,7 @@ function wholeRows(
           };
         })
         .filter((r) => r.to > r.from);
-    const rows = spans(el, units);
+    const rows = spans(el, units, boxed);
     const end = rows.length ? Math.max(...rows.map((r) => r.to)) : 0;
     const same = (h: Hidden) => (p: Hidden) =>
       p.below === h.below && p.rest === h.rest && p.above === h.above ? p : h;
@@ -93,7 +97,19 @@ function wholeRows(
     // Rest on the nearest row's top.
     const at = Math.min(el.scrollTop, max);
     const kept = keep ? spans(el, keep) : [];
-    const starts = rows.map((r) => r.from).filter((f) => f <= max + EPS);
+    // The lines of what stands across rows, one by one: the cut may pass between two of them.
+    const words = across
+      ? [...el.querySelectorAll(across)].flatMap((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return [...range.getClientRects()].map((r) => ({
+            from: (r.top - top) / zoom + el.scrollTop,
+            to: (r.bottom - top) / zoom + el.scrollTop,
+          }));
+        })
+      : [];
+    const sliced = (y: number) => words.some((w) => w.from < y - EPS && w.to > y + EPS);
+    const starts = rows.map((r) => r.from).filter((f) => f <= max + EPS && !sliced(f));
     // A row taller than the part is read line by line: any place inside it may be a start.
     const tall = rows.find((r) => r.to - r.from > room && at > r.from + EPS && at < r.to);
     const inner = tall && lines ? spans(tall.el, lines).map((r) => r.from) : [];
@@ -108,6 +124,12 @@ function wholeRows(
       const first = rows.find((r) => r.to > from + EPS);
       const own = first && lines ? spans(first.el, lines) : [];
       cut = Math.max(from, ...own.filter((r) => r.to <= from + room + EPS).map((r) => r.to));
+    }
+    // Up past each line it would slice, until it slices none.
+    while (cut > from + EPS && sliced(cut)) {
+      cut = Math.min(
+        ...words.filter((w) => w.from < cut - EPS && w.to > cut + EPS).map((w) => w.from),
+      );
     }
     // Of the next row, what of it is whole: everything above the first thing that isn't.
     if (parts) {
