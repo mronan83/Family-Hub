@@ -255,33 +255,40 @@ function forMember(day: BoardMealDay, memberId?: string): BoardMealDay {
 /** [BRD-09-c] A line of Today's meals on Home. */
 const MEAL_ROWS = { units: '.fw-meals__entry, .fw-meals__lunch' };
 
-/** How many lines a person's meals take today, to place what stands beside them (WP-140). */
-export function mealLines(meals: BoardMeals | null, today: string, memberId: string): number {
-  const day = forMember(mealDay(meals, today), memberId);
-  return (
-    MEAL_SLOTS.reduce((n, s) => n + day.slots[s].length, 0) +
-    day.lunch.reduce((n, l) => n + (l.mode === 'buy' ? 3 : 2), 0)
-  );
-}
-
 export function TodayMeals({
   meals,
   today,
   members,
   memberId,
+  onLunches,
 }: {
   meals: BoardMeals | null;
   today: string;
   members: BoardMember[];
   /** On a person's own screen: what's for everyone, and theirs; as a card. */
   memberId?: string;
+  /** [MEAL-09][US-707] Opens their coming week's lunches (WP-49), from the card's head. */
+  onLunches?: () => void;
 }) {
   const people = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const [open, setOpen] = useState<BoardLunch | null>(null);
   const lines = useRef<HTMLDListElement>(null);
   const rows = useWholeRows(lines, meals, MEAL_ROWS);
   const day = forMember(mealDay(meals, today), memberId);
-  if (!hasMeals(day)) return null;
+  if (!hasMeals(day)) {
+    // Nothing planned today: the way to the week's lunches stays.
+    return onLunches ? (
+      <section className="fw-me__card fw-me__lunches" aria-labelledby="me-lunches">
+        <h3 id="me-lunches">
+          <Icon name="lunch" size={30} />
+          Lunches
+        </h3>
+        <button type="button" className="fw-pillbtn fw-press" onClick={onLunches}>
+          Pick lunches
+        </button>
+      </section>
+    ) : null;
+  }
   const id = memberId ? 'me-meals' : 'dash-meals';
   // [D-172] On Home the lines are closer (WP-139), so their icons and faces are a little smaller.
   const size = 34;
@@ -296,7 +303,11 @@ export function TodayMeals({
             <Icon name="utensils" size={30} />
             Today’s meals
           </h3>
-          <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" />
+          {onLunches ? (
+            <button type="button" className="fw-pillbtn fw-press" onClick={onLunches}>
+              Pick lunches
+            </button>
+          ) : null}
         </div>
       ) : (
         <h2 id={id} className="fw-dash__head">
@@ -327,6 +338,7 @@ export function TodayMeals({
           );
         })}
       </dl>
+      {memberId ? <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" /> : null}
       {open ? <LunchDetails l={open} people={people} onClose={() => setOpen(null)} /> : null}
     </section>
   );

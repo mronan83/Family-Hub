@@ -898,10 +898,11 @@ function GridEvent({
 const SCALE_ROWS = {
   units: ':scope > .fw-tgrid__slot',
   keep: '.fw-tgrid__now-tag',
-  across: '.fw-tgrid__in > :is(.fw-tgrid__title, .fw-tgrid__time)',
+  blocks: '.fw-tgrid__event, .fw-tgrid__hour',
+  words: '.fw-tgrid__in > :is(.fw-tgrid__title, .fw-tgrid__time)',
 };
 /** The least an hour of the Week or Day takes, so its name and a line of an event fit. */
-const HOUR_MIN = 34;
+const HOUR_MIN = 28;
 
 /**
  * [CAL-04-d] The hours' heights: the same for all while every block holds its words; an hour with a
@@ -961,14 +962,17 @@ export function TimeGrid({
     () => allDayLanes(allDay, days, squeezed && !single ? 2 : Math.max(1, allDay.length)),
     [allDay, days, squeezed, single],
   );
-  // A block that needs more than its time for its words has the free time after it, up to an hour and
-  // a half, before the hours have to grow.
+  // A block that needs more than its time for its words has the free time after it, before the hours
+  // have to grow.
   const placed = useMemo(
     () =>
       sideBySide(pieces).map((p) => {
         const end = Math.max(p.end, p.start + 0.5);
         const next = pieces.filter((o) => o.day === p.day && o.start >= p.end && o !== p);
-        return { ...p, until: Math.max(end, Math.min(end + 1.5, 24, ...next.map((o) => o.start))) };
+        return {
+          ...p,
+          until: Math.max(end, Math.min(Math.max(20, end), ...next.map((o) => o.start))),
+        };
       }),
     [pieces],
   );
@@ -1119,7 +1123,8 @@ export function TimeGrid({
         <div className="fw-tgrid__hours" aria-hidden>
           {hours.map((h) => (
             <span key={h} className="fw-tgrid__hour" style={{ top: y(h) }}>
-              {ti >= 0 && Math.abs(h - now) * (heights[0] ?? 0) < 26 ? '' : hourLabel(h)}
+              {/* Now's pill (30 px) and an hour's name (24 px, 5 px down) never touch. */}
+              {ti >= 0 && Math.abs(y(now) - (y(h) + 17)) < 30 ? '' : hourLabel(h)}
             </span>
           ))}
         </div>
@@ -1164,7 +1169,20 @@ export function TimeGrid({
                 );
               })}
             {d === today && now >= from && now <= to ? (
-              <div className="fw-tgrid__now" style={{ top: y(now) }} />
+              <div
+                className="fw-tgrid__now"
+                // Behind a block it has no dot: the pill beside the hours says when.
+                data-behind={
+                  placed.some(
+                    (p, at) =>
+                      p.day === i &&
+                      p.col === 0 &&
+                      y(p.start) <= y(now) &&
+                      y(now) < Math.max(y(p.end), y(p.start) + (words[at] ?? 0)),
+                  ) || undefined
+                }
+                style={{ top: y(now) }}
+              />
             ) : null}
           </section>
         ))}

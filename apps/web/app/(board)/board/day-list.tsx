@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon, PointsChip } from '@familywise/ui';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { dayName } from '@/lib/board-calendar';
 import { chipState, CHIP_WORDS, type ChipState } from '@/lib/dashboard';
 import { type DayRow, dayRows, isOpen, sections, tileView, type TodayItem } from '@/lib/today';
@@ -118,18 +118,18 @@ function DayTile({
           ) : (
             <span className="fw-visually-hidden">{CHIP_WORDS[state]}</span>
           )}
-          {item.description && !label ? (
-            <button
-              type="button"
-              className="fw-info-btn fw-today__more"
-              aria-label={`More info about ${item.title}`}
-              onClick={() => p.onMore(item)}
-            >
-              <Icon name="info" size={32} />
-            </button>
-          ) : null}
         </p>
       </div>
+      {item.description && !label ? (
+        <button
+          type="button"
+          className="fw-info-btn fw-today__more"
+          aria-label={`More info about ${item.title}`}
+          onClick={() => p.onMore(item)}
+        >
+          <Icon name="info" size={36} />
+        </button>
+      ) : null}
       <span className="fw-today__check" data-state={state} aria-hidden>
         {state === 'done' || state === 'covered' ? (
           <Icon name="check" size={36} />
@@ -164,15 +164,49 @@ export function DayList({
   foot?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const { hidden, next } = useWholeRows(box, items, DAY_ROWS);
+  // [WP-140] In a list that holds more than fits, what is done or waiting goes last, so what is still to
+  // do is what shows; one just checked off keeps its place while it can be undone.
+  const [doneLast, setDoneLast] = useState(false);
+  const tried = useRef<{ items: unknown; room: number }>({ items: null, room: 0 });
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      const room = el.clientHeight;
+      if (tried.current.items !== items || Math.abs(tried.current.room - room) > 1) {
+        tried.current = { items, room };
+        setDoneLast(false);
+      }
+      const last = el.querySelector<HTMLElement>(':scope > section:last-of-type');
+      // At larger text the list has its own height, and all of it is there.
+      const short = getComputedStyle(el).overflowY !== 'visible' && !!last;
+      if (short && last.offsetTop + last.offsetHeight > room + 1) setDoneLast(true);
+    };
+    fit();
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(el);
+    return () => sizes.disconnect();
+  }, [items, doneLast]);
   const rows = dayRows(items, p.today);
+  const settled = (r: DayRow) => doneLast && !isOpen(r.item) && !p.canUndo(r.item);
+  const parts = [
+    ...sections(
+      rows.filter((r) => !settled(r)),
+      p.today,
+    ),
+    ...(rows.some(settled)
+      ? [{ key: 'done' as const, label: 'Done', items: rows.filter(settled) }]
+      : []),
+  ];
+  const holds = useMemo(() => ({ items, doneLast }), [items, doneLast]);
+  const { hidden, next } = useWholeRows(box, holds, DAY_ROWS);
   const [daysOf, setDaysOf] = useState<string | null>(null);
   const opened = rows.find((r) => r.id === daysOf);
   return (
     <div className="fw-daylist">
       <div ref={box} className="fw-daylist__body">
         {rows.length === 0 ? <p className="fw-today__empty">{empty}</p> : null}
-        {sections(rows, p.today).map((s) => (
+        {parts.map((s) => (
           <section key={s.key} className="fw-dash__part" aria-labelledby={`${idPrefix}-${s.key}`}>
             <h3 id={`${idPrefix}-${s.key}`} className="fw-today__part-title" data-part={s.key}>
               {s.label}
@@ -244,15 +278,22 @@ export function Part({
   data?: Record<string, string | number | undefined>;
 }) {
   const box = useRef<HTMLUListElement>(null);
-  // A row that is its own lines (a goal) shows those that fit, rather than leave a gap.
-  const [rows] = useState(() => ({
-    units,
-    lines,
-    parts: lines ? `${units} > *` : undefined,
-  }));
+  const [rows] = useState(() => ({ units, lines }));
+  // [BRD-09-d] A part of goals always holds its first one whole; the parts beside it give way.
+  const card = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const first = lines ? box.current?.querySelector<HTMLElement>(':scope > li') : null;
+    if (!first || !card.current) return;
+    const fit = () =>
+      card.current?.parentElement?.style.setProperty('--first', `${first.offsetHeight + 45}px`);
+    fit();
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(first);
+    return () => sizes.disconnect();
+  }, [holds, lines]);
   const { hidden, next } = useWholeRows(box, holds, rows);
   return (
-    <section className={`fw-dash__card ${className}`} aria-labelledby={id} {...data}>
+    <section ref={card} className={`fw-dash__card ${className}`} aria-labelledby={id} {...data}>
       <div className="fw-dash__card-head">
         <h3 id={id}>
           {icon}

@@ -13814,17 +13814,17 @@ h3.fw-dash__head {
   color: var(--primary-text);
   font-weight: 700;
 }
-.fw-today__more {
+/* More info beside the circle, in a round button of its own, as on Home. */
+.fw-today__tile > .fw-today__more {
   position: relative;
   top: auto;
   right: auto;
+  z-index: 1;
   flex: none;
   width: var(--touch-min);
   height: var(--touch-min);
-  /* At the row's end, by the circle: a tap on the row's middle is the row's. */
-  margin: -8px -8px -8px auto;
   border: 0;
-  background: transparent;
+  background: var(--bg);
 }
 .fw-today__check {
   display: grid;
@@ -13892,6 +13892,8 @@ h3.fw-dash__head {
   display: grid;
   flex: none;
   grid-template-columns: 56px minmax(0, 1fr) auto;
+  /* The same height with points or without, so the first rows line up across. */
+  grid-template-rows: minmax(40px, auto) 36px;
   gap: 0 var(--s-3);
 }
 .fw-today__col-head > .fw-avatar {
@@ -13953,9 +13955,13 @@ h3.fw-dash__head {
 .fw-chores[style*='--goals: span'] .fw-today__family-goals > .fw-dash__card {
   max-height: none;
 }
-.fw-today__family-goals h3 {
-  gap: 6px;
-  font-size: 28px;
+.fw-today__family-goals {
+  container: famgoals / inline-size;
+}
+@container famgoals (max-width: 420px) {
+  .fw-today__family-goals h3 > svg {
+    display: none;
+  }
 }
 .fw-today__family-goals .fw-dash__scroll {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
@@ -14050,7 +14056,10 @@ h3.fw-dash__head {
 }
 .fw-today__goals {
   flex: 0 1000 auto;
-  min-height: 190px;
+  min-height: calc(var(--first, 160px) + 26px);
+}
+.fw-today__goals > .fw-dash__card {
+  min-height: var(--first, 160px);
 }
 .fw-today__side > .fw-me__card:not(.fw-today__goals) {
   flex-shrink: 1;
@@ -14064,25 +14073,10 @@ h3.fw-dash__head {
 .fw-me__card > .fw-dash__card + .fw-dash__card {
   padding-top: 10px;
 }
-/* The recent points give way first, then what was asked for; never under a line of each. */
-.fw-me__recent {
-  flex-shrink: 1000;
-}
-.fw-me__card > .fw-me__recent {
-  min-height: 118px;
-}
-.fw-me__card > .fw-me__recent:has(.fw-today__spend) {
-  min-height: 164px;
-}
-.fw-me__col > .fw-me__card:not(.fw-me__points, .fw-today__goals) {
-  flex-shrink: 0;
-}
-.fw-me__card > .fw-today__asks {
-  flex-shrink: 100;
-  min-height: 134px;
-}
-.fw-me__card > .fw-today__wish,
-.fw-me__card > .fw-today__owes {
+/* Their lists are as tall as the rows useShareRows() gives them. */
+.fw-me__col > .fw-me__card,
+.fw-me__col .fw-dash__card,
+.fw-me__col .fw-dash__scroll {
   flex-shrink: 0;
 }
 .fw-dash__card .fw-dash__lines > .fw-me__line {
@@ -14123,8 +14117,11 @@ h3.fw-dash__head {
 .fw-dash__card .fw-today__ask:first-child {
   border-top: 0;
 }
+.fw-dash__card .fw-today__ask > .fw-points {
+  justify-self: end;
+}
 .fw-dash__card .fw-today__ask-state {
-  grid-column: 2 / 3;
+  grid-column: 1 / 3;
 }
 .fw-dash__card .fw-today__ask > .fw-pillbtn {
   grid-column: 3;
@@ -14150,6 +14147,15 @@ h3.fw-dash__head {
 }
 .fw-me__card.fw-dash__meals {
   gap: 6px;
+  flex-shrink: 100;
+  min-height: 150px;
+}
+.fw-me__card.fw-dash__meals > .fw-more {
+  align-self: stretch;
+  justify-content: center;
+}
+.fw-tgrid__col > .fw-tgrid__now[data-behind]::before {
+  display: none;
 }
 /* One person's meals: their lunch beside the meal's name like any other, with no face to say whose. */
 .fw-me__card.fw-dash__meals .fw-meals__lunch {
@@ -14343,6 +14349,7 @@ h3.fw-dash__head {
 .fw-tgrid__in {
   display: block;
   width: 100%;
+  font-size: var(--t-cal); /* its lines as close as its words, not as the screen's */
 }
 .fw-tgrid__event {
   align-content: start;
@@ -14485,6 +14492,9 @@ h3.fw-dash__head {
 }
 .fw-boardsheet[data-wide] .fw-bsheet[data-surface='board'][data-fit='rows'] .fw-bsheet__panel {
   width: min(1640px, calc(100% - 64px));
+}
+.fw-boardsheet .fw-bsheet__head {
+  gap: var(--s-6);
 }
 .fw-boardsheet__actions {
   display: flex;

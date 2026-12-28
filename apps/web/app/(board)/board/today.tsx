@@ -43,7 +43,6 @@ import {
 } from '@/lib/shop';
 import type {
   BoardEvent,
-  BoardGoal,
   BoardMember,
   BoardRequest,
   BoardShopItem,
@@ -80,7 +79,8 @@ import { Dashboard, Who } from './dashboard';
 import { GroceriesBoard } from './groceries-ui';
 import type { PostGroceries } from '@/lib/grocery-asks';
 import type { LoadRecipes, SignRecipeFiles } from '@/lib/board-recipes';
-import { mealLines, MealsWeek, TodayMeals } from './meals-ui';
+import { useShareRows } from './share-rows';
+import { MealsWeek, TodayMeals } from './meals-ui';
 import { type LoadLunches, LunchesScreen } from './lunches-ui';
 import { type AskLunch, type SeenLunch } from '@/lib/lunch-picks';
 import { BoardSheet, SheetRows } from './board-sheet';
@@ -136,30 +136,6 @@ function choresGrid(people: number, goals: boolean): CSSProperties {
       (rows > 1 ? `repeat(${rows}, minmax(220px, auto))` : 'minmax(0, 1fr)') +
       (goals && !beside ? ' auto' : ''),
   };
-}
-
-/** The room a person's cards have down a column at Standard, in the board's px. */
-const COLUMN = 826;
-const pointsHeight = (has: { recent: number; owes: number; wish: boolean; asks: number }) =>
-  64 +
-  Math.max(1, has.recent) * 42 +
-  (has.owes ? 54 + has.owes * 42 : 0) +
-  (has.wish ? 196 : 124) +
-  (has.asks ? 54 + has.asks * 84 : 0);
-const goalHeight = (g: BoardGoal) =>
-  g.repeat === 'none' ? (g.status === 'achieved' ? 140 : 70 + g.rules.length * 56) : 300;
-/**
- * [WP-140] Which of a person's cards stand under their points, not over today's meals: the choice that
- * leaves the least out of sight, so nothing is cut beside a blank. By the height their rows take.
- */
-export function underPoints(h: { points: number; goals: number; events: number; meals: number }) {
-  const goals = h.goals ? h.goals + 70 : 0;
-  const meals = h.meals ? h.meals + 90 : 0;
-  const over = (g: boolean, e: boolean) =>
-    Math.max(0, h.points + (g ? goals : 0) + (e ? h.events + 16 : 0) - COLUMN) +
-    Math.max(0, meals + (g ? 0 : goals) + (e ? 0 : h.events + 16) - COLUMN);
-  const ways = [false, true].flatMap((g) => [false, true].map((e) => ({ goals: g, events: e })));
-  return ways.reduce((a, b) => (over(b.goals, b.events) < over(a.goals, a.events) ? b : a));
 }
 
 /** The household's time of day as HH:MM, to compare with due times. */
@@ -1128,8 +1104,8 @@ export function Today({
       if (row) setDetails(row);
     },
   });
-  // [WP-140] A person's goals stand in the column with the most room left: under their points, or over
-  // today's events and meals, so they are never cut beside a blank.
+  // [WP-140] A card keeps its place whatever the day holds: today's events under the points, the goals
+  // over the meals.
   const goalsCard = member?.earnsRewards ? (
     <GoalsCard
       goals={goalsFor(snapshot.goals, member.id)}
@@ -1174,21 +1150,10 @@ export function Today({
       </Part>
     </div>
   ) : null;
-  const under = member?.points
-    ? underPoints({
-        points: pointsHeight({
-          recent: member.points.recent.length,
-          owes: member.owes?.length ?? 0,
-          wish: !!w.wishOf(member),
-          asks: shop.requestsOf(member).length,
-        }),
-        goals: goalsFor(snapshot.goals, member.id).reduce((h, g) => h + goalHeight(g), 0),
-        events: mineToday.length ? 70 + mineToday.length * 40 : 0,
-        meals:
-          mealLines(snapshot.meals, today, member.id) * 40 +
-          (lunchKids.includes(member.id) ? 80 : 0),
-      })
-    : { goals: false, events: false };
+  // [BRD-09-d] Their points, what they owe and asked for, and today's events share the column's height.
+  const pointsColumn = useRef<HTMLDivElement>(null);
+  const shared = useMemo(() => ({ snapshot, view, shop }), [snapshot, view, shop]);
+  useShareRows(pointsColumn, shared);
 
   const shopFor = member && shopping?.member === member.id ? member : null;
 
@@ -1376,7 +1341,7 @@ export function Today({
                 />
               </section>
               {member.points ? (
-                <div className="fw-me__col">
+                <div ref={pointsColumn} className="fw-me__col">
                   <div className="fw-me__card fw-me__points">
                     <Part
                       id="me-points"
@@ -1512,13 +1477,13 @@ export function Today({
                       />
                     ) : null}
                   </div>
-                  {under.goals ? goalsCard : null}
-                  {under.events ? eventsCard : null}
+
+                  {eventsCard}
                 </div>
               ) : null}
               <aside className="fw-today__side" aria-label={`More for ${member.displayName}`}>
-                {under.goals ? null : goalsCard}
-                {under.events ? null : eventsCard}
+                {goalsCard}
+                {member.points ? null : eventsCard}
                 {/* [MEAL-06] Today's meals for them (WP-28). The streak flame (WP-17) is beside the
                     name. */}
                 <TodayMeals
@@ -1526,23 +1491,10 @@ export function Today({
                   today={today}
                   members={members}
                   memberId={member.id}
+                  onLunches={
+                    lunchKids.includes(member.id) ? () => openLunches(member.id) : undefined
+                  }
                 />
-                {/* [MEAL-09][US-707] Their coming week's lunches (WP-49). */}
-                {lunchKids.includes(member.id) ? (
-                  <section className="fw-me__card fw-me__lunches" aria-labelledby="me-lunches">
-                    <h3 id="me-lunches">
-                      <Icon name="lunch" size={30} />
-                      Lunches
-                    </h3>
-                    <button
-                      type="button"
-                      className="fw-pillbtn fw-press"
-                      onClick={() => openLunches(member.id)}
-                    >
-                      Pick lunches
-                    </button>
-                  </section>
-                ) : null}
               </aside>
             </div>
           </section>
@@ -1657,12 +1609,6 @@ export function Today({
                         <CountingChip points={t.balance(m)} provisional={t.provisional(m)} />
                       ) : null}
                     </header>
-                    {nudge ? (
-                      <p className="fw-today__nudge fw-today__nudge--col">
-                        <Icon name="target" size={28} />
-                        <span>{nudge}</span>
-                      </p>
-                    ) : null}
                     <DayList
                       {...dayProps(m.id, 'family')}
                       items={mine}
@@ -1670,6 +1616,12 @@ export function Today({
                       whose={`${m.displayName}’s`}
                       empty="Nothing today"
                     />
+                    {nudge ? (
+                      <p className="fw-today__nudge fw-today__nudge--col">
+                        <Icon name="target" size={28} />
+                        <span>{nudge}</span>
+                      </p>
+                    ) : null}
                   </section>
                 );
               })}
