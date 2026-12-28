@@ -345,10 +345,10 @@ for (const theme of ['day', 'evening'] as const) {
     await open(page, 'Maya', `?theme=${theme}`);
     await page.getByRole('button', { name: 'Shop', exact: true }).click();
     await page.getByRole('button', { name: 'Ask for this: Ice cream trip' }).click();
-    expect(await fit(page, '[role="dialog"]')).toEqual({ small: [], tiny: [], wide: 1920 });
+    expect(await fit(page, 'dialog[open]')).toEqual({ small: [], tiny: [], wide: 1920 });
     await contrastOk(page);
     await page.getByRole('button', { name: 'Yes, ask' }).click();
-    expect(await fit(page, '.fw-today__side')).toEqual({ small: [], tiny: [], wide: 1920 });
+    expect(await fit(page, '.fw-today__me')).toEqual({ small: [], tiny: [], wide: 1920 });
     await contrastOk(page);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });

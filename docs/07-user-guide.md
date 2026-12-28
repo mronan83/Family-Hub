@@ -1,6 +1,7 @@
 # 07 — User Guide and Manual
 
 > Version 0.6 · Status: living document · Maintained by Claude Code
+> v0.69: the board's Calendar, Chores and a person's screen on the redesign (WP-140, D-174): a circle on each row, and the whole row to tap; **Undo** is on the row; everyone in sight on **Chores**; a child's points, goals and shop on one screen; no title cut short on the Calendar, and a month that fits; **Who did it?**, More info, the shop and an event's details in sheets with **Close**; the board's pictures retaken (A5, A9, B2.3 to B2.6).
 > v0.68: the board's home screen on quiet and busy days (WP-145, D-173): a to-do overdue from several days is one row, and its face opens the days; **N more** brings the rest of a part into view; points are under the name; the board's pictures retaken (B2.1, B2.2).
 > v0.67: the board's home screen and rail on the redesign (WP-139, D-172): the date leads the bar, with the family's and the board's names under it; **Today's list** has the whole column beside the calendar and **Today's meals** is a card under it; **Goals** and **Coming up** share one card; a card with nothing to show, and what waits for a parent, are lines in the bar, and **N waiting for a parent** opens them; no name is cut short with "…"; the now line is no longer red; the rail's pages are always in sight; the board's pictures retaken (A5, A11, A13, A14, A15, B2.1, B2.2).
 > v0.66: the menu on the redesign (WP-138, D-171): on a phone **Menu** stays at the top of every page and opens the menu as a sheet; on a laptop **Help** and **Sign out** stay at the foot of the menu; the admin app's pictures retaken.
@@ -573,15 +574,15 @@ When nobody on a row has anything left to do, its name is crossed through.
 Tapped the wrong thing? You have **2 minutes** from the check-off to undo it on the board.
 
 - **On the home screen:** tap the done face again. It is outlined; tap it once more within 4 seconds to undo.
-- **On a person's screen or Chores:** tap **Undo** under the tile. It changes to **Tap again to undo**; tap within 4 seconds.
+- **On a person's screen or Chores:** the row you just tapped says **Undo**. Tap the row: it changes to **Tap again to undo**; tap it again within 4 seconds.
 
 After 2 minutes the **Undo** button goes away. A parent can still change it in the admin app.
 
-![Leo's screen just after checking off Make bed: the tile says Done!, and the button under it says Tap again to undo.](guide/img/board-undo.jpg "Undo needs a second tap")
+![Leo's screen just after checking off Make bed: its circle has a green tick, and the row says Tap again to undo.](guide/img/board-undo.jpg "Undo needs a second tap")
 
 #### A person's screen
 
-Tap a person in the rail to see their own day: their name, "3 of 4 done", and their items as big tiles. A tap on a tile checks it off for them, even a shared one. When everything is done it says "All done today. Nice work!"
+Tap a person in the rail to see their own day: their name, "3 of 4 done", and **Today's list**, a row for each item with a circle at its end. A tap anywhere on a row checks it off for them, even a shared one. The circle shows a clock when it's late or overdue, a tick when it's done, and an hourglass while it waits for a parent. The same to-do overdue from several days is one row, "3 overdue"; tap it to open its days and check off the one that was done. When everything is done it says "All done today. Nice work!"
 
 For someone who earns rewards (usually a child), the screen also shows:
 
@@ -590,23 +591,25 @@ For someone who earns rewards (usually a child), the screen also shows:
 - a **Points** card with their five latest points and a **Shop** button;
 - **Asked for** (their requests), **Saving for** (their wish) and **Goals**.
 
-Anyone's screen also lists **Today**: today's events from their own calendars and the family's, and **Today's meals**: what's planned for everyone and for them, and a child's own lunch.
+Anyone's screen also lists **Today**: today's events from their own calendars and the family's, and **Today's meals**: what's planned for everyone and for them, and a child's own lunch. When a part holds more than fits, **N more** brings the rest into view.
 
-![Maya's screen: Maya's items as tiles on the left; on the right their points, the Shop button, their latest points (Left the bike out −5, Helped carry the shopping +10, Feed the dog, undone −5), what they asked for, what they are saving for and their goals.](guide/img/board-person.jpg "A child's own screen")
+![Maya's screen: Today's list on the left; in the middle their points, the Shop button, their latest points (Left the bike out −5, Helped carry the shopping +10, Feed the dog, undone −5), what they asked for, what they are saving for and their goals.](guide/img/board-person.jpg "A child's own screen")
 
 #### The Chores screen
 
-**Chores** shows everyone's day side by side: a column per person, each with their items by part of the day, their flame and points. The family's goals sit underneath.
+**Chores** shows everyone's day side by side: a column per person, each with how many are done, their flame and points, and their items by part of the day. With five people or more the columns take two rows. The family's goals sit underneath, or beside the last person.
 
-A tap on a tile credits that column's person when it is their own item or an item for one person. For a shared item with several people, the board asks **Who did** it: the item's people come first, then everyone else, and the column's person is already ticked. Tick one or several, then **Done** (or **Cancel**).
+When someone's list doesn't fit, what is still to do comes first, what is done goes to the end under **Done**, and **N more** brings the rest into view.
 
-![The Chores screen: columns for Leo, Maya, Alex and Sam, each with their items as tiles.](guide/img/board-chores.jpg "Chores: a column per person")
+A tap on a row credits that column's person when it is their own item or an item for one person. For a shared item with several people, the board asks **Who did** it: the item's people come first, then everyone else, and the column's person is already ticked. Tick one or several, then **Done** (or **Close**, which records nothing).
 
-![The question "Who did Feed the dog?" with Maya ticked and Alex, Leo and Sam to choose from, and the Done and Cancel buttons.](guide/img/board-who-did-it.jpg "Who did it? Several people can be picked")
+![The Chores screen: columns for Leo, Maya, Alex and Sam, each with their items as rows with a circle, and the family's goals underneath.](guide/img/board-chores.jpg "Chores: a column per person")
+
+![The question "Who did Feed the dog?" with Maya ticked and Alex, Leo and Sam to choose from, and the Close and Done buttons.](guide/img/board-who-did-it.jpg "Who did it? Several people can be picked")
 
 #### More info
 
-On a person's screen and on **Chores** every tile is the same height and a name may be cut short: a tile whose name doesn't fit, or that has a description, has a small **i** button, **More info**. On the home screen a name takes a second line, so a row has **More info** when its item has a description. It opens the item in full: its description, **When** it's due, its **Points**, and **Who** it is for with how each person stands. **Close** shuts it.
+An item with a description has a small **i** button, **More info**, on its row. It opens the item in full: its description, **When** it's due, its **Points**, and **Who** it is for with how each person stands. **Close** shuts it.
 
 ![More info for Homework: "Reading log and spelling words, then show a grown-up.", When: By 4:00 pm (after school), Points +10, Who: Maya, past its time.](guide/img/board-more-info.jpg "More info opens an item in full")
 
@@ -1031,14 +1034,14 @@ On the board, **Calendar** opens the **Week**; **Day** and **Month** are a tap a
 
 It reads like the calendar on your phone:
 
-- **All-day events** run across the top, each in its calendar's color. One that lasts several days is one bar across them. When a day has more than fit, its heading says how many more ("+1"); tap the heading to see the day, with all of them.
-- **The hours** run down the side, from 8 am to 8 pm, or earlier and later when something is on then (or when it's that early or late now). Each event sits at its time, as tall as it lasts. Two at once sit side by side.
+- **All-day events** run across the top, each in its calendar's color. One that lasts several days is one bar across them. When a week is too full for them all, a day's heading says how many more ("+3"); tap the heading to see the day, with all of them.
+- **The hours** run down the side, from 8 am to 8 pm, or earlier and later when something is on then (or when it's that early or late now). Each event sits at its time, as tall as it lasts. Two at once sit side by side. No name is cut short: a long one takes more lines, and its hour is taller for it. In **Day**, an event's place and whose it is are on its line.
 - **Now** is a dark line across today, with the time beside it.
 - **Tap an event** to see it in full: **When**, **Where** (when it has a place in Apple Calendar), its **Calendar**, and **Whose** it is: each of the calendar's people with their face, or **Everyone**. Tap **Close** to go back. Its notes stay in Apple Calendar.
 
-A month's day shows three events and "+N more"; tap it to see the day.
+The whole month is on the screen. A day shows as many events as fit and "+N more"; tap it to see the day.
 
-![The board's calendar in Week view: all-day events across the top, Grandparents visit as one bar over three days and "+1" on today; the hours down the side; a dark line at now across today.](guide/img/board-calendar-week.jpg "Calendar: Week")
+![The board's calendar in Week view: all-day events across the top, Grandparents visit on Saturday; the hours down the side; a dark line at now across today.](guide/img/board-calendar-week.jpg "Calendar: Week")
 
 ![The board's calendar in Day view: the dentist in the morning, and the team meeting and the orthodontist side by side in the afternoon.](guide/img/board-calendar-day.jpg "Calendar: Day, with two events at once")
 
@@ -1048,7 +1051,7 @@ A month's day shows three events and "+N more"; tap it to see the day.
 
 On a person's own screen, **Today** lists the events of the calendars that include them and the whole family's. **Coming up** on the home screen shows the faces of each event's people.
 
-![The board's calendar in Month view: each day with up to three events and "+6 more" on a busy day.](guide/img/board-calendar-month.jpg "Calendar: Month")
+![The board's calendar in Month view: every week under the days' names, each day with its events, and "+6 more" on a busy day.](guide/img/board-calendar-month.jpg "Calendar: Month")
 
 #### Choose the calendars for each board
 
@@ -1864,21 +1867,23 @@ The board's name is beside the household's, under the date.
 
 | Part | What it shows or does |
 |---|---|
-| Header | Avatar, name, "N of M done" (or "Nothing on the list today"), a goal nudge, the flame, and points counting up after a check-off. |
-| Tiles | Their items by part of the day. Tap: done for this person. **Undo**, then **Tap again to undo**, for 2 minutes. **More info** when needed. "All done today. Nice work!" when finished. |
+| Header | Avatar, name, a goal nudge, the flame, and points counting up after a check-off. |
+| **Today's list** | "N of M done", then their items by part of the day, a row each. Tap a row: done for this person. **Undo**, then **Tap again to undo**, on the row for 2 minutes. **More info** when it has a description. A to-do overdue from several days is one row, "3 overdue", that opens its days. **N more** when the list doesn't fit, with what is done last, under **Done**. "All done today. Nice work!" when finished. |
 | **Points** | **Shop** (when the shop has rewards); "N to spend · M waiting for a grown-up" when something is asked for; the five latest points ("Make bed", "Feed the dog, undone", a parent's reason for points added or taken away, such as "Left the bike out"); or "Points arrive as chores get done." |
 | **Asked for** | Each request: "Waiting for a grown-up" (with **Call off**), "Yes! It's coming", "Not this time", "You got it!" or "Called off". Settled ones stay two days. |
 | **Saving for** | The wish with a **Saved** meter, "N more points to go." or "You have enough!", **Ask for it**, **Choose a wish** or **Change**. |
 | **Goals** | Their goals, then the family's: a meter per rule, "All of these:" or "Any one of these:", "Ends Saturday". |
 | **Today** | Today's events from their calendars and the family's. |
-| **Today's meals** | What's planned today for everyone and for them; a child's own lunch, buying or bringing. |
+| **Today's meals** | What's planned today for everyone and for them; a child's own lunch, buying or bringing. **Pick lunches** opens a child's coming week. |
+
+Each part keeps its place. One that holds more than fits shows whole rows and **N more**; a goal always shows whole.
 
 Points, the shop, wishes, goals and the flame appear only for someone who earns rewards. On anyone's screen, a tap credits that person.
 
 #### B2.4 Chores
 <!-- covers: US-1006 US-311 -->
 
-A column per person: avatar, name, flame and points (for those who earn rewards), a nudge for their own goals, and their tiles by part of the day ("Nothing today" if none). **Family goals** sit below. A tap credits the column's person for their own item or a one-person item; a shared item with several people asks **Who did** it.
+A column per person: avatar, name, "N of M done", flame and points (for those who earn rewards), their items by part of the day ("Nothing today" if none), and at the foot a nudge for their own goals. Up to four people side by side; more take a second row. A list that doesn't fit puts what is done last and has **N more**. **Family goals** sit below, or beside the last person. A tap credits the column's person for their own item or a one-person item; a shared item with several people asks **Who did** it.
 
 #### B2.5 Calendar
 <!-- covers: US-503 US-504 US-507 US-505 -->
@@ -1888,8 +1893,8 @@ A column per person: avatar, name, flame and points (for those who earn rewards)
 | **Day** / **Week** / **Month** | The view. It opens on **Week** (or on a day tapped on Home). |
 | Arrows | Previous and next day, week or month. A sideways swipe does the same. |
 | **Today** | Back to today. Greyed out when today is showing. |
-| Events | In their calendar's color, with the time ("All day", or "Until" a time for an event that started the day before) and whose avatar. |
-| Month | Three events a day and "+N more"; tap a day to open it. Weeks start on the household's week start. |
+| Events | In their calendar's color, with the time ("Until" a time for one that started the day before), their names in full. In **Day**, also the place and whose avatar. Tap one for its details. **N more hours** when a day's hours don't fit. |
+| Month | The whole month; as many events a day as fit and "+N more"; tap a day to open it. Weeks start on the household's week start. |
 | Notes | "(Calendar) hasn't updated since …. Showing its last good events." when a calendar can't sync or hasn't for 45 minutes; "Showing what this board has for these dates." offline, beyond the weeks the board keeps; "No calendars on this board yet. A parent adds them on Calendars in the admin portal." |
 
 #### B2.6 The shop and the board's windows
@@ -1898,9 +1903,9 @@ A column per person: avatar, name, flame and points (for those who earn rewards)
 | Window | What it shows or does |
 |---|---|
 | The shop ((name)'s shop) | What they have **to spend**; each reward with its picture, cost and how many are left; **Ask for this** then **Yes, ask** or **Not now**; or why not ("N more points to go", "All gone for now", "Asked for this week. Try next week!", "Asking needs the internet"). **Close**. |
-| **Who did** (item)? | The item's people first, then everyone; tap to tick one or several; **Done** or **Cancel**. |
+| **Who did** (item)? | The item's people first, then everyone; tap to tick one or several; **Done** or **Close**. |
 | More info | The item's description, **When**, **Points**, **Who** with each person's state; **Close**. |
-| **What is** (name) **saving for?** | The shop's rewards; tap one; **No wish**; **Cancel**. |
+| **What is** (name) **saving for?** | The shop's rewards; tap one; **No wish**; **Close**. |
 | Celebration | "(Name) reached (goal)!" or "The family reached (goal)!", "Well done! A grown-up will sort out the reward.", **Yay!**. Closes after 10 seconds. |
 
 Short messages appear under the bar for 6 seconds: "Asked for Movie night. A grown-up will say yes or not this time.", "Called off … Those points are free again.", "Too late to undo here. Ask a parent.", "That one changed. A parent took it off today.", "Ask a parent for that one.", "That didn't save. Try again."
@@ -1920,7 +1925,7 @@ Pairing messages: "Enter all 8 digits from the admin app.", "That code didn't ma
 #### B2.8 How items look
 <!-- covers: US-910 US-313 US-314 -->
 
-Every state is an icon, a word and a color together, in both themes. The board uses short, positive words; the admin app uses plain ones.
+Every state is an icon, a word and a color together, in both themes. On the board's rows the circle has the icon and the color, with the words beside it where they add something, and always for a screen reader. The board uses short, positive words; the admin app uses plain ones.
 
 | Board says | Admin says | Means |
 |---|---|---|

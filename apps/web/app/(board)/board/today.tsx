@@ -63,6 +63,7 @@ import {
 import { type PinWish, wishLine } from '@/lib/wishes';
 import { calendarsFor, eventsOn, eventWhen } from '@/lib/board-calendar';
 import { type BoardLayout, type CalendarSpan, effectiveLayout } from '@/lib/board-layout';
+import { choresColumns } from '@/lib/chores-columns';
 import { calendarDay, clock, DAY_PART_LABELS, dayPart } from '@/lib/chores';
 import {
   barLines,
@@ -79,7 +80,7 @@ import { Dashboard, Who } from './dashboard';
 import { GroceriesBoard } from './groceries-ui';
 import type { PostGroceries } from '@/lib/grocery-asks';
 import type { LoadRecipes, SignRecipeFiles } from '@/lib/board-recipes';
-import { useShareRows } from './share-rows';
+import { useGoalsRoom, useShareRows } from './share-rows';
 import { MealsWeek, TodayMeals } from './meals-ui';
 import { type LoadLunches, LunchesScreen } from './lunches-ui';
 import { type AskLunch, type SeenLunch } from '@/lib/lunch-picks';
@@ -107,35 +108,6 @@ interface Override {
   checkedAt: string | null;
   /** When the database wrote what it answered (its clock); null until answered. */
   serverAt: string | null;
-}
-
-/**
- * [BRD-07] Chores' columns (WP-140): up to four people side by side; more take a second row, and the
- * family's goals the room left at its end (or a row of their own under everyone when there is none).
- */
-function acrossFor(people: number, goals: boolean): number {
-  if (people <= 4) return Math.max(2, people);
-  return Math.min(4, Math.ceil((people + (goals ? 1 : 0)) / 2));
-}
-function columnSpan(n: number, people: number, goals: boolean): number {
-  const across = acrossFor(people, goals);
-  const last = people % across;
-  // With no goals to fill it, a short last row shares its width.
-  if (!goals && people > 4 && last && n >= people - last) return 12 / last;
-  return 12 / across;
-}
-function choresGrid(people: number, goals: boolean): CSSProperties {
-  const across = acrossFor(people, goals);
-  const left = people % across;
-  const beside = goals && left > 0;
-  const rows = Math.ceil(people / across);
-  return {
-    ['--goals' as string]: beside ? `span ${((across - left) * 12) / across}` : '1 / -1',
-    // Two rows share the height by what they hold, so a full one is never short beside an empty one.
-    ['--rows' as string]:
-      (rows > 1 ? `repeat(${rows}, minmax(220px, auto))` : 'minmax(0, 1fr)') +
-      (goals && !beside ? ' auto' : ''),
-  };
 }
 
 /** The household's time of day as HH:MM, to compare with due times. */
@@ -716,11 +688,12 @@ function WishPicker({
   return (
     <BoardSheet title={`What is ${member.displayName} saving for?`} onClose={onCancel}>
       <SheetRows className="fw-waits" label="Rewards" holds={shop} what="the rewards">
-        {shop.map((i) => (
+        {shop.map((i, n) => (
           <li key={i.id}>
             <button
               type="button"
               className="fw-waits__row fw-press fw-today__wish-option"
+              data-focus={n === 0 || undefined}
               aria-pressed={current === i.id}
               onClick={() => onPick(i.id)}
             >
@@ -1080,30 +1053,26 @@ export function Today({
       ? viewer
       : (i.assignees.find((a) => lunchKids.includes(a)) ?? null);
 
-  /** A person's rows: on their own screen a tap credits them; in their column it may ask who did it. */
-  const dayProps = (viewer: string, mode: 'member' | 'family') => ({
-    viewer,
-    today,
-    nowTime,
-    name,
-    showPoints: (i: TodayItem) => t.earns(viewer) && (isOpen(i) || i.rewarded.includes(viewer)),
-    celebrating: t.celebrating,
-    canUndo,
-    onTap: (i: TodayItem) => {
-      if (i.opens === 'lunches' && lunchKids.length) {
-        openLunches(lunchChild(i, viewer), i);
-        return;
-      }
-      const doers = defaultDoers(i, mode, viewer);
-      if (doers) t.checkOff(i, doers);
-      else setPicker({ item: i, initial: i.assignees.includes(viewer) ? [viewer] : [] });
-    },
-    onUndo: (i: TodayItem) => t.undo(i),
-    onMore: (i: TodayItem) => {
-      const row = familyList([i], members, today, nowTime)[0]?.rows[0];
-      if (row) setDetails(row);
-    },
-  });
+  const { spans, ...choresGrid } = choresColumns(members.length, familyGoals.length > 0);
+  /** What every person's rows share, on their own screen and in their column on Chores. */
+  const dayRows = { today, nowTime, name, celebrating: t.celebrating, canUndo, onUndo: t.undo };
+  /** Points still to earn, or earned by this person; not someone else's (D-32). */
+  const pointsFor = (viewer: string) => (i: TodayItem) =>
+    t.earns(viewer) && (isOpen(i) || i.rewarded.includes(viewer));
+  /** On their own screen a tap credits them; in their column it may ask who did it. */
+  const tapped = (i: TodayItem, viewer: string, mode: 'member' | 'family') => {
+    if (i.opens === 'lunches' && lunchKids.length) {
+      openLunches(lunchChild(i, viewer), i);
+      return;
+    }
+    const doers = defaultDoers(i, mode, viewer);
+    if (doers) t.checkOff(i, doers);
+    else setPicker({ item: i, initial: i.assignees.includes(viewer) ? [viewer] : [] });
+  };
+  const moreAbout = (i: TodayItem) => {
+    const row = familyList([i], members, today, nowTime)[0]?.rows[0];
+    if (row) setDetails(row);
+  };
   // [WP-140] A card keeps its place whatever the day holds: today's events under the points, the goals
   // over the meals.
   const goalsCard = member?.earnsRewards ? (
@@ -1143,8 +1112,8 @@ export function Today({
             className="fw-bcal__event fw-me__event"
             style={{ ['--cal' as string]: `var(--${colorOf(e)}-line)` }}
           >
-            <span className="fw-bcal__title">{e.title || 'Untitled event'}</span>
             <span className="fw-bcal__when">{eventWhen(e, today, household.timezone)}</span>
+            <span className="fw-bcal__title">{e.title || 'Untitled event'}</span>
           </li>
         ))}
       </Part>
@@ -1152,8 +1121,18 @@ export function Today({
   ) : null;
   // [BRD-09-d] Their points, what they owe and asked for, and today's events share the column's height.
   const pointsColumn = useRef<HTMLDivElement>(null);
-  const shared = useMemo(() => ({ snapshot, view, shop }), [snapshot, view, shop]);
+  // Measured when what it holds changes, not each time the board draws.
+  const shared = member
+    ? [
+        member.id,
+        snapshot.fetchedAt,
+        w.wishOf(member)?.id,
+        ...shop.requestsOf(member).map((r) => `${r.id}:${r.status}`),
+      ].join()
+    : '';
   useShareRows(pointsColumn, shared);
+  const sideColumn = useRef<HTMLElement>(null);
+  useGoalsRoom(sideColumn, shared);
 
   const shopFor = member && shopping?.member === member.id ? member : null;
 
@@ -1327,7 +1306,11 @@ export function Today({
                   </span>
                 </h3>
                 <DayList
-                  {...dayProps(member.id, 'member')}
+                  {...dayRows}
+                  viewer={member.id}
+                  showPoints={pointsFor(member.id)}
+                  onTap={(i) => tapped(i, member.id, 'member')}
+                  onMore={moreAbout}
                   items={itemsFor(t.items, member.id)}
                   idPrefix="me"
                   whose={`${member.displayName}’s`}
@@ -1481,7 +1464,11 @@ export function Today({
                   {eventsCard}
                 </div>
               ) : null}
-              <aside className="fw-today__side" aria-label={`More for ${member.displayName}`}>
+              <aside
+                ref={sideColumn}
+                className="fw-today__side"
+                aria-label={`More for ${member.displayName}`}
+              >
                 {goalsCard}
                 {member.points ? null : eventsCard}
                 {/* [MEAL-06] Today's meals for them (WP-28). The streak flame (WP-17) is beside the
@@ -1577,7 +1564,7 @@ export function Today({
             onOpenFamily={() => open('chores')}
           />
         ) : (
-          <div className="fw-chores" style={choresGrid(members.length, familyGoals.length > 0)}>
+          <div className="fw-chores" style={choresGrid as CSSProperties}>
             <div className="fw-today__family" role="region" aria-label="Everyone today">
               {members.map((m, n) => {
                 const mine = itemsFor(t.items, m.id);
@@ -1589,7 +1576,7 @@ export function Today({
                     className="fw-today__col"
                     aria-labelledby={`col-${m.id}`}
                     style={{
-                      ['--span' as string]: columnSpan(n, members.length, familyGoals.length > 0),
+                      ['--span' as string]: spans[n],
                     }}
                   >
                     <header className="fw-today__col-head">
@@ -1610,7 +1597,11 @@ export function Today({
                       ) : null}
                     </header>
                     <DayList
-                      {...dayProps(m.id, 'family')}
+                      {...dayRows}
+                      viewer={m.id}
+                      showPoints={pointsFor(m.id)}
+                      onTap={(i) => tapped(i, m.id, 'family')}
+                      onMore={moreAbout}
                       items={mine}
                       idPrefix={`col-${m.id}`}
                       whose={`${m.displayName}’s`}

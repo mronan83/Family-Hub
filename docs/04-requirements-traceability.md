@@ -133,7 +133,7 @@
 | MENU-06 | A day's menu shall be read as sections of options: "or" separates options, "with" joins an item to the option before it. The board's home screen shows a buy day's entree options, with their sides, on one line, a tap showing the day's whole menu; the Meals screen shows each section's options, so a menu never shows as one long paragraph. | S | P2 | User |
 | BRD-01 | The board shall have a Today screen with chores, events, meals, and goal progress. | M | P1 | User |
 | BRD-02 | The board shall let a family member select their profile and filter to their items, and, for a member who earns rewards, their points and goals. | M | P1 | Derived |
-| BRD-03 | Child-facing UI shall be icon-first with touch targets of at least 56 logical px (about 21 mm on the 4K reference panel; target 96 or more for primary actions) and text legible at 2 m. The calendar's time grid is read up close: its events' text may be 20–24 px and their blocks 30 px tall (D-82). | M | P1 | User |
+| BRD-03 | Child-facing UI shall be icon-first with touch targets of at least 56 logical px (about 21 mm on the 4K reference panel; target 96 or more for primary actions) and text legible at 2 m. The calendar's time grid is read up close: its events' text may be 20–24 px and their blocks 30 px tall (D-82), and its month's text 22–24 px (D-174). | M | P1 | User |
 | BRD-04 | The board may show a local weather widget. | C | P3 | User |
 | BRD-05 | Admins shall configure which panels appear and their order. | S | P3 | Derived |
 | BRD-06 | The board shall return to its home screen after 90 seconds of inactivity (D-71), without cutting short a celebration that is playing. | M | P1 | Design |
@@ -247,13 +247,13 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | CAL-01 | US-501 | WP-22 | ADM, CALSYNC, VAULT | calendar_source | INT, E2E | U 6 · DB 19 · UI 2 · E2E 1 |
 | CAL-02 | US-502 | WP-22 | CALSYNC, SCHED | calendar_event, calendar_event_instance | U, INT | U 5 · DB 11 · E2E 1 |
 | CAL-03 | US-501 | WP-22 | CALSYNC, ADM, BRD | — | REV | DB 3 · UI 1 |
-| CAL-04 | US-503, US-1008 | WP-23, WP-139, WP-145 | BRD | calendar_event_instance | E2E | U 8 · DB 4 · UI 13 · E2E 1 |
+| CAL-04 | US-503, US-1008 | WP-23, WP-139, WP-140, WP-145 | BRD | calendar_event_instance | E2E | U 12 · DB 4 · UI 19 · E2E 1 |
 | CAL-05 | US-504, US-507 | WP-23, WP-46, WP-70 | ADM, BRD, DB | calendar_source, device_calendar | E2E, DB | U 11 · DB 11 · UI 3 · E2E 2 |
 | CAL-06 | US-505 | WP-22 | CALSYNC, ADM, OBS | calendar_source, job_run | INT, E2E | U 11 · DB 7 · UI 4 · E2E 2 |
 | CAL-07 | US-502 | WP-22 | CALSYNC | calendar_event, calendar_event_instance | U | U 17 · DB 6 · E2E 1 |
 | CAL-08 | US-506 | WP-29 | CALSYNC, VAULT | calendar_source | INT | — |
 | CAL-09 | US-508 | WP-50, WP-137 | ADM, BRD, DB | calendar_source, calendar_member | DB, E2E | U 14 · DB 24 · UI 6 · E2E 2 |
-| CAL-10 | US-509 | WP-52 | BRD, CALSYNC, DB | calendar_event, calendar_event_instance | U, DB, E2E | U 4 · DB 8 · UI 1 · E2E 1 |
+| CAL-10 | US-509 | WP-52, WP-140 | BRD, CALSYNC, DB | calendar_event, calendar_event_instance | U, DB, E2E | U 4 · DB 8 · UI 2 · E2E 1 |
 | SCH-01 | US-601 | WP-21, WP-137 | ADM, DB | school_year, school_term, school_closure, member_school_profile | U, DB, E2E | U 10 · DB 13 · UI 5 · E2E 5 |
 | SCH-02 | US-602 | WP-21 | DB | resolve_day_type | DB, E2E | DB 21 · E2E 3 |
 | SCH-03 | US-302, US-602 | WP-09, WP-21 | OCCGEN, DB | chore, chore_occurrence | DB, E2E | DB 17 · E2E 1 |
@@ -301,13 +301,13 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | MENU-06 | US-804 | WP-64, WP-78 | MENUIMP, BRD, ADM | school_menu_day | U, E2E | U 10 · DB 4 · UI 1 · E2E 1 |
 | BRD-01 | US-303, US-1001 | WP-11, WP-35, WP-139 | BRD | board_snapshot | E2E | U 1 · DB 2 · UI 3 · E2E 3 |
 | BRD-02 | US-1002 | WP-11 | BRD | member | E2E | U 1 |
-| BRD-03 | US-905 | WP-11, WP-139, WP-145 | BRD | — | E2E, HW, REV | UI 12 |
+| BRD-03 | US-905 | WP-11, WP-139, WP-140, WP-145 | BRD | — | E2E, HW, REV | UI 14 |
 | BRD-04 | US-1003 | WP-45, WP-137 | BRD, API | household_settings, weather_reading | E2E | U 14 · DB 33 · UI 10 · E2E 3 |
 | BRD-05 | US-1004 | WP-35, WP-139, WP-145 | ADM, BRD | household_settings, device | E2E | U 11 · DB 22 · UI 6 · E2E 3 |
 | BRD-06 | US-1005 | WP-14, WP-35 | BRD | — | E2E | UI 2 |
-| BRD-07 | US-1006 | WP-11, WP-35, WP-145 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 6 · DB 1 · UI 6 · E2E 2 |
-| BRD-08 | US-1007 | WP-47, WP-58, WP-71, WP-139, WP-145 | BRD, ADM | device | E2E, U | U 4 · DB 11 · UI 9 · E2E 1 |
-| BRD-09 | US-1008 | WP-48, WP-71, WP-139, WP-145 | BRD | — | E2E | UI 14 · E2E 1 |
+| BRD-07 | US-1006 | WP-11, WP-35, WP-140, WP-145 | BRD, API | chore_occurrence, chore_occurrence_assignee | E2E | U 12 · DB 1 · UI 10 · E2E 2 |
+| BRD-08 | US-1007 | WP-47, WP-58, WP-71, WP-139, WP-140, WP-145 | BRD, ADM | device | E2E, U | U 4 · DB 11 · UI 10 · E2E 1 |
+| BRD-09 | US-1008 | WP-48, WP-71, WP-139, WP-140, WP-145 | BRD | — | E2E | UI 20 · E2E 1 |
 | BRD-10 | US-1009 | WP-68 | BRD, ADM, DB | device | U, DB, E2E | — |
 | BRD-11 | US-1010 | WP-72 | BRD | — | U, E2E | — |
 | NFR-01 | US-205 | WP-13, WP-44 | OUTBOX, BRD | — | E2E, U, HW | U 11 · UI 2 · E2E 2 |
@@ -320,7 +320,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 | NFR-08 | US-909 | WP-01, WP-41, WP-42 | CICD, OBS | private.usage_sample | U, DB, E2E, REV | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | US-101, US-901 | WP-02 | DB | all tables | DB | DB 4 |
 | NFR-10 | US-903 | WP-24 | DB | — | REV | — |
-| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144, WP-145 | BRD, ADM, UI | — | E2E, REV | U 36 · UI 46 |
+| NFR-11 | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144, WP-145 | BRD, ADM, UI | — | E2E, REV | U 36 · UI 47 |
 | PTS-01 | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | DB, API, ADM | points_ledger, chore_occurrence | DB, U, E2E | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | US-1102 | WP-11, WP-16, WP-20, WP-119 | BRD, DB | v_points_balance, points_ledger | E2E | U 4 · DB 11 · E2E 2 |
 | PTS-03 | US-1103 | WP-18, WP-95, WP-135, WP-136 | ADM, API, BRD | reward_catalog_item | E2E, DB | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -356,7 +356,7 @@ Stories and Work packages are generated from `03-user-stories.md` and `05-backlo
 
 - Requirements: **159** · with at least one story: **159** · stories: **141** (P0: 12 · P1: 52 · P2: 30 · P3: 47).
 - With at least one work package: **159** · work packages: **141**.
-- Tests: **3798** (3228 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
+- Tests: **3825** (3256 name a requirement) · built requirements with a test: **145 of 145** · known test gaps: **104** (`08` §9.6).
 - Generated by `check_traceability.py --fix`; do not edit by hand.
 
 ---
@@ -521,6 +521,7 @@ Work packages (`05-backlog.md`) are assigned to these milestones. A milestone is
 
 | Version | Changes |
 |---|---|
+| 0.8.206 | WP-140 The redesign of the board's Calendar, Chores and person screens (NFR-11, NFR-13, NFR-16, BRD-03, BRD-07, BRD-08, BRD-09, CAL-04, CAL-10, US-503, US-509, US-1002, US-1006, D-174), from the mockup the owner approved on 28 December: no migration, nothing new reaches the server. `calendar-ui.tsx` (`TimeGrid`, `MonthGrid`), `lib/board-calendar.ts` (`hourHeights()`), `day-list.tsx` (`DayList`, `Part`), `lib/today.ts` (`dayRows()`), `lib/chores-columns.ts`, `share-rows.ts`, `board-sheet.tsx`, `whole-rows.tsx`, `ui.css` (the block at its end). BRD-03's note on the calendar's sizes now covers its month. Tests: `e2e/ui/board-screens.spec.ts` (new), `lib/today.test.ts`, `lib/board-calendar.test.ts`, `lib/chores-columns.test.ts`; `e2e/tests/board.spec.ts` finds the people of Who did it? by their list. |
 | 0.8.205 | WP-145 The board's Home on real days, matched to WP-139's mockup (NFR-11, NFR-13, NFR-16, BRD-03, BRD-05, BRD-07, BRD-08, BRD-09, CAL-04, US-1006, US-1008, D-173), added at the owner's request on 25 December and built from the mockup they approved that day: no migration, nothing new reaches the server. `(board)/board/whole-rows.tsx` (`useWholeRows()`, `More`), `dashboard.tsx` (the left column, the days of an overdue to-do), `calendar-ui.tsx` (all-day lanes, now on the skipped hours' band), `lib/dashboard.ts` (`groupOverdue()`, `daysLeft()`), `ui.css` (Home's type, sizes and layout). `/dev/board?day=…`. Tests: `e2e/ui/board-real-days.spec.ts`, `lib/dashboard.test.ts`. |
 | 0.8.204 | WP-140 gains the board's Chores screen, added at the owner's request on 24 December, recorded only (NFR-11, NFR-13, NFR-16): everyone's day in columns joins the redesign of the board's Calendar and person screens, as WP-139 found no redesign item named it. The size stays M; about 5 UI specs move, not 4 (today is added). Queued, mockup first. No code. |
 | 0.8.203 | WP-139 The redesign of the board's Home and rail (NFR-11, NFR-13, NFR-16, BRD-01, BRD-03, BRD-05, BRD-08, BRD-09, CAL-04, US-1001, US-1004, US-1008, D-172), from the mockup the owner approved on 23 December: no migration, nothing new reaches the server. `(board)/board/bar.tsx` (`BoardBar`: the date as the bar's title, the names and the connection under it, the lines, the weather, the clock), `lib/dashboard.ts` (`barLines()`, `homeCards()`), `today.tsx` (the lines, what waits in the foundation's `Sheet`, the rail's rows and pages), `dashboard.tsx` (Today's meals under the calendar, Goals and Coming up in one card), `calendar-ui.tsx` (an hour's row as tall as its events), `ui.css` (the block at its end, `--now` as the text's colour). Tests: `lib/dashboard.test.ts` (BRD-05-a), `packages/ui/src/contrast.test.ts` (NFR-11-n), `e2e/ui/dashboard.spec.ts` (BRD-01-a, BRD-03-a, BRD-05-b to BRD-05-d, BRD-09-a, BRD-09-b, CAL-04-a, CAL-04-b), `e2e/ui/board-fit.spec.ts` (BRD-08-b); `e2e/ui/board-meals.spec.ts`, `e2e/ui/weather.spec.ts` and the nightly `e2e/tests/board-layout.spec.ts` follow the new places. `scripts/screen-shots.mjs` adds the board's Home (`board-home*`); the guide's board pictures retaken. |

@@ -21,9 +21,18 @@ export function BoardSheet({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(true), []);
+  const root = useRef<HTMLDivElement>(null);
+  // Drawn closed, then opened, so it comes up on its curve.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  // The sheet's own effect has shown it by now: the focus goes to what it asks for, else to Close.
+  useEffect(() => {
+    if (open) root.current?.querySelector<HTMLElement>('[data-focus]')?.focus();
+  }, [open]);
   return (
-    <div className="fw-boardsheet" data-wide={wide || undefined}>
+    <div ref={root} className="fw-boardsheet" data-wide={wide || undefined}>
       <Sheet
         open={open}
         onClose={onClose}

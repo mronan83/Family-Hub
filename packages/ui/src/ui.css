@@ -1977,20 +1977,8 @@ html:has(.board) {
   gap: var(--s-6);
   align-items: start;
 }
-/* In a column the points sit under the words, so a narrow tile never squeezes them. */
-.fw-today__family .fw-tile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--s-4);
-  row-gap: var(--s-2);
-}
-.fw-today__family .fw-tile .fw-points {
-  grid-column: 2;
-  justify-self: start;
-}
 .fw-today__me,
 .fw-today__col,
-.fw-today__list,
 .fw-today__side {
   display: grid;
   align-content: start;
@@ -2029,25 +2017,11 @@ html:has(.board) {
   margin: var(--s-1) 0 0;
   color: var(--text-soft);
 }
-.fw-today__part {
-  display: grid;
-  gap: var(--s-3);
-}
 .fw-today__part-title {
   margin: 0;
   font-size: var(--t-small);
   font-weight: 700;
   color: var(--text-soft);
-}
-.fw-today__tiles {
-  display: grid;
-  gap: var(--s-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fw-today__list .fw-today__tiles {
-  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
 }
 /* The whole tile is the button while it can be checked off; Undo sits on top of it. */
 .fw-today__tile {
@@ -2064,9 +2038,6 @@ html:has(.board) {
   background: transparent;
   cursor: pointer;
 }
-.fw-today__tile:has(.fw-today__hit:active) .fw-tile {
-  transform: scale(0.98);
-}
 .fw-today__undo {
   justify-self: start;
 }
@@ -2075,31 +2046,6 @@ html:has(.board) {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--s-8);
   align-items: start;
-}
-.fw-today__card {
-  display: grid;
-  gap: var(--s-4);
-  padding: var(--s-6);
-  border: var(--border-w) solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-.fw-today__card h3 {
-  margin: 0;
-  font-size: var(--t-heading);
-}
-.fw-today__activity {
-  display: grid;
-  gap: var(--s-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fw-today__activity li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-4);
-  font-size: var(--t-small);
 }
 /* [PTS-09][D-156] Penalties in the calm missed tint, never alarm red (WP-120). */
 .fw-today__neg {
@@ -2208,16 +2154,6 @@ html:has(.board) {
   padding: 0 var(--s-8);
   font-size: var(--t-body);
 }
-.fw-today__wishes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
-  gap: var(--s-4);
-  max-height: calc(60vh / var(--fw-zoom, 1));
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
 .fw-today__wish-option {
   display: flex;
   align-items: center;
@@ -2241,11 +2177,6 @@ html:has(.board) {
   background: var(--primary-tint);
   color: var(--primary-text);
 }
-.fw-today__wish-title {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
 .fw-today__wish-option > .fw-points,
 .fw-today__wish-option > svg {
   flex: none;
@@ -2263,20 +2194,7 @@ html:has(.board) {
     transform: scale(1);
   }
 }
-@keyframes fw-settle {
-  0% {
-    opacity: 0.6;
-    transform: scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-.fw-today__tile[data-celebrate] .fw-tile {
-  animation: fw-settle 600ms var(--ease);
-}
-.fw-today__tile[data-celebrate] .fw-tile__status-icon {
+.fw-today__tile[data-celebrate] .fw-today__check {
   animation: fw-pop 600ms var(--ease);
 }
 
@@ -2476,13 +2394,6 @@ html:has(.board) {
 .fw-bcal__body {
   min-width: 0;
   touch-action: pan-y;
-}
-.fw-bcal__list {
-  display: grid;
-  gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .fw-bcal__event {
   display: flex;
@@ -2822,12 +2733,6 @@ div.fw-tgrid__head {
 .fw-bcal__col.fw-tgrid__col[data-today] {
   background: color-mix(in srgb, var(--primary-tint) 55%, transparent);
 }
-.fw-tgrid__rule {
-  position: absolute;
-  right: 0;
-  left: 0;
-  border-top: var(--border-w) solid var(--line);
-}
 .fw-tgrid__col > .fw-tgrid__event {
   position: absolute;
   box-sizing: border-box;
@@ -2892,14 +2797,6 @@ div.fw-tgrid__head {
 }
 .fw-tgrid[data-days='1'] .fw-tgrid__col > .fw-tgrid__event .fw-tgrid__title {
   flex: 0 1 auto;
-}
-/* [CAL-10] An event in full, its calendar's color beside its title. */
-.fw-evdetails__swatch {
-  flex: none;
-  width: 20px;
-  height: 56px;
-  border-radius: var(--r-sm);
-  background: var(--cal);
 }
 .fw-evdetails .fw-details__facts dt {
   display: flex;
@@ -4389,13 +4286,6 @@ details[open] > .fw-lunchday__head .fw-lunchday__chev {
   max-height: calc(92vh / var(--fw-zoom, 1));
   overflow: auto;
 }
-.fw-shop__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-}
 .fw-shop__spend {
   display: inline-flex;
   align-items: center;
@@ -5538,38 +5428,6 @@ details[open] > .fw-lunchday__head .fw-lunchday__chev {
   display: inline-flex;
   flex: none;
   gap: var(--s-1);
-}
-/* [D-66] Every tile in a list is one height: two lines of title at most, the rest in "More info". */
-.board .fw-today__tile {
-  --tile-h: 168px;
-}
-.board .fw-today__family .fw-today__tile {
-  --tile-h: 212px;
-}
-.board .fw-today__tile .fw-tile {
-  box-sizing: border-box;
-  height: var(--tile-h);
-  overflow: hidden;
-}
-.fw-today__tile .fw-tile__title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.fw-today__tile .fw-tile__status > span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.fw-today__tile--more .fw-tile {
-  padding-right: calc(var(--s-6) + var(--touch) + var(--s-2));
-}
-.fw-today__more {
-  position: absolute;
-  top: calc(var(--tile-h, 168px) / 2 - var(--touch) / 2);
-  right: var(--s-4);
-  z-index: 1;
 }
 /* [D-66] An item in full. */
 .fw-details {
@@ -13762,7 +13620,6 @@ h3.fw-dash__head {
   color: var(--text-soft);
 }
 .board .fw-today__tile {
-  --tile-h: auto;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -13817,8 +13674,6 @@ h3.fw-dash__head {
 /* More info beside the circle, in a round button of its own, as on Home. */
 .fw-today__tile > .fw-today__more {
   position: relative;
-  top: auto;
-  right: auto;
   z-index: 1;
   flex: none;
   width: var(--touch-min);
@@ -13856,9 +13711,6 @@ h3.fw-dash__head {
 }
 .fw-today__check[data-state='skipped'] {
   border-style: dashed;
-}
-.fw-today__tile[data-celebrate] .fw-today__check {
-  animation: fw-pop var(--dur-celebrate, 600ms) ease-out;
 }
 .fw-daylist__days > .fw-today__tile {
   min-height: 80px;
@@ -13929,6 +13781,7 @@ h3.fw-dash__head {
 .fw-today__nudge--col {
   flex: none;
   align-self: stretch;
+  margin-top: var(--s-2); /* clear of "N more" over it */
   padding: 6px 14px;
   border-radius: 14px;
   font-weight: 600;
@@ -13950,7 +13803,7 @@ h3.fw-dash__head {
 .fw-today__family-goals > .fw-dash__card {
   flex: 1;
   min-height: 0;
-  max-height: 284px;
+  max-height: max(284px, var(--first, 0px)); /* its first goal is always whole */
 }
 .fw-chores[style*='--goals: span'] .fw-today__family-goals > .fw-dash__card {
   max-height: none;
@@ -13978,6 +13831,21 @@ h3.fw-dash__head {
 .fw-today__family-goals .fw-today__goal + .fw-today__goal {
   padding-top: 2px;
   border-top: 0;
+}
+
+/* An every-child goal has the strip's width, the children side by side, so it stays low. */
+@container famgoals (min-width: 1000px) {
+  .fw-today__family-goals .fw-today__goal:has(.fw-goal__kids) {
+    grid-column: 1 / -1;
+  }
+  .fw-today__family-goals .fw-goal__kids {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 0 var(--s-8);
+  }
+  .fw-today__family-goals .fw-goal__kid {
+    border-bottom: 0;
+  }
 }
 
 /* A person's screen: who they are in one line; then their day, their points and shop, and their
@@ -14056,7 +13924,7 @@ h3.fw-dash__head {
 }
 .fw-today__goals {
   flex: 0 1000 auto;
-  min-height: calc(var(--first, 160px) + 26px);
+  min-height: min(100%, var(--goals-least, 190px));
 }
 .fw-today__goals > .fw-dash__card {
   min-height: var(--first, 160px);
@@ -14120,6 +13988,10 @@ h3.fw-dash__head {
 .fw-dash__card .fw-today__ask > .fw-points {
   justify-self: end;
 }
+/* Call off is drawn clear of the points over it. */
+.fw-dash__card .fw-today__ask > .fw-pillbtn {
+  margin-block: -2px -8px;
+}
 .fw-dash__card .fw-today__ask-state {
   grid-column: 1 / 3;
 }
@@ -14135,6 +14007,9 @@ h3.fw-dash__head {
   border-left-width: 6px;
   border-radius: 0;
   background: transparent;
+}
+.fw-me__event .fw-bcal__when {
+  order: 1;
 }
 .fw-me__event .fw-bcal__title {
   flex: 1 1 60%;

@@ -100,8 +100,9 @@ export interface DayRow {
  * that says how many, as on Home (WP-145), here on their own screen and in their column on Chores.
  */
 export function dayRows(items: TodayItem[], today: string): DayRow[] {
+  const whose = (i: TodayItem) => `${i.choreId}:${i.memberId ?? [...i.assignees].sort().join('+')}`;
   const row = (item: TodayItem, days?: TodayItem[]): DayRow => ({
-    id: days ? `days:${item.choreId}` : item.id,
+    id: days ? `days:${whose(item)}` : item.id,
     title: item.title,
     dueDate: days ? days[0]!.dueDate : item.dueDate,
     dueTime: item.dueTime,
@@ -115,7 +116,7 @@ export function dayRows(items: TodayItem[], today: string): DayRow[] {
       rows.push(row(i));
       continue;
     }
-    const key = `${i.choreId}:${i.memberId ?? [...i.assignees].sort().join('+')}`;
+    const key = whose(i);
     const list = again.get(key);
     if (list) list.push(i);
     else again.set(key, [i]);

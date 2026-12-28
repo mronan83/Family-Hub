@@ -516,7 +516,7 @@ export function GoalsCard({
         id="me-goals"
         title="Goals"
         icon={<Icon name="target" size={30} />}
-        holds={goals}
+        holds={goals.map((g) => g.id).join()}
         lines=":scope > *"
         list="fw-today__goal-list"
       >
@@ -555,7 +555,7 @@ export function FamilyGoals({
         id="family-goals"
         title="Family goals"
         icon={<Icon name="target" size={30} />}
-        holds={goals}
+        holds={goals.map((g) => g.id).join()}
         lines=":scope > *"
         list="fw-today__goal-list"
       >

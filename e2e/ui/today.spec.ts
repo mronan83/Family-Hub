@@ -156,12 +156,12 @@ test("[BRD-07][US-1006] who did it: the item's people first, anyone, several all
   await alexColumn.getByRole('button', { name: 'Check off Feed the dog' }).click();
   const picker = page.getByRole('dialog', { name: 'Who did Feed the dog?' });
   await expect(picker.getByRole('button')).toHaveText([
+    'Close',
     'Maya',
     'Alex',
     'Leo',
     'Sam',
     'Done',
-    'Cancel',
   ]);
   await expect(picker.getByRole('button', { name: 'Alex' })).toHaveAttribute(
     'aria-pressed',
@@ -184,10 +184,10 @@ test("[BRD-07][US-1006] who did it: the item's people first, anyone, several all
   await expect.poll(async () => (await posts(page))[0]?.done_by?.length).toBe(2);
 });
 
-test('[BRD-07] cancelling the picker records nothing', async ({ page }) => {
+test('[BRD-07] closing the picker records nothing', async ({ page }) => {
   await chores(page);
   await page.getByRole('button', { name: 'Check off Feed the dog' }).first().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.waitForTimeout(200);
   expect(await posts(page)).toHaveLength(0);
@@ -365,7 +365,7 @@ for (const theme of ['day', 'evening'] as const) {
     await people(page).getByRole('button', { name: 'Maya', exact: true }).click();
     await page.getByRole('button', { name: 'Change' }).click();
     const report = await measure(page, () => {
-      const dialog = document.querySelector('[role="dialog"]')!;
+      const dialog = document.querySelector('dialog[open]')!;
       const small = [...dialog.querySelectorAll('button')]
         .filter((b) => b.getBoundingClientRect().height < 56)
         .map((b) => b.textContent);

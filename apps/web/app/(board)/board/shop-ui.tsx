@@ -207,7 +207,7 @@ export function ShopDialog({
                         Ask for {i.title} for {i.cost} points?
                       </p>
                       <div className="fw-shop__confirm-actions">
-                        <Button icon="check" onClick={() => onAsk(i)}>
+                        <Button icon="check" data-focus onClick={() => onAsk(i)}>
                           Yes, ask
                         </Button>
                         <Button variant="ghost" icon="close" onClick={() => setArmed(null)}>
@@ -266,7 +266,7 @@ export function RequestsCard({
       title="Asked for"
       icon={<Icon name="gift" size={30} />}
       className="fw-today__asks"
-      holds={requests}
+      holds={requests.map((r) => `${r.id}:${r.status}`).join()}
       list="fw-today__ask-list"
     >
       {requests.map((r) => {

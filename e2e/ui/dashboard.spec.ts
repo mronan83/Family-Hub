@@ -338,16 +338,22 @@ test('[D-66] "More info" opens an item in full; Escape closes it', async ({ page
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('[D-66] every tile in a list is one height, on Chores and on a person’s screen', async ({
+test('[D-66][D-174] a row on Chores and on a person’s screen is as tall as its words: no title is cut short', async ({
   page,
 }) => {
-  await page.goto('/dev/board');
+  await page.goto('/dev/board?chores=long');
   for (const view of ['Chores', 'Maya']) {
     await people(page).getByRole('button', { name: view, exact: true }).click();
-    const heights = await measureAll(page.locator('.fw-today__tile .fw-tile'), (els) => [
-      ...new Set(els.map((e) => Math.round(e.getBoundingClientRect().height))),
-    ]);
-    expect(heights, view).toHaveLength(1);
+    const cut = await measureAll(page.locator('.fw-today__tile'), (rows) =>
+      rows
+        .filter((r) => {
+          const title = r.querySelector('.fw-dash__title')!;
+          const [words, row] = [title.getBoundingClientRect(), r.getBoundingClientRect()];
+          return title.scrollHeight > title.clientHeight + 2 || words.bottom > row.bottom;
+        })
+        .map((r) => r.textContent),
+    );
+    expect(cut, view).toEqual([]);
   }
 });
 
@@ -446,7 +452,8 @@ test('[BRD-06][BRD-09][D-74] a screen scrolls inside itself, the rail and bar st
   page,
 }) => {
   await page.clock.install();
-  await page.goto('/dev/board');
+  // At Largest text, where Chores holds more than the screen (it fits at Standard since WP-140).
+  await page.goto('/dev/board?text=largest');
   await view(page).getByRole('button', { name: 'Month' }).click();
   await people(page).getByRole('button', { name: 'Chores', exact: true }).click();
   const railBefore = (await boxOf(people(page)))!;
@@ -586,6 +593,8 @@ test('[BRD-05-b][BRD-05-d][D-172] an empty card is a line in the top bar: one be
 test('[BRD-05-d][D-172] Goals and Coming up share the place beside Today’s meals, each scrolling inside itself; with no meals today they take the width', async ({
   page,
 }) => {
+  // A school-day Thursday: what the made-up meals hold depends on the day (the test standard, D-110).
+  await page.clock.setFixedTime(new Date('2026-10-15T11:00:00-04:00'));
   await page.goto('/dev/board');
   const boxes = () =>
     Promise.all(

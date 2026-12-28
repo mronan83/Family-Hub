@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardActivity,
+  dayRows,
   defaultDoers,
   itemsFor,
   nameList,
@@ -74,6 +75,52 @@ describe('the day in parts', () => {
   it('[CHR-11] leaves out a part with nothing in it', () => {
     expect(sections([item({ dueTime: '08:00' })], TODAY).map((x) => x.key)).toEqual(['morning']);
     expect(sections([], TODAY)).toEqual([]);
+  });
+});
+
+describe('a person’s rows', () => {
+  const late = (id: string, dueDate: string, o: Partial<TodayItem> = {}) =>
+    item({ id, choreId: 'dishes', title: 'Dishes', kind: 'task', dueDate, ...o });
+
+  it('[BRD-07-e][D-174] the same to-do overdue from several days is one row, oldest first; a single day and today stay as they are', () => {
+    const rows = dayRows(
+      [
+        late('d7', '2026-10-07'),
+        late('d5', '2026-10-05'),
+        late('books', '2026-10-06', { choreId: 'books', title: 'Books' }),
+        item({ id: 'today', choreId: 'dishes', title: 'Dishes' }),
+      ],
+      TODAY,
+    );
+    expect(rows.map((r) => [r.id, r.dueDate, r.days?.map((d) => d.id)])).toEqual([
+      ['today', TODAY, undefined],
+      ['days:dishes:maya', '2026-10-05', ['d5', 'd7']],
+      ['books', '2026-10-06', undefined],
+    ]);
+  });
+
+  it('[BRD-07-e][D-174] a row of days reads as the oldest still to do, or the last one done', () => {
+    const done = { status: 'completed' as const, doneBy: ['maya'] };
+    const one = dayRows([late('a', '2026-10-05', done), late('b', '2026-10-06')], TODAY);
+    expect(one[0]!.item.id).toBe('b');
+    const all = dayRows([late('a', '2026-10-05', done), late('b', '2026-10-06', done)], TODAY);
+    expect(all[0]!.item.id).toBe('b');
+  });
+
+  it('[BRD-07-e][D-174] one’s own and a shared one of the same to-do are rows apart, each with its key', () => {
+    const own = { memberId: 'maya' };
+    const both = { assignees: ['maya', 'leo'] };
+    const rows = dayRows(
+      [
+        late('a', '2026-10-05', own),
+        late('b', '2026-10-06', own),
+        late('c', '2026-10-05', both),
+        late('d', '2026-10-06', both),
+      ],
+      TODAY,
+    );
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(2);
   });
 });
 

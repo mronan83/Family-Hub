@@ -349,6 +349,41 @@ export const BOARD = [
   ['board-day-nogoals', '?groceries=1&day=nogoals'],
   ['board-day-nocoming', '?groceries=1&day=nocoming'],
   ['board-day-overdue', '?groceries=1&day=quiet', null, 'whole', 'Choose which day'],
+  // [NFR-13][D-174] WP-140: the Calendar, Chores and a person's screen, on the mockup's made-up states:
+  // empty, ordinary and crowded, Smaller and larger text, and what they open.
+  ['board-week', '?groceries=1', 'Calendar', 'whole'],
+  ['board-week-long', '?groceries=1&cal=long', 'Calendar', 'whole'],
+  ['board-week-packed', '?groceries=1&day=packed&meals=1', 'Calendar', 'whole'],
+  ['board-week-none', '?groceries=1&cal=none', 'Calendar', 'whole'],
+  ['board-week-smaller', '?groceries=1&cal=long&text=smaller', 'Calendar', 'whole'],
+  ['board-week-larger', '?groceries=1&cal=long&text=larger', 'Calendar', 'whole'],
+  ['board-one-day', '?groceries=1', 'Calendar', 'whole', /^Day$/],
+  ['board-one-day-long', '?groceries=1&cal=long', 'Calendar', 'whole', /^Day$/],
+  ['board-month', '?groceries=1&busy=1', 'Calendar', 'whole', /^Month$/],
+  ['board-month-long', '?groceries=1&cal=long', 'Calendar', 'whole', /^Month$/],
+  ['board-month-largest', '?groceries=1&cal=long&text=largest', 'Calendar', 'whole', /^Month$/],
+  ['board-event', '?groceries=1&cal=long', 'Calendar', 'whole', 'Parent-teacher'],
+  ['board-chores', '?groceries=1', 'Chores', 'whole'],
+  ['board-chores-1', '?groceries=1&people=1', 'Chores', 'whole'],
+  ['board-chores-3', '?groceries=1&day=quiet&penalties=1', 'Chores', 'whole'],
+  ['board-chores-7', '?groceries=1&family=big&chores=long&goals=many', 'Chores', 'whole'],
+  ['board-chores-long', '?groceries=1&chores=long&goals=many', 'Chores', 'whole'],
+  ['board-chores-none', '?groceries=1&chores=none&goals=none', 'Chores', 'whole'],
+  ['board-chores-larger', '?groceries=1&text=larger', 'Chores', 'whole'],
+  ['board-chores-days', '?groceries=1&day=quiet', 'Chores', 'whole', 'Choose which day'],
+  ['board-chores-who', '?groceries=1', 'Chores', 'whole', 'Check off Feed the dog'],
+  ['board-child', '?groceries=1&lunches=1', 'Leo', 'whole'],
+  ['board-parent', '?groceries=1', 'Alex', 'whole'],
+  [
+    'board-child-full',
+    '?groceries=1&penalties=payback&home=waiting&goals=many&chores=long',
+    'Maya',
+    'whole',
+  ],
+  ['board-child-bare', '?groceries=1&goals=none&shop=none&chores=none', 'Maya', 'whole'],
+  ['board-child-larger', '?groceries=1&text=larger', 'Maya', 'whole'],
+  ['board-shop', '?groceries=1&shop=many', 'Maya', 'whole', 'Shop'],
+  ['board-wish', '?groceries=1&shop=many', 'Maya', 'whole', 'Change'],
   // [PTS-12] WP-123: Maya's whole screen, her points list with a parent's reason for points taken away.
   ['board-person', '?x=1', 'Maya', 'whole'],
   // [PTS-09] WP-120: Maya's whole screen with a points penalty and what she owes, and the rail's chip.
@@ -402,6 +437,9 @@ export const BOARD = [
   ],
 ];
 
+/** A view of the board's Calendar, tapped by its whole name ("Day" is in "Today" too). */
+const VIEW = /^\/\^(Month|Week|Day)\$\/$/;
+
 const only = arg('only', '');
 const wanted = (name) => !only || only.split(',').some((o) => name.startsWith(o));
 
@@ -422,17 +460,25 @@ async function shoot(context, url, file, person, whole = false, then = null) {
         person === 'Groceries' ? { name: /^Groceries/ } : { name: person, exact: true },
       )
       .click();
-    await page.getByRole('heading', { name: person, level: 2 }).first().waitFor();
+    // The rail says which screen shows (Chores and the Calendar have no heading of their name).
+    await page
+      .getByRole('list', { name: 'Family', exact: true })
+      .locator('button[aria-pressed="true"]', { hasText: person })
+      .waitFor();
     const taps = then ? [then].flat() : [];
     for (const [i, name] of taps.entries()) {
       const within = i === 0 ? page : page.getByRole('dialog');
       await within
-        .getByRole('button', { name, exact: name.length === 1 })
+        .getByRole('button', {
+          name,
+          ...(name instanceof RegExp ? {} : { exact: name.length === 1 }),
+        })
         .first()
         .click();
     }
-    if (taps.length) {
-      await page.locator('[role="dialog"], .fw-bgroc__bar').first().waitFor();
+    // One of the Calendar's views opens nothing to wait for.
+    if (taps.length && !VIEW.test(String(taps.at(-1)))) {
+      await page.locator('[role="dialog"], dialog[open], .fw-bgroc__bar').first().waitFor();
     }
   }
   if (!person && then) {
@@ -478,12 +524,17 @@ async function shoot(context, url, file, person, whole = false, then = null) {
     // The board is one screen that scrolls inside; the goal cards are its Goals section, drawn
     // whole by letting the parts around it grow.
     const goals = page.getByRole('region', { name: 'Goals' });
-    await goals.evaluate((el) => {
-      for (let n = el.parentElement; n; n = n.parentElement) {
+    await goals.evaluate(async (el) => {
+      const list = el.querySelector('.fw-dash__scroll');
+      for (let n = list ?? el.parentElement; n; n = n.parentElement) {
         n.style.overflow = 'visible';
         n.style.maxHeight = 'none';
         n.style.height = 'auto';
+        n.style.flex = 'none';
       }
+      // Its rows are clipped to those that fit (WP-140) until it is measured again.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      if (list) list.style.clipPath = 'none';
     });
     await goals.screenshot({ path: file });
   } else {

@@ -1,9 +1,9 @@
 'use client';
 
-import { Icon, PointsChip } from '@familywise/ui';
+import { Icon, PointsChip, tileState } from '@familywise/ui';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { dayName } from '@/lib/board-calendar';
-import { chipState, CHIP_WORDS, type ChipState } from '@/lib/dashboard';
+import { chipState, type ChipState } from '@/lib/dashboard';
 import { type DayRow, dayRows, isOpen, sections, tileView, type TodayItem } from '@/lib/today';
 import { BoardSheet } from './board-sheet';
 import { iconOf } from './picture';
@@ -75,7 +75,9 @@ function DayTile({
     : open
       ? `${item.opens ? 'Open' : 'Check off'} ${title}`
       : `${armed ? 'Tap again to undo' : 'Undo'} ${title}`;
-  const words = stateWords(state, view.coveredBy ?? view.doneBy);
+  const tile = tileState(view.status, view.display);
+  const who = view.coveredBy ?? view.doneBy;
+  const words = stateWords(state, who);
   const points = p.showPoints(item) ? item.points : 0;
   return (
     <li
@@ -106,17 +108,24 @@ function DayTile({
           {points ? <PointsChip points={points} signed size="board" /> : null}
           {row.days ? (
             <span className="fw-dash__times">{left ? `${left} overdue` : 'All done'}</span>
-          ) : undoable ? (
-            <span className="fw-today__undo" data-armed={armed || undefined}>
-              {state === 'waiting' && !armed ? 'Waiting for a parent · Undo' : null}
-              {state === 'waiting' && !armed ? null : armed ? 'Tap again to undo' : 'Undo'}
-            </span>
-          ) : words ? (
-            <span className="fw-today__words" data-state={state}>
-              {words}
-            </span>
           ) : (
-            <span className="fw-visually-hidden">{CHIP_WORDS[state]}</span>
+            <>
+              {/* How it stands, for a screen reader, in the tile's words (06 §7.1); the circle and
+                  the words beside it say it to the eye. */}
+              <span className="fw-visually-hidden">
+                {tile.label}
+                {who ? ` · by ${who}` : ''}
+              </span>
+              {undoable ? (
+                <span className="fw-today__undo" aria-hidden>
+                  {armed ? 'Tap again to undo' : state === 'waiting' ? `${words} · Undo` : 'Undo'}
+                </span>
+              ) : words ? (
+                <span className="fw-today__words" data-state={state} aria-hidden>
+                  {words}
+                </span>
+              ) : null}
+            </>
           )}
         </p>
       </div>
@@ -148,7 +157,7 @@ function DayTile({
  * "N more" when it holds more than fits (WP-140): on their own screen, and in their column on Chores.
  */
 export function DayList({
-  items,
+  items: given,
   idPrefix,
   whose,
   empty,
@@ -164,6 +173,11 @@ export function DayList({
   foot?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  // The same items in a new array (the board draws each second while an undo is open) are measured once.
+  const [items, setItems] = useState(given);
+  if (items !== given && (items.length !== given.length || items.some((i, n) => i !== given[n]))) {
+    setItems(given);
+  }
   // [WP-140] In a list that holds more than fits, what is done or waiting goes last, so what is still to
   // do is what shows; one just checked off keeps its place while it can be undone.
   const [doneLast, setDoneLast] = useState(false);

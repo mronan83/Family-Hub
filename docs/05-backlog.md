@@ -1,6 +1,7 @@
 # 05 — Backlog
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.209: WP-140 (the redesign of the board's Calendar, Chores and person screens) done from the mockup the owner approved on 28 December (D-174): no title cut short on the Calendar and a month that always fits; Chores with everyone in sight; a child's day, points, goals and shop on one screen; what they open in the foundation's sheet. Its test cases are in §5. WP-130 stays reserved; the next free WP is WP-146.
 > v0.8.208: WP-145 (the board's Home on real days, matched to WP-139's mockup) added at the owner's request on 25 December, after they saw WP-139 on the kitchen board, and done from the mockup they approved the same day (D-173): the calendar as tall as what it holds; no line cut through and no sideways scrollbar; a to-do overdue from several days as one row; and every difference from WP-139's mockup that was not told to the owner put right. Its test cases are in §5. WP-140 stays Queued.
 > v0.8.207: WP-140 gains the board's Chores screen (everyone's day in columns), added at the owner's request on 24 December, recorded only ("Add the board's Chores screen to WP-140"): WP-139 found it named in neither WP-140 nor WP-141, so no redesign item covered it. WP-140 is now the redesign of the board's Calendar, Chores and person screens; its size stays M, and it moves about 5 UI specs, not 4 (today, whose board test is the Chores screen's). WP-140 stays Queued, not started. No code.
 > v0.8.206: WP-139 (the board's Home and rail on the redesign) done from the mockup the owner approved on 23 December (D-172; the owner approved #258 as built on 23 December, "Approve 258", asked to confirm D-172 with it): the date leads the bar; empty cards and what waits for a parent are lines in it; Today's meals under the calendar and Today's list down the whole column; the rail's pages always in sight; no title cut short; the now line off red. Its test cases are in §5.
@@ -390,7 +391,7 @@ Statuses: **Done** (merged to `main`) · **In progress** (branch open) · **Read
 | WP-137 | The redesign of the admin app's Settings and set-up | P3 | M | WP-132 | Done |
 | WP-138 | The redesign of the admin app's menu and laptop shell | P3 | S | WP-132 | Done |
 | WP-139 | The redesign of the board's Home and rail | P3 | M | WP-132 | Done |
-| WP-140 | The redesign of the board's Calendar, Chores and person screens | P3 | M | WP-132 | Queued |
+| WP-140 | The redesign of the board's Calendar, Chores and person screens | P3 | M | WP-132 | Done |
 | WP-141 | The redesign of the board's Groceries, Meals and sheets | P3 | M | WP-132 | Queued |
 | WP-142 | The e2e reds of 15 to 18 December, Groceries and Meals first | P3 | M | WP-128, WP-134 | Done |
 | WP-143 | An e2e run on a pull request, on request | P3 | M | WP-142 | Done |
@@ -3268,13 +3269,38 @@ Sizes are relative effort for a single builder with Claude Code, not commitments
 - **Deferred:** none.
 
 ### WP-140 — The redesign of the board's Calendar, Chores and person screens
-**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16
-- Added at the owner's request on 16 December: item 9 of SPIKE-09's rollout (D-164). Recorded only; not started.
-- **The board's Chores screen, added at the owner's request on 24 December** ("Add the board's Chores screen to WP-140"): everyone's day in columns, a column per person with their items by part of the day, their flame and points, and the family's goals underneath. WP-139 found it named in neither WP-140 nor WP-141, so no redesign item covered it. Recorded only; the size stays M.
+**Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16, BRD-03, BRD-07, BRD-08, BRD-09, CAL-04, CAL-10
+- Added at the owner's request on 16 December: item 9 of SPIKE-09's rollout (D-164). Started by the owner on 28 December, in the planner session ("Archive 145 and start WP-140").
+- **The board's Chores screen, added at the owner's request on 24 December** ("Add the board's Chores screen to WP-140"): everyone's day in columns, a column per person with their items by part of the day, their flame and points, and the family's goals underneath. WP-139 found it named in neither WP-140 nor WP-141, so no redesign item covered it.
 - **What it changes:** The calendar without truncation; Chores (everyone's day in columns); a person's day, points, goals and shop.
-- **Test impact:** About 5 UI specs (board-calendar, board-repeating, board-shop, streak, today). Chores' tests are in `today.spec.ts` (the columns, by part of day) and `board-shop.spec.ts` (each child's nudge, the family's goals below).
-- Mockup first, on the direction (D-164), on the demo family, approved by the owner before it is built.
+- **The mockup:** [WP-140 board Calendar, Chores and person screens](https://claude.ai/artifact/X3eRcM9dzqKfBxo2QpMsQV): today beside a working prototype on the same made-up data, 34 states at 1920 × 1080 in Day and Evening, with Smaller, Larger and Largest text where the layout changes; where each action went; six questions. The planner opened its frames before the owner did and found seven faults (a goal shown in part, finished chores hiding the ones to do, More info out of line, now's time touching an hour's name, three things touching or stretched, blocks cut flat at the week's foot, columns out of line); each was put right and the page updated before approval. Approved by the owner on 28 December in the worker's session, each question as recommended ("approve mockup"). The answers are D-174.
 - **Done when:** the mockup is approved; the item's test cases are written here (D-107) and each has a test; the side-by-side (D-127) is in the PR; the fast checks are green.
+- **Test cases** (D-107), written on 28 December:
+
+| Case | Test case | Layer |
+|---|---|---|
+| BRD-09-h | The Calendar's three views, Chores and a person's screen, on made-up states from empty to crowded, at Standard and Smaller text: no line of text is cut through or ends in "…", no words leave their event's block, no part scrolls sideways, and the screen doesn't scroll | UI |
+| BRD-09-i | A goal shows whole or is behind "N more", however tall the first is; today's meals give way when the next goal then fits, and don't on an ordinary day; "N more" brings a list's and the goals' next rows into view, whole each time, by mouse | UI |
+| BRD-09-j | Under a child's points no list is short of a row that would fit, and what they asked for always shows its first | UI |
+| BRD-09-k | The three screens have Home's type and surfaces: the text font, headings in Nunito 800, solid cards of 28 px corners with no edge and no blur | UI |
+| BRD-03-b | On every state the buttons are 56 px or more and the text 28 px or more, the calendar at its own sizes (D-82, D-174); in the sheets too | UI |
+| BRD-07-e | A to-do overdue from several days is one row on Chores and on their own screen, reading as the oldest still to do; its days open, each checked off and undone on its own; a single day, and one's own beside a shared one, stay apart | Unit, UI |
+| BRD-07-f | In a list that doesn't fit, what is done goes last under Done; one just checked off keeps its place; a list that fits keeps the order of the day | UI |
+| BRD-07-g | One to seven people are all on the screen, the first rows of those side by side in line, the family's goals under them or in the room a second row leaves; with no goals every row is full | Unit, UI |
+| BRD-07-h | The whole row checks an item off, its middle too when it has a description; More info is a button beside the circle, level with it | UI |
+| BRD-08-c | At Larger and Largest text Chores and a person's screen are two columns and scroll, nothing sideways; the month stays whole and the week shows now | UI |
+| CAL-04-d | In the week a block starts at its hour, overlapping ones are side by side and their day is wider; an hour is taller only for words that need it, the shortest hours get the height to spare first, and with less room than they need the hours keep their least; a day on its own says each event's time, place and whose it is | Unit, UI |
+| CAL-04-e | Now's time touches no hour's name, through the day | UI |
+| CAL-04-f | A month of five or six weeks is whole on the screen under its weekdays' names; what a day shows and what it counts are what it holds | UI |
+| CAL-10-a | An event's details open in the board's sheet from the Calendar and from Home, with the same facts; Close has the focus, and Close and Escape close it | UI |
+| NFR-11-o | AA contrast on the three screens and the five sheets they open, Day and Evening | UI |
+- **As built:** no migration, nothing new reaches the server. `(board)/board/calendar-ui.tsx` (`TimeGrid`, `MonthGrid`, `EventDetails`), `day-list.tsx` (`DayList`, `Part`), `board-sheet.tsx` (`BoardSheet`, `SheetRows`), `share-rows.ts` (`useShareRows()`), `whole-rows.tsx` (blocks across rows), `today.tsx`, `goals-ui.tsx`, `shop-ui.tsx`, `meals-ui.tsx`; `lib/board-calendar.ts` (`hourHeights()`), `lib/today.ts` (`dayRows()`), `lib/chores-columns.ts`; `packages/ui/src/ui.css` (the block at its end). `/dev/board` gained `?people=`, `?chores=`, `?goals=`, `?shop=` and `?cal=`. Tests: `e2e/ui/board-screens.spec.ts` (new, with `e2e/ui/cuts.ts`), `lib/today.test.ts`, `lib/board-calendar.test.ts`, `lib/chores-columns.test.ts`, and `e2e/ui/today.spec.ts`, `board-calendar.spec.ts`, `board-shop.spec.ts`, `board-repeating.spec.ts` and `dashboard.spec.ts` where the layout is new. `dashboard.spec.ts`'s BRD-05-d test read the real clock and failed on `main` from 28 December, when the made-up family's meals are shorter; it now has a day of its own (D-110). So did two more in the holidays: `board-real-days.spec.ts` could read the server's page, drawn for the real day, before React had it, and now waits; `012_demo_family.test.sql` found no homework in winter break, which its own comment allows, and read that as a failure. `scripts/screen-shots.mjs` pictures the new states. Detail in `01` §12.14.
+- **A nightly spec changed:** `e2e/tests/board.spec.ts` reads the people of "Who did it?" from their list, as the sheet's first button is now Close.
+- **Home is not changed:** pictures of it before and after were identical, pixel for pixel, on five made-up days in Day and Evening. An event's details, More info and "Who did it?" open from Home in the new sheet. On a crowded day Home's calendar still splits a long word beside its time ("Orthodo / ntist"), as it did before; the Calendar puts the word under its time whole.
+- **Known limits, shown in the side-by-side:** (a) in a week whose events overlap all the way up, a block can end flat at the foot, between two lines of its words; (b) a goal shows whole or not at all, so on a child's screen a second goal taller than the room left (an every-child goal with each child's days) is behind "1 more" with a gap under the first.
+- **Found while building, on goals the mockup didn't draw:** an every-child goal was cut short in the strip under Chores; it now has the strip's width, the children side by side. A tall second goal takes room from today's meals when it then fits.
+- **Not measured:** nothing was run on the Kitchen Pi.
+- **Deferred:** none.
 
 ### WP-141 — The redesign of the board's Groceries, Meals and sheets
 **Phase:** P3 · **Size:** M · **Depends on:** WP-132 · **Reqs:** NFR-11, NFR-13, NFR-16

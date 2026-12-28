@@ -22,6 +22,7 @@ import {
   eventWhen,
   gridHours,
   heading,
+  hourHeights,
   hourIn,
   hourLabel,
   hourRows,
@@ -870,8 +871,9 @@ function GridEvent({
     >
       <span className="fw-tgrid__in">
         {lead ? when : null}
-        {/* The title may go under its time whole, rather than break beside it. */}
-        {lead ? <wbr /> : null}
+        {/* The title may go under its time whole, rather than break beside it. Home's grid, whose
+            events pass no hours, stays as it was approved (WP-145). */}
+        {lead && hours ? <wbr /> : null}
         <span className="fw-tgrid__title">{e.title || 'Untitled event'}</span>
         {lead ? null : when}
         {full && e.location ? <span className="fw-tgrid__time">{e.location}</span> : null}
@@ -901,33 +903,6 @@ const SCALE_ROWS = {
   blocks: '.fw-tgrid__event, .fw-tgrid__hour',
   words: '.fw-tgrid__in > :is(.fw-tgrid__title, .fw-tgrid__time)',
 };
-/** The least an hour of the Week or Day takes, so its name and a line of an event fit. */
-const HOUR_MIN = 28;
-
-/**
- * [CAL-04-d] The hours' heights: the same for all while every block holds its words; an hour with a
- * block that needs more is taller, and height to spare is shared by them all. `needs` are the blocks'
- * hours and the height their words take.
- */
-export function hourHeights(
-  from: number,
-  to: number,
-  room: number,
-  needs: { start: number; end: number; height: number }[],
-): number[] {
-  const h = Array.from({ length: to - from }, () => HOUR_MIN);
-  const part = (n: { start: number; end: number }, i: number) =>
-    Math.max(0, Math.min(n.end, from + i + 1) - Math.max(n.start, from + i));
-  // The shortest first: what they add is there for the longer ones over the same hours.
-  for (const n of [...needs].sort((a, b) => a.end - a.start - (b.end - b.start))) {
-    const has = h.reduce((sum, x, i) => sum + x * part(n, i), 0);
-    if (has <= 0 || has >= n.height) continue;
-    for (let i = 0; i < h.length; i++) if (part(n, i) > 0) h[i]! *= n.height / has;
-  }
-  const spare = (room - h.reduce((a, b) => a + b, 0)) / h.length;
-  return spare > 0 ? h.map((x) => x + spare) : h;
-}
-
 /**
  * [CAL-04][D-82] The Calendar's Week and Day (WP-52, WP-140): all-day events in lanes across the days,
  * then the hours, 8 am to 8 pm at least and as far as the events go; events that overlap sit side by
@@ -1037,7 +1012,8 @@ export function TimeGrid({
     return before + (i - at) * (heights[at] ?? 0);
   };
   const ready = heights.length === hours.length;
-  const rest = useWholeRows(body, heights, SCALE_ROWS);
+  const drawn = useMemo(() => ({ heights, placed, now }), [heights, placed, now]);
+  const rest = useWholeRows(body, drawn, SCALE_ROWS);
   // More hours than fit: it opens at the hour before now, or before the first event of another day.
   const first = ti >= 0 ? now : Math.min(...pieces.map((p) => p.start), to);
   const goTo = Math.max(from, Math.floor(first) - 1);
@@ -1054,7 +1030,8 @@ export function TimeGrid({
     if (!screen || !tag) return;
     const under = tag.getBoundingClientRect().bottom - screen.getBoundingClientRect().bottom;
     if (under > -40) screen.scrollTop += (under + screen.clientHeight * 0.4) / zoomAt(box);
-    // When it is drawn for other days or hours, not as the minutes pass.
+    // When it is drawn for other days or hours, not as the minutes pass or an hour grows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, days, goTo]);
   return (
     <div ref={root} className="fw-tgrid" data-days={days.length}>
@@ -1193,7 +1170,12 @@ export function TimeGrid({
         ) : null}
         <MoreRoom />
       </div>
-      <More hidden={rest.hidden} onNext={rest.next} what="the day" noun="hour" />
+      <More
+        hidden={rest.hidden}
+        onNext={rest.next}
+        what={single ? 'the day' : 'the week'}
+        noun="hour"
+      />
       {open ? <EventDetails event={open} ink={ink} onClose={() => setOpen(null)} /> : null}
     </div>
   );

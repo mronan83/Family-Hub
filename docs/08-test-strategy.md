@@ -1,6 +1,7 @@
 # 08 — Test Strategy
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.35: WP-140's test cases, BRD-03-b, BRD-07-e to BRD-07-h, BRD-08-c, BRD-09-h to BRD-09-k, CAL-04-d to CAL-04-f, CAL-10-a and NFR-11-o (D-174): the board's Calendar, Chores and a person's screen on made-up states from empty to crowded, each checked by one helper (`e2e/ui/cuts.ts`) for a line cut through, words outside their block, a goal shown in part and anything that scrolls sideways. `floors` holds a native `dialog` to the board's sizes and lets the calendar's month have its own.
 > v0.8.34: WP-145's test cases, BRD-05-e, BRD-07-c, BRD-07-d, BRD-09-c to BRD-09-g and CAL-04-c (D-173): Home on made-up days shaped like real ones, checked for any line cut through and any part that scrolls sideways, which the full demo day and headless pictures both hid; Home's type, sizes and colours checked against the approved mockup's.
 > v0.8.33: WP-139's test cases, BRD-01-a, BRD-03-a, BRD-05-a to BRD-05-d, BRD-08-b, BRD-09-a, BRD-09-b, CAL-04-a, CAL-04-b and NFR-11-n (D-172): Vitest for the bar's lines and the contrast of the new parts; the UI suite for the bar, its lines, what waits in its sheet, one screen with the whole demo day in view, the rail, titles that wrap, the now line, and Larger and Largest text. `floors` (the board's sizes) leaves out a button that isn't drawn, such as one in a closed sheet. The catalogue regenerated.
 > v0.8.32: WP-144's test cases, NFR-12-w to NFR-12-y and NFR-11-m: a UI spec measures only once the page has settled, through `e2e/ui/test.ts` (§7, rule 13); the database test files run one at a time; a test near its limit says where its time went (§7, rule 5).
@@ -298,7 +299,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 
 ### 9.1 Coverage summary
 
-**3798** tests: Unit 1208 · DB 1957 · UI 483 · E2E 150. 3274 name at least one ID; 524 name none.
+**3825** tests: Unit 1218 · DB 1957 · UI 500 · E2E 150. 3302 name at least one ID; 523 name none.
 
 | Measure | Count |
 |---|---|
@@ -307,7 +308,7 @@ Generated from the tests by `python3 docs/check_traceability.py --docs docs --fi
 | Stories built | 128 of 141 |
 | Built stories with no test naming them | 42 |
 | Done items whose Done when has no test cases | 62 |
-| Test cases | 557 (with a test: 557) |
+| Test cases | 572 (with a test: 572) |
 | Done items' test cases with no test | 0 |
 | Must requirements covered only by e2e | 0 |
 | Tests naming an unknown ID | 0 |
@@ -324,16 +325,16 @@ Area is the domain of the first requirement a test names. Layers: Unit (Vitest, 
 | Chores | 144 | 234 | 57 | 35 | 470 |
 | Points | 93 | 257 | 49 | 14 | 413 |
 | Goals and rewards | 198 | 140 | 50 | 8 | 396 |
-| Calendar | 69 | 92 | 22 | 5 | 188 |
+| Calendar | 73 | 92 | 28 | 5 | 198 |
 | School year | 10 | 50 | 3 | 4 | 67 |
 | Meals and lunch | 179 | 229 | 105 | 22 | 535 |
 | School menu | 30 | 14 | 9 | 3 | 56 |
-| Board | 36 | 68 | 52 | 11 | 167 |
+| Board | 42 | 68 | 64 | 11 | 185 |
 | Boards and devices | 74 | 113 | 18 | 13 | 218 |
 | Admin and members | 30 | 87 | 19 | 15 | 151 |
 | Platform | 287 | 172 | 89 | 19 | 567 |
-| Not named | 58 | 501 | 10 | 1 | 570 |
-| **Total** | **1208** | **1957** | **483** | **150** | **3798** |
+| Not named | 58 | 501 | 9 | 1 | 569 |
+| **Total** | **1218** | **1957** | **500** | **150** | **3825** |
 
 ### 9.3 By requirement
 
@@ -406,12 +407,12 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | CAL-01 | M | Covered | US-501 | WP-22 | — | U 6 · DB 19 · UI 2 · E2E 1 |
 | CAL-02 | M | Covered | US-502 | WP-22 | — | U 5 · DB 11 · E2E 1 |
 | CAL-03 | M | Covered | US-501 | WP-22 | — | DB 3 · UI 1 |
-| CAL-04 | M | Covered | US-503, US-1008 | WP-23, WP-139, WP-145 | CAL-04-a, CAL-04-b, CAL-04-c | U 8 · DB 4 · UI 13 · E2E 1 |
+| CAL-04 | M | Covered | US-503, US-1008 | WP-23, WP-139, WP-140, WP-145 | CAL-04-a, CAL-04-b, CAL-04-d, CAL-04-e, CAL-04-f, CAL-04-c | U 12 · DB 4 · UI 19 · E2E 1 |
 | CAL-05 | M | Covered | US-504, US-507 | WP-23, WP-46, WP-70 | — | U 11 · DB 11 · UI 3 · E2E 2 |
 | CAL-06 | M | Covered | US-505 | WP-22 | — | U 11 · DB 7 · UI 4 · E2E 2 |
 | CAL-07 | M | Covered | US-502 | WP-22 | — | U 17 · DB 6 · E2E 1 |
 | CAL-09 | S | Covered | US-508 | WP-50, WP-137 | CAL-09-a, CAL-09-b, CAL-09-c, CAL-09-d, CAL-09-e, CAL-09-f, CAL-09-g, CAL-09-h | U 14 · DB 24 · UI 6 · E2E 2 |
-| CAL-10 | S | Covered | US-509 | WP-52 | — | U 4 · DB 8 · UI 1 · E2E 1 |
+| CAL-10 | S | Covered | US-509 | WP-52, WP-140 | CAL-10-a | U 4 · DB 8 · UI 2 · E2E 1 |
 | CAL-08 | C | Not built | US-506 | WP-29 | — | — |
 | SCH-01 | M | Covered | US-601 | WP-21, WP-137 | SCH-01-a, SCH-01-b | U 10 · DB 13 · UI 5 · E2E 5 |
 | SCH-02 | M | Covered | US-602 | WP-21 | — | DB 21 · E2E 3 |
@@ -460,13 +461,13 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | MENU-06 | S | Covered | US-804 | WP-64, WP-78 | — | U 10 · DB 4 · UI 1 · E2E 1 |
 | BRD-01 | M | Covered | US-303, US-1001 | WP-11, WP-35, WP-139 | BRD-01-a | U 1 · DB 2 · UI 3 · E2E 3 |
 | BRD-02 | M | Covered | US-1002 | WP-11 | — | U 1 |
-| BRD-03 | M | Covered | US-905 | WP-11, WP-139, WP-145 | BRD-03-a | UI 12 |
+| BRD-03 | M | Covered | US-905 | WP-11, WP-139, WP-140, WP-145 | BRD-03-a, BRD-03-b | UI 14 |
 | BRD-04 | C | Covered | US-1003 | WP-45, WP-137 | BRD-04-a | U 14 · DB 33 · UI 10 · E2E 3 |
 | BRD-05 | S | Covered | US-1004 | WP-35, WP-139, WP-145 | BRD-05-a, BRD-05-b, BRD-05-c, BRD-05-d, BRD-05-e | U 11 · DB 22 · UI 6 · E2E 3 |
 | BRD-06 | M | Covered | US-1005 | WP-14, WP-35 | — | UI 2 |
-| BRD-07 | M | Covered | US-1006 | WP-11, WP-35, WP-145 | BRD-07-c, BRD-07-d | U 6 · DB 1 · UI 6 · E2E 2 |
-| BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71, WP-139, WP-145 | BRD-08-b | U 4 · DB 11 · UI 9 · E2E 1 |
-| BRD-09 | S | Covered | US-1008 | WP-48, WP-71, WP-139, WP-145 | BRD-09-a, BRD-09-b, BRD-09-c, BRD-09-d, BRD-09-e, BRD-09-f, BRD-09-g | UI 14 · E2E 1 |
+| BRD-07 | M | Covered | US-1006 | WP-11, WP-35, WP-140, WP-145 | BRD-07-e, BRD-07-f, BRD-07-g, BRD-07-h, BRD-07-c, BRD-07-d | U 12 · DB 1 · UI 10 · E2E 2 |
+| BRD-08 | S | Covered | US-1007 | WP-47, WP-58, WP-71, WP-139, WP-140, WP-145 | BRD-08-b, BRD-08-c | U 4 · DB 11 · UI 10 · E2E 1 |
+| BRD-09 | S | Covered | US-1008 | WP-48, WP-71, WP-139, WP-140, WP-145 | BRD-09-a, BRD-09-b, BRD-09-h, BRD-09-i, BRD-09-j, BRD-09-k, BRD-09-c, BRD-09-d, BRD-09-e, BRD-09-f, BRD-09-g | UI 20 · E2E 1 |
 | BRD-10 | S | Not built | US-1009 | WP-68 | — | — |
 | BRD-11 | M | Not built | US-1010 | WP-72 | — | — |
 | NFR-01 | M | Covered | US-205 | WP-13, WP-44 | — | U 11 · UI 2 · E2E 2 |
@@ -479,7 +480,7 @@ Status: **Covered** (built, and at least one test names it), **Gap** (built, no 
 | NFR-08 | S | Covered | US-909 | WP-01, WP-41, WP-42 | — | U 5 · DB 11 · UI 1 · E2E 1 |
 | NFR-09 | M | Covered | US-101, US-901 | WP-02 | — | DB 4 |
 | NFR-10 | M | Not built | US-903 | WP-24 | — | — |
-| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144, WP-145 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-n, NFR-11-j, NFR-11-m | U 36 · UI 46 |
+| NFR-11 | S | Covered | US-906 | WP-31, WP-46, WP-132, WP-133, WP-134, WP-135, WP-136, WP-137, WP-138, WP-139, WP-140, WP-141, WP-142, WP-144, WP-145 | NFR-11-a, NFR-11-b, NFR-11-c, NFR-11-d, NFR-11-e, NFR-11-f, NFR-11-g, NFR-11-h, NFR-11-i, NFR-11-k, NFR-11-l, NFR-11-n, NFR-11-o, NFR-11-j, NFR-11-m | U 36 · UI 47 |
 | PTS-01 | M | Covered | US-309, US-1101, US-1106 | WP-16, WP-95, WP-136 | PTS-01-a, PTS-01-b, PTS-01-c | U 13 · DB 42 · UI 3 · E2E 6 |
 | PTS-02 | M | Covered | US-1102 | WP-11, WP-16, WP-20, WP-119 | PTS-02-a | U 4 · DB 11 · E2E 2 |
 | PTS-03 | M | Covered | US-1103 | WP-18, WP-95, WP-135, WP-136 | PTS-03-a, PTS-03-b, PTS-03-c, PTS-03-d, PTS-03-e, PTS-03-f | U 7 · DB 6 · UI 8 · E2E 1 |
@@ -642,7 +643,7 @@ Each item's Done when, as test cases (§5 of `05`), and the tests that name the 
 | WP-137 | Done | NFR-11-k, NFR-15-b, NFR-15-c, NFR-15-d, NFR-15-e, ACC-08-a, BRD-04-a, ACC-03-a, ACC-01-a, SCH-01-a, SCH-01-b, CAL-09-h, CHR-10-a, DEV-09-a, DEV-09-b, CHR-15-a, NFR-07-a, RWD-12-d, ACC-04-f | 19 of 19 | — |
 | WP-138 | Done | NFR-15-f, NFR-15-g, NFR-15-h, NFR-15-i, NFR-15-j, NFR-15-k, NFR-11-l | 7 of 7 | — |
 | WP-139 | Done | BRD-09-a, BRD-09-b, BRD-01-a, BRD-05-a, BRD-05-b, BRD-05-c, BRD-05-d, CAL-04-a, CAL-04-b, BRD-03-a, BRD-08-b, NFR-11-n | 12 of 12 | — |
-| WP-140 | Queued | — | — | — |
+| WP-140 | Done | BRD-09-h, BRD-09-i, BRD-09-j, BRD-09-k, BRD-03-b, BRD-07-e, BRD-07-f, BRD-07-g, BRD-07-h, BRD-08-c, CAL-04-d, CAL-04-e, CAL-04-f, CAL-10-a, NFR-11-o | 15 of 15 | — |
 | WP-141 | Queued | — | — | — |
 | WP-142 | Done | MENU-03-a, RWD-01-d, NFR-11-j | 3 of 3 | — |
 | WP-143 | Done | NFR-12-n, NFR-12-o, NFR-12-p, NFR-12-q, NFR-12-r, NFR-12-s, NFR-12-t, NFR-12-u, NFR-12-v | 9 of 9 | — |
@@ -1185,6 +1186,21 @@ Test cases and the tests that prove them:
 | BRD-03-a | WP-139 | The new parts keep the board's sizes: the bar's lines, the count button, the sheet's rows and the rail's rows have text of 28 px or more and buttons of 56 px or more | UI | UI `e2e/ui/dashboard.spec.ts`: `[BRD-05-c][BRD-03-a][D-172] “2 waiting for a parent” opens each thing waiting in a sheet; a tap opens that person; Close and Escape close it, in ${theme}`<br>UI `e2e/ui/dashboard.spec.ts`: `[BRD-09-b][BRD-03-a][D-172] the rail: with seven people each is a row; Home and the pages stay while the people scroll between them` |
 | BRD-08-b | WP-139 | At Larger and Largest text the calendar is on top with Today's list on the left and Today's meals and the cards on the right under it, the page has no sideways scroll, and the rail's people are rows, so the rail still ends with Groceries in sight | UI | UI `e2e/ui/board-fit.spec.ts`: `text sizes on a 1080p screen › [BRD-08-b] ${size}: the calendar on top; Today’s list on the left under it, Today’s meals and the cards on the right; the rail’s…` |
 | NFR-11-n | WP-139 | Contrast, Day and Evening: the now line's time on its tag; the count button's words on its fill; a bar line's words on its pill; Owes on its chip. With reduced motion a press dims and nothing scales. A press on the board eases in and lets go at once, so nothing is left moving when the finger is up | Unit, UI | UI `e2e/ui/dashboard.spec.ts`: `[NFR-11-n][D-172] a press on the board eases in and lets go at once: nothing is left moving when the finger is up`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] %s on %s meets %s:1 (%s)`<br>Unit `packages/ui/src/contrast.test.ts`: `%s: the board’s Home and rail › [NFR-11-n] with reduced motion a press on the board dims and nothing scales` |
+| BRD-09-h | WP-140 | The Calendar's three views, Chores and a person's screen, on made-up states from empty to crowded, at Standard and Smaller text: no line of text is cut through or ends in "…", no words leave their event's block, no part scrolls sideways, and the screen doesn't scroll | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-h][BRD-09-i][BRD-03-b][D-174] ${name}, ${text} text: nothing cut, no goal in part, no scroll; 56 px and 28 px kept`<br>UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-h][CAL-04-d][D-174] the Calendar, ${text} text: no title cut or ended in “…” in the week, the day or the month, from an empty week to a full one` |
+| BRD-09-i | WP-140 | A goal shows whole or is behind "N more", however tall the first is; today's meals give way when the next goal then fits, and don't on an ordinary day; "N more" brings a list's and the goals' next rows into view, whole each time, by mouse | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-h][BRD-09-i][BRD-03-b][D-174] ${name}, ${text} text: nothing cut, no goal in part, no scroll; 56 px and 28 px kept`<br>UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-i][D-174] “N more” brings a list’s and the goals’ next rows into view, whole each time, by mouse`<br>UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-i][D-174] a child’s goals leave no blank a goal would fill: today’s meals give way to the next one` |
+| BRD-09-j | WP-140 | Under a child's points no list is short of a row that would fit, and what they asked for always shows its first | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-j][D-174] under a child’s points no list is short of a row that would fit, and what they asked for always shows` |
+| BRD-09-k | WP-140 | The three screens have Home's type and surfaces: the text font, headings in Nunito 800, solid cards of 28 px corners with no edge and no blur | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-k][D-174] the screens have Home’s type and surfaces: the text font, headings in Nunito 800, solid cards with no edge and no blur` |
+| BRD-03-b | WP-140 | On every state the buttons are 56 px or more and the text 28 px or more, the calendar at its own sizes (D-82, D-174); in the sheets too | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-h][BRD-09-i][BRD-03-b][D-174] ${name}, ${text} text: nothing cut, no goal in part, no scroll; 56 px and 28 px kept`<br>UI `e2e/ui/board-screens.spec.ts`: `[NFR-11-o][BRD-03-b][D-174] the screens and what they open in ${theme}: AA contrast, 56 px and 28 px, whole rows in a sheet` |
+| BRD-07-e | WP-140 | A to-do overdue from several days is one row on Chores and on their own screen, reading as the oldest still to do; its days open, each checked off and undone on its own; a single day, and one's own beside a shared one, stay apart | Unit, UI | Unit `apps/web/lib/today.test.ts`: `a person’s rows › [BRD-07-e][D-174] the same to-do overdue from several days is one row, oldest first; a single day and today stay as they are`<br>Unit `apps/web/lib/today.test.ts`: `a person’s rows › [BRD-07-e][D-174] a row of days reads as the oldest still to do, or the last one done`<br>Unit `apps/web/lib/today.test.ts`: `a person’s rows › [BRD-07-e][D-174] one’s own and a shared one of the same to-do are rows apart, each with its key`<br>UI `e2e/ui/board-screens.spec.ts`: `[BRD-07-e][D-174] a to-do overdue from three days is one row on Chores and on their own screen; its days open, each checked off and undone on its own` |
+| BRD-07-f | WP-140 | In a list that doesn't fit, what is done goes last under Done; one just checked off keeps its place; a list that fits keeps the order of the day | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-07-f][D-174] in a list that doesn’t fit, what is done goes last, under Done; one just checked off keeps its place; a list that fits keeps the day’s order` |
+| BRD-07-g | WP-140 | One to seven people are all on the screen, the first rows of those side by side in line, the family's goals under them or in the room a second row leaves; with no goals every row is full | Unit, UI | Unit `apps/web/lib/chores-columns.test.ts`: `Chores’ columns › [BRD-07-g][D-174] up to four people are side by side, the goals under them`<br>Unit `apps/web/lib/chores-columns.test.ts`: `Chores’ columns › [BRD-07-g][D-174] more take a second row, the goals the room left at its end`<br>Unit `apps/web/lib/chores-columns.test.ts`: `Chores’ columns › [BRD-07-g][D-174] with no goals a short second row shares its width: every row is full`<br>UI `e2e/ui/board-screens.spec.ts`: `[BRD-07-g][D-174] one to seven people are all on the screen, their first rows in line, the family’s goals under them or beside the last` |
+| BRD-07-h | WP-140 | The whole row checks an item off, its middle too when it has a description; More info is a button beside the circle, level with it | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-07-h][D-174] the whole row checks it off, its middle too when it has a description; More info is a button beside the circle` |
+| BRD-08-c | WP-140 | At Larger and Largest text Chores and a person's screen are two columns and scroll, nothing sideways; the month stays whole and the week shows now | UI | UI `e2e/ui/board-screens.spec.ts`: `[BRD-08-c][D-174] at Larger and Largest the screens scroll, two columns, nothing sideways; the month stays whole and the week shows now` |
+| CAL-04-d | WP-140 | In the week a block starts at its hour, overlapping ones are side by side and their day is wider; an hour is taller only for words that need it, the shortest hours get the height to spare first, and with less room than they need the hours keep their least; a day on its own says each event's time, place and whose it is | Unit, UI | Unit `apps/web/lib/board-calendar.test.ts`: `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] with nothing that needs more, every hour is the same and they fill the room`<br>Unit `apps/web/lib/board-calendar.test.ts`: `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] an hour whose block needs the height is taller, and the block has what it needs`<br>Unit `apps/web/lib/board-calendar.test.ts`: `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] a block over several hours counts what a shorter one over them already added`<br>Unit `apps/web/lib/board-calendar.test.ts`: `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] with less room than the hours need they keep their least, and scroll`<br>UI `e2e/ui/board-screens.spec.ts`: `[BRD-09-h][CAL-04-d][D-174] the Calendar, ${text} text: no title cut or ended in “…” in the week, the day or the month, from an empty week to a full one`<br>UI `e2e/ui/board-screens.spec.ts`: `[CAL-04-d][D-174] in the week a block starts at its hour, overlapping ones are side by side and their day is wider, and an hour grows for a title that needs it`<br>UI `e2e/ui/board-screens.spec.ts`: `[CAL-04-d][D-174] a day on its own says each event’s time, place and whose it is on its line` |
+| CAL-04-e | WP-140 | Now's time touches no hour's name, through the day | UI | UI `e2e/ui/board-screens.spec.ts`: `[CAL-04-e][D-174] now’s time touches no hour’s name, through the day` |
+| CAL-04-f | WP-140 | A month of five or six weeks is whole on the screen under its weekdays' names; what a day shows and what it counts are what it holds | UI | UI `e2e/ui/board-screens.spec.ts`: `[CAL-04-f][D-174] a month of five or six weeks is whole on the screen under its weekdays’ names; a day shows whole titles and counts the rest` |
+| CAL-10-a | WP-140 | An event's details open in the board's sheet from the Calendar and from Home, with the same facts; Close has the focus, and Close and Escape close it | UI | UI `e2e/ui/board-screens.spec.ts`: `[CAL-10-a][US-509][D-174] an event’s details open in the board’s sheet, from the Calendar and from Home; Close and Escape close it` |
+| NFR-11-o | WP-140 | AA contrast on the three screens and the five sheets they open, Day and Evening | UI | UI `e2e/ui/board-screens.spec.ts`: `[NFR-11-o][BRD-03-b][D-174] the screens and what they open in ${theme}: AA contrast, 56 px and 28 px, whole rows in a sheet` |
 | MENU-03-a | WP-142 | On a menu's sheet, Look at the file is sent and the sheet stays open for its preview; Load is sent and the sheet stays open for the loaded days. Fails without the fix | UI | UI `e2e/ui/menus.spec.ts`: `[MENU-03-a][US-802] Look at the file and Load keep the menu’s sheet open: the preview, then the loaded days, show in it` |
 | RWD-01-d | WP-142 | Choosing Weeks won of a repeating goal in a rule's Counts sheet, or leaving it for Things done, keeps the sheet open until Done; Cancel puts the choice back. Fails without the fix | UI | UI `e2e/ui/goal-perfect.spec.ts`: `the admin app › [RWD-01-d][RWD-19] choosing Weeks won, or leaving it, keeps the Counts sheet open until Done; Cancel goes back` |
 | NFR-11-j | WP-142 | Help gives every picture its width and height, read from the JPEG's frame header (past the segments and fill before it; a Huffman table is not a frame; other bytes give none), so the page is laid out before a picture loads; on a phone and a laptop, every picture has its size and its file answers, and the first in view shows | Unit, UI | Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j][D-72] gives every picture its width and height, so the page is laid out before it loads`<br>Unit `apps/web/lib/help.test.ts`: `Help › [NFR-11-j] reads a JPEG’s size from its frame header, past the segments before it, and nothing from other bytes`<br>UI `e2e/ui/help.spec.ts`: `on ${device} › [D-72][NFR-11][NFR-11-j] Help fits ${device} in ${scheme === 'light' ? 'Day' : 'Evening'}: no sideways scroll, pictures, diagrams, AA contrast` |
@@ -1285,7 +1301,7 @@ Status as in §9.3, for tests that name the story itself.
 | US-505 | CAL-06 | Covered | U 3 · DB 2 · UI 1 · E2E 1 |
 | US-506 | CAL-08 | Not built | — |
 | US-508 | CAL-09 | Covered | DB 1 · UI 4 · E2E 1 |
-| US-509 | CAL-10 | Covered | DB 1 · UI 1 · E2E 1 |
+| US-509 | CAL-10 | Covered | DB 1 · UI 2 · E2E 1 |
 | US-601 | SCH-01 | Gap | — |
 | US-602 | SCH-02, SCH-03 | Gap | — |
 | US-603 | SCH-04 | Not built | — |
@@ -1453,7 +1469,7 @@ Unit · 13 tests
 
 #### `apps/web/lib/board-calendar.test.ts`
 
-Unit · 29 tests
+Unit · 33 tests
 
 | Test | Names |
 |---|---|
@@ -1484,6 +1500,10 @@ Unit · 29 tests
 | `the time grid › [D-82] the home screen’s rows: an hour for each start, a day’s events together, reaching down` | — |
 | `the time grid › [D-82] Week and Day draw 8 am to 8 pm at least, stretched to the events; overlaps side by side` | — |
 | `the time grid › [CAL-10] what times and details say` | CAL-10 |
+| `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] with nothing that needs more, every hour is the same and they fill the room` | CAL-04-d |
+| `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] an hour whose block needs the height is taller, and the block has what it needs` | CAL-04-d |
+| `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] a block over several hours counts what a shorter one over them already added` | CAL-04-d |
+| `[CAL-04-d][D-174] the hours’ heights › [CAL-04-d] with less room than the hours need they keep their least, and scroll` | CAL-04-d |
 | `a person’s calendars › [CAL-09-e] a calendar for two people is on each one’s screen, and not on a third’s` | CAL-09-e |
 | `a person’s calendars › [CAL-09-e] the whole family’s calendar is on everyone’s screen` | CAL-09-e |
 
@@ -1792,6 +1812,16 @@ Unit · 29 tests
 | `[NFR-18-y] an item’s page folded › [NFR-18-y] More options reads how it is set: approval, days and lunch` | NFR-18-y |
 | `[NFR-18-y] an item’s page folded › [NFR-18-y] Coming up reads the next one, when and who, and how many in two weeks` | NFR-18-y |
 | `[NFR-18-y] an item’s page folded › [NFR-18-y] Last 7 days reads how many done, missed and skipped` | NFR-18-y |
+
+#### `apps/web/lib/chores-columns.test.ts`
+
+Unit · 3 tests
+
+| Test | Names |
+|---|---|
+| `Chores’ columns › [BRD-07-g][D-174] up to four people are side by side, the goals under them` | BRD-07-g |
+| `Chores’ columns › [BRD-07-g][D-174] more take a second row, the goals the room left at its end` | BRD-07-g |
+| `Chores’ columns › [BRD-07-g][D-174] with no goals a short second row shares its width: every row is full` | BRD-07-g |
 
 #### `apps/web/lib/chores.test.ts`
 
@@ -2864,13 +2894,16 @@ Unit · 4 tests
 
 #### `apps/web/lib/today.test.ts`
 
-Unit · 18 tests
+Unit · 21 tests
 
 | Test | Names |
 |---|---|
 | `whose items › [BRD-02][CHR-18] a person sees their own items and the shared ones they are on` | BRD-02, CHR-18 |
 | `the day in parts › [CHR-11][CHR-12] overdue tasks first, then morning, after school, evening and anytime` | CHR-11, CHR-12 |
 | `the day in parts › [CHR-11] leaves out a part with nothing in it` | CHR-11 |
+| `a person’s rows › [BRD-07-e][D-174] the same to-do overdue from several days is one row, oldest first; a single day and today stay as they are` | BRD-07-e |
+| `a person’s rows › [BRD-07-e][D-174] a row of days reads as the oldest still to do, or the last one done` | BRD-07-e |
+| `a person’s rows › [BRD-07-e][D-174] one’s own and a shared one of the same to-do are rows apart, each with its key` | BRD-07-e |
 | `how a tile reads › [CHR-09][D-30] a shared item done by someone else is covered for the rest` | CHR-09 |
 | `how a tile reads › [CHR-18] someone else doing my own item says who; doing it myself says nothing more` | CHR-18 |
 | `how a tile reads › [CHR-12] an open task from before today is overdue` | CHR-12 |
@@ -3511,11 +3544,11 @@ UI · 12 tests
 | `[CAL-04][BRD-03][NFR-11][D-82] day, week and month fit the board in ${theme}: 56 px targets and 28 px text, the grid's own 30 px and 20 px` | BRD-03, CAL-04, NFR-11 |
 | `[CAL-04][CAL-05][D-82] the week: all-day events across the top, the rest by the hour, in their calendars’ colors, with whose they are` | CAL-04, CAL-05 |
 | `[D-82] early in the morning the hours reach back to now, so its line is there` | — |
-| `[D-82] a day with more all-day events than lanes says how many more; overlapping events sit side by side` | — |
+| `[CAL-04][D-82][D-174] every all-day event shows while the hours fit; past that a day says how many more; overlapping events sit side by side` | CAL-04 |
 | `[CAL-10][US-509] a tap on an event shows it in full: when, where, its calendar and whose it is` | CAL-10, US-509 |
 | `[CAL-09-b][US-508] an event of a calendar for two people shows both their faces` | CAL-09-b, US-508 |
 | `[CAL-04][US-503] arrows, a swipe and Today move through days, weeks and months` | CAL-04, US-503 |
-| `[US-503] 40 events in a month show at once, three a day and "+N more"; a day opens` | US-503 |
+| `[US-503] 40 events in a month show at once, as many a day as fit and "+N more"; a day opens` | US-503 |
 | `[CAL-06] a calendar that can’t sync says so; its last good events stay` | CAL-06 |
 | `[CAL-04] offline, a range the board hasn’t read shows what it has, and says so` | CAL-04 |
 | `[CAL-04][CAL-05] a person’s screen lists today’s events from their calendars and the family’s` | CAL-04, CAL-05 |
@@ -3614,6 +3647,30 @@ UI · 5 tests
 | `the card › [RWD-15-l][RWD-16][US-411] going: a mark for each day, a day off a dash, "3 of 4 days" and what it pays` | RWD-15-l, RWD-16, US-411 |
 | `the card › [RWD-15-l][RWD-16-c][US-411] missed: "Missed, starts again" the next week’s first day, no part count` | RWD-15-l, RWD-16-c, US-411 |
 | `the card › [RWD-15-l] won: "Won this week! 10 points." and when the next week starts` | RWD-15-l |
+
+#### `e2e/ui/board-screens.spec.ts`
+
+UI · 17 tests
+
+| Test | Names |
+|---|---|
+| `[BRD-09-h][BRD-09-i][BRD-03-b][D-174] ${name}, ${text} text: nothing cut, no goal in part, no scroll; 56 px and 28 px kept` | BRD-03-b, BRD-09-h, BRD-09-i |
+| `[BRD-09-h][CAL-04-d][D-174] the Calendar, ${text} text: no title cut or ended in “…” in the week, the day or the month, from an empty week to a full one` | BRD-09-h, CAL-04-d |
+| `[CAL-04-d][D-174] in the week a block starts at its hour, overlapping ones are side by side and their day is wider, and an hour grows for a title that needs it` | CAL-04-d |
+| `[CAL-04-d][D-174] a day on its own says each event’s time, place and whose it is on its line` | CAL-04-d |
+| `[CAL-04-e][D-174] now’s time touches no hour’s name, through the day` | CAL-04-e |
+| `[CAL-04-f][D-174] a month of five or six weeks is whole on the screen under its weekdays’ names; a day shows whole titles and counts the rest` | CAL-04-f |
+| `[CAL-10-a][US-509][D-174] an event’s details open in the board’s sheet, from the Calendar and from Home; Close and Escape close it` | CAL-10-a, US-509 |
+| `[BRD-07-e][D-174] a to-do overdue from three days is one row on Chores and on their own screen; its days open, each checked off and undone on its own` | BRD-07-e |
+| `[BRD-07-f][D-174] in a list that doesn’t fit, what is done goes last, under Done; one just checked off keeps its place; a list that fits keeps the day’s order` | BRD-07-f |
+| `[BRD-07-g][D-174] one to seven people are all on the screen, their first rows in line, the family’s goals under them or beside the last` | BRD-07-g |
+| `[BRD-07-h][D-174] the whole row checks it off, its middle too when it has a description; More info is a button beside the circle` | BRD-07-h |
+| `[BRD-09-i][D-174] “N more” brings a list’s and the goals’ next rows into view, whole each time, by mouse` | BRD-09-i |
+| `[BRD-09-i][D-174] a child’s goals leave no blank a goal would fill: today’s meals give way to the next one` | BRD-09-i |
+| `[BRD-09-j][D-174] under a child’s points no list is short of a row that would fit, and what they asked for always shows` | BRD-09-j |
+| `[BRD-09-k][D-174] the screens have Home’s type and surfaces: the text font, headings in Nunito 800, solid cards with no edge and no blur` | BRD-09-k |
+| `[BRD-08-c][D-174] at Larger and Largest the screens scroll, two columns, nothing sideways; the month stays whole and the week shows now` | BRD-08-c |
+| `[NFR-11-o][BRD-03-b][D-174] the screens and what they open in ${theme}: AA contrast, 56 px and 28 px, whole rows in a sheet` | BRD-03-b, NFR-11-o |
 
 #### `e2e/ui/board-shop.spec.ts`
 
@@ -3769,7 +3826,7 @@ UI · 24 tests
 | `[BRD-05][US-1004] the cards show in the layout’s order, and only those shown` | BRD-05, US-1004 |
 | `[CAL-09-b][US-508] Coming up shows each of an event’s calendar’s people` | CAL-09-b, US-508 |
 | `[D-66] "More info" opens an item in full; Escape closes it` | — |
-| `[D-66] every tile in a list is one height, on Chores and on a person’s screen` | — |
+| `[D-66][D-174] a row on Chores and on a person’s screen is as tall as its words: no title is cut short` | — |
 | `[BRD-01][BRD-09][BRD-09-a][US-1008][D-74] one screen: the page never scrolls; the rail to Groceries, the bar, the meals, every card and all of today’s list are…` | BRD-09-a, BRD-01, US-1008 |
 | `[CAL-04][BRD-09][US-1008][D-74] the calendar’s view is chosen on the board: Month, 7, 5 or 3 days` | BRD-09, CAL-04, US-1008 |
 | `[BRD-06][BRD-09][D-74] a screen scrolls inside itself, the rail and bar still; untouched, home, the top, and the board’s own view` | BRD-06, BRD-09 |
@@ -4378,7 +4435,7 @@ UI · 19 tests
 | `[US-305][NFR-03] undo needs a second tap, then puts it back with an undo event` | NFR-03, US-305 |
 | `[CHR-05] a check-off that needs a parent waits, without points yet` | CHR-05 |
 | `[BRD-07][US-1006] who did it: the item's people first, anyone, several allowed` | BRD-07, US-1006 |
-| `[BRD-07] cancelling the picker records nothing` | BRD-07 |
+| `[BRD-07] closing the picker records nothing` | BRD-07 |
 | `[BRD-06] an unanswered "Who did …?" closes with the return home, recording nothing` | BRD-06 |
 | `[RWD-08][US-1006] a child's check-off celebrates; an adult's does not` | RWD-08, US-1006 |
 | `[RWD-08] with reduced motion the balance changes at once, no count-up` | RWD-08 |
