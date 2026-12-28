@@ -29,6 +29,14 @@ export interface RowsOf {
   keep?: string;
   /** Things in a row that may be shown without the rest of it (an hour's events). */
   parts?: string;
+  /**
+   * Blocks that stand across rows (an event over two hours), and the words in them: at the foot a block
+   * whose words are whole ends there, and one whose aren't is left for the next rows with its hour.
+   */
+  blocks?: string;
+  words?: string;
+  /** Rows that are cards: their own room under their words shows too. */
+  boxed?: boolean;
   /** The height its "N more" button covers at the bottom. */
   foot?: number;
 }
@@ -42,7 +50,7 @@ export interface RowsOf {
  */
 function wholeRows(
   el: HTMLElement,
-  { units, lines, keep, parts, foot = 0 }: RowsOf,
+  { units, lines, keep, parts, blocks, words, boxed, foot = 0 }: RowsOf,
   show: (next: (was: Hidden) => Hidden) => void,
 ) {
   /** Where it last came to rest, and where the next rows start: a row not shown whole is next. */
@@ -50,6 +58,9 @@ function wholeRows(
   let still: ReturnType<typeof setTimeout> | undefined;
 
   const fit = () => {
+    // Blocks at their own height, whatever the last fit shortened.
+    const standing = blocks ? [...el.querySelectorAll<HTMLElement>(blocks)] : [];
+    for (const n of standing) n.style.maxHeight = '';
     const spacer = el.querySelector<HTMLElement>(':scope > .fw-more__room');
     const height = el.clientHeight;
     const zoom = el.getBoundingClientRect().height / (el.offsetHeight || 1) || 1;
@@ -68,7 +79,7 @@ function wholeRows(
           };
         })
         .filter((r) => r.to > r.from);
-    const rows = spans(el, units);
+    const rows = spans(el, units, boxed);
     const end = rows.length ? Math.max(...rows.map((r) => r.to)) : 0;
     const same = (h: Hidden) => (p: Hidden) =>
       p.below === h.below && p.rest === h.rest && p.above === h.above ? p : h;
@@ -93,7 +104,29 @@ function wholeRows(
     // Rest on the nearest row's top.
     const at = Math.min(el.scrollTop, max);
     const kept = keep ? spans(el, keep) : [];
-    const starts = rows.map((r) => r.from).filter((f) => f <= max + EPS);
+    // What stands across rows: each block's box and its words' lines, at its own height.
+    const across = standing.map((n) => {
+      const box = n.getBoundingClientRect();
+      const range = document.createRange();
+      const said = n.querySelectorAll(words ?? '*');
+      const lines = (said.length ? [...said] : [n]).flatMap((t) => {
+        range.selectNodeContents(t);
+        return [...range.getClientRects()].map((r) => ({
+          from: (r.top - top) / zoom + el.scrollTop,
+          to: (r.bottom - top) / zoom + el.scrollTop,
+        }));
+      });
+      return {
+        el: n,
+        lines,
+        from: (box.top - top) / zoom + el.scrollTop,
+        to: (box.bottom - top) / zoom + el.scrollTop,
+        said: Math.max(0, ...lines.map((l) => l.to)),
+      };
+    });
+    const sliced = (y: number) =>
+      across.some((b) => b.lines.some((l) => l.from < y - EPS && l.to > y + EPS));
+    const starts = rows.map((r) => r.from).filter((f) => f <= max + EPS && !sliced(f));
     // A row taller than the part is read line by line: any place inside it may be a start.
     const tall = rows.find((r) => r.to - r.from > room && at > r.from + EPS && at < r.to);
     const inner = tall && lines ? spans(tall.el, lines).map((r) => r.from) : [];
@@ -108,6 +141,31 @@ function wholeRows(
       const first = rows.find((r) => r.to > from + EPS);
       const own = first && lines ? spans(first.el, lines) : [];
       cut = Math.max(from, ...own.filter((r) => r.to <= from + room + EPS).map((r) => r.to));
+    }
+    if (across.length) {
+      // As far down as the part goes, then up past each block that couldn't say all its words.
+      cut = from + room;
+      for (;;) {
+        const short = across.filter(
+          (b) => b.from > from - EPS && b.from < cut - EPS && b.said > cut - 4,
+        );
+        if (!short.length) break;
+        cut = Math.min(...short.map((b) => b.from));
+      }
+      // Blocks one over the next all the way up: rather than leave most of the part blank, it ends
+      // between two of their lines.
+      if (cut < from + room * 0.6) {
+        const lines = across.flatMap((b) => b.lines);
+        cut = from + room;
+        for (;;) {
+          const over = lines.filter((l) => l.from < cut - EPS && l.to > cut + EPS);
+          if (!over.length) break;
+          cut = Math.min(...over.map((l) => l.from));
+        }
+      }
+      for (const b of across) {
+        if (b.from < cut && b.to > cut) b.el.style.maxHeight = `${Math.floor(cut - b.from)}px`;
+      }
     }
     // Of the next row, what of it is whole: everything above the first thing that isn't.
     if (parts) {

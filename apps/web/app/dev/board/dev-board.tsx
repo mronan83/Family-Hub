@@ -47,6 +47,7 @@ import {
   TZ,
   unreadChanges,
 } from './fixture';
+import { type CalShape, type States, withCalShape, withStates } from './states';
 
 /**
  * The board's Today with a made-up family and a stand-in for the server (WP-11 UI suite). Like a
@@ -82,6 +83,8 @@ export function DevBoard({
   day,
   family,
   home,
+  states,
+  cal: calShape,
 }: {
   theme: Theme;
   stale: boolean;
@@ -126,6 +129,10 @@ export function DevBoard({
   family?: 'big';
   /** [BRD-05] Home with nothing yet, or with two things waiting for a parent (WP-139). */
   home?: 'new' | 'waiting';
+  /** [BRD-09] People, chores, goals and rewards, few or many (WP-140): see withStates. */
+  states?: States;
+  /** [CAL-04-d] A calendar with long titles over each other, or with nothing (WP-140). */
+  cal?: CalShape;
 }) {
   // The family is made once, as of when the page opened; the clock ticks on like a board's.
   const [opened] = useState(() => new Date());
@@ -177,6 +184,10 @@ export function DevBoard({
     } else if (penalties) s = withPenalties(s, opened, penalties === 'below');
     if (day) s = withDay(s, day, !!meals);
     if (family === 'big') s = withBigFamily(s);
+    if (states) s = withStates(s, states);
+    if (calShape && s.calendar) {
+      s = { ...s, calendar: withCalShape(s.calendar, s.today, calShape) };
+    }
     if (home === 'new') s = withNothingYet(s);
     if (home === 'waiting') s = withWaiting(s, opened);
     return celebrate ? reachedBike(s, opened) : s;
@@ -188,9 +199,10 @@ export function DevBoard({
       if (!navigator.onLine) return null;
       await new Promise((r) => setTimeout(r, 30));
       const cal = fixtureCalendar(snapshot.today, opened, from, to, busy, full);
+      if (calShape) return withSchool(withCalShape(cal, snapshot.today, calShape));
       return withSchool(day ? shapeCalendar(cal, snapshot.today, day) : cal);
     },
-    [snapshot.today, opened, busy, full, day, withSchool],
+    [snapshot.today, opened, busy, full, day, calShape, withSchool],
   );
   const pinWish = useMemo(() => fixturePin(snapshot), [snapshot]);
   // [MEAL-26] As board_recipes() would answer, and the files' pictures (WP-105).

@@ -36,9 +36,12 @@ for (const theme of ['day', 'evening'] as const) {
     // [CAL-10] An event's details keep the board's floors.
     await views(page).getByRole('button', { name: 'Week' }).click();
     await page.locator('.fw-tgrid__event', { hasText: 'Swim' }).first().click();
-    expect(
-      await measure(page, floors, { buttons: '[role="dialog"]', text: '[role="dialog"]' }),
-    ).toEqual({ wide: 1920, small: [], tiny: [] });
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    expect(await measure(page, floors, { buttons: 'dialog[open]', text: 'dialog[open]' })).toEqual({
+      wide: 1920,
+      small: [],
+      tiny: [],
+    });
     await contrastOk(page);
   });
 }
@@ -90,26 +93,34 @@ test('[D-82] early in the morning the hours reach back to now, so its line is th
 }) => {
   await page.clock.install({ time: new Date('2026-10-12T05:50:00-04:00') });
   await openCalendar(page);
-  await expect(page.locator('.fw-tgrid__hour').first()).toHaveText('5 am');
+  // From 5 am: its name and 6 am's give way to now's time, which would touch them (CAL-04-e).
+  await expect(page.locator('.fw-tgrid__hour').nth(2)).toHaveText('7 am');
   await expect(page.locator('.fw-bcal__col[data-today] .fw-tgrid__now')).toHaveCount(1);
   await expect(page.locator('.fw-tgrid__now-tag')).toHaveText('5:50');
 });
 
-test('[D-82] a day with more all-day events than lanes says how many more; overlapping events sit side by side', async ({
+test('[CAL-04][D-82][D-174] every all-day event shows while the hours fit; past that a day says how many more; overlapping events sit side by side', async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date('2026-10-15T11:00:00-04:00'));
   await openCalendar(page, '?allday=1');
-  // Today has four all-day events: three lanes, and "+1" on its head.
+  // A Thursday with four all-day events, and a visit from Saturday: each in its lane.
+  await expect(page.locator('.fw-tgrid__bar')).toHaveCount(5);
+  await expect(page.locator('.fw-tgrid__more')).toHaveCount(0);
+  // With long titles and fuller hours, two lanes, and "+3" on its head.
+  await openCalendar(page, '?cal=long');
   const head = page.locator('.fw-tgrid__head[data-today]');
-  await expect(head).toContainText('+1');
-  await expect(head).toHaveAccessibleName(/, 1 more all-day$/);
+  await expect(head).toContainText('+3');
+  await expect(head).toHaveAccessibleName(/, 3 more all-day$/);
   await head.click();
-  // As a day, all four show.
+  // As a day, all five show.
   await expect(views(page).getByRole('button', { name: 'Day' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.fw-tgrid__bar')).toHaveCount(4);
+  await expect(page.locator('.fw-tgrid__bar')).toHaveCount(5);
+  await openCalendar(page, '?allday=1');
+  await views(page).getByRole('button', { name: 'Day' }).click();
   // Tomorrow: the meeting and the orthodontist overlap, side by side.
   await page.getByRole('button', { name: 'Next day' }).click();
   const [meeting, ortho] = await Promise.all(
@@ -183,7 +194,7 @@ test('[CAL-04][US-503] arrows, a swipe and Today move through days, weeks and mo
   await expect(title).not.toHaveText(first!);
   // Tomorrow: the dentist (moved in Apple Calendar) and Alex's meeting, each with its time.
   await expect(page.locator('.fw-bcal__event')).toHaveText([
-    /^Dentist\s*9:30 – 10:15$/,
+    /^Dentist\s*9:30 – 10:15\s*12 Made-up Street$/,
     /^Team meeting\s*2:00 – 3:00$/,
   ]);
   await page.getByRole('button', { name: 'Today' }).click();
@@ -211,7 +222,7 @@ test('[CAL-04][US-503] arrows, a swipe and Today move through days, weeks and mo
   await expect(title).toHaveText(month!);
 });
 
-test('[US-503] 40 events in a month show at once, three a day and "+N more"; a day opens', async ({
+test('[US-503] 40 events in a month show at once, as many a day as fit and "+N more"; a day opens', async ({
   page,
 }) => {
   await openCalendar(page, '?busy=1');
@@ -227,7 +238,8 @@ test('[US-503] 40 events in a month show at once, three a day and "+N more"; a d
   const ms = Date.now() - started;
   console.log(`[US-503] month view with 40 events drawn in ${ms} ms`);
   expect(ms).toBeLessThan(2000);
-  await expect(busiest.locator('.fw-bcal__chip')).toHaveCount(3);
+  const shown = await busiest.locator('.fw-bcal__chip:visible').count();
+  expect(shown).toBeGreaterThanOrEqual(2);
   const more = Number((await busiest.locator('.fw-bcal__more').textContent())!.match(/\d+/)![0]);
   await busiest.click();
   await expect(views(page).getByRole('button', { name: 'Day' })).toHaveAttribute(
@@ -235,7 +247,7 @@ test('[US-503] 40 events in a month show at once, three a day and "+N more"; a d
     'true',
   );
   await expect(page.locator('section.fw-bcal')).toHaveAttribute('aria-busy', 'false');
-  await expect(page.locator('.fw-bcal__event, .fw-tgrid__bar')).toHaveCount(3 + more);
+  await expect(page.locator('.fw-bcal__event, .fw-tgrid__bar')).toHaveCount(shown + more);
 });
 
 test('[CAL-06] a calendar that can’t sync says so; its last good events stay', async ({ page }) => {

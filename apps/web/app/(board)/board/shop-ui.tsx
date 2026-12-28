@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Icon, PointsChip } from '@familywise/ui';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   type AskFor,
   askLine,
@@ -13,6 +13,8 @@ import {
   withAsked,
 } from '@/lib/shop';
 import type { BoardMember, BoardRequest, BoardShopItem, BoardSnapshot } from '@/lib/snapshot';
+import { BoardSheet, SheetRows } from './board-sheet';
+import { Part } from './day-list';
 import { iconOf, Picture, type PhotoUrl } from './picture';
 
 /**
@@ -161,43 +163,25 @@ export function ShopDialog({
   onClose: () => void;
 }) {
   const [armed, setArmed] = useState<string | null>(initial);
-  const dialog = useRef<HTMLDivElement>(null);
-  // Focus goes in once, when it opens: to the question if there is one, else the first reward.
-  useEffect(() => {
-    const root = dialog.current;
-    (
-      root?.querySelector<HTMLElement>('[data-confirm] button') ?? root?.querySelector('button')
-    )?.focus();
-  }, []);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (armed) setArmed(null);
-      else onClose();
-    };
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [armed, onClose]);
   return (
-    <div className="fw-today__scrim">
+    <BoardSheet title={`${member.displayName}’s shop`} onClose={onClose} wide>
       <div
-        ref={dialog}
-        className="fw-today__picker fw-shop"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="shop-title"
+        className="fw-shop"
+        // Escape on "Ask for …?" is Not now; anywhere else it closes the shop.
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape' || !armed) return;
+          e.preventDefault();
+          setArmed(null);
+        }}
       >
-        <header className="fw-shop__head">
-          <h2 id="shop-title">{member.displayName}’s shop</h2>
-          <p className="fw-shop__spend" data-available={available}>
-            <PointsChip points={available} />
-            {available >= 0 ? <span>to spend</span> : null}
-          </p>
-        </header>
+        <p className="fw-shop__spend" data-available={available}>
+          <PointsChip points={available} />
+          {available >= 0 ? <span>to spend</span> : null}
+        </p>
         {shop.length === 0 ? (
           <p className="fw-today__muted">Nothing in the shop yet.</p>
         ) : (
-          <ul className="fw-shop__items" aria-label="Rewards">
+          <SheetRows className="fw-shop__items" label="Rewards" holds={shop} what="the shop">
             {shop.map((i) => {
               const state = askState(i, { available, limited: member.limited }, online);
               return (
@@ -223,7 +207,7 @@ export function ShopDialog({
                         Ask for {i.title} for {i.cost} points?
                       </p>
                       <div className="fw-shop__confirm-actions">
-                        <Button icon="check" onClick={() => onAsk(i)}>
+                        <Button icon="check" data-focus onClick={() => onAsk(i)}>
                           Yes, ask
                         </Button>
                         <Button variant="ghost" icon="close" onClick={() => setArmed(null)}>
@@ -248,15 +232,10 @@ export function ShopDialog({
                 </li>
               );
             })}
-          </ul>
+          </SheetRows>
         )}
-        <div className="fw-today__picker-actions">
-          <Button variant="ghost" icon="close" onClick={onClose}>
-            Close
-          </Button>
-        </div>
       </div>
-    </div>
+    </BoardSheet>
   );
 }
 
@@ -282,47 +261,47 @@ export function RequestsCard({
 }) {
   if (requests.length === 0) return null;
   return (
-    <section className="fw-today__card fw-today__asks" aria-labelledby="me-asks">
-      <h3 id="me-asks">Asked for</h3>
-      <ul className="fw-today__ask-list" aria-labelledby="me-asks">
-        {requests.map((r) => {
-          const busy = sending.has(r.id)
-            ? 'Sending…'
-            : cancelling.has(r.id)
-              ? 'Calling off…'
-              : null;
-          return (
-            <li
-              key={r.id}
-              className="fw-today__ask"
-              data-status={r.status}
-              data-busy={busy ? true : undefined}
-            >
-              <Icon name={iconOf(r.icon, 'gift')} size={40} />
-              <span className="fw-today__ask-title">{r.title}</span>
-              {/* A reward a goal paid cost nothing (RWD-13). */}
-              {r.cost > 0 ? <PointsChip points={r.cost} /> : <span />}
-              <span className="fw-today__ask-state">
-                {r.status === 'approved' || r.status === 'fulfilled' ? (
-                  <Icon name="sparkles" size={28} />
-                ) : null}
-                {busy ?? REQUEST_WORDS[r.status]}
-              </span>
-              {r.status === 'requested' && !busy && !taken.has(r.id) ? (
-                <Button
-                  variant="ghost"
-                  icon="close"
-                  disabled={!online}
-                  aria-label={`Call off ${r.title}`}
-                  onClick={() => onCancel(r)}
-                >
-                  Call off
-                </Button>
+    <Part
+      id="me-asks"
+      title="Asked for"
+      icon={<Icon name="gift" size={30} />}
+      className="fw-today__asks"
+      holds={requests.map((r) => `${r.id}:${r.status}`).join()}
+      list="fw-today__ask-list"
+    >
+      {requests.map((r) => {
+        const busy = sending.has(r.id) ? 'Sending…' : cancelling.has(r.id) ? 'Calling off…' : null;
+        return (
+          <li
+            key={r.id}
+            className="fw-today__ask"
+            data-status={r.status}
+            data-busy={busy ? true : undefined}
+          >
+            <Icon name={iconOf(r.icon, 'gift')} size={36} />
+            <span className="fw-today__ask-title">{r.title}</span>
+            {/* A reward a goal paid cost nothing (RWD-13). */}
+            {r.cost > 0 ? <PointsChip points={r.cost} /> : <span />}
+            <span className="fw-today__ask-state">
+              {r.status === 'approved' || r.status === 'fulfilled' ? (
+                <Icon name="sparkles" size={28} />
               ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+              {busy ?? REQUEST_WORDS[r.status]}
+            </span>
+            {r.status === 'requested' && !busy && !taken.has(r.id) ? (
+              <button
+                type="button"
+                className="fw-pillbtn fw-press"
+                disabled={!online}
+                aria-label={`Call off ${r.title}`}
+                onClick={() => onCancel(r)}
+              >
+                Call off
+              </button>
+            ) : null}
+          </li>
+        );
+      })}
+    </Part>
   );
 }

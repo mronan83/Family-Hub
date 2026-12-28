@@ -260,26 +260,55 @@ export function TodayMeals({
   today,
   members,
   memberId,
+  onLunches,
 }: {
   meals: BoardMeals | null;
   today: string;
   members: BoardMember[];
   /** On a person's own screen: what's for everyone, and theirs; as a card. */
   memberId?: string;
+  /** [MEAL-09][US-707] Opens their coming week's lunches (WP-49), from the card's head. */
+  onLunches?: () => void;
 }) {
   const people = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
   const [open, setOpen] = useState<BoardLunch | null>(null);
   const lines = useRef<HTMLDListElement>(null);
   const rows = useWholeRows(lines, meals, MEAL_ROWS);
   const day = forMember(mealDay(meals, today), memberId);
-  if (!hasMeals(day)) return null;
+  if (!hasMeals(day)) {
+    // Nothing planned today: the way to the week's lunches stays.
+    return onLunches ? (
+      <section className="fw-me__card fw-me__lunches" aria-labelledby="me-lunches">
+        <h3 id="me-lunches">
+          <Icon name="lunch" size={30} />
+          Lunches
+        </h3>
+        <button type="button" className="fw-pillbtn fw-press" onClick={onLunches}>
+          Pick lunches
+        </button>
+      </section>
+    ) : null;
+  }
   const id = memberId ? 'me-meals' : 'dash-meals';
   // [D-172] On Home the lines are closer (WP-139), so their icons and faces are a little smaller.
-  const size = memberId ? 40 : 34;
+  const size = 34;
   return (
-    <section className={memberId ? 'fw-today__card' : 'fw-dash__meals'} aria-labelledby={id}>
+    <section
+      className={memberId ? 'fw-me__card fw-dash__meals' : 'fw-dash__meals'}
+      aria-labelledby={id}
+    >
       {memberId ? (
-        <h3 id={id}>Today’s meals</h3>
+        <div className="fw-dash__card-head">
+          <h3 id={id}>
+            <Icon name="utensils" size={30} />
+            Today’s meals
+          </h3>
+          {onLunches ? (
+            <button type="button" className="fw-pillbtn fw-press" onClick={onLunches}>
+              Pick lunches
+            </button>
+          ) : null}
+        </div>
       ) : (
         <h2 id={id} className="fw-dash__head">
           <Icon name="utensils" size={40} />
@@ -287,7 +316,7 @@ export function TodayMeals({
           <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" />
         </h2>
       )}
-      <dl ref={memberId ? undefined : lines} className="fw-meals">
+      <dl ref={lines} className="fw-meals">
         {MEAL_SLOTS.map((slot) => {
           const entries = day.slots[slot];
           const lunch = slot === 'lunch' ? day.lunch : [];
@@ -309,6 +338,7 @@ export function TodayMeals({
           );
         })}
       </dl>
+      {memberId ? <More hidden={rows.hidden} onNext={rows.next} what="Today’s meals" /> : null}
       {open ? <LunchDetails l={open} people={people} onClose={() => setOpen(null)} /> : null}
     </section>
   );

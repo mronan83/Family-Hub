@@ -64,7 +64,7 @@ const SHOTS = [
     url: '/dev/board',
     act: async (page) => {
       await person(page, 'Maya').click();
-      await page.locator('.fw-today__card-head button', { hasText: 'Shop' }).click();
+      await tap(page, 'Shop').click();
       await tap(page, 'Ask for this: Stay up 30 minutes late').click();
       await tap(page, 'Yes, ask').click();
       await person(page, 'Home').click();
@@ -273,7 +273,7 @@ const SHOTS = [
     url: '/dev/board',
     act: async (page) => {
       await person(page, 'Maya').click();
-      await page.locator('.fw-today__card-head button', { hasText: 'Shop' }).click();
+      await tap(page, 'Shop').click();
       await tap(page, 'Ask for this: Stay up 30 minutes late').click();
     },
   },
@@ -528,7 +528,7 @@ const SHOTS = [
   {
     name: 'board-goal-every-child',
     device: 'board',
-    url: '/dev/board?perfect=missed',
+    url: '/dev/board?perfect=missed&text=larger',
     act: async (page) => {
       await person(page, 'Maya').click();
     },

@@ -108,12 +108,13 @@ select results_eq(
       group by 1, 2 order by 1, 2 $$,
   $$ values ('Leo'::text, 'completed'::text, 6), ('Leo', 'missed', 1), ('Maya', 'completed', 6), ('Maya', 'missed', 1) $$,
   '[CHR-07][CHR-18] the demo family''s last week: each child made their own bed six days and missed one, after two runs');
--- Homework is on school days only, so in a break or the summer last week may have none.
+-- Homework is on school days only, so in a break or the summer last week may have none (then bool_and
+-- has no rows and is null, which is not a failure).
 select ok((select count(*) filter (where o.status = 'pending_approval')
                     = least(count(*), 1)
-                  and bool_and(o.status <> 'pending_approval'
+                  and coalesce(bool_and(o.status <> 'pending_approval'
                                or (o.due_date = max_due and o.done_by = (select array[id] from public.member
-                                                                          where household_id = o.household_id and display_name = 'Maya')))
+                                                                          where household_id = o.household_id and display_name = 'Maya'))), true)
              from (select o.*, max(o.due_date) over () as max_due from public.chore_occurrence o
                     where o.chore_id = '0de00000-0000-4000-8000-0000000c0005'
                       and o.due_date < private.household_today(o.household_id)) o)

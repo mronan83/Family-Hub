@@ -68,7 +68,8 @@ test.describe('the card', () => {
     const card = homework(page);
     await expect(card.locator('.fw-meter__foot')).toHaveText('3 of 4 days10 points');
     const tile = card.locator('.fw-today__goal-head > svg.fw-icon');
-    await expect(tile).toHaveCSS('border-top-left-radius', '14px');
+    // Home's tile (D-172), on a person's screen too since WP-140 (D-174).
+    await expect(tile).toHaveCSS('border-top-left-radius', '12px');
   });
 
   test('[RWD-15-l][RWD-16][US-411] going: a mark for each day, a day off a dash, "3 of 4 days" and what it pays', async ({

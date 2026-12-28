@@ -21,6 +21,8 @@ const SHAPES = {
 async function open(page: Page, query: string) {
   await page.clock.setFixedTime(new Date('2026-10-15T11:00:00-04:00'));
   await page.goto(`/dev/board?${query}`);
+  // [D-110] The server draws the page for the real day; the made-up one is there once React has it.
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
   await expect(page.locator('.fw-dash__cal .fw-tgrid__head').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }

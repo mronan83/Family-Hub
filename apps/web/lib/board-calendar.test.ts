@@ -6,6 +6,7 @@ import {
   calendarsFor,
   eventSpan,
   gridHours,
+  hourHeights,
   hourIn,
   hourLabel,
   hourRows,
@@ -539,6 +540,39 @@ describe('the time grid', () => {
 });
 
 // [CAL-09][US-508] A calendar for one or more people (WP-50, D-122).
+describe('[CAL-04-d][D-174] the hours’ heights', () => {
+  const sum = (h: number[]) => h.reduce((a, b) => a + b, 0);
+
+  it('[CAL-04-d] with nothing that needs more, every hour is the same and they fill the room', () => {
+    const h = hourHeights(8, 20, 720, [{ start: 9, end: 10, height: 30 }]);
+    expect(h).toHaveLength(12);
+    expect(new Set(h.map((x) => x.toFixed(3))).size).toBe(1);
+    expect(sum(h)).toBeCloseTo(720);
+  });
+
+  it('[CAL-04-d] an hour whose block needs the height is taller, and the block has what it needs', () => {
+    const h = hourHeights(8, 20, 400, [{ start: 9, end: 9.5, height: 60 }]);
+    expect(h[1]! / 2).toBeGreaterThanOrEqual(60 - 0.01);
+    expect(h[1]).toBeGreaterThan(h[0]!);
+    expect(h[2]).toBeCloseTo(h[0]!);
+  });
+
+  it('[CAL-04-d] a block over several hours counts what a shorter one over them already added', () => {
+    const short = hourHeights(8, 20, 0, [{ start: 9, end: 10, height: 90 }]);
+    const both = hourHeights(8, 20, 0, [
+      { start: 9, end: 11, height: 100 },
+      { start: 9, end: 10, height: 90 },
+    ]);
+    expect(both).toEqual(short);
+  });
+
+  it('[CAL-04-d] with less room than the hours need they keep their least, and scroll', () => {
+    const h = hourHeights(6, 21, 100, []);
+    expect(Math.min(...h)).toBeGreaterThanOrEqual(24);
+    expect(sum(h)).toBeGreaterThan(100);
+  });
+});
+
 describe('a person’s calendars', () => {
   const cal = (id: string, memberIds: string[]): BoardCalendarSource => ({
     id,

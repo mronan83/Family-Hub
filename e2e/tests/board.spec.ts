@@ -237,7 +237,9 @@ test('[BRD-07][US-1006][CHR-09] who did it: the shared Feed the dog asks; Maya a
   await column('Alex').getByRole('button', { name: 'Check off Feed the dog', exact: true }).click();
   const picker = board.getByRole('dialog', { name: 'Who did Feed the dog?' });
   // The item's people first, the column's person already picked.
-  await expect(picker.getByRole('button').first()).toHaveText(/Maya|Alex/);
+  await expect(picker.getByRole('list', { name: 'People' }).getByRole('button').first()).toHaveText(
+    /Maya|Alex/,
+  );
   await expect(picker.getByRole('button', { name: 'Alex', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

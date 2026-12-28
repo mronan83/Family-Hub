@@ -1,6 +1,7 @@
 # 03 — User Stories
 
 > Version 0.8 · Status: build baseline · Maintained by Claude Code
+> v0.8.85: US-503, US-509, US-1002 and US-1006 as built on the redesign (WP-140, D-174): whole titles on the board's Calendar and a month that always fits; Chores with everyone in sight; a person's day, points, goals and shop on one screen.
 > v0.8.84: US-1006 and US-1008 as built on real days (WP-145, D-173): a to-do overdue from several days is one row that opens its days; no part of the home screen shows a line cut through.
 > v0.8.83: US-107 as built on the redesign (WP-138, D-171): on a phone the menu is a sheet opened from a bar that stays at the top; on a laptop a sidebar with Help and Sign out kept at its foot.
 > v0.8.82: US-725 and US-726 as built (WP-131, MEAL-32, MEAL-33, D-163): Bought before under Got recently with Add, On the list, Add back, a search and Show all; the add field on Groceries and Home recalling things bought before; staples learned by rhythm, with up to 2 skips in the 90 days up to the last buy; Got recently's Add again keeping the buy.
@@ -634,6 +635,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given the Calendar tab, when I swipe or tap arrows, then I can move between days, weeks, and months with smooth scrolling.
 - Given 40 events in a month, when I open month view, then it renders without lag and shows overflow as "+N more".
 - Given the board is offline, when I open dates beyond the two weeks it holds, then it shows what it has and says so (D-65).
+- As built (WP-140, D-174): a month of five or six weeks is whole on the screen under its weekdays' names; a day shows as many whole titles as fit and counts the rest.
 
 ### US-504 — Color-code by person
 **As an** admin **I want** each calendar to have a color and optional family member **so that** events are easy to scan.
@@ -682,6 +684,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 ---
 
 ## E6 — School year and day context
+- As built (WP-140, D-174): on the Calendar no title is cut short: it takes another line and an hour grows for it; every all-day event shows while the hours fit, then two rows and "+N"; a day on its own says each event's place and whose it is on its line.
 
 ### US-601 — Configure the school year
 **As an** admin **I want** to set school year dates, terms, breaks, and no-school days **so that** the system knows when school is in session.
@@ -1099,6 +1102,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 **Priority:** Must · **Phase:** P1 · **Reqs:** BRD-02
 - Given several family members, when I tap my avatar, then the screen filters to my items, and to my points and goals if I earn rewards.
 - Given the board is idle, when the idle timer elapses (90 seconds untouched), then it returns to the household default view: the family dashboard, scrolled to the top (D-66).
+- Given a child's screen at Standard, when it opens, then their list, points, shop, goals, today's events and meals are on one screen, each part in its own place; a part that holds more than fits says how many more (WP-140).
 
 ### US-1003 — Weather at a glance
 **As a** parent **I want** the board to show local weather **so that** we dress for the day.
@@ -1129,6 +1133,7 @@ Priority uses MoSCoW. Phases: **P0** foundation · **P1** kid loop and rewards (
 - Given I tap an item with several assignees, when the who-did-it picker appears, then the assignees are listed first and I can pick anyone in the family, or several people.
 - Given an adult who does not earn rewards checks off an item, when it saves, then no points or celebration appear; a child's item still celebrates.
 - Given an item is private, when the Family view loads, then it is not shown.
+- Given two to seven people, when I open Chores, then everyone's column is on the screen; a list that doesn't fit shows what is still to do first and says how many more there are (WP-140).
 
 ### US-1007 — A board that fits its screen, at a size we can read
 **As a** parent **I want** each board to fill the screen it is on, with words big enough for where it hangs **so that** the kitchen's 4K panel, the hallway's 1080p screen and my laptop all show the same board, readable from where we stand.

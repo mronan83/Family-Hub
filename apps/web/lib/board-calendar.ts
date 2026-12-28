@@ -6,9 +6,6 @@ import { time } from './format';
 // all-day event sits on its own dates whatever zone the board's clock is in.
 
 export type CalendarView = 'day' | 'week' | 'month';
-
-/** How many events a month's day shows before "+N more". */
-export const MONTH_SHOWN = 3;
 /** A calendar not synced for three of its 15-minute intervals is behind (01 §7). */
 export const BEHIND_MS = 45 * 60_000;
 
@@ -382,6 +379,42 @@ export function gridHours(pieces: Piece[], now?: number): { from: number; to: nu
   const from = Math.min(8, ...starts);
   const to = Math.min(24, Math.max(20, ...ends));
   return { from, to };
+}
+
+/** The least an hour of the Week or Day takes, so its name and a line of an event fit. */
+const HOUR_MIN = 28;
+
+/**
+ * [CAL-04-d] The hours' heights: the same for all while every block holds its words; an hour with a
+ * block that needs more is taller, and height to spare is shared by them all. `needs` are the blocks'
+ * hours and the height their words take.
+ */
+export function hourHeights(
+  from: number,
+  to: number,
+  room: number,
+  needs: { start: number; end: number; height: number }[],
+): number[] {
+  const h = Array.from({ length: to - from }, () => HOUR_MIN);
+  const part = (n: { start: number; end: number }, i: number) =>
+    Math.max(0, Math.min(n.end, from + i + 1) - Math.max(n.start, from + i));
+  // The shortest first: what they add is there for the longer ones over the same hours.
+  for (const n of [...needs].sort((a, b) => a.end - a.start - (b.end - b.start))) {
+    const has = h.reduce((sum, x, i) => sum + x * part(n, i), 0);
+    if (has <= 0 || has >= n.height) continue;
+    for (let i = 0; i < h.length; i++) if (part(n, i) > 0) h[i]! *= n.height / has;
+  }
+  // Height to spare goes to the shortest hours first, so they are as even as the words allow.
+  if (h.reduce((a, b) => a + b, 0) >= room) return h;
+  const sorted = [...h].sort((a, b) => a - b);
+  let level = 0;
+  for (let n = sorted.length, rest = room; n > 0; n--) {
+    level = rest / n;
+    const tallest = sorted[n - 1]!;
+    if (tallest <= level) break;
+    rest -= tallest;
+  }
+  return h.map((x) => Math.max(x, level));
 }
 
 /** "Oct 11 – 15", "Oct 30 – Nov 3": the dates the home screen's calendar shows. */

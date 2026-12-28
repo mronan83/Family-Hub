@@ -84,6 +84,54 @@ export function sections<T extends Placed>(items: T[], today: string): Section<T
   return out;
 }
 
+/** One row of a person's day: an item, or a to-do overdue from several days (`days`, oldest first). */
+export interface DayRow {
+  id: string;
+  title: string;
+  dueDate: string;
+  dueTime: string | null;
+  /** What the row reads as: the item, or the oldest of its days still to do (else the last done). */
+  item: TodayItem;
+  days?: TodayItem[];
+}
+
+/**
+ * [BRD-07-c][D-173] A person's items as rows: the same to-do overdue from several days is one row
+ * that says how many, as on Home (WP-145), here on their own screen and in their column on Chores.
+ */
+export function dayRows(items: TodayItem[], today: string): DayRow[] {
+  const whose = (i: TodayItem) => `${i.choreId}:${i.memberId ?? [...i.assignees].sort().join('+')}`;
+  const row = (item: TodayItem, days?: TodayItem[]): DayRow => ({
+    id: days ? `days:${whose(item)}` : item.id,
+    title: item.title,
+    dueDate: days ? days[0]!.dueDate : item.dueDate,
+    dueTime: item.dueTime,
+    item,
+    ...(days ? { days } : {}),
+  });
+  const again = new Map<string, TodayItem[]>();
+  const rows: DayRow[] = [];
+  for (const i of items) {
+    if (i.dueDate >= today) {
+      rows.push(row(i));
+      continue;
+    }
+    const key = whose(i);
+    const list = again.get(key);
+    if (list) list.push(i);
+    else again.set(key, [i]);
+  }
+  for (const list of again.values()) {
+    if (list.length === 1) {
+      rows.push(row(list[0]!));
+      continue;
+    }
+    list.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    rows.push(row(list.find(isOpen) ?? list.at(-1)!, list));
+  }
+  return rows;
+}
+
 export interface TileView {
   status: OccurrenceStatus;
   display?: DisplayState;
